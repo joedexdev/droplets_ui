@@ -12,7 +12,7 @@ for macOS and web. The comparative performance and fidelity gates stay open.
 
 | PRD gate | Status | Evidence / remaining work |
 | --- | --- | --- |
-| API-01–05/07 | PARTIAL | `pkg/liquidglass_ui` exports and conventional Flutter constructors; theme, motion, native controls and contextual shorthand tests. A generated API snapshot and clean consumer are checked. Broader style tokens remain open. |
+| API-01–05/07 | PARTIAL | `pkg/droplets_ui` exports and conventional Flutter constructors; theme, motion, native controls and contextual shorthand tests. A generated API snapshot and clean consumer are checked. Broader style tokens remain open. |
 | API-06/08 | PARTIAL | Native typed overlays/controllers, action/slide lifecycle and gallery; menu, popover, popup, search and expansion tests pass in 59-test portable suite, Components native Windows viewport interactions passed; route optical morph and change governance not complete. |
 | ARCH-01/02 | PARTIAL | Shared generated GLSL, common Dart physics, optional separate GPU transport mechanically derived; no mandatory GPU dependency. Atlas/planner and complete backend policy not accepted. |
 | Research and license | PARTIAL/BLOCKED | `reference/upstream_manifest.json`, `NOTICE.md`, exact six complete pinned source trees (zero missing blobs after recovery), original 21-page inventory in `rc1-parity.md`. Pinned alternative `liquid_glass_renderer` 1.0.0-dev.3 declares real Impeller/Flutter GPU glass on macOS/iOS/Android, fake glass on web; Windows not declared. Source recovery is not runnable dependency closure, licensing approval or a benchmark. Nested license review, distribution license and publishing remain open. |
@@ -35,4 +35,4 @@ for macOS and web. The comparative performance and fidelity gates stay open.
 | Platform support | PARTIAL/BLOCKED | Earlier Windows and current web release builds passed. Linux native fixtures and physical Android rendering passed scoped checks. Full catalog browser coverage, macOS/iOS and broader device coverage remain open. |
 | Release quality | PARTIAL/BLOCKED | Docs, examples and pinned CI are in place. The remote runner could not start because of account billing settings. Remaining platform gates and distribution review stay open. |
 
-[Full gate history at `c4eb778`](https://github.com/joedexdev/liquidglass_ui/blob/c4eb7780c8e8fe2e3b375141e26f03395100218a/docs/prd-gates.md).
+Full gate history at `c4eb778` (historical archived revision c4eb7780c8e8fe2e3b375141e26f03395100218a; source path docs/prd-gates.md, not part of the public Git history).

@@ -26,7 +26,7 @@ Resolve the copied stage's dependencies with the pinned SDK, offline and
 lock-enforced, before preparing. Check each exit code before continuing:
 
 ```powershell
-Push-Location "$stage/liquidglass_ui"
+Push-Location "$stage/droplets_ui"
 try {
   & $flutter pub get --offline --enforce-lockfile
   if ($LASTEXITCODE -ne 0) { throw 'Package resolution failed' }
@@ -125,7 +125,7 @@ that remains an explicit visual review step.
 
 ```powershell
 node --check tool/reference_capture/launch_standard_motion.mjs
-node --test tool/reference_capture/launch_standard_motion_test.mjs pkg/liquidglass_ui/example/tool/catalog_standard_motion_capture_test.mjs
+node --test tool/reference_capture/launch_standard_motion_test.mjs pkg/droplets_ui/example/tool/catalog_standard_motion_capture_test.mjs
 python -B -m unittest discover -s tool/reference_capture -p test_prepare_standard_motion_build.py
 ```
 

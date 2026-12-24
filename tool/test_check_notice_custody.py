@@ -8,7 +8,7 @@ import check_notice_custody as custody
 
 class NoticeTests(unittest.TestCase):
     def setUp(self):
-        self.notice = (custody.ROOT / 'pkg/liquidglass_ui/NOTICE.md').read_bytes()
+        self.notice = (custody.ROOT / 'pkg/droplets_ui/NOTICE.md').read_bytes()
         self.lock = (custody.ROOT / custody.LOCKS[0]).read_text(encoding='utf-8')
 
     def test_full_notice_text_and_line_endings(self):
@@ -31,10 +31,10 @@ class NoticeTests(unittest.TestCase):
     def test_glimm_notice_in_all_deliverables(self):
         paths = (
             ('NOTICE.md', custody.EXAMPLE_BLOCKS),
-            ('pkg/liquidglass_ui/NOTICE.md', custody.CORE_BLOCKS),
-            ('pkg/liquidglass_ui_cli/NOTICE.md', custody.CORE_BLOCKS),
-            ('pkg/liquidglass_ui_gpu/NOTICE.md', custody.CORE_BLOCKS),
-            ('pkg/liquidglass_ui/example/NOTICE.md', custody.EXAMPLE_BLOCKS),
+            ('pkg/droplets_ui/NOTICE.md', custody.CORE_BLOCKS),
+            ('pkg/droplets_ui_cli/NOTICE.md', custody.CORE_BLOCKS),
+            ('pkg/droplets_ui_gpu/NOTICE.md', custody.CORE_BLOCKS),
+            ('pkg/droplets_ui/example/NOTICE.md', custody.EXAMPLE_BLOCKS),
         )
         for path, expected in paths:
             with self.subTest(path=path):
@@ -84,16 +84,16 @@ class NoticeTests(unittest.TestCase):
             custody.lock_entries(changed, 'changed lock')
 
     def test_widgets_consumer_rejects_ui_or_optional_gpu_drift(self):
-        entries = {'liquidglass_ui': ('0.0.1', None)}
+        entries = {'droplets_ui': ('0.0.1', None)}
         custody.check_package_policy(custody.WIDGETS_LOCK, entries)
-        for package in ('material_ui', 'cupertino_ui', 'flutter_gpu', 'liquidglass_ui_gpu'):
+        for package in ('material_ui', 'cupertino_ui', 'flutter_gpu', 'droplets_ui_gpu'):
             with self.subTest(package=package), self.assertRaises(ValueError):
                 custody.check_package_policy(custody.WIDGETS_LOCK, {**entries, package: ('1', None)})
 
     def test_material_oracles_still_require_pins_but_gpu_experiments_forbid_them(self):
         for lock in (custody.CONSUMER_LOCK, custody.EXAMPLE / 'pubspec.lock', custody.LOCKS[0]):
             with self.subTest(lock=lock), self.assertRaisesRegex(ValueError, 'reviewed dependency changed'):
-                custody.check_package_policy(lock, {'liquidglass_ui': ('0.0.1', None)})
+                custody.check_package_policy(lock, {'droplets_ui': ('0.0.1', None)})
         for lock in custody.NON_MATERIAL_LOCKS:
             with self.subTest(lock=lock), self.assertRaisesRegex(ValueError, 'extracted UI packages'):
                 custody.check_package_policy(lock, dict(custody.KNOWN_PACKAGES))

@@ -123,7 +123,7 @@ def fixture_inventory(root: Path) -> dict:
 def validate_identity(snapshot: Path, expected_digest: str) -> tuple[Path, dict]:
     identity_path = file_path(snapshot, "source-identity.json")
     identity = read_json(identity_path)
-    source = checked_path(snapshot / "liquidglass_ui")
+    source = checked_path(snapshot / "droplets_ui")
     files = identity["files"]
     if (
         identity["pin"] != PIN
@@ -137,7 +137,7 @@ def validate_identity(snapshot: Path, expected_digest: str) -> tuple[Path, dict]
         or identity["sourceDigest"] != expected_digest
     ):
         raise ValueError("Snapshot identity, manifest digest, or expected pin mismatch")
-    if not {"pubspec.yaml", "lib/liquidglass_ui.dart"}.issubset(files):
+    if not {"pubspec.yaml", "lib/droplets_ui.dart"}.issubset(files):
         raise ValueError("Snapshot lacks production package inputs")
     if observe(source, files) != files:
         raise ValueError("Frozen snapshot bytes differ from the source manifest")
@@ -227,10 +227,10 @@ def capture_closure(
     if len(set(names)) != len(names) or any(not n for n in names):
         raise ValueError("Invalid or duplicate resolved package names")
     local = {
-        "liquidglass_ui": (package, package_expected),
-        "liquidglass_ui_clean_consumer": (consumer, consumer_expected),
+        "droplets_ui": (package, package_expected),
+        "droplets_ui_clean_consumer": (consumer, consumer_expected),
     }
-    if not set(local).issubset(names) or "liquidglass_ui_gpu" in names:
+    if not set(local).issubset(names) or "droplets_ui_gpu" in names:
         raise ValueError("Unexpected independent consumer package closure")
     verify_sdk_roots(config, config_path, sdk, file_path(consumer, "pubspec.lock"))
     result = []
@@ -246,7 +246,7 @@ def capture_closure(
             if any(actual.get(k) != v for k, v in expected.items()):
                 raise ValueError(f"Resolved local source bytes differ: {name}")
             unexpected = set(actual) - set(expected)
-            if name == "liquidglass_ui_clean_consumer":
+            if name == "droplets_ui_clean_consumer":
                 unexpected -= GENERATED_FILES
             if unexpected:
                 raise ValueError(f"Unexpected local package files: {name}: {sorted(unexpected)}")
@@ -305,7 +305,7 @@ def validate(snapshot: Path, expected_digest: str, out: Path, flutter_root: Path
     out.mkdir(parents=True, exist_ok=False)
     evidence = out / "evidence"
     evidence.mkdir()
-    package = out / "pkg" / "liquidglass_ui"
+    package = out / "pkg" / "droplets_ui"
     consumer = out / "experiments" / "clean_consumer"
     report = {
         "schema": 2, "status": "running", "startedUtc": utc(),
@@ -508,7 +508,7 @@ def validate(snapshot: Path, expected_digest: str, out: Path, flutter_root: Path
         for name in old:
             if old[name] == new[name]:
                 continue
-            if name != "liquidglass_ui_clean_consumer":
+            if name != "droplets_ui_clean_consumer":
                 raise ValueError(f"Resolved dependency bytes or metadata changed: {name}")
             a, b = old[name], new[name]
             if any(a[k] != b[k] for k in ("rootPath", "packageUri", "languageVersion")):

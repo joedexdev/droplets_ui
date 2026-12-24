@@ -121,15 +121,15 @@ def verify_external(batch, config, *, current=False):
     # PATH executables or a newly resolved package set for the build inputs.
     roots = read(batch/'resolved-package-roots.json')
     packages = {r['Name']: r['Root'] for r in roots}
-    require(len(packages) == len(roots) and packages.get('liquidglass_ui') == '<local-package>'
-            and packages.get('liquidglass_ui_example') == '<local-example>', 'Invalid resolved package roots')
+    require(len(packages) == len(roots) and packages.get('droplets_ui') == '<local-package>'
+            and packages.get('droplets_ui_example') == '<local-example>', 'Invalid resolved package roots')
     grouped = {}
     for row in read(batch/'resolved-dependency-hashes.json'):
         name = row['Package']
         require(name in packages and packages[name] == row['Root']
                 and Path(row['Root']).is_absolute(), 'Invalid resolved dependency root')
         grouped.setdefault(name, []).append(row)
-    require(set(grouped) == set(packages)-{'liquidglass_ui','liquidglass_ui_example'},
+    require(set(grouped) == set(packages)-{'droplets_ui','droplets_ui_example'},
             'Incomplete resolved external package inventory')
     tools = read(batch/'external-tool-hashes.json')
     seen = set()
@@ -204,8 +204,8 @@ def verify_build(batch, identity_path, *, current_external=False, expected_evide
             'Build/source identity mismatch')
     original_root = verify_source(identity)
     copied_root = verify_source(copied)
-    require(original_root == identity_path.parent/'liquidglass_ui'
-            and copied_root == plain(Path(config['stagedSourceDirectory']))/'liquidglass_ui'
+    require(original_root == identity_path.parent/'droplets_ui'
+            and copied_root == plain(Path(config['stagedSourceDirectory']))/'droplets_ui'
             and plain(Path(copied['source'])) == original_root
             and plain(Path(config['buildExample'])) == copied_root/'example'
             and plain(Path(config['resolutionExample'])) == original_root/'example',
@@ -217,7 +217,7 @@ def verify_build(batch, identity_path, *, current_external=False, expected_evide
     build_bytes = (batch/'build.log').read_bytes()
     build_text = build_bytes.decode('utf-16' if build_bytes.startswith((b'\xff\xfe',b'\xfe\xff'))
                                     else 'utf-8-sig',errors='replace')
-    require(re.search(r'Built\s+[^\r\n]*runner[\\/]Profile[\\/]liquidglass_ui_example\.exe',build_text,re.I),
+    require(re.search(r'Built\s+[^\r\n]*runner[\\/]Profile[\\/]droplets_ui_example\.exe',build_text,re.I),
             'Missing actual successful Profile build log witness')
     for folder, manifest_name, original_dir in (
             ('input-snapshot','input-hashes.json',None),
@@ -239,7 +239,7 @@ def verify_build(batch, identity_path, *, current_external=False, expected_evide
     require({name[len('profile-bundle/'):]:value for name,value in retained.items()
              if name.startswith('profile-bundle/')} == expected,
             'Conflicting retained profile bundle manifests')
-    for name in ('liquidglass_ui_example.exe','flutter_windows.dll','data/app.so','data/icudtl.dat'):
+    for name in ('droplets_ui_example.exe','flutter_windows.dll','data/app.so','data/icudtl.dat'):
         require(expected[name]['bytes'] > 0, f'Incomplete Profile bundle: {name}')
     manifest_path = plain(batch/'input-snapshot/reference/captures/manifest.json')
     manifest_member = 'input-snapshot/reference/captures/manifest.json'
@@ -485,7 +485,7 @@ def main():
             and not out.is_relative_to(plain(Path(config['stagedSourceDirectory'])))
             and not out.is_relative_to(plain(Path(config['flutterRoot'])))
             and not out.is_relative_to(plain(Path(__file__).parents[2])), 'Output overlaps evidence')
-    exe=plain(bundle/'liquidglass_ui_example.exe');out.mkdir();(out/'temp').mkdir(); env=dict(os.environ,TEMP=str(out/'temp'),TMP=str(out/'temp'))
+    exe=plain(bundle/'droplets_ui_example.exe');out.mkdir();(out/'temp').mkdir(); env=dict(os.environ,TEMP=str(out/'temp'),TMP=str(out/'temp'))
     runner=plain(Path(__file__))
     comparator=plain(runner.with_name('compare_fixture_phases.py'))
     python=plain(Path(sys.executable))

@@ -1,4 +1,4 @@
-name: liquidglass_ui_widgets_consumer
+name: droplets_ui_widgets_consumer
 description: Isolated Widgets-only consumer with no Material or Cupertino package.
 version: 0.0.1
 publish_to: none
@@ -8,8 +8,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  liquidglass_ui:
-    path: ../../pkg/liquidglass_ui
+  droplets_ui:
+    path: ../../pkg/droplets_ui
 dev_dependencies:
   flutter_test:
     sdk: flutter

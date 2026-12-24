@@ -104,7 +104,7 @@ For a 1x display use `edge-isolated-1x`; for a 2x display use `edge-isolated-2x`
 Example serial run (repeat with unique output directories for each adapter and replicate):
 
 ```powershell
-$manifest = '/home/developer\Desktop\liquidglass_ui\reference\captures\manifest.json'
+$manifest = '/home/developer\Desktop\droplets_ui\reference\captures\manifest.json'
 $exe = Join-Path $base 'bundles\g1455\competitive_adapter.exe'
 $output = Join-Path $base 'trials\g1455-scroll-1'
 $args = @(

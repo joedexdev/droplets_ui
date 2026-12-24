@@ -9,7 +9,7 @@ capture mechanism or publish an internal scene image to application code.
 ## Local and caller-retained image
 
 ```dart
-import 'package:liquidglass_ui/advanced.dart';
+import 'package:droplets_ui/advanced.dart';
 
 // The image owner supplies the actual content generation and image mapping.
 LiquidBackdrop(
@@ -152,8 +152,8 @@ descriptor after an unavailable result. Actual optical output, renderer
 fallback reason and measured freshness still require native acceptance
 evidence; result availability cannot substitute for it.
 
-Focused widget tests: `pkg/liquidglass_ui/test/api/liquid_backdrop_test.dart` and
-`pkg/liquidglass_ui/test/api/liquid_scene_freshness_test.dart`.
+Focused widget tests: `pkg/droplets_ui/test/api/liquid_backdrop_test.dart` and
+`pkg/droplets_ui/test/api/liquid_scene_freshness_test.dart`.
 They cover the actual renderer selection and mapped region, source ownership,
 generation policy, foreground persistence, view/coverage/ancestry rejection,
 implicit compositor capability and the real asynchronous retained scene.

@@ -80,11 +80,11 @@ class ReleaseAuditTests(unittest.TestCase):
             audit.bundle_check(audit.ROOT, build, "apk")
 
     def package_fixture(self):
-        package = self.root / "liquidglass_ui"
+        package = self.root / "droplets_ui"
         entries = {"README.md": b"Preview", "pubspec.lock": b"locked",
-                   "NOTICE.md": (audit.ROOT / "pkg/liquidglass_ui/NOTICE.md").read_bytes(),
-                   "pubspec.yaml": b"name: liquidglass_ui\npublish_to: none\nflutter:\n  shaders:\n    - shaders/a.frag\n",
-                   "lib/liquidglass_ui.dart": b"library;", "shaders/a.frag": b"shader",
+                   "NOTICE.md": (audit.ROOT / "pkg/droplets_ui/NOTICE.md").read_bytes(),
+                   "pubspec.yaml": b"name: droplets_ui\npublish_to: none\nflutter:\n  shaders:\n    - shaders/a.frag\n",
+                   "lib/droplets_ui.dart": b"library;", "shaders/a.frag": b"shader",
                    "test/a.dart": b"test", "example/lib/main.dart": b"example"}
         for name, data in entries.items():
             p = package / name
@@ -112,10 +112,10 @@ class ReleaseAuditTests(unittest.TestCase):
 
     def test_preview_rejects_secret_and_shader_omission(self):
         package, names = self.package_fixture()
-        (package / "lib/liquidglass_ui.dart").write_bytes(b"-----BEGIN PRIVATE KEY-----")
+        (package / "lib/droplets_ui.dart").write_bytes(b"-----BEGIN PRIVATE KEY-----")
         with self.assertRaisesRegex(ValueError, "credential marker"):
             audit.build_preview(package, names, self.root / "secret.zip")
-        (package / "lib/liquidglass_ui.dart").write_bytes(b"library;")
+        (package / "lib/droplets_ui.dart").write_bytes(b"library;")
         with self.assertRaisesRegex(ValueError, "Declared shader missing"):
             audit.build_preview(package, [n for n in names if n != "shaders/a.frag"], self.root / "missing.zip")
 
@@ -123,11 +123,11 @@ class ReleaseAuditTests(unittest.TestCase):
         package, names = self.package_fixture()
         spec = package / "pubspec.yaml"
         spec.write_bytes(spec.read_bytes().replace(
-            b"publish_to: none", b"version: 0.1.0-dev.1\nrepository: https://github.com/joedexdev/liquidglass_ui"))
+            b"publish_to: none", b"version: 0.1.0-dev.1\nrepository: https://github.com/joedexdev/droplets_ui"))
         result = audit.build_preview(package, names, self.root / "public.zip")
         self.assertNotIn("publish_to: none (intentional)", result["publicationBlockers"])
-        spec.write_bytes(spec.read_bytes().replace(b"https://github.com/joedexdev/liquidglass_ui",
-                                                   b"https://example.invalid/liquidglass_ui"))
+        spec.write_bytes(spec.read_bytes().replace(b"https://github.com/joedexdev/droplets_ui",
+                                                   b"https://example.invalid/droplets_ui"))
         with self.assertRaisesRegex(ValueError, "Publication guard changed"):
             audit.build_preview(package, names, self.root / "unapproved.zip")
 
@@ -146,7 +146,7 @@ class ReleaseAuditTests(unittest.TestCase):
         self.assertTrue(all(r["gitBlob"] == objects[r["path"]]
                             and not r["checkoutLineEndingsDiffer"]
                             for r in result["members"]))
-        (package / "lib/liquidglass_ui.dart").write_bytes(b"unreviewed bytes")
+        (package / "lib/droplets_ui.dart").write_bytes(b"unreviewed bytes")
         with self.assertRaisesRegex(ValueError, "differs from committed Git blob"):
             audit.build_preview(package, names, self.root / "drift.zip", git_objects=objects)
 
@@ -164,7 +164,7 @@ class ReleaseAuditTests(unittest.TestCase):
 
         def mutate(name_package, name):
             data = original(name_package, name)
-            if name == "lib/liquidglass_ui.dart":
+            if name == "lib/droplets_ui.dart":
                 observed[name] = observed.get(name, 0) + 1
                 if observed[name] == 2:
                     return b"changed after write"

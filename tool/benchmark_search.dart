@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import '../pkg/liquidglass_ui/lib/src/controls/liquid_search_rank.dart';
+import '../pkg/droplets_ui/lib/src/controls/liquid_search_rank.dart';
 
 typedef LiquidSearchItem = ({String label, List<String> keywords});
 

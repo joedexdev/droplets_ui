@@ -207,7 +207,7 @@ def verify_build_transition(before: dict, after: dict, identity: dict) -> dict:
     authored = identity["files"]
     generated = []
     external = []
-    local_names = {"liquidglass_ui": "", "liquidglass_ui_example": "example/"}
+    local_names = {"droplets_ui": "", "droplets_ui_example": "example/"}
     known_generated = {
         "example/.flutter-plugins-dependencies",
         "example/windows/flutter/generated_plugin_registrant.cc",

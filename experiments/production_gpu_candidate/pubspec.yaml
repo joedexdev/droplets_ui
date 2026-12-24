@@ -10,8 +10,8 @@ dependencies:
     sdk: flutter
   flutter_gpu:
     sdk: flutter
-  liquidglass_ui:
-    path: ../../pkg/liquidglass_ui
+  droplets_ui:
+    path: ../../pkg/droplets_ui
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:

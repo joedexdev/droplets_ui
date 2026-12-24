@@ -45,4 +45,4 @@ versus scene. The historical source-freshness caveats still apply. Source
 hashes cover the actual production benchmark and package inputs, and no
 heavy native workload is run concurrently.
 
-[Full experiment log at `c4eb778`](https://github.com/joedexdev/liquidglass_ui/blob/c4eb7780c8e8fe2e3b375141e26f03395100218a/docs/performance-milestone.md).
+Full experiment log at `c4eb778` (historical archived revision c4eb7780c8e8fe2e3b375141e26f03395100218a; source path docs/performance-milestone.md, not part of the public Git history).

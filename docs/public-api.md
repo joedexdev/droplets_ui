@@ -32,7 +32,7 @@ or trailing disclosure. Widgets hosts also have `LiquidGroup`, badges,
 progress indicators, accordions and slide confirmation.
 
 
-Use `package:liquidglass_ui/liquidglass_ui.dart` for the complete Widgets-only public API.
+Use `package:droplets_ui/droplets_ui.dart` for the complete Widgets-only public API.
 It re-exports `widgets.dart`; either import provides the same ordinary controls. The generated
 [API contract](public-api-snapshot.json) is the complete declaration inventory.
 `advanced.dart` exposes lower-level rendering and geometry; `diagnostics.dart`
@@ -40,7 +40,7 @@ exposes instrumentation. Internal implementation files are not an application AP
 
 ## Flutter Widgets hosts
 
-The [Widgets entrypoint](../pkg/liquidglass_ui/lib/widgets.dart) includes optics,
+The [Widgets entrypoint](../pkg/droplets_ui/lib/widgets.dart) includes optics,
 scenes, motion, transitions, cards, switch, checkbox, radio, sliding segments,
 date reel, lens, editors, error pill, both search bars, buttons, ranges,
 navigation, tabs, dialogs and sheets.
@@ -51,7 +51,7 @@ independent Widgets consumer enforce that distinction.
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:liquidglass_ui/widgets.dart';
+import 'package:droplets_ui/widgets.dart';
 
 Widget email(TextEditingController controller, FocusNode focus) {
   return LiquidEditableText(
@@ -143,7 +143,7 @@ traveling lens over caller-owned content. Read `LiquidLens.isTravelingOf(context
 inside the child to switch foreground contrast during travel or a held press.
 It tracks phase changes and returns false outside a lens or with motion
 disabled. With an optional resting color the highlight fades back as the
-swollen lens closes. See the [billing tabs](../pkg/liquidglass_ui/example/lib/catalog_variants/tabs_custom_demo.dart).
+swollen lens closes. See the [billing tabs](../pkg/droplets_ui/example/lib/catalog_variants/tabs_custom_demo.dart).
 
 `LiquidCohesionSurface` accepts an optional `rim` such as
 `const BorderSide(color: Color(0xC9FFFFFF), width: 0.3)`. The line follows
@@ -206,6 +206,6 @@ GPU counters. Use [recorded workloads](performance.md) to assess cost.
 
 Share scenes where appropriate, precache the actual material/profile, and
 avoid recapturing a static background for each member. The optional
-`liquidglass_ui_gpu` package remains separate from the baseline package and web.
+`droplets_ui_gpu` package remains separate from the baseline package and web.
 Platform and release acceptance are tracked in [STATUS](STATUS.md), rather
 than inferred from a constructor or a successful fallback render.

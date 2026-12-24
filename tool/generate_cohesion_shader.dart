@@ -11,7 +11,7 @@ void main(List<String> args) {
       .replaceAll('\r\n', '\n');
   for (final mode in ['clear', 'frost', 'tinted']) {
     var edge = File(
-      'pkg/liquidglass_ui/shaders/surface_edge_${mode == 'clear' ? 'clear_reflection' : mode}.frag',
+      'pkg/droplets_ui/shaders/surface_edge_${mode == 'clear' ? 'clear_reflection' : mode}.frag',
     ).readAsStringSync().replaceAll('\r\n', '\n');
     if (mode == 'frost') {
       edge = restoreUnrotatedEdgeFrost(edge, common);
@@ -137,7 +137,7 @@ float lensHeight(''',
     final moving = mode == 'clear';
     if (moving) {
       // Keep own-color top lighting mechanically identical to the single body.
-      final own = File('pkg/liquidglass_ui/shaders/surface_edge_tinted.frag')
+      final own = File('pkg/droplets_ui/shaders/surface_edge_tinted.frag')
           .readAsStringSync();
       final topStart = own.indexOf('    if (light > 0.0) {');
       final topEnd = own.indexOf('\n\n    float up =', topStart);
@@ -259,7 +259,7 @@ void main() {
       vec4(0.0,0.0,1.0,0.0),vec4(uTuning.zw,uDetail.x,${mode == 'clear' ? '(uMemberTint[0].a >= 0.0 ? 1.0-uTint.a : 0.0)' : '0.0'}),vec4(0.0));
 }
 ''';
-    final target = File('pkg/liquidglass_ui/shaders/cohesion_edge_$mode.frag');
+    final target = File('pkg/droplets_ui/shaders/cohesion_edge_$mode.frag');
     if (args.contains('--check')) {
       if (!target.existsSync() ||
           target.readAsStringSync().replaceAll('\r\n', '\n') != generated) {

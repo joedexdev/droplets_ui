@@ -12,7 +12,7 @@ import 'package:path/path.dart' as p;
 const publicEntrypoints = [
   'advanced.dart',
   'diagnostics.dart',
-  'liquidglass_ui.dart',
+  'droplets_ui.dart',
   'widgets.dart',
 ];
 const _analyzerVersion = '14.8.0';
@@ -210,7 +210,7 @@ void _validateWidgets(LibraryElement root) {
           }.contains(uri)) {
         continue;
       }
-      if (!uri.startsWith('package:liquidglass_ui/')) {
+      if (!uri.startsWith('package:droplets_ui/')) {
         throw StateError(
           'Unexpected widgets dependency in ${library.uri}: $uri',
         );
@@ -249,7 +249,7 @@ Future<Map<String, Object?>> buildSnapshot({
         throw StateError('Cannot resolve $uri: ${result.runtimeType}');
       }
       final library = result.element;
-      if (uri == 'package:liquidglass_ui/widgets.dart')
+      if (uri == 'package:droplets_ui/widgets.dart')
         _validateWidgets(library);
       final exports = library.exportNamespace.definedNames2;
       // Validate entrypoint plus all defining libraries. Fail closed rather than
@@ -320,8 +320,8 @@ Future<void> main(List<String> args) async {
       await buildSnapshot(
         packageRoot: args.length == 3
             ? p.absolute(args[2])
-            : p.absolute('pkg', 'liquidglass_ui'),
-        packageName: 'liquidglass_ui',
+            : p.absolute('pkg', 'droplets_ui'),
+        packageName: 'droplets_ui',
         entrypoints: publicEntrypoints,
       ),
     );

@@ -1,0 +1,21 @@
+name: droplets_ui_gpu
+description: Opt-in native Flutter GPU explicit-source surfaces for droplets_ui.
+version: 0.0.1
+publish_to: none
+environment:
+  sdk: ^3.14.4
+  flutter: '>=3.50.4'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_gpu:
+    sdk: flutter
+  droplets_ui:
+    path: ../droplets_ui
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  assets:
+    - shaders/production.shaderbundle

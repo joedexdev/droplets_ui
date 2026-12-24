@@ -13,7 +13,7 @@ import semantic_delta as delta
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / "docs" / "public-api-snapshot.json"
-ENTRY = "package:liquidglass_ui/liquidglass_ui.dart"
+ENTRY = "package:droplets_ui/droplets_ui.dart"
 
 
 def optional(name="extra", default="null"):
@@ -46,7 +46,7 @@ def fixture():
     return {
         "schemaVersion": 1, "dartSdk": "3.14.4", "analyzer": "14.8.0",
         "libraries": {ENTRY: {"A": {
-            "definedIn": "package:liquidglass_ui/src/a.dart",
+            "definedIn": "package:droplets_ui/src/a.dart",
             "kind": "class", "name": "A", "typeParameters": [],
             **{key: False for key in delta.CLASS_FLAGS},
             "supertype": "Object", "mixins": [], "interfaces": [],
@@ -140,7 +140,7 @@ class DeltaTests(unittest.TestCase):
         obj = self.after["libraries"][ENTRY]["A"]
         obj["final"] = True
         obj["supertype"] = "Other"
-        obj["definedIn"] = "package:liquidglass_ui/src/new.dart"
+        obj["definedIn"] = "package:droplets_ui/src/new.dart"
         members(self.after)[1]["returnType"] = "int"
         self.assertCountEqual(categories(self.before, self.after), [
             "hierarchy_modifier_hazard", "hierarchy_modifier_hazard",
@@ -233,12 +233,12 @@ class ActualBaselineTests(unittest.TestCase):
 
     def test_actual_reexport_review_is_entrypoint_scoped(self):
         candidate = copy.deepcopy(self.baseline)
-        del candidate["libraries"]["package:liquidglass_ui/advanced.dart"]["LiquidMaterial"]
+        del candidate["libraries"]["package:droplets_ui/advanced.dart"]["LiquidMaterial"]
         changes = delta.compare(self.baseline, candidate)
         self.assertEqual(len(changes), 1)
         self.assertEqual(changes[0]["category"], "export_removal_hazard")
         self.assertEqual(changes[0]["location"],
-                         "package:liquidglass_ui/advanced.dart::LiquidMaterial")
+                         "package:droplets_ui/advanced.dart::LiquidMaterial")
 
 
 if __name__ == "__main__":

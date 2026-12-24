@@ -34,8 +34,8 @@ class CustodyTests(unittest.TestCase):
 
     def make_batch(self):
         root = self.root
-        original = root/'original/liquidglass_ui'
-        staged = root/'b01-stage/liquidglass_ui'
+        original = root/'original/droplets_ui'
+        staged = root/'b01-stage/droplets_ui'
         batch = root/'b01'
         sdk = root/'sdk'
         files = {}
@@ -65,7 +65,7 @@ class CustodyTests(unittest.TestCase):
         dump(batch/'flutter-version.json',dict(frameworkVersion='3.50.4',dartSdkVersion='3.14.4',
              frameworkRevision='fd84ba6db81a704a5cc59ea539c3ecc244c930b3',
              engineRevision='9cd60c2018612c4602571f959abc20236181c996',flutterRoot=str(sdk)))
-        write(batch/'build.log',r'Built build\windows\x64\runner\Profile\liquidglass_ui_example.exe')
+        write(batch/'build.log',r'Built build\windows\x64\runner\Profile\droplets_ui_example.exe')
         for name in ('offline-pub.log','staged-CMakeCache.txt','staged-CMakeCXXCompiler.cmake'):
             write(batch/name,'synthetic')
         for label, source, manifest_name in (
@@ -80,10 +80,10 @@ class CustodyTests(unittest.TestCase):
              sourceSha256='039cdf773335016243c7db7e60faf7038e555878bd8b6f34295e9a280acbd680',
              vertexSha256='655c244ab7ccf501775f354df686e623d04b0ac274b3386472de7c127afe5227')))
         dump(batch/'input-hashes.json',rows(batch/'input-snapshot'))
-        for name in ('liquidglass_ui_example.exe','flutter_windows.dll','data/app.so','data/icudtl.dat'):
+        for name in ('droplets_ui_example.exe','flutter_windows.dll','data/app.so','data/icudtl.dat'):
             write(batch/'profile-bundle'/name,'synthetic bundle')
         dump(batch/'profile-bundle-hashes.json',rows(batch/'profile-bundle'))
-        packages = {'liquidglass_ui':'<local-package>','liquidglass_ui_example':'<local-example>',
+        packages = {'droplets_ui':'<local-package>','droplets_ui_example':'<local-example>',
                     'flutter':str(sdk/'packages/flutter'),'sky_engine':str(sdk/'bin/cache/pkg/sky_engine')}
         dump(batch/'resolved-package-roots.json',[dict(Name=k,Root=v) for k,v in packages.items()])
         deps = []

@@ -27,8 +27,8 @@ from prepare_standard_motion_build import (
 sys.path.insert(0, str(ROOT / 'tool'))
 from audit_release_inputs import tracked_objects, checkout_matches_blob, read_payload
 
-ANDROID = 'pkg/liquidglass_ui/example/android'
-UNSIGNED_PROPERTY = '-PliquidglassUiUnsignedAcceptance=true'
+ANDROID = 'pkg/droplets_ui/example/android'
+UNSIGNED_PROPERTY = '-PdropletsUiUnsignedAcceptance=true'
 APK_SIGNING_MAGIC = b'APK Sig Block 42'
 SDK_VERSION = '36'
 NDK_VERSION = '28.2.13676358'
@@ -78,7 +78,7 @@ def verify_resolution(before, after):
     changes = []
     for name, value in old.items():
         other = new[name]
-        if name not in ('liquidglass_ui', 'liquidglass_ui_example'):
+        if name not in ('droplets_ui', 'droplets_ui_example'):
             require(value == other, f'External Dart dependency changed: {name}')
             continue
         for key in ('rootPath', 'packageUri', 'languageVersion'):
@@ -93,7 +93,7 @@ def verify_resolution(before, after):
 def reviewed_android(identity, head):
     require(identity.get('reviewedSourceMembership') is True, 'Reviewed base snapshot required')
     require(re.fullmatch(r'[0-9a-f]{40}', head), 'Exact Android Git commit required')
-    whole = tracked_objects(ROOT, head, 'pkg/liquidglass_ui')
+    whole = tracked_objects(ROOT, head, 'pkg/droplets_ui')
     base = identity['reviewedGitBlobs']
     selected_dirs = ('lib/', 'shaders/', 'test/', 'example/lib/', 'example/assets/',
                      'example/shaders/', 'example/web/', 'example/tool/', 'example/test/',
@@ -108,7 +108,7 @@ def reviewed_android(identity, head):
         data = read_payload(ROOT / ANDROID, name)
         require(checkout_matches_blob(name, data, oid), f'Android source differs from Git: {name}')
         payload[name] = data
-    require(b'liquidglassUiUnsignedAcceptance' in payload['app/build.gradle.kts'],
+    require(b'dropletsUiUnsignedAcceptance' in payload['app/build.gradle.kts'],
             'Explicit unsigned release configuration missing')
     return android, payload
 
@@ -144,7 +144,7 @@ def validate(args):
         with contextlib.redirect_stdout(io.StringIO()):
             stage(out / 'stage', True, identity_path)
         copied = out / 'stage/source-identity.json'
-        package = out / 'stage/liquidglass_ui'
+        package = out / 'stage/droplets_ui'
         example = package / 'example'
         android_root = example / 'android'
         import hashlib

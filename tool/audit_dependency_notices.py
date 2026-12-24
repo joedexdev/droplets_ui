@@ -58,11 +58,11 @@ def member(root, row):
 def lock_records(data, project):
     text = data.decode("utf-8-sig").replace("\r\n", "\n")
     label = {
-        "liquidglass_ui_clean_consumer": custody.CONSUMER_LOCK,
-        "liquidglass_ui_widgets_consumer": custody.WIDGETS_LOCK,
+        "droplets_ui_clean_consumer": custody.CONSUMER_LOCK,
+        "droplets_ui_widgets_consumer": custody.WIDGETS_LOCK,
         "liquid_production_gpu_candidate": custody.GPU_CANDIDATE_LOCK,
-        "liquidglass_ui_api_snapshot": custody.API_LOCK,
-        "liquidglass_ui_cli": custody.CLI_LOCK,
+        "droplets_ui_api_snapshot": custody.API_LOCK,
+        "droplets_ui_cli": custody.CLI_LOCK,
     }.get(project, "retained lock")
     entries = custody.lock_entries(text, label)
     section = re.search(r"^packages:\n(.*?)^sdks:\n", text, re.M | re.S)[1]

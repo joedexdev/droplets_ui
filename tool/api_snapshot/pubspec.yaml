@@ -1,4 +1,4 @@
-name: liquidglass_ui_api_snapshot
+name: droplets_ui_api_snapshot
 publish_to: none
 environment:
   sdk: '^3.14.4'

@@ -40,4 +40,4 @@ Reproduce with the native integration suite in `pkg/liquid_ui/example`.
 Isolate outputs with a fresh `LIQUID_RESULT_DIR` and preserve the original
 logs. See [current verification](STATUS.md) before choosing a platform.
 
-[Full native fixture history at `c4eb778`](https://github.com/joedexdev/liquidglass_ui/blob/c4eb7780c8e8fe2e3b375141e26f03395100218a/docs/rc1-native-control-gates.md).
+Full native fixture history at `c4eb778` (historical archived revision c4eb7780c8e8fe2e3b375141e26f03395100218a; source path docs/rc1-native-control-gates.md, not part of the public Git history).

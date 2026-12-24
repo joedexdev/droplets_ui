@@ -62,7 +62,7 @@ actual rendered geometry at three declarative states, not upstream
 four-shape visual parity or temporal continuity.
 
 New isolated native regression source:
-`pkg/liquidglass_ui/example/integration_test/optical_motion_test.dart`.
+`pkg/droplets_ui/example/integration_test/optical_motion_test.dart`.
 It keeps one immutable source and one mounted press program through
 seven explicit value steps at DPR1/2, measures actual transparent masks,
 compares all five distinct phases with fresh-state renders, and compares
@@ -72,7 +72,7 @@ sample displacement against the straight-edge analytic equation, rather
 than inferring it from a shape centroid. No frame-rate/physics or upstream
 animation equivalence claim. Native results are pending.
 
-From `pkg/liquidglass_ui/example`:
+From `pkg/droplets_ui/example`:
 
 ```powershell
 flutter test integration_test/optical_motion_test.dart -d windows --dart-define=LIQUID_RESULT_DIR=<new-absolute-output-directory>

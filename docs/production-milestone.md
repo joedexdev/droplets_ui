@@ -59,4 +59,4 @@ live union rendering, mixed materials or general exterior shadow support.
 [Later frost and motion experiments](performance-milestone.md) supersede
 the initial efficient frost result. See [current gates](prd-gates.md).
 
-[Full production report at `c4eb778`](https://github.com/joedexdev/liquidglass_ui/blob/c4eb7780c8e8fe2e3b375141e26f03395100218a/docs/production-milestone.md).
+Full production report at `c4eb778` (historical archived revision c4eb7780c8e8fe2e3b375141e26f03395100218a; source path docs/production-milestone.md, not part of the public Git history).

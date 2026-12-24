@@ -726,7 +726,7 @@ function requestPath(url) {
 function selfCheckDependencyManifest() {
   const temp=mkdtempSync(join(tmpdir(),'liquid-b13-dependencies-'));
   try {
-    const staged=join(temp,'liquidglass_ui'),example=join(staged,'example');
+    const staged=join(temp,'droplets_ui'),example=join(staged,'example');
     const packageConfig=join(example,'.dart_tool','package_config.json');
     const pubspec=join(example,'pubspec.yaml'),lock=join(example,'pubspec.lock');
     const packageRoot=join(temp,'pub-cache','sample-1.0.0');

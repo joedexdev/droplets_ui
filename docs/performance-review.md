@@ -12,7 +12,7 @@ RC1 stays open against the [PRD](../PRD.md) and [gate matrix](prd-gates.md).
 
 ## What was reviewed
 
-At review time `main` was `5fa7eae`. [pref-experiment-01 at 44d03ef](https://github.com/joedexdev/liquidglass_ui/tree/44d03ef48a82c93b0b61214f1a6174559b26f6c6)
+At review time `main` was `5fa7eae`. [pref-experiment-01 at 44d03ef](https://github.com/joedexdev/droplets_ui/tree/44d03ef48a82c93b0b61214f1a6174559b26f6c6)
 forked at `c4eb778` and has 17 unique commits. Main has six, including
 simultaneous pulls, tinted material, gallery timing and Select geometry fixes.
 A trial merge conflicted in `docs/STATUS.md` and `docs/public-api.md` only.
@@ -29,13 +29,13 @@ separate. No renderer or public API changes were integrated by this review.
 ### Range interaction on Windows
 
 I recomputed nearest-rank percentiles per launch and took their medians
-from the [12 recorded trials](https://github.com/joedexdev/liquidglass_ui/blob/44d03ef48a82c93b0b61214f1a6174559b26f6c6/docs/pref-experiment-01-range-profile.json).
+from the 12 recorded trials (historical archived revision 44d03ef48a82c93b0b61214f1a6174559b26f6c6; source path docs/pref-experiment-01-range-profile.json, not part of the public Git history).
 The comparison is **df3bf3b → f604090**. Both already contain the scene and
-spring changes. The [fixture](https://github.com/joedexdev/liquidglass_ui/blob/f604090d71295288c16fab41be863227804da11c/pkg/liquid_ui/example/lib/range_profile_benchmark.dart)
+spring changes. The fixture (historical archived revision f604090d71295288c16fab41be863227804da11c; source path pkg/liquid_ui/example/lib/range_profile_benchmark.dart, not part of the public Git history)
 hash matches both records. Each launch used six synthetic touch cycles,
 60 Hz, DPR 1, identical intervals and a parent rejecting every update.
 All completed trials recorded zero idle frames. Two earlier preflight
-failures are documented in the [experiment report](https://github.com/joedexdev/liquidglass_ui/blob/44d03ef48a82c93b0b61214f1a6174559b26f6c6/docs/pref-experiment-01.md).
+failures are documented in the experiment report (historical archived revision 44d03ef48a82c93b0b61214f1a6174559b26f6c6; source path docs/pref-experiment-01.md, not part of the public Git history).
 
 | Median per launch, ms | One before | One after | Eight before | Eight after |
 | --- | ---: | ---: | ---: | ---: |
@@ -54,7 +54,7 @@ result with no sustained ranking or attribution to an individual patch.
 
 ### Spring solver on Apple M5
 
-I compiled the [same harness](https://github.com/joedexdev/liquidglass_ui/blob/44d03ef48a82c93b0b61214f1a6174559b26f6c6/tool/benchmark_springs.dart)
+I compiled the same harness (historical archived revision 44d03ef48a82c93b0b61214f1a6174559b26f6c6; source path tool/benchmark_springs.dart, not part of the public Git history)
 against each revision's `liquid_motion.dart` using Dart 3.14.3 AOT on
 macOS arm64. [Serial samples, hashes and shared witnesses](../reference/results/springs-macos-2026-12-19.json)
 cover four launches per revision, five samples per mode per launch, 256
@@ -118,7 +118,7 @@ changes or the checkbox rewrite.
    geometry is observed after paint, so measure lens alignment frame by frame.
 3. **Conditionally take texture sharing (`0ea7952`).** The 32 identical
    controls used one image. Changing progress or endpoints changes the key.
-   The [range cache](https://github.com/joedexdev/liquidglass_ui/blob/44d03ef48a82c93b0b61214f1a6174559b26f6c6/pkg/liquid_ui/lib/src/controls/liquid_reference_track.dart#L118-L171)
+   The range cache (historical archived revision 44d03ef48a82c93b0b61214f1a6174559b26f6c6; source path pkg/liquid_ui/lib/src/controls/liquid_reference_track.dart#L118-L171, not part of the public Git history)
    returns on an unchanged key before checking activity. A mounted, idle
    range can keep its last image. Measure unique intervals, peak live bytes,
    eviction on view/DPR changes, and release after scrolling offscreen.
@@ -177,7 +177,7 @@ and a stationary nearby pointer case before taking the input rewrite.
    physical pixel, p95 motion position error ≤1 logical pixel and existing
    exact comparisons. Keep typography and native hit geometry separate.
 
-The [branch motion data](https://github.com/joedexdev/liquidglass_ui/blob/44d03ef48a82c93b0b61214f1a6174559b26f6c6/docs/pref-experiment-01-motion.json)
+The branch motion data (historical archived revision 44d03ef48a82c93b0b61214f1a6174559b26f6c6; source path docs/pref-experiment-01-motion.json, not part of the public Git history)
 has 120 identical Flutter pairs (`c4eb778` vs `96a755c`) and 120 identical
 repeated React pairs for checkbox, switch and slider. The Flutter-to-React
 differences persist. Switch timing distance is 59.63/54.99 ms. The upstream

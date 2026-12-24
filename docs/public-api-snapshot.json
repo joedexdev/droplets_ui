@@ -3,9 +3,9 @@
   "dartSdk": "3.14.4",
   "analyzer": "14.8.0",
   "libraries": {
-    "package:liquidglass_ui/advanced.dart": {
+    "package:droplets_ui/advanced.dart": {
       "LiquidAdaptiveQuality": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_adaptive_quality.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_adaptive_quality.dart",
         "kind": "class",
         "name": "LiquidAdaptiveQuality",
         "typeParameters": [],
@@ -104,7 +104,7 @@
         ]
       },
       "LiquidBackdrop": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_backdrop.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_backdrop.dart",
         "kind": "class",
         "name": "LiquidBackdrop",
         "typeParameters": [],
@@ -230,7 +230,7 @@
         ]
       },
       "LiquidBackdropActualFreshness": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_backdrop.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_backdrop.dart",
         "kind": "enum",
         "name": "LiquidBackdropActualFreshness",
         "typeParameters": [],
@@ -306,7 +306,7 @@
         ]
       },
       "LiquidBackdropAvailability": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_backdrop.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_backdrop.dart",
         "kind": "enum",
         "name": "LiquidBackdropAvailability",
         "typeParameters": [],
@@ -470,14 +470,14 @@
         ]
       },
       "LiquidBackdropBuilder": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_backdrop.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_backdrop.dart",
         "kind": "typedef",
         "name": "LiquidBackdropBuilder",
         "typeParameters": [],
         "aliasedType": "Widget Function(BuildContext, LiquidBackdropResult, Widget)"
       },
       "LiquidBackdropFreshness": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_backdrop.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_backdrop.dart",
         "kind": "enum",
         "name": "LiquidBackdropFreshness",
         "typeParameters": [],
@@ -542,7 +542,7 @@
         ]
       },
       "LiquidBackdropKind": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_backdrop.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_backdrop.dart",
         "kind": "enum",
         "name": "LiquidBackdropKind",
         "typeParameters": [],
@@ -618,7 +618,7 @@
         ]
       },
       "LiquidBackdropOwnership": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_backdrop.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_backdrop.dart",
         "kind": "enum",
         "name": "LiquidBackdropOwnership",
         "typeParameters": [],
@@ -683,7 +683,7 @@
         ]
       },
       "LiquidBackdropRequest": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_backdrop.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_backdrop.dart",
         "kind": "class",
         "name": "LiquidBackdropRequest",
         "typeParameters": [],
@@ -820,7 +820,7 @@
         ]
       },
       "LiquidBackdropResult": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_backdrop.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_backdrop.dart",
         "kind": "class",
         "name": "LiquidBackdropResult",
         "typeParameters": [],
@@ -988,7 +988,7 @@
         ]
       },
       "LiquidBackdropSource": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_backdrop.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_backdrop.dart",
         "kind": "class",
         "name": "LiquidBackdropSource",
         "typeParameters": [],
@@ -1117,7 +1117,7 @@
         ]
       },
       "LiquidBendMode": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "enum",
         "name": "LiquidBendMode",
         "typeParameters": [],
@@ -1182,7 +1182,7 @@
         ]
       },
       "LiquidCapabilities": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_source.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_source.dart",
         "kind": "class",
         "name": "LiquidCapabilities",
         "typeParameters": [],
@@ -1216,7 +1216,7 @@
         ]
       },
       "LiquidDiagnostics": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_public_diagnostics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_public_diagnostics.dart",
         "kind": "class",
         "name": "LiquidDiagnostics",
         "typeParameters": [],
@@ -1260,7 +1260,7 @@
         ]
       },
       "LiquidImageSource": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_source.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_source.dart",
         "kind": "class",
         "name": "LiquidImageSource",
         "typeParameters": [],
@@ -1328,7 +1328,7 @@
         ]
       },
       "LiquidMaterial": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "class",
         "name": "LiquidMaterial",
         "typeParameters": [],
@@ -1545,7 +1545,7 @@
         ]
       },
       "LiquidOptics": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "class",
         "name": "LiquidOptics",
         "typeParameters": [],
@@ -2021,7 +2021,7 @@
         ]
       },
       "LiquidQuality": {
-        "definedIn": "package:liquidglass_ui/src/physics/liquid_motion.dart",
+        "definedIn": "package:droplets_ui/src/physics/liquid_motion.dart",
         "kind": "enum",
         "name": "LiquidQuality",
         "typeParameters": [],
@@ -2108,7 +2108,7 @@
         ]
       },
       "LiquidQualityController": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_adaptive_quality.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_adaptive_quality.dart",
         "kind": "class",
         "name": "LiquidQualityController",
         "typeParameters": [],
@@ -2236,7 +2236,7 @@
         ]
       },
       "LiquidRenderMode": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_source.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_source.dart",
         "kind": "enum",
         "name": "LiquidRenderMode",
         "typeParameters": [],
@@ -2312,7 +2312,7 @@
         ]
       },
       "LiquidScene": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_scene.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_scene.dart",
         "kind": "class",
         "name": "LiquidScene",
         "typeParameters": [],
@@ -2529,7 +2529,7 @@
         ]
       },
       "LiquidSceneController": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_scene.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_scene.dart",
         "kind": "class",
         "name": "LiquidSceneController",
         "typeParameters": [],
@@ -2597,9 +2597,9 @@
         ]
       }
     },
-    "package:liquidglass_ui/diagnostics.dart": {
+    "package:droplets_ui/diagnostics.dart": {
       "LiquidRenderDiagnostics": {
-        "definedIn": "package:liquidglass_ui/diagnostics.dart",
+        "definedIn": "package:droplets_ui/diagnostics.dart",
         "kind": "class",
         "name": "LiquidRenderDiagnostics",
         "typeParameters": [],
@@ -2665,9 +2665,9 @@
         ]
       }
     },
-    "package:liquidglass_ui/liquidglass_ui.dart": {
+    "package:droplets_ui/droplets_ui.dart": {
       "LiquidAccordion": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_expansion_tile.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_expansion_tile.dart",
         "kind": "class",
         "name": "LiquidAccordion",
         "typeParameters": [
@@ -2935,7 +2935,7 @@
         ]
       },
       "LiquidAccordionItem": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_expansion_tile.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_expansion_tile.dart",
         "kind": "class",
         "name": "LiquidAccordionItem",
         "typeParameters": [
@@ -3034,7 +3034,7 @@
         ]
       },
       "LiquidAccordionVariant": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_expansion_tile.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_expansion_tile.dart",
         "kind": "enum",
         "name": "LiquidAccordionVariant",
         "typeParameters": [],
@@ -3088,7 +3088,7 @@
         ]
       },
       "LiquidActionButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_action_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_action_button.dart",
         "kind": "class",
         "name": "LiquidActionButton",
         "typeParameters": [],
@@ -3392,7 +3392,7 @@
         ]
       },
       "LiquidActionSweep": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_action_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_action_button.dart",
         "kind": "class",
         "name": "LiquidActionSweep",
         "typeParameters": [],
@@ -3489,7 +3489,7 @@
         ]
       },
       "LiquidActionTarget": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_action_target.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_action_target.dart",
         "kind": "class",
         "name": "LiquidActionTarget",
         "typeParameters": [],
@@ -3667,7 +3667,7 @@
         ]
       },
       "LiquidAdaptiveQuality": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_adaptive_quality.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_adaptive_quality.dart",
         "kind": "class",
         "name": "LiquidAdaptiveQuality",
         "typeParameters": [],
@@ -3766,7 +3766,7 @@
         ]
       },
       "LiquidAlertDialog": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dialog.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dialog.dart",
         "kind": "class",
         "name": "LiquidAlertDialog",
         "typeParameters": [],
@@ -4106,7 +4106,7 @@
         ]
       },
       "LiquidAppBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_app_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_app_bar.dart",
         "kind": "class",
         "name": "LiquidAppBar",
         "typeParameters": [],
@@ -4497,7 +4497,7 @@
         ]
       },
       "LiquidBadge": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_badge.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_badge.dart",
         "kind": "class",
         "name": "LiquidBadge",
         "typeParameters": [],
@@ -4947,7 +4947,7 @@
         ]
       },
       "LiquidBendMode": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "enum",
         "name": "LiquidBendMode",
         "typeParameters": [],
@@ -5012,7 +5012,7 @@
         ]
       },
       "LiquidBottomSheet": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_bottom_sheet.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_bottom_sheet.dart",
         "kind": "class",
         "name": "LiquidBottomSheet",
         "typeParameters": [],
@@ -5099,7 +5099,7 @@
         ]
       },
       "LiquidBrightness": {
-        "definedIn": "package:liquidglass_ui/src/theme/liquid_theme.dart",
+        "definedIn": "package:droplets_ui/src/theme/liquid_theme.dart",
         "kind": "class",
         "name": "LiquidBrightness",
         "typeParameters": [],
@@ -5182,7 +5182,7 @@
         ]
       },
       "LiquidButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button.dart",
         "kind": "class",
         "name": "LiquidButton",
         "typeParameters": [],
@@ -5547,7 +5547,7 @@
         ]
       },
       "LiquidButtonGroup": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button_group.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button_group.dart",
         "kind": "class",
         "name": "LiquidButtonGroup",
         "typeParameters": [],
@@ -5726,7 +5726,7 @@
         ]
       },
       "LiquidButtonGroupItem": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button_group.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button_group.dart",
         "kind": "class",
         "name": "LiquidButtonGroupItem",
         "typeParameters": [],
@@ -5876,7 +5876,7 @@
         ]
       },
       "LiquidButtonGroupSeparator": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button_group.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button_group.dart",
         "kind": "class",
         "name": "LiquidButtonGroupSeparator",
         "typeParameters": [],
@@ -5936,7 +5936,7 @@
         ]
       },
       "LiquidButtonSegment": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_segmented_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_segmented_button.dart",
         "kind": "class",
         "name": "LiquidButtonSegment",
         "typeParameters": [
@@ -6037,7 +6037,7 @@
         ]
       },
       "LiquidButtonStyle": {
-        "definedIn": "package:liquidglass_ui/src/theme/liquid_theme.dart",
+        "definedIn": "package:droplets_ui/src/theme/liquid_theme.dart",
         "kind": "class",
         "name": "LiquidButtonStyle",
         "typeParameters": [],
@@ -6390,7 +6390,7 @@
         ]
       },
       "LiquidCapabilities": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_source.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_source.dart",
         "kind": "class",
         "name": "LiquidCapabilities",
         "typeParameters": [],
@@ -6424,7 +6424,7 @@
         ]
       },
       "LiquidCard": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_card.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_card.dart",
         "kind": "class",
         "name": "LiquidCard",
         "typeParameters": [],
@@ -6609,7 +6609,7 @@
         ]
       },
       "LiquidCheckbox": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_checkbox.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_checkbox.dart",
         "kind": "class",
         "name": "LiquidCheckbox",
         "typeParameters": [],
@@ -6871,7 +6871,7 @@
         ]
       },
       "LiquidCheckedPopupMenuItem": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_route.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_route.dart",
         "kind": "class",
         "name": "LiquidCheckedPopupMenuItem",
         "typeParameters": [
@@ -6972,7 +6972,7 @@
         ]
       },
       "LiquidCircularProgressIndicator": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_progress_indicator.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_progress_indicator.dart",
         "kind": "class",
         "name": "LiquidCircularProgressIndicator",
         "typeParameters": [],
@@ -7214,7 +7214,7 @@
         ]
       },
       "LiquidCohesionGeometry": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_cohesion_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_cohesion_surface.dart",
         "kind": "class",
         "name": "LiquidCohesionGeometry",
         "typeParameters": [],
@@ -7375,7 +7375,7 @@
         ]
       },
       "LiquidCohesionShape": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_cohesion_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_cohesion_surface.dart",
         "kind": "class",
         "name": "LiquidCohesionShape",
         "typeParameters": [],
@@ -7507,7 +7507,7 @@
         ]
       },
       "LiquidCohesionSurface": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_cohesion_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_cohesion_surface.dart",
         "kind": "class",
         "name": "LiquidCohesionSurface",
         "typeParameters": [],
@@ -7696,7 +7696,7 @@
         ]
       },
       "LiquidDateOrder": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_date_reel.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_date_reel.dart",
         "kind": "enum",
         "name": "LiquidDateOrder",
         "typeParameters": [],
@@ -7772,7 +7772,7 @@
         ]
       },
       "LiquidDateReel": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_date_reel.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_date_reel.dart",
         "kind": "class",
         "name": "LiquidDateReel",
         "typeParameters": [],
@@ -7984,7 +7984,7 @@
         ]
       },
       "LiquidDateReelField": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_date_reel.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_date_reel.dart",
         "kind": "enum",
         "name": "LiquidDateReelField",
         "typeParameters": [],
@@ -8082,7 +8082,7 @@
         ]
       },
       "LiquidDateReelMode": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_date_reel.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_date_reel.dart",
         "kind": "enum",
         "name": "LiquidDateReelMode",
         "typeParameters": [],
@@ -8147,7 +8147,7 @@
         ]
       },
       "LiquidDestination": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_navigation_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_navigation_bar.dart",
         "kind": "class",
         "name": "LiquidDestination",
         "typeParameters": [],
@@ -8242,7 +8242,7 @@
         ]
       },
       "LiquidDestinationLabels": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_navigation_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_navigation_bar.dart",
         "kind": "enum",
         "name": "LiquidDestinationLabels",
         "typeParameters": [],
@@ -8307,7 +8307,7 @@
         ]
       },
       "LiquidDialog": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dialog.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dialog.dart",
         "kind": "class",
         "name": "LiquidDialog",
         "typeParameters": [],
@@ -8507,7 +8507,7 @@
         ]
       },
       "LiquidDialogAction": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dialog.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dialog.dart",
         "kind": "class",
         "name": "LiquidDialogAction",
         "typeParameters": [],
@@ -8601,7 +8601,7 @@
         ]
       },
       "LiquidDialogActionRole": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dialog.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dialog.dart",
         "kind": "enum",
         "name": "LiquidDialogActionRole",
         "typeParameters": [],
@@ -8666,7 +8666,7 @@
         ]
       },
       "LiquidDropdownFilter": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dropdown_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dropdown_menu.dart",
         "kind": "typedef",
         "name": "LiquidDropdownFilter",
         "typeParameters": [
@@ -8678,7 +8678,7 @@
         "aliasedType": "List<LiquidDropdownMenuEntry<T>> Function(List<LiquidDropdownMenuEntry<T>>, String)"
       },
       "LiquidDropdownMenu": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dropdown_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dropdown_menu.dart",
         "kind": "class",
         "name": "LiquidDropdownMenu",
         "typeParameters": [
@@ -9254,7 +9254,7 @@
         ]
       },
       "LiquidDropdownMenuCloseBehavior": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dropdown_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dropdown_menu.dart",
         "kind": "enum",
         "name": "LiquidDropdownMenuCloseBehavior",
         "typeParameters": [],
@@ -9319,7 +9319,7 @@
         ]
       },
       "LiquidDropdownMenuEntry": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dropdown_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dropdown_menu.dart",
         "kind": "class",
         "name": "LiquidDropdownMenuEntry",
         "typeParameters": [
@@ -9447,7 +9447,7 @@
         ]
       },
       "LiquidDropdownSearch": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dropdown_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dropdown_menu.dart",
         "kind": "typedef",
         "name": "LiquidDropdownSearch",
         "typeParameters": [
@@ -9459,7 +9459,7 @@
         "aliasedType": "int? Function(List<LiquidDropdownMenuEntry<T>>, String)"
       },
       "LiquidEditableText": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_editable_text.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_editable_text.dart",
         "kind": "class",
         "name": "LiquidEditableText",
         "typeParameters": [],
@@ -9658,7 +9658,7 @@
         ]
       },
       "LiquidExpansionAffinity": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_expansion_tile.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_expansion_tile.dart",
         "kind": "enum",
         "name": "LiquidExpansionAffinity",
         "typeParameters": [],
@@ -9712,7 +9712,7 @@
         ]
       },
       "LiquidExpansionTile": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_expansion_tile.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_expansion_tile.dart",
         "kind": "class",
         "name": "LiquidExpansionTile",
         "typeParameters": [],
@@ -10031,7 +10031,7 @@
         ]
       },
       "LiquidFilledButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button.dart",
         "kind": "class",
         "name": "LiquidFilledButton",
         "typeParameters": [],
@@ -10444,7 +10444,7 @@
         ]
       },
       "LiquidGatherSurface": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_gather_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_gather_surface.dart",
         "kind": "class",
         "name": "LiquidGatherSurface",
         "typeParameters": [],
@@ -10554,7 +10554,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "'packages/liquidglass_ui/shaders/page_gather.frag'"
+            "constant": "'packages/droplets_ui/shaders/page_gather.frag'"
           },
           {
             "kind": "field",
@@ -10582,7 +10582,7 @@
         ]
       },
       "LiquidGatherTransition": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_gather_transition.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_gather_transition.dart",
         "kind": "class",
         "name": "LiquidGatherTransition",
         "typeParameters": [],
@@ -10720,7 +10720,7 @@
         ]
       },
       "LiquidGatherTransitionSource": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_gather_transition.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_gather_transition.dart",
         "kind": "class",
         "name": "LiquidGatherTransitionSource",
         "typeParameters": [],
@@ -10773,7 +10773,7 @@
         ]
       },
       "LiquidGlyph": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_glyph.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_glyph.dart",
         "kind": "enum",
         "name": "LiquidGlyph",
         "typeParameters": [],
@@ -10959,7 +10959,7 @@
         ]
       },
       "LiquidGroup": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_group.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_group.dart",
         "kind": "class",
         "name": "LiquidGroup",
         "typeParameters": [],
@@ -11203,7 +11203,7 @@
         ]
       },
       "LiquidGroupMergeMember": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_group_merge.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_group_merge.dart",
         "kind": "class",
         "name": "LiquidGroupMergeMember",
         "typeParameters": [],
@@ -11325,7 +11325,7 @@
         ]
       },
       "LiquidIconButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button.dart",
         "kind": "class",
         "name": "LiquidIconButton",
         "typeParameters": [],
@@ -11502,7 +11502,7 @@
         ]
       },
       "LiquidImageSource": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_source.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_source.dart",
         "kind": "class",
         "name": "LiquidImageSource",
         "typeParameters": [],
@@ -11570,7 +11570,7 @@
         ]
       },
       "LiquidInputDecoration": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_input_decoration.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_input_decoration.dart",
         "kind": "class",
         "name": "LiquidInputDecoration",
         "typeParameters": [],
@@ -11961,7 +11961,7 @@
         ]
       },
       "LiquidInputErrorPill": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_input_feedback.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_input_feedback.dart",
         "kind": "class",
         "name": "LiquidInputErrorPill",
         "typeParameters": [],
@@ -12070,7 +12070,7 @@
         ]
       },
       "LiquidLens": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_lens.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_lens.dart",
         "kind": "class",
         "name": "LiquidLens",
         "typeParameters": [],
@@ -12446,7 +12446,7 @@
         ]
       },
       "LiquidLensController": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_lens.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_lens.dart",
         "kind": "class",
         "name": "LiquidLensController",
         "typeParameters": [],
@@ -12654,7 +12654,7 @@
         ]
       },
       "LiquidLightSpot": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "class",
         "name": "LiquidLightSpot",
         "typeParameters": [],
@@ -12804,7 +12804,7 @@
         ]
       },
       "LiquidLinearProgressIndicator": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_progress_indicator.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_progress_indicator.dart",
         "kind": "class",
         "name": "LiquidLinearProgressIndicator",
         "typeParameters": [],
@@ -13032,7 +13032,7 @@
         ]
       },
       "LiquidMaterial": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "class",
         "name": "LiquidMaterial",
         "typeParameters": [],
@@ -13249,7 +13249,7 @@
         ]
       },
       "LiquidMenuAnchor": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_menu_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_menu_anchor.dart",
         "kind": "class",
         "name": "LiquidMenuAnchor",
         "typeParameters": [],
@@ -13532,7 +13532,7 @@
         ]
       },
       "LiquidMenuItemButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_raw_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_raw_menu.dart",
         "kind": "class",
         "name": "LiquidMenuItemButton",
         "typeParameters": [],
@@ -13745,7 +13745,7 @@
         ]
       },
       "LiquidMenuStyle": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_raw_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_raw_menu.dart",
         "kind": "class",
         "name": "LiquidMenuStyle",
         "typeParameters": [],
@@ -13870,7 +13870,7 @@
         ]
       },
       "LiquidMergedGeometry": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_merged_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_merged_surface.dart",
         "kind": "class",
         "name": "LiquidMergedGeometry",
         "typeParameters": [],
@@ -13983,7 +13983,7 @@
         ]
       },
       "LiquidMergedShadow": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_merged_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_merged_surface.dart",
         "kind": "class",
         "name": "LiquidMergedShadow",
         "typeParameters": [],
@@ -14076,7 +14076,7 @@
         ]
       },
       "LiquidMergedSurface": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_merged_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_merged_surface.dart",
         "kind": "class",
         "name": "LiquidMergedSurface",
         "typeParameters": [],
@@ -14197,7 +14197,7 @@
         ]
       },
       "LiquidMorph": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_morph.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_morph.dart",
         "kind": "class",
         "name": "LiquidMorph",
         "typeParameters": [],
@@ -14388,7 +14388,7 @@
         ]
       },
       "LiquidMotion": {
-        "definedIn": "package:liquidglass_ui/src/physics/liquid_motion.dart",
+        "definedIn": "package:droplets_ui/src/physics/liquid_motion.dart",
         "kind": "class",
         "name": "LiquidMotion",
         "typeParameters": [],
@@ -14570,7 +14570,7 @@
         ]
       },
       "LiquidNavigationBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_navigation_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_navigation_bar.dart",
         "kind": "class",
         "name": "LiquidNavigationBar",
         "typeParameters": [],
@@ -14811,7 +14811,7 @@
         ]
       },
       "LiquidNotificationHost": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "class",
         "name": "LiquidNotificationHost",
         "typeParameters": [],
@@ -14864,7 +14864,7 @@
         ]
       },
       "LiquidOptics": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "class",
         "name": "LiquidOptics",
         "typeParameters": [],
@@ -15340,7 +15340,7 @@
         ]
       },
       "LiquidOutlinedButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button.dart",
         "kind": "class",
         "name": "LiquidOutlinedButton",
         "typeParameters": [],
@@ -15552,7 +15552,7 @@
         ]
       },
       "LiquidOverlayLabels": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_overlay_labels.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_overlay_labels.dart",
         "kind": "class",
         "name": "LiquidOverlayLabels",
         "typeParameters": [],
@@ -15692,7 +15692,7 @@
         ]
       },
       "LiquidPageOpticsHost": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_host.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_host.dart",
         "kind": "class",
         "name": "LiquidPageOpticsHost",
         "typeParameters": [],
@@ -15813,7 +15813,7 @@
         ]
       },
       "LiquidPageOpticsHostState": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_host.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_host.dart",
         "kind": "class",
         "name": "LiquidPageOpticsHostState",
         "typeParameters": [],
@@ -15980,7 +15980,7 @@
         ]
       },
       "LiquidPalette": {
-        "definedIn": "package:liquidglass_ui/src/theme/liquid_theme.dart",
+        "definedIn": "package:droplets_ui/src/theme/liquid_theme.dart",
         "kind": "class",
         "name": "LiquidPalette",
         "typeParameters": [],
@@ -16089,7 +16089,7 @@
         ]
       },
       "LiquidPopover": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_menu_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_menu_anchor.dart",
         "kind": "class",
         "name": "LiquidPopover",
         "typeParameters": [],
@@ -16343,7 +16343,7 @@
         ]
       },
       "LiquidPopupMenuButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_menu_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_menu_button.dart",
         "kind": "class",
         "name": "LiquidPopupMenuButton",
         "typeParameters": [
@@ -16855,7 +16855,7 @@
         ]
       },
       "LiquidPopupMenuDivider": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_route.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_route.dart",
         "kind": "class",
         "name": "LiquidPopupMenuDivider",
         "typeParameters": [],
@@ -16928,7 +16928,7 @@
         ]
       },
       "LiquidPopupMenuEntry": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_route.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_route.dart",
         "kind": "class",
         "name": "LiquidPopupMenuEntry",
         "typeParameters": [
@@ -16988,7 +16988,7 @@
         ]
       },
       "LiquidPopupMenuItem": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_route.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_route.dart",
         "kind": "class",
         "name": "LiquidPopupMenuItem",
         "typeParameters": [
@@ -17149,7 +17149,7 @@
         ]
       },
       "LiquidPopupMenuPosition": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_route.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_route.dart",
         "kind": "enum",
         "name": "LiquidPopupMenuPosition",
         "typeParameters": [],
@@ -17203,7 +17203,7 @@
         ]
       },
       "LiquidPressLight": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "class",
         "name": "LiquidPressLight",
         "typeParameters": [],
@@ -17387,7 +17387,7 @@
         ]
       },
       "LiquidProgressTrack": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_progress_indicator.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_progress_indicator.dart",
         "kind": "class",
         "name": "LiquidProgressTrack",
         "typeParameters": [],
@@ -17681,7 +17681,7 @@
         ]
       },
       "LiquidQuality": {
-        "definedIn": "package:liquidglass_ui/src/physics/liquid_motion.dart",
+        "definedIn": "package:droplets_ui/src/physics/liquid_motion.dart",
         "kind": "enum",
         "name": "LiquidQuality",
         "typeParameters": [],
@@ -17768,7 +17768,7 @@
         ]
       },
       "LiquidQualityController": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_adaptive_quality.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_adaptive_quality.dart",
         "kind": "class",
         "name": "LiquidQualityController",
         "typeParameters": [],
@@ -17896,7 +17896,7 @@
         ]
       },
       "LiquidRadio": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_radio.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_radio.dart",
         "kind": "class",
         "name": "LiquidRadio",
         "typeParameters": [
@@ -18066,7 +18066,7 @@
         ]
       },
       "LiquidRangeLabels": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_range_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_range_slider.dart",
         "kind": "class",
         "name": "LiquidRangeLabels",
         "typeParameters": [],
@@ -18140,7 +18140,7 @@
         ]
       },
       "LiquidRangeSlider": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_range_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_range_slider.dart",
         "kind": "class",
         "name": "LiquidRangeSlider",
         "typeParameters": [],
@@ -18416,7 +18416,7 @@
         ]
       },
       "LiquidRangeValues": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_range_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_range_slider.dart",
         "kind": "class",
         "name": "LiquidRangeValues",
         "typeParameters": [],
@@ -18490,7 +18490,7 @@
         ]
       },
       "LiquidRenderMode": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_source.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_source.dart",
         "kind": "enum",
         "name": "LiquidRenderMode",
         "typeParameters": [],
@@ -18566,7 +18566,7 @@
         ]
       },
       "LiquidScene": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_scene.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_scene.dart",
         "kind": "class",
         "name": "LiquidScene",
         "typeParameters": [],
@@ -18783,7 +18783,7 @@
         ]
       },
       "LiquidSceneController": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_scene.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_scene.dart",
         "kind": "class",
         "name": "LiquidSceneController",
         "typeParameters": [],
@@ -18851,7 +18851,7 @@
         ]
       },
       "LiquidSearchAnchor": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_anchor.dart",
         "kind": "class",
         "name": "LiquidSearchAnchor",
         "typeParameters": [],
@@ -19292,14 +19292,14 @@
         ]
       },
       "LiquidSearchAnchorBuilder": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_anchor.dart",
         "kind": "typedef",
         "name": "LiquidSearchAnchorBuilder",
         "typeParameters": [],
         "aliasedType": "Widget Function(BuildContext, LiquidSearchController)"
       },
       "LiquidSearchBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_bar.dart",
         "kind": "class",
         "name": "LiquidSearchBar",
         "typeParameters": [],
@@ -19890,7 +19890,7 @@
         ]
       },
       "LiquidSearchCancellation": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_bar.dart",
         "kind": "class",
         "name": "LiquidSearchCancellation",
         "typeParameters": [],
@@ -19930,7 +19930,7 @@
         ]
       },
       "LiquidSearchController": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_anchor.dart",
         "kind": "class",
         "name": "LiquidSearchController",
         "typeParameters": [],
@@ -19998,7 +19998,7 @@
         ]
       },
       "LiquidSearchItem": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_bar.dart",
         "kind": "class",
         "name": "LiquidSearchItem",
         "typeParameters": [],
@@ -20107,7 +20107,7 @@
         ]
       },
       "LiquidSearchLayer": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_bar.dart",
         "kind": "class",
         "name": "LiquidSearchLayer",
         "typeParameters": [],
@@ -20201,21 +20201,21 @@
         ]
       },
       "LiquidSearchProvider": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_bar.dart",
         "kind": "typedef",
         "name": "LiquidSearchProvider",
         "typeParameters": [],
         "aliasedType": "FutureOr<List<LiquidSearchItem>> Function(String, LiquidSearchCancellation)"
       },
       "LiquidSearchViewBuilder": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_anchor.dart",
         "kind": "typedef",
         "name": "LiquidSearchViewBuilder",
         "typeParameters": [],
         "aliasedType": "Widget Function(Iterable<Widget>)"
       },
       "LiquidSegmentedButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_segmented_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_segmented_button.dart",
         "kind": "class",
         "name": "LiquidSegmentedButton",
         "typeParameters": [
@@ -20418,7 +20418,7 @@
         ]
       },
       "LiquidSelectionControls": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_selection.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_selection.dart",
         "kind": "class",
         "name": "LiquidSelectionControls",
         "typeParameters": [],
@@ -20525,7 +20525,7 @@
         ]
       },
       "LiquidSheetRoute": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_bottom_sheet.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_bottom_sheet.dart",
         "kind": "class",
         "name": "LiquidSheetRoute",
         "typeParameters": [
@@ -20727,7 +20727,7 @@
         ]
       },
       "LiquidSlideToConfirm": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_slide_to_confirm.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_slide_to_confirm.dart",
         "kind": "class",
         "name": "LiquidSlideToConfirm",
         "typeParameters": [],
@@ -21129,7 +21129,7 @@
         ]
       },
       "LiquidSlider": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_slider.dart",
         "kind": "class",
         "name": "LiquidSlider",
         "typeParameters": [],
@@ -21405,7 +21405,7 @@
         ]
       },
       "LiquidSlidingSegmentedControl": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_sliding_segmented_control.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_sliding_segmented_control.dart",
         "kind": "class",
         "name": "LiquidSlidingSegmentedControl",
         "typeParameters": [
@@ -21588,7 +21588,7 @@
         ]
       },
       "LiquidSnackBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "class",
         "name": "LiquidSnackBar",
         "typeParameters": [],
@@ -21918,7 +21918,7 @@
         ]
       },
       "LiquidSnackBarAction": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "class",
         "name": "LiquidSnackBarAction",
         "typeParameters": [],
@@ -22041,7 +22041,7 @@
         ]
       },
       "LiquidSnackBarBehavior": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "enum",
         "name": "LiquidSnackBarBehavior",
         "typeParameters": [],
@@ -22095,7 +22095,7 @@
         ]
       },
       "LiquidSnackBarClosedReason": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "enum",
         "name": "LiquidSnackBarClosedReason",
         "typeParameters": [],
@@ -22193,7 +22193,7 @@
         ]
       },
       "LiquidSnackBarHandle": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "class",
         "name": "LiquidSnackBarHandle",
         "typeParameters": [],
@@ -22226,7 +22226,7 @@
         ]
       },
       "LiquidSpringSpec": {
-        "definedIn": "package:liquidglass_ui/src/physics/liquid_motion.dart",
+        "definedIn": "package:droplets_ui/src/physics/liquid_motion.dart",
         "kind": "class",
         "name": "LiquidSpringSpec",
         "typeParameters": [],
@@ -22394,7 +22394,7 @@
         ]
       },
       "LiquidSubmenuButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_raw_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_raw_menu.dart",
         "kind": "class",
         "name": "LiquidSubmenuButton",
         "typeParameters": [],
@@ -22573,14 +22573,14 @@
         ]
       },
       "LiquidSuggestionsBuilder": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_anchor.dart",
         "kind": "typedef",
         "name": "LiquidSuggestionsBuilder",
         "typeParameters": [],
         "aliasedType": "FutureOr<Iterable<Widget>> Function(BuildContext, LiquidSearchController)"
       },
       "LiquidSurface": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_surface.dart",
         "kind": "class",
         "name": "LiquidSurface",
         "typeParameters": [],
@@ -22765,7 +22765,7 @@
         ]
       },
       "LiquidSweepFrom": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_transition.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_transition.dart",
         "kind": "enum",
         "name": "LiquidSweepFrom",
         "typeParameters": [],
@@ -22852,7 +22852,7 @@
         ]
       },
       "LiquidSweepSurface": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_surface.dart",
         "kind": "class",
         "name": "LiquidSweepSurface",
         "typeParameters": [],
@@ -23046,7 +23046,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "'packages/liquidglass_ui/shaders/page_sweep.frag'"
+            "constant": "'packages/droplets_ui/shaders/page_sweep.frag'"
           },
           {
             "kind": "field",
@@ -23081,7 +23081,7 @@
         ]
       },
       "LiquidSweepTransition": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_transition.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_transition.dart",
         "kind": "class",
         "name": "LiquidSweepTransition",
         "typeParameters": [],
@@ -23299,7 +23299,7 @@
         ]
       },
       "LiquidSwitch": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_switch.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_switch.dart",
         "kind": "class",
         "name": "LiquidSwitch",
         "typeParameters": [],
@@ -23477,7 +23477,7 @@
         ]
       },
       "LiquidSymbol": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_glyph.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_glyph.dart",
         "kind": "class",
         "name": "LiquidSymbol",
         "typeParameters": [],
@@ -23564,7 +23564,7 @@
         ]
       },
       "LiquidTabAlignment": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "enum",
         "name": "LiquidTabAlignment",
         "typeParameters": [],
@@ -23629,7 +23629,7 @@
         ]
       },
       "LiquidTabAnimation": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "enum",
         "name": "LiquidTabAnimation",
         "typeParameters": [],
@@ -23683,7 +23683,7 @@
         ]
       },
       "LiquidTabBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "class",
         "name": "LiquidTabBar",
         "typeParameters": [],
@@ -24126,7 +24126,7 @@
         ]
       },
       "LiquidTabController": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "class",
         "name": "LiquidTabController",
         "typeParameters": [],
@@ -24205,7 +24205,7 @@
         ]
       },
       "LiquidTabIndicatorSize": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "enum",
         "name": "LiquidTabIndicatorSize",
         "typeParameters": [],
@@ -24259,7 +24259,7 @@
         ]
       },
       "LiquidTabView": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "class",
         "name": "LiquidTabView",
         "typeParameters": [],
@@ -24346,7 +24346,7 @@
         ]
       },
       "LiquidTabs": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "class",
         "name": "LiquidTabs",
         "typeParameters": [],
@@ -24440,7 +24440,7 @@
         ]
       },
       "LiquidTempo": {
-        "definedIn": "package:liquidglass_ui/src/physics/liquid_motion.dart",
+        "definedIn": "package:droplets_ui/src/physics/liquid_motion.dart",
         "kind": "enum",
         "name": "LiquidTempo",
         "typeParameters": [],
@@ -24494,7 +24494,7 @@
         ]
       },
       "LiquidTextButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button.dart",
         "kind": "class",
         "name": "LiquidTextButton",
         "typeParameters": [],
@@ -24706,7 +24706,7 @@
         ]
       },
       "LiquidTextField": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_text_field.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_text_field.dart",
         "kind": "class",
         "name": "LiquidTextField",
         "typeParameters": [],
@@ -25110,7 +25110,7 @@
         ]
       },
       "LiquidTextFormField": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_text_form_field.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_text_form_field.dart",
         "kind": "class",
         "name": "LiquidTextFormField",
         "typeParameters": [],
@@ -25528,7 +25528,7 @@
         ]
       },
       "LiquidTheme": {
-        "definedIn": "package:liquidglass_ui/src/theme/liquid_theme.dart",
+        "definedIn": "package:droplets_ui/src/theme/liquid_theme.dart",
         "kind": "class",
         "name": "LiquidTheme",
         "typeParameters": [],
@@ -25653,7 +25653,7 @@
         ]
       },
       "LiquidThemeData": {
-        "definedIn": "package:liquidglass_ui/src/theme/liquid_theme.dart",
+        "definedIn": "package:droplets_ui/src/theme/liquid_theme.dart",
         "kind": "class",
         "name": "LiquidThemeData",
         "typeParameters": [],
@@ -25868,7 +25868,7 @@
         ]
       },
       "LiquidThumb": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_range_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_range_slider.dart",
         "kind": "enum",
         "name": "LiquidThumb",
         "typeParameters": [],
@@ -25922,14 +25922,14 @@
         ]
       },
       "LiquidThumbSelector": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_range_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_range_slider.dart",
         "kind": "typedef",
         "name": "LiquidThumbSelector",
         "typeParameters": [],
         "aliasedType": "LiquidThumb Function(LiquidRangeValues, double, double)"
       },
       "LiquidToast": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "class",
         "name": "LiquidToast",
         "typeParameters": [],
@@ -26105,7 +26105,7 @@
         ]
       },
       "LiquidToastAlign": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "enum",
         "name": "LiquidToastAlign",
         "typeParameters": [],
@@ -26170,7 +26170,7 @@
         ]
       },
       "LiquidToastController": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "class",
         "name": "LiquidToastController",
         "typeParameters": [],
@@ -26222,7 +26222,7 @@
         ]
       },
       "LiquidToastHandle": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "class",
         "name": "LiquidToastHandle",
         "typeParameters": [],
@@ -26273,7 +26273,7 @@
         ]
       },
       "LiquidToastRippleTarget": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "enum",
         "name": "LiquidToastRippleTarget",
         "typeParameters": [],
@@ -26349,7 +26349,7 @@
         ]
       },
       "LiquidToastScope": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "class",
         "name": "LiquidToastScope",
         "typeParameters": [],
@@ -26626,7 +26626,7 @@
         ]
       },
       "LiquidToastSide": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "enum",
         "name": "LiquidToastSide",
         "typeParameters": [],
@@ -26680,7 +26680,7 @@
         ]
       },
       "LiquidTooltip": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_control_action.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_control_action.dart",
         "kind": "class",
         "name": "LiquidTooltip",
         "typeParameters": [],
@@ -26766,7 +26766,7 @@
         ]
       },
       "PageGatherController": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_controller.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_controller.dart",
         "kind": "class",
         "name": "PageGatherController",
         "typeParameters": [],
@@ -26948,7 +26948,7 @@
         ]
       },
       "PageGatherField": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "class",
         "name": "PageGatherField",
         "typeParameters": [],
@@ -27161,7 +27161,7 @@
         ]
       },
       "PageGatherFrame": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "class",
         "name": "PageGatherFrame",
         "typeParameters": [],
@@ -27267,7 +27267,7 @@
         ]
       },
       "PageGatherMode": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_controller.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_controller.dart",
         "kind": "enum",
         "name": "PageGatherMode",
         "typeParameters": [],
@@ -27321,7 +27321,7 @@
         ]
       },
       "PageOpticalSource": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "class",
         "name": "PageOpticalSource",
         "typeParameters": [],
@@ -27439,21 +27439,21 @@
         ]
       },
       "PagePoint": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "typedef",
         "name": "PagePoint",
         "typeParameters": [],
         "aliasedType": "({double x, double y})"
       },
       "PageRect": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "typedef",
         "name": "PageRect",
         "typeParameters": [],
         "aliasedType": "({double height, double left, double top, double width})"
       },
       "PageSweepController": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_controller.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_controller.dart",
         "kind": "class",
         "name": "PageSweepController",
         "typeParameters": [],
@@ -27708,7 +27708,7 @@
         ]
       },
       "PageSweepImageSet": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_textures.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_textures.dart",
         "kind": "class",
         "name": "PageSweepImageSet",
         "typeParameters": [],
@@ -27770,7 +27770,7 @@
         ]
       },
       "PageSweepPhase": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_controller.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_controller.dart",
         "kind": "enum",
         "name": "PageSweepPhase",
         "typeParameters": [],
@@ -27912,7 +27912,7 @@
         ]
       },
       "PageSweepPreparation": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_textures.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_textures.dart",
         "kind": "class",
         "name": "PageSweepPreparation",
         "typeParameters": [],
@@ -27952,7 +27952,7 @@
         ]
       },
       "PageSweepTextures": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_textures.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_textures.dart",
         "kind": "class",
         "name": "PageSweepTextures",
         "typeParameters": [],
@@ -28106,7 +28106,7 @@
         ]
       },
       "PageWaveField": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "class",
         "name": "PageWaveField",
         "typeParameters": [],
@@ -28365,7 +28365,7 @@
         ]
       },
       "PageWaveFrom": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "enum",
         "name": "PageWaveFrom",
         "typeParameters": [],
@@ -28452,14 +28452,14 @@
         ]
       },
       "PageWaveFront": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "typedef",
         "name": "PageWaveFront",
         "typeParameters": [],
         "aliasedType": "({bool done, double energy, double glow, bool hasCleared, double hold, bool launched, double moved, ({double x, double y}) origin, double radius, double spine, double squash, double swell, double tilt, double time})"
       },
       "showLiquidDialog": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dialog.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dialog.dart",
         "kind": "function",
         "name": "showLiquidDialog",
         "static": true,
@@ -28550,7 +28550,7 @@
         "returnType": "Future<T?>"
       },
       "showLiquidModalBottomSheet": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_bottom_sheet.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_bottom_sheet.dart",
         "kind": "function",
         "name": "showLiquidModalBottomSheet",
         "static": true,
@@ -28683,7 +28683,7 @@
         "returnType": "Future<T?>"
       },
       "showLiquidSnackBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "function",
         "name": "showLiquidSnackBar",
         "static": true,
@@ -28709,7 +28709,7 @@
         "returnType": "LiquidSnackBarHandle"
       },
       "showLiquidToast": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "function",
         "name": "showLiquidToast",
         "static": true,
@@ -28735,9 +28735,9 @@
         "returnType": "LiquidSnackBarHandle"
       }
     },
-    "package:liquidglass_ui/widgets.dart": {
+    "package:droplets_ui/widgets.dart": {
       "LiquidAccordion": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_expansion_tile.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_expansion_tile.dart",
         "kind": "class",
         "name": "LiquidAccordion",
         "typeParameters": [
@@ -29005,7 +29005,7 @@
         ]
       },
       "LiquidAccordionItem": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_expansion_tile.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_expansion_tile.dart",
         "kind": "class",
         "name": "LiquidAccordionItem",
         "typeParameters": [
@@ -29104,7 +29104,7 @@
         ]
       },
       "LiquidAccordionVariant": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_expansion_tile.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_expansion_tile.dart",
         "kind": "enum",
         "name": "LiquidAccordionVariant",
         "typeParameters": [],
@@ -29158,7 +29158,7 @@
         ]
       },
       "LiquidActionButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_action_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_action_button.dart",
         "kind": "class",
         "name": "LiquidActionButton",
         "typeParameters": [],
@@ -29462,7 +29462,7 @@
         ]
       },
       "LiquidActionSweep": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_action_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_action_button.dart",
         "kind": "class",
         "name": "LiquidActionSweep",
         "typeParameters": [],
@@ -29559,7 +29559,7 @@
         ]
       },
       "LiquidActionTarget": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_action_target.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_action_target.dart",
         "kind": "class",
         "name": "LiquidActionTarget",
         "typeParameters": [],
@@ -29737,7 +29737,7 @@
         ]
       },
       "LiquidAdaptiveQuality": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_adaptive_quality.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_adaptive_quality.dart",
         "kind": "class",
         "name": "LiquidAdaptiveQuality",
         "typeParameters": [],
@@ -29836,7 +29836,7 @@
         ]
       },
       "LiquidAlertDialog": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dialog.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dialog.dart",
         "kind": "class",
         "name": "LiquidAlertDialog",
         "typeParameters": [],
@@ -30176,7 +30176,7 @@
         ]
       },
       "LiquidAppBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_app_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_app_bar.dart",
         "kind": "class",
         "name": "LiquidAppBar",
         "typeParameters": [],
@@ -30567,7 +30567,7 @@
         ]
       },
       "LiquidBadge": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_badge.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_badge.dart",
         "kind": "class",
         "name": "LiquidBadge",
         "typeParameters": [],
@@ -31017,7 +31017,7 @@
         ]
       },
       "LiquidBendMode": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "enum",
         "name": "LiquidBendMode",
         "typeParameters": [],
@@ -31082,7 +31082,7 @@
         ]
       },
       "LiquidBottomSheet": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_bottom_sheet.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_bottom_sheet.dart",
         "kind": "class",
         "name": "LiquidBottomSheet",
         "typeParameters": [],
@@ -31169,7 +31169,7 @@
         ]
       },
       "LiquidBrightness": {
-        "definedIn": "package:liquidglass_ui/src/theme/liquid_theme.dart",
+        "definedIn": "package:droplets_ui/src/theme/liquid_theme.dart",
         "kind": "class",
         "name": "LiquidBrightness",
         "typeParameters": [],
@@ -31252,7 +31252,7 @@
         ]
       },
       "LiquidButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button.dart",
         "kind": "class",
         "name": "LiquidButton",
         "typeParameters": [],
@@ -31617,7 +31617,7 @@
         ]
       },
       "LiquidButtonGroup": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button_group.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button_group.dart",
         "kind": "class",
         "name": "LiquidButtonGroup",
         "typeParameters": [],
@@ -31796,7 +31796,7 @@
         ]
       },
       "LiquidButtonGroupItem": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button_group.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button_group.dart",
         "kind": "class",
         "name": "LiquidButtonGroupItem",
         "typeParameters": [],
@@ -31946,7 +31946,7 @@
         ]
       },
       "LiquidButtonGroupSeparator": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button_group.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button_group.dart",
         "kind": "class",
         "name": "LiquidButtonGroupSeparator",
         "typeParameters": [],
@@ -32006,7 +32006,7 @@
         ]
       },
       "LiquidButtonSegment": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_segmented_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_segmented_button.dart",
         "kind": "class",
         "name": "LiquidButtonSegment",
         "typeParameters": [
@@ -32107,7 +32107,7 @@
         ]
       },
       "LiquidButtonStyle": {
-        "definedIn": "package:liquidglass_ui/src/theme/liquid_theme.dart",
+        "definedIn": "package:droplets_ui/src/theme/liquid_theme.dart",
         "kind": "class",
         "name": "LiquidButtonStyle",
         "typeParameters": [],
@@ -32460,7 +32460,7 @@
         ]
       },
       "LiquidCapabilities": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_source.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_source.dart",
         "kind": "class",
         "name": "LiquidCapabilities",
         "typeParameters": [],
@@ -32494,7 +32494,7 @@
         ]
       },
       "LiquidCard": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_card.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_card.dart",
         "kind": "class",
         "name": "LiquidCard",
         "typeParameters": [],
@@ -32679,7 +32679,7 @@
         ]
       },
       "LiquidCheckbox": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_checkbox.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_checkbox.dart",
         "kind": "class",
         "name": "LiquidCheckbox",
         "typeParameters": [],
@@ -32941,7 +32941,7 @@
         ]
       },
       "LiquidCheckedPopupMenuItem": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_route.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_route.dart",
         "kind": "class",
         "name": "LiquidCheckedPopupMenuItem",
         "typeParameters": [
@@ -33042,7 +33042,7 @@
         ]
       },
       "LiquidCircularProgressIndicator": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_progress_indicator.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_progress_indicator.dart",
         "kind": "class",
         "name": "LiquidCircularProgressIndicator",
         "typeParameters": [],
@@ -33284,7 +33284,7 @@
         ]
       },
       "LiquidCohesionGeometry": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_cohesion_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_cohesion_surface.dart",
         "kind": "class",
         "name": "LiquidCohesionGeometry",
         "typeParameters": [],
@@ -33445,7 +33445,7 @@
         ]
       },
       "LiquidCohesionShape": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_cohesion_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_cohesion_surface.dart",
         "kind": "class",
         "name": "LiquidCohesionShape",
         "typeParameters": [],
@@ -33577,7 +33577,7 @@
         ]
       },
       "LiquidCohesionSurface": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_cohesion_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_cohesion_surface.dart",
         "kind": "class",
         "name": "LiquidCohesionSurface",
         "typeParameters": [],
@@ -33766,7 +33766,7 @@
         ]
       },
       "LiquidDateOrder": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_date_reel.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_date_reel.dart",
         "kind": "enum",
         "name": "LiquidDateOrder",
         "typeParameters": [],
@@ -33842,7 +33842,7 @@
         ]
       },
       "LiquidDateReel": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_date_reel.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_date_reel.dart",
         "kind": "class",
         "name": "LiquidDateReel",
         "typeParameters": [],
@@ -34054,7 +34054,7 @@
         ]
       },
       "LiquidDateReelField": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_date_reel.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_date_reel.dart",
         "kind": "enum",
         "name": "LiquidDateReelField",
         "typeParameters": [],
@@ -34152,7 +34152,7 @@
         ]
       },
       "LiquidDateReelMode": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_date_reel.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_date_reel.dart",
         "kind": "enum",
         "name": "LiquidDateReelMode",
         "typeParameters": [],
@@ -34217,7 +34217,7 @@
         ]
       },
       "LiquidDestination": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_navigation_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_navigation_bar.dart",
         "kind": "class",
         "name": "LiquidDestination",
         "typeParameters": [],
@@ -34312,7 +34312,7 @@
         ]
       },
       "LiquidDestinationLabels": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_navigation_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_navigation_bar.dart",
         "kind": "enum",
         "name": "LiquidDestinationLabels",
         "typeParameters": [],
@@ -34377,7 +34377,7 @@
         ]
       },
       "LiquidDialog": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dialog.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dialog.dart",
         "kind": "class",
         "name": "LiquidDialog",
         "typeParameters": [],
@@ -34577,7 +34577,7 @@
         ]
       },
       "LiquidDialogAction": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dialog.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dialog.dart",
         "kind": "class",
         "name": "LiquidDialogAction",
         "typeParameters": [],
@@ -34671,7 +34671,7 @@
         ]
       },
       "LiquidDialogActionRole": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dialog.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dialog.dart",
         "kind": "enum",
         "name": "LiquidDialogActionRole",
         "typeParameters": [],
@@ -34736,7 +34736,7 @@
         ]
       },
       "LiquidDropdownFilter": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dropdown_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dropdown_menu.dart",
         "kind": "typedef",
         "name": "LiquidDropdownFilter",
         "typeParameters": [
@@ -34748,7 +34748,7 @@
         "aliasedType": "List<LiquidDropdownMenuEntry<T>> Function(List<LiquidDropdownMenuEntry<T>>, String)"
       },
       "LiquidDropdownMenu": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dropdown_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dropdown_menu.dart",
         "kind": "class",
         "name": "LiquidDropdownMenu",
         "typeParameters": [
@@ -35324,7 +35324,7 @@
         ]
       },
       "LiquidDropdownMenuCloseBehavior": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dropdown_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dropdown_menu.dart",
         "kind": "enum",
         "name": "LiquidDropdownMenuCloseBehavior",
         "typeParameters": [],
@@ -35389,7 +35389,7 @@
         ]
       },
       "LiquidDropdownMenuEntry": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dropdown_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dropdown_menu.dart",
         "kind": "class",
         "name": "LiquidDropdownMenuEntry",
         "typeParameters": [
@@ -35517,7 +35517,7 @@
         ]
       },
       "LiquidDropdownSearch": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dropdown_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dropdown_menu.dart",
         "kind": "typedef",
         "name": "LiquidDropdownSearch",
         "typeParameters": [
@@ -35529,7 +35529,7 @@
         "aliasedType": "int? Function(List<LiquidDropdownMenuEntry<T>>, String)"
       },
       "LiquidEditableText": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_editable_text.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_editable_text.dart",
         "kind": "class",
         "name": "LiquidEditableText",
         "typeParameters": [],
@@ -35728,7 +35728,7 @@
         ]
       },
       "LiquidExpansionAffinity": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_expansion_tile.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_expansion_tile.dart",
         "kind": "enum",
         "name": "LiquidExpansionAffinity",
         "typeParameters": [],
@@ -35782,7 +35782,7 @@
         ]
       },
       "LiquidExpansionTile": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_expansion_tile.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_expansion_tile.dart",
         "kind": "class",
         "name": "LiquidExpansionTile",
         "typeParameters": [],
@@ -36101,7 +36101,7 @@
         ]
       },
       "LiquidFilledButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button.dart",
         "kind": "class",
         "name": "LiquidFilledButton",
         "typeParameters": [],
@@ -36514,7 +36514,7 @@
         ]
       },
       "LiquidGatherSurface": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_gather_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_gather_surface.dart",
         "kind": "class",
         "name": "LiquidGatherSurface",
         "typeParameters": [],
@@ -36624,7 +36624,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "'packages/liquidglass_ui/shaders/page_gather.frag'"
+            "constant": "'packages/droplets_ui/shaders/page_gather.frag'"
           },
           {
             "kind": "field",
@@ -36652,7 +36652,7 @@
         ]
       },
       "LiquidGatherTransition": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_gather_transition.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_gather_transition.dart",
         "kind": "class",
         "name": "LiquidGatherTransition",
         "typeParameters": [],
@@ -36790,7 +36790,7 @@
         ]
       },
       "LiquidGatherTransitionSource": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_gather_transition.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_gather_transition.dart",
         "kind": "class",
         "name": "LiquidGatherTransitionSource",
         "typeParameters": [],
@@ -36843,7 +36843,7 @@
         ]
       },
       "LiquidGlyph": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_glyph.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_glyph.dart",
         "kind": "enum",
         "name": "LiquidGlyph",
         "typeParameters": [],
@@ -37029,7 +37029,7 @@
         ]
       },
       "LiquidGroup": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_group.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_group.dart",
         "kind": "class",
         "name": "LiquidGroup",
         "typeParameters": [],
@@ -37273,7 +37273,7 @@
         ]
       },
       "LiquidGroupMergeMember": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_group_merge.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_group_merge.dart",
         "kind": "class",
         "name": "LiquidGroupMergeMember",
         "typeParameters": [],
@@ -37395,7 +37395,7 @@
         ]
       },
       "LiquidIconButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button.dart",
         "kind": "class",
         "name": "LiquidIconButton",
         "typeParameters": [],
@@ -37572,7 +37572,7 @@
         ]
       },
       "LiquidImageSource": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_source.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_source.dart",
         "kind": "class",
         "name": "LiquidImageSource",
         "typeParameters": [],
@@ -37640,7 +37640,7 @@
         ]
       },
       "LiquidInputDecoration": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_input_decoration.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_input_decoration.dart",
         "kind": "class",
         "name": "LiquidInputDecoration",
         "typeParameters": [],
@@ -38031,7 +38031,7 @@
         ]
       },
       "LiquidInputErrorPill": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_input_feedback.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_input_feedback.dart",
         "kind": "class",
         "name": "LiquidInputErrorPill",
         "typeParameters": [],
@@ -38140,7 +38140,7 @@
         ]
       },
       "LiquidLens": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_lens.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_lens.dart",
         "kind": "class",
         "name": "LiquidLens",
         "typeParameters": [],
@@ -38516,7 +38516,7 @@
         ]
       },
       "LiquidLensController": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_lens.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_lens.dart",
         "kind": "class",
         "name": "LiquidLensController",
         "typeParameters": [],
@@ -38724,7 +38724,7 @@
         ]
       },
       "LiquidLightSpot": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "class",
         "name": "LiquidLightSpot",
         "typeParameters": [],
@@ -38874,7 +38874,7 @@
         ]
       },
       "LiquidLinearProgressIndicator": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_progress_indicator.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_progress_indicator.dart",
         "kind": "class",
         "name": "LiquidLinearProgressIndicator",
         "typeParameters": [],
@@ -39102,7 +39102,7 @@
         ]
       },
       "LiquidMaterial": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "class",
         "name": "LiquidMaterial",
         "typeParameters": [],
@@ -39319,7 +39319,7 @@
         ]
       },
       "LiquidMenuAnchor": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_menu_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_menu_anchor.dart",
         "kind": "class",
         "name": "LiquidMenuAnchor",
         "typeParameters": [],
@@ -39602,7 +39602,7 @@
         ]
       },
       "LiquidMenuItemButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_raw_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_raw_menu.dart",
         "kind": "class",
         "name": "LiquidMenuItemButton",
         "typeParameters": [],
@@ -39815,7 +39815,7 @@
         ]
       },
       "LiquidMenuStyle": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_raw_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_raw_menu.dart",
         "kind": "class",
         "name": "LiquidMenuStyle",
         "typeParameters": [],
@@ -39940,7 +39940,7 @@
         ]
       },
       "LiquidMergedGeometry": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_merged_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_merged_surface.dart",
         "kind": "class",
         "name": "LiquidMergedGeometry",
         "typeParameters": [],
@@ -40053,7 +40053,7 @@
         ]
       },
       "LiquidMergedShadow": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_merged_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_merged_surface.dart",
         "kind": "class",
         "name": "LiquidMergedShadow",
         "typeParameters": [],
@@ -40146,7 +40146,7 @@
         ]
       },
       "LiquidMergedSurface": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_merged_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_merged_surface.dart",
         "kind": "class",
         "name": "LiquidMergedSurface",
         "typeParameters": [],
@@ -40267,7 +40267,7 @@
         ]
       },
       "LiquidMorph": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_morph.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_morph.dart",
         "kind": "class",
         "name": "LiquidMorph",
         "typeParameters": [],
@@ -40458,7 +40458,7 @@
         ]
       },
       "LiquidMotion": {
-        "definedIn": "package:liquidglass_ui/src/physics/liquid_motion.dart",
+        "definedIn": "package:droplets_ui/src/physics/liquid_motion.dart",
         "kind": "class",
         "name": "LiquidMotion",
         "typeParameters": [],
@@ -40640,7 +40640,7 @@
         ]
       },
       "LiquidNavigationBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_navigation_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_navigation_bar.dart",
         "kind": "class",
         "name": "LiquidNavigationBar",
         "typeParameters": [],
@@ -40881,7 +40881,7 @@
         ]
       },
       "LiquidNotificationHost": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "class",
         "name": "LiquidNotificationHost",
         "typeParameters": [],
@@ -40934,7 +40934,7 @@
         ]
       },
       "LiquidOptics": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "class",
         "name": "LiquidOptics",
         "typeParameters": [],
@@ -41410,7 +41410,7 @@
         ]
       },
       "LiquidOutlinedButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button.dart",
         "kind": "class",
         "name": "LiquidOutlinedButton",
         "typeParameters": [],
@@ -41622,7 +41622,7 @@
         ]
       },
       "LiquidOverlayLabels": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_overlay_labels.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_overlay_labels.dart",
         "kind": "class",
         "name": "LiquidOverlayLabels",
         "typeParameters": [],
@@ -41762,7 +41762,7 @@
         ]
       },
       "LiquidPageOpticsHost": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_host.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_host.dart",
         "kind": "class",
         "name": "LiquidPageOpticsHost",
         "typeParameters": [],
@@ -41883,7 +41883,7 @@
         ]
       },
       "LiquidPageOpticsHostState": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_host.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_host.dart",
         "kind": "class",
         "name": "LiquidPageOpticsHostState",
         "typeParameters": [],
@@ -42050,7 +42050,7 @@
         ]
       },
       "LiquidPalette": {
-        "definedIn": "package:liquidglass_ui/src/theme/liquid_theme.dart",
+        "definedIn": "package:droplets_ui/src/theme/liquid_theme.dart",
         "kind": "class",
         "name": "LiquidPalette",
         "typeParameters": [],
@@ -42159,7 +42159,7 @@
         ]
       },
       "LiquidPopover": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_menu_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_menu_anchor.dart",
         "kind": "class",
         "name": "LiquidPopover",
         "typeParameters": [],
@@ -42413,7 +42413,7 @@
         ]
       },
       "LiquidPopupMenuButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_menu_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_menu_button.dart",
         "kind": "class",
         "name": "LiquidPopupMenuButton",
         "typeParameters": [
@@ -42925,7 +42925,7 @@
         ]
       },
       "LiquidPopupMenuDivider": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_route.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_route.dart",
         "kind": "class",
         "name": "LiquidPopupMenuDivider",
         "typeParameters": [],
@@ -42998,7 +42998,7 @@
         ]
       },
       "LiquidPopupMenuEntry": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_route.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_route.dart",
         "kind": "class",
         "name": "LiquidPopupMenuEntry",
         "typeParameters": [
@@ -43058,7 +43058,7 @@
         ]
       },
       "LiquidPopupMenuItem": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_route.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_route.dart",
         "kind": "class",
         "name": "LiquidPopupMenuItem",
         "typeParameters": [
@@ -43219,7 +43219,7 @@
         ]
       },
       "LiquidPopupMenuPosition": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_popup_route.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_popup_route.dart",
         "kind": "enum",
         "name": "LiquidPopupMenuPosition",
         "typeParameters": [],
@@ -43273,7 +43273,7 @@
         ]
       },
       "LiquidPressLight": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_material.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_material.dart",
         "kind": "class",
         "name": "LiquidPressLight",
         "typeParameters": [],
@@ -43457,7 +43457,7 @@
         ]
       },
       "LiquidProgressTrack": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_progress_indicator.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_progress_indicator.dart",
         "kind": "class",
         "name": "LiquidProgressTrack",
         "typeParameters": [],
@@ -43751,7 +43751,7 @@
         ]
       },
       "LiquidQuality": {
-        "definedIn": "package:liquidglass_ui/src/physics/liquid_motion.dart",
+        "definedIn": "package:droplets_ui/src/physics/liquid_motion.dart",
         "kind": "enum",
         "name": "LiquidQuality",
         "typeParameters": [],
@@ -43838,7 +43838,7 @@
         ]
       },
       "LiquidQualityController": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_adaptive_quality.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_adaptive_quality.dart",
         "kind": "class",
         "name": "LiquidQualityController",
         "typeParameters": [],
@@ -43966,7 +43966,7 @@
         ]
       },
       "LiquidRadio": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_radio.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_radio.dart",
         "kind": "class",
         "name": "LiquidRadio",
         "typeParameters": [
@@ -44136,7 +44136,7 @@
         ]
       },
       "LiquidRangeLabels": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_range_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_range_slider.dart",
         "kind": "class",
         "name": "LiquidRangeLabels",
         "typeParameters": [],
@@ -44210,7 +44210,7 @@
         ]
       },
       "LiquidRangeSlider": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_range_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_range_slider.dart",
         "kind": "class",
         "name": "LiquidRangeSlider",
         "typeParameters": [],
@@ -44486,7 +44486,7 @@
         ]
       },
       "LiquidRangeValues": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_range_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_range_slider.dart",
         "kind": "class",
         "name": "LiquidRangeValues",
         "typeParameters": [],
@@ -44560,7 +44560,7 @@
         ]
       },
       "LiquidRenderMode": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_source.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_source.dart",
         "kind": "enum",
         "name": "LiquidRenderMode",
         "typeParameters": [],
@@ -44636,7 +44636,7 @@
         ]
       },
       "LiquidScene": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_scene.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_scene.dart",
         "kind": "class",
         "name": "LiquidScene",
         "typeParameters": [],
@@ -44853,7 +44853,7 @@
         ]
       },
       "LiquidSceneController": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_scene.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_scene.dart",
         "kind": "class",
         "name": "LiquidSceneController",
         "typeParameters": [],
@@ -44921,7 +44921,7 @@
         ]
       },
       "LiquidSearchAnchor": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_anchor.dart",
         "kind": "class",
         "name": "LiquidSearchAnchor",
         "typeParameters": [],
@@ -45362,14 +45362,14 @@
         ]
       },
       "LiquidSearchAnchorBuilder": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_anchor.dart",
         "kind": "typedef",
         "name": "LiquidSearchAnchorBuilder",
         "typeParameters": [],
         "aliasedType": "Widget Function(BuildContext, LiquidSearchController)"
       },
       "LiquidSearchBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_bar.dart",
         "kind": "class",
         "name": "LiquidSearchBar",
         "typeParameters": [],
@@ -45960,7 +45960,7 @@
         ]
       },
       "LiquidSearchCancellation": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_bar.dart",
         "kind": "class",
         "name": "LiquidSearchCancellation",
         "typeParameters": [],
@@ -46000,7 +46000,7 @@
         ]
       },
       "LiquidSearchController": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_anchor.dart",
         "kind": "class",
         "name": "LiquidSearchController",
         "typeParameters": [],
@@ -46068,7 +46068,7 @@
         ]
       },
       "LiquidSearchItem": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_bar.dart",
         "kind": "class",
         "name": "LiquidSearchItem",
         "typeParameters": [],
@@ -46177,7 +46177,7 @@
         ]
       },
       "LiquidSearchLayer": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_bar.dart",
         "kind": "class",
         "name": "LiquidSearchLayer",
         "typeParameters": [],
@@ -46271,21 +46271,21 @@
         ]
       },
       "LiquidSearchProvider": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_bar.dart",
         "kind": "typedef",
         "name": "LiquidSearchProvider",
         "typeParameters": [],
         "aliasedType": "FutureOr<List<LiquidSearchItem>> Function(String, LiquidSearchCancellation)"
       },
       "LiquidSearchViewBuilder": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_anchor.dart",
         "kind": "typedef",
         "name": "LiquidSearchViewBuilder",
         "typeParameters": [],
         "aliasedType": "Widget Function(Iterable<Widget>)"
       },
       "LiquidSegmentedButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_segmented_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_segmented_button.dart",
         "kind": "class",
         "name": "LiquidSegmentedButton",
         "typeParameters": [
@@ -46488,7 +46488,7 @@
         ]
       },
       "LiquidSelectionControls": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_selection.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_selection.dart",
         "kind": "class",
         "name": "LiquidSelectionControls",
         "typeParameters": [],
@@ -46595,7 +46595,7 @@
         ]
       },
       "LiquidSheetRoute": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_bottom_sheet.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_bottom_sheet.dart",
         "kind": "class",
         "name": "LiquidSheetRoute",
         "typeParameters": [
@@ -46797,7 +46797,7 @@
         ]
       },
       "LiquidSlideToConfirm": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_slide_to_confirm.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_slide_to_confirm.dart",
         "kind": "class",
         "name": "LiquidSlideToConfirm",
         "typeParameters": [],
@@ -47199,7 +47199,7 @@
         ]
       },
       "LiquidSlider": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_slider.dart",
         "kind": "class",
         "name": "LiquidSlider",
         "typeParameters": [],
@@ -47475,7 +47475,7 @@
         ]
       },
       "LiquidSlidingSegmentedControl": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_sliding_segmented_control.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_sliding_segmented_control.dart",
         "kind": "class",
         "name": "LiquidSlidingSegmentedControl",
         "typeParameters": [
@@ -47658,7 +47658,7 @@
         ]
       },
       "LiquidSnackBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "class",
         "name": "LiquidSnackBar",
         "typeParameters": [],
@@ -47988,7 +47988,7 @@
         ]
       },
       "LiquidSnackBarAction": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "class",
         "name": "LiquidSnackBarAction",
         "typeParameters": [],
@@ -48111,7 +48111,7 @@
         ]
       },
       "LiquidSnackBarBehavior": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "enum",
         "name": "LiquidSnackBarBehavior",
         "typeParameters": [],
@@ -48165,7 +48165,7 @@
         ]
       },
       "LiquidSnackBarClosedReason": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "enum",
         "name": "LiquidSnackBarClosedReason",
         "typeParameters": [],
@@ -48263,7 +48263,7 @@
         ]
       },
       "LiquidSnackBarHandle": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "class",
         "name": "LiquidSnackBarHandle",
         "typeParameters": [],
@@ -48296,7 +48296,7 @@
         ]
       },
       "LiquidSpringSpec": {
-        "definedIn": "package:liquidglass_ui/src/physics/liquid_motion.dart",
+        "definedIn": "package:droplets_ui/src/physics/liquid_motion.dart",
         "kind": "class",
         "name": "LiquidSpringSpec",
         "typeParameters": [],
@@ -48464,7 +48464,7 @@
         ]
       },
       "LiquidSubmenuButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_raw_menu.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_raw_menu.dart",
         "kind": "class",
         "name": "LiquidSubmenuButton",
         "typeParameters": [],
@@ -48643,14 +48643,14 @@
         ]
       },
       "LiquidSuggestionsBuilder": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_search_anchor.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_search_anchor.dart",
         "kind": "typedef",
         "name": "LiquidSuggestionsBuilder",
         "typeParameters": [],
         "aliasedType": "FutureOr<Iterable<Widget>> Function(BuildContext, LiquidSearchController)"
       },
       "LiquidSurface": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_surface.dart",
         "kind": "class",
         "name": "LiquidSurface",
         "typeParameters": [],
@@ -48835,7 +48835,7 @@
         ]
       },
       "LiquidSweepFrom": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_transition.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_transition.dart",
         "kind": "enum",
         "name": "LiquidSweepFrom",
         "typeParameters": [],
@@ -48922,7 +48922,7 @@
         ]
       },
       "LiquidSweepSurface": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_surface.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_surface.dart",
         "kind": "class",
         "name": "LiquidSweepSurface",
         "typeParameters": [],
@@ -49116,7 +49116,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "'packages/liquidglass_ui/shaders/page_sweep.frag'"
+            "constant": "'packages/droplets_ui/shaders/page_sweep.frag'"
           },
           {
             "kind": "field",
@@ -49151,7 +49151,7 @@
         ]
       },
       "LiquidSweepTransition": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_transition.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_transition.dart",
         "kind": "class",
         "name": "LiquidSweepTransition",
         "typeParameters": [],
@@ -49369,7 +49369,7 @@
         ]
       },
       "LiquidSwitch": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_switch.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_switch.dart",
         "kind": "class",
         "name": "LiquidSwitch",
         "typeParameters": [],
@@ -49547,7 +49547,7 @@
         ]
       },
       "LiquidSymbol": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_glyph.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_glyph.dart",
         "kind": "class",
         "name": "LiquidSymbol",
         "typeParameters": [],
@@ -49634,7 +49634,7 @@
         ]
       },
       "LiquidTabAlignment": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "enum",
         "name": "LiquidTabAlignment",
         "typeParameters": [],
@@ -49699,7 +49699,7 @@
         ]
       },
       "LiquidTabAnimation": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "enum",
         "name": "LiquidTabAnimation",
         "typeParameters": [],
@@ -49753,7 +49753,7 @@
         ]
       },
       "LiquidTabBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "class",
         "name": "LiquidTabBar",
         "typeParameters": [],
@@ -50196,7 +50196,7 @@
         ]
       },
       "LiquidTabController": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "class",
         "name": "LiquidTabController",
         "typeParameters": [],
@@ -50275,7 +50275,7 @@
         ]
       },
       "LiquidTabIndicatorSize": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "enum",
         "name": "LiquidTabIndicatorSize",
         "typeParameters": [],
@@ -50329,7 +50329,7 @@
         ]
       },
       "LiquidTabView": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "class",
         "name": "LiquidTabView",
         "typeParameters": [],
@@ -50416,7 +50416,7 @@
         ]
       },
       "LiquidTabs": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_tab_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_tab_bar.dart",
         "kind": "class",
         "name": "LiquidTabs",
         "typeParameters": [],
@@ -50510,7 +50510,7 @@
         ]
       },
       "LiquidTempo": {
-        "definedIn": "package:liquidglass_ui/src/physics/liquid_motion.dart",
+        "definedIn": "package:droplets_ui/src/physics/liquid_motion.dart",
         "kind": "enum",
         "name": "LiquidTempo",
         "typeParameters": [],
@@ -50564,7 +50564,7 @@
         ]
       },
       "LiquidTextButton": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_button.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_button.dart",
         "kind": "class",
         "name": "LiquidTextButton",
         "typeParameters": [],
@@ -50776,7 +50776,7 @@
         ]
       },
       "LiquidTextField": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_text_field.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_text_field.dart",
         "kind": "class",
         "name": "LiquidTextField",
         "typeParameters": [],
@@ -51180,7 +51180,7 @@
         ]
       },
       "LiquidTextFormField": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_text_form_field.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_text_form_field.dart",
         "kind": "class",
         "name": "LiquidTextFormField",
         "typeParameters": [],
@@ -51598,7 +51598,7 @@
         ]
       },
       "LiquidTheme": {
-        "definedIn": "package:liquidglass_ui/src/theme/liquid_theme.dart",
+        "definedIn": "package:droplets_ui/src/theme/liquid_theme.dart",
         "kind": "class",
         "name": "LiquidTheme",
         "typeParameters": [],
@@ -51723,7 +51723,7 @@
         ]
       },
       "LiquidThemeData": {
-        "definedIn": "package:liquidglass_ui/src/theme/liquid_theme.dart",
+        "definedIn": "package:droplets_ui/src/theme/liquid_theme.dart",
         "kind": "class",
         "name": "LiquidThemeData",
         "typeParameters": [],
@@ -51938,7 +51938,7 @@
         ]
       },
       "LiquidThumb": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_range_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_range_slider.dart",
         "kind": "enum",
         "name": "LiquidThumb",
         "typeParameters": [],
@@ -51992,14 +51992,14 @@
         ]
       },
       "LiquidThumbSelector": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_range_slider.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_range_slider.dart",
         "kind": "typedef",
         "name": "LiquidThumbSelector",
         "typeParameters": [],
         "aliasedType": "LiquidThumb Function(LiquidRangeValues, double, double)"
       },
       "LiquidToast": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "class",
         "name": "LiquidToast",
         "typeParameters": [],
@@ -52175,7 +52175,7 @@
         ]
       },
       "LiquidToastAlign": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "enum",
         "name": "LiquidToastAlign",
         "typeParameters": [],
@@ -52240,7 +52240,7 @@
         ]
       },
       "LiquidToastController": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "class",
         "name": "LiquidToastController",
         "typeParameters": [],
@@ -52292,7 +52292,7 @@
         ]
       },
       "LiquidToastHandle": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "class",
         "name": "LiquidToastHandle",
         "typeParameters": [],
@@ -52343,7 +52343,7 @@
         ]
       },
       "LiquidToastRippleTarget": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "enum",
         "name": "LiquidToastRippleTarget",
         "typeParameters": [],
@@ -52419,7 +52419,7 @@
         ]
       },
       "LiquidToastScope": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "class",
         "name": "LiquidToastScope",
         "typeParameters": [],
@@ -52696,7 +52696,7 @@
         ]
       },
       "LiquidToastSide": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "enum",
         "name": "LiquidToastSide",
         "typeParameters": [],
@@ -52750,7 +52750,7 @@
         ]
       },
       "LiquidTooltip": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_control_action.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_control_action.dart",
         "kind": "class",
         "name": "LiquidTooltip",
         "typeParameters": [],
@@ -52836,7 +52836,7 @@
         ]
       },
       "PageGatherController": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_controller.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_controller.dart",
         "kind": "class",
         "name": "PageGatherController",
         "typeParameters": [],
@@ -53018,7 +53018,7 @@
         ]
       },
       "PageGatherField": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "class",
         "name": "PageGatherField",
         "typeParameters": [],
@@ -53231,7 +53231,7 @@
         ]
       },
       "PageGatherFrame": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "class",
         "name": "PageGatherFrame",
         "typeParameters": [],
@@ -53337,7 +53337,7 @@
         ]
       },
       "PageGatherMode": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_controller.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_controller.dart",
         "kind": "enum",
         "name": "PageGatherMode",
         "typeParameters": [],
@@ -53391,7 +53391,7 @@
         ]
       },
       "PageOpticalSource": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "class",
         "name": "PageOpticalSource",
         "typeParameters": [],
@@ -53509,21 +53509,21 @@
         ]
       },
       "PagePoint": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "typedef",
         "name": "PagePoint",
         "typeParameters": [],
         "aliasedType": "({double x, double y})"
       },
       "PageRect": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "typedef",
         "name": "PageRect",
         "typeParameters": [],
         "aliasedType": "({double height, double left, double top, double width})"
       },
       "PageSweepController": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_controller.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_controller.dart",
         "kind": "class",
         "name": "PageSweepController",
         "typeParameters": [],
@@ -53778,7 +53778,7 @@
         ]
       },
       "PageSweepImageSet": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_textures.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_textures.dart",
         "kind": "class",
         "name": "PageSweepImageSet",
         "typeParameters": [],
@@ -53840,7 +53840,7 @@
         ]
       },
       "PageSweepPhase": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics_controller.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics_controller.dart",
         "kind": "enum",
         "name": "PageSweepPhase",
         "typeParameters": [],
@@ -53982,7 +53982,7 @@
         ]
       },
       "PageSweepPreparation": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_textures.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_textures.dart",
         "kind": "class",
         "name": "PageSweepPreparation",
         "typeParameters": [],
@@ -54022,7 +54022,7 @@
         ]
       },
       "PageSweepTextures": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_sweep_textures.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_sweep_textures.dart",
         "kind": "class",
         "name": "PageSweepTextures",
         "typeParameters": [],
@@ -54176,7 +54176,7 @@
         ]
       },
       "PageWaveField": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "class",
         "name": "PageWaveField",
         "typeParameters": [],
@@ -54435,7 +54435,7 @@
         ]
       },
       "PageWaveFrom": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "enum",
         "name": "PageWaveFrom",
         "typeParameters": [],
@@ -54522,14 +54522,14 @@
         ]
       },
       "PageWaveFront": {
-        "definedIn": "package:liquidglass_ui/src/foundation/liquid_page_optics.dart",
+        "definedIn": "package:droplets_ui/src/foundation/liquid_page_optics.dart",
         "kind": "typedef",
         "name": "PageWaveFront",
         "typeParameters": [],
         "aliasedType": "({bool done, double energy, double glow, bool hasCleared, double hold, bool launched, double moved, ({double x, double y}) origin, double radius, double spine, double squash, double swell, double tilt, double time})"
       },
       "showLiquidDialog": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_dialog.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_dialog.dart",
         "kind": "function",
         "name": "showLiquidDialog",
         "static": true,
@@ -54620,7 +54620,7 @@
         "returnType": "Future<T?>"
       },
       "showLiquidModalBottomSheet": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_bottom_sheet.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_bottom_sheet.dart",
         "kind": "function",
         "name": "showLiquidModalBottomSheet",
         "static": true,
@@ -54753,7 +54753,7 @@
         "returnType": "Future<T?>"
       },
       "showLiquidSnackBar": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_snack_bar.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_snack_bar.dart",
         "kind": "function",
         "name": "showLiquidSnackBar",
         "static": true,
@@ -54779,7 +54779,7 @@
         "returnType": "LiquidSnackBarHandle"
       },
       "showLiquidToast": {
-        "definedIn": "package:liquidglass_ui/src/controls/liquid_toast.dart",
+        "definedIn": "package:droplets_ui/src/controls/liquid_toast.dart",
         "kind": "function",
         "name": "showLiquidToast",
         "static": true,

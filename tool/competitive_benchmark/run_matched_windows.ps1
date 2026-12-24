@@ -20,7 +20,7 @@ param(
 # An explicit short screen is diagnostic only. No timing ranking.
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$example = Join-Path $root 'pkg/liquidglass_ui/example'
+$example = Join-Path $root 'pkg/droplets_ui/example'
 $buildExample = $example
 $resolutionExample = $example
 $resolutionInputHashes = @()
@@ -151,11 +151,11 @@ function Get-InputFiles {
     )).FullName
     if (!$ExpectedSourceIdentity) {
       (Get-Item -LiteralPath @(
-        "$root/pkg/liquidglass_ui/pubspec.yaml", "$example/pubspec.yaml", "$example/pubspec.lock",
+        "$root/pkg/droplets_ui/pubspec.yaml", "$example/pubspec.yaml", "$example/pubspec.lock",
         "$example/windows/CMakeLists.txt", "$example/windows/flutter/CMakeLists.txt"
       )).FullName
       (Get-ChildItem -LiteralPath @(
-        "$root/pkg/liquidglass_ui/lib", "$root/pkg/liquidglass_ui/shaders", "$example/lib",
+        "$root/pkg/droplets_ui/lib", "$root/pkg/droplets_ui/shaders", "$example/lib",
         "$example/shaders", "$example/windows/runner"
       ) -File -Recurse -Force).FullName
     }
@@ -173,7 +173,7 @@ function Get-InputFiles {
       $stageHelper
       if (!$ExpectedSourceIdentity) {
         foreach ($entry in $stageIdentity.files.PSObject.Properties) {
-          (Get-Item -LiteralPath (Join-Path "$root/pkg/liquidglass_ui" $entry.Name)).FullName
+          (Get-Item -LiteralPath (Join-Path "$root/pkg/droplets_ui" $entry.Name)).FullName
         }
       }
     }
@@ -222,11 +222,11 @@ function Get-ResolvedPackages([string]$ConfigPath, [string]$App) {
     if (!$uri.IsFile) { throw "Non-file resolved package: $($_.name)" }
     $actual = (Resolve-Path -LiteralPath $uri.LocalPath).Path.TrimEnd([char[]]@('\','/'))
     $identity = switch -CaseSensitive ($_.name) {
-      'liquidglass_ui' {
-        if ($actual -ine $packageRoot) { throw 'liquidglass_ui resolves outside its source tree.' }
+      'droplets_ui' {
+        if ($actual -ine $packageRoot) { throw 'droplets_ui resolves outside its source tree.' }
         '<local-package>'
       }
-      'liquidglass_ui_example' {
+      'droplets_ui_example' {
         if ($actual -ine $appRoot) { throw 'Example resolves outside its source tree.' }
         '<local-example>'
       }
@@ -237,7 +237,7 @@ function Get-ResolvedPackages([string]$ConfigPath, [string]$App) {
       LanguageVersion = $_.languageVersion
     }
   })
-  if (!$seen.ContainsKey('liquidglass_ui') -or !$seen.ContainsKey('liquidglass_ui_example')) {
+  if (!$seen.ContainsKey('droplets_ui') -or !$seen.ContainsKey('droplets_ui_example')) {
     throw 'Missing local package configuration entries.'
   }
 }
@@ -547,7 +547,7 @@ try {
       $frozenRoot = (Resolve-Path -LiteralPath $expected.staged).Path
       if ($expected.pin -cne $pin -or $expected.includesValidation -ne $true -or
           $expected.sourceCount -ne @($expected.files.PSObject.Properties).Count -or
-          $frozenRoot -ine (Join-Path (Split-Path -Parent $ExpectedSourceIdentity) 'liquidglass_ui') -or
+          $frozenRoot -ine (Join-Path (Split-Path -Parent $ExpectedSourceIdentity) 'droplets_ui') -or
           [IO.Path]::GetPathRoot($frozenRoot) -ine 'D:\') {
         throw 'Expected an immutable validation snapshot on D:.'
       }
@@ -611,7 +611,7 @@ try {
       }
       Assert-ResolutionSource
     }
-    $stagePackage = Join-Path $stageDirectory 'liquidglass_ui'
+    $stagePackage = Join-Path $stageDirectory 'droplets_ui'
     $buildExample = Join-Path $stagePackage 'example'
     $expectedStageSource=if($ExpectedSourceIdentity){$frozenRoot}else{Split-Path -Parent $example}
     if ($stageIdentity.includesValidation -ne $true -or $stageIdentity.pin -cne $pin -or
@@ -783,14 +783,14 @@ try {
   $bundle = Join-Path $out 'profile-bundle'
   $bundleHashes = @(Copy-VerifiedTree $buildBundle $bundle)
   Write-Json $bundleHashes "$out/profile-bundle-hashes.json"
-  $flutterExe = Join-Path $bundle 'liquidglass_ui_example.exe'
+  $flutterExe = Join-Path $bundle 'droplets_ui_example.exe'
   foreach ($required in @($flutterExe, "$bundle/flutter_windows.dll", "$bundle/data/app.so",
       "$bundle/data/icudtl.dat")) {
     if (!(Test-Path -LiteralPath $required -PathType Leaf) -or (Get-Item -LiteralPath $required).Length -le 0) {
       throw "Incomplete profile bundle: $required"
     }
   }
-  if (!(@(Get-ChildItem -LiteralPath "$bundle/data/flutter_assets/packages/liquidglass_ui/shaders" -File -Filter '*.frag').Count)) {
+  if (!(@(Get-ChildItem -LiteralPath "$bundle/data/flutter_assets/packages/droplets_ui/shaders" -File -Filter '*.frag').Count)) {
     throw 'No installed package shader assets.'
   }
   Assert-Custody

@@ -64,7 +64,7 @@ foreach ($member in $sdkFiles) {
 $null=New-Item -ItemType Directory -Path $out
 $stage=Join-Path $out 'stage'
 $tool=Join-Path $stage 'tool/api_snapshot'
-$target=Join-Path $stage 'pkg/liquidglass_ui'
+$target=Join-Path $stage 'pkg/droplets_ui'
 $temp=Join-Path $out 'temp'
 $docs=Join-Path $stage 'docs'
 $null=New-Item -ItemType Directory -Path $tool,$target,$temp,$docs
@@ -161,7 +161,7 @@ from create_dependency_manifest import checked_path,package_files,local_uri_path
 identity,stage,repo,out=map(Path,(identity,stage,repo,out))
 source=json.loads(identity.read_text(encoding="utf-8-sig"))
 files=source["files"]
-target=stage/"pkg/liquidglass_ui"
+target=stage/"pkg/droplets_ui"
 tool=stage/"tool/api_snapshot"
 live=repo/"tool/api_snapshot"
 original=checked_path(Path(source["staged"]))
@@ -171,7 +171,7 @@ assert re.fullmatch("[0-9a-f]{40}",source["mainHead"])
 assert len(files)==source["sourceCount"]==len({p.casefold() for p in files})
 assert hashlib.sha256(json.dumps(files,sort_keys=True,separators=(",",":")).encode()).hexdigest()==source["sourceDigest"]
 assert source["originalExampleLock"]==files["example/pubspec.lock"]
-assert all("lib/"+p in files for p in ("advanced.dart","diagnostics.dart","liquidglass_ui.dart"))
+assert all("lib/"+p in files for p in ("advanced.dart","diagnostics.dart","droplets_ui.dart"))
 assert all(p in files for p in ("pubspec.yaml","pubspec.lock"))
 for name,digest in files.items():
     p=PurePosixPath(name)
@@ -231,7 +231,7 @@ if mode in ("before","after"):
                          "languageVersion":package.get("languageVersion"),"actualPubspecVersion":version,
                          "files":package_files(location)})
         assert local_name in seen
-        if local_name=="liquidglass_ui_api_snapshot":
+        if local_name=="droplets_ui_api_snapshot":
             versions={p["name"]:p["actualPubspecVersion"] for p in rows}
             for name,expected in (("analyzer","14.8.0"),("path","1.9.1")):
                 assert versions.get(name)==expected,(name,versions.get(name))
@@ -242,7 +242,7 @@ if mode in ("before","after"):
             assert {"flutter","sky_engine"}.issubset(seen)
         return {"configSha256":sha256_file(config),"lockSha256":sha256_file(lock),
                 "pubspecSha256":sha256_file(spec),"packages":rows}
-    closure={"tool":inventory(tool,"liquidglass_ui_api_snapshot"),"target":inventory(target,"liquidglass_ui")}
+    closure={"tool":inventory(tool,"droplets_ui_api_snapshot"),"target":inventory(target,"droplets_ui")}
     path=out/("dependency-"+mode+".json")
     path.write_text(json.dumps(closure,indent=2)+"\n",encoding="utf-8")
     if mode=="after":
@@ -300,8 +300,8 @@ try {
         throw 'Generated snapshot identity mismatch'
     }
     $names=@($snapshot.libraries.PSObject.Properties.Name)
-    foreach ($name in @('advanced.dart','diagnostics.dart','liquidglass_ui.dart')) {
-        $entry=$snapshot.libraries.PSObject.Properties["package:liquidglass_ui/$name"]
+    foreach ($name in @('advanced.dart','diagnostics.dart','droplets_ui.dart')) {
+        $entry=$snapshot.libraries.PSObject.Properties["package:droplets_ui/$name"]
         if (!$entry -or @($entry.Value.PSObject.Properties).Count -eq 0) { throw "Missing API declarations: $name" }
     }
     if ($names.Count -ne 3) { throw 'Unexpected API entrypoint inventory' }

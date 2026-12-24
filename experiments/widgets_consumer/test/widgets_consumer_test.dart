@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquidglass_ui_widgets_consumer/main.dart';
+import 'package:droplets_ui_widgets_consumer/main.dart';
 
 void main() {
   test('resolved consumer has no extracted design system or optional GPU', () {
@@ -11,8 +11,8 @@ void main() {
       File('.dart_tool/package_config.json').readAsStringSync(),
     ) as Map;
     final names = {for (final p in config['packages'] as List) p['name']};
-    expect(names, containsAll(['liquidglass_ui', 'flutter']));
-    for (final forbidden in ['material_ui', 'cupertino_ui', 'liquidglass_ui_gpu']) {
+    expect(names, containsAll(['droplets_ui', 'flutter']));
+    for (final forbidden in ['material_ui', 'cupertino_ui', 'droplets_ui_gpu']) {
       expect(names, isNot(contains(forbidden)), reason: forbidden);
     }
   });

@@ -13,6 +13,6 @@ primitives, current material_ui for Material-specific controls and examples.
 Do not add Material as a runtime dependency for primitive-only code.
 
 Public package development name is liquid_ui, repository directory
-liquidglass_ui. No public registry publication or compatibility promise.
+droplets_ui. No public registry publication or compatibility promise.
 Keep a conventional nested Flutter package/example until the engine boundaries
 are verified; introduce a workspace when independent engine packages are needed.

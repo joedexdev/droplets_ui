@@ -4,7 +4,7 @@ import 'dart:io';
 /// merged edge overlay from the generated clear edge program, itself derived
 /// from shaders/optics.glsl. No copied optical equations are maintained here.
 void main(List<String> args) {
-  final edge = File('pkg/liquidglass_ui/shaders/surface_edge_clear.frag')
+  final edge = File('pkg/droplets_ui/shaders/surface_edge_clear.frag')
       .readAsStringSync()
       .replaceAll('\r\n', '\n');
   final start = edge.indexOf('float lensDistance(');
@@ -127,7 +127,7 @@ void main() {
       vec4(uTuning.zw, 1.0, 0.0), vec4(0.0));
 }
 ''';
-  final target = File('pkg/liquidglass_ui/shaders/merged_edge.frag');
+  final target = File('pkg/droplets_ui/shaders/merged_edge.frag');
   if (args.contains('--check')) {
     if (!target.existsSync() ||
         target.readAsStringSync().replaceAll('\r\n', '\n') != generated) {

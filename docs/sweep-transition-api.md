@@ -70,9 +70,9 @@ input is not an automatic feature of this narrower transition.
 
 Candidate executable tests:
 
-- [Public fallback and pinned wave timing](../pkg/liquidglass_ui/test/api/sweep_optical_transition_test.dart)
-- [Native optical pixels, rewind, lease and input lifecycle](../pkg/liquidglass_ui/example/integration_test/sweep_transition_native_test.dart)
-- [Existing fallback route semantics](../pkg/liquidglass_ui/test/liquid_sweep_transition_test.dart)
+- [Public fallback and pinned wave timing](../pkg/droplets_ui/test/api/sweep_optical_transition_test.dart)
+- [Native optical pixels, rewind, lease and input lifecycle](../pkg/droplets_ui/example/integration_test/sweep_transition_native_test.dart)
+- [Existing fallback route semantics](../pkg/droplets_ui/test/liquid_sweep_transition_test.dart)
 
 The new tests are not yet executed. Arbitrary route capture, capture freshness
 verification, asynchronous work/route orchestration and platform capability

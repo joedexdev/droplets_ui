@@ -28,7 +28,7 @@ def main():
 
     def source_files():
         paths = read(['git', 'ls-files', '-co', '--exclude-standard',
-                      'pkg/liquidglass_ui', 'tool/run_android_fusion_checks.py'], cwd=root)
+                      'pkg/droplets_ui', 'tool/run_android_fusion_checks.py'], cwd=root)
         return {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
                 for name in sorted(set(paths.splitlines())) if (root / name).is_file()}
 
@@ -45,7 +45,7 @@ def main():
     command = ['flutter', 'test', 'integration_test/mobile_fidelity_suite_test.dart',
                '-d', args.device, '--reporter', 'expanded']
     with (args.out / 'test.log').open('w') as log:
-        process = subprocess.Popen(command, cwd=root / 'pkg/liquidglass_ui/example',
+        process = subprocess.Popen(command, cwd=root / 'pkg/droplets_ui/example',
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                    text=True, bufsize=1)
         failures = []

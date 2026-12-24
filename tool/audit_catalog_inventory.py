@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PIN = "54339a38f2c8df4fd52243ece1e813cc4eeeaa86"
 ORIGINAL = ROOT / ".research/original"
-EXAMPLE = ROOT / "pkg/liquidglass_ui/example"
+EXAMPLE = ROOT / "pkg/droplets_ui/example"
 ALIASES = {
     "checkbox": "checkbox_basic",
     "switch": "switch_basic",

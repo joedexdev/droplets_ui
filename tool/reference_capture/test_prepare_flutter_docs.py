@@ -12,7 +12,7 @@ class ReviewedMembershipTest(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.package = self.root / 'pkg/liquidglass_ui'
+        self.package = self.root / 'pkg/droplets_ui'
         (self.package / 'lib').mkdir(parents=True)
         (self.package / 'shaders').mkdir()
         (self.package / 'lib/a.dart').write_bytes(b'void a() {}\n')
@@ -31,7 +31,7 @@ class ReviewedMembershipTest(unittest.TestCase):
     def check(self, names=('README.md', 'lib/a.dart', 'shaders/a.shaderbundle')):
         selected = {name: hashlib.sha256((self.package / name).read_bytes()).hexdigest()
                     for name in names}
-        return reviewed_members(self.root, 'pkg/liquidglass_ui', ['README.md'],
+        return reviewed_members(self.root, 'pkg/droplets_ui', ['README.md'],
                                 ['lib', 'shaders'], selected)
 
     def test_committed_members_and_checkout_line_endings(self):

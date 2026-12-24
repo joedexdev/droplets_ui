@@ -14,7 +14,7 @@ const [directory, pattern = '.', theme = 'light'] = process.argv.slice(2);
 if (!directory) throw Error('Expected an output directory, optional regex and theme');
 if (!['light', 'dark'].includes(theme)) throw Error('Expected light or dark');
 const out = resolve(directory);
-const example = resolve('pkg/liquidglass_ui/example');
+const example = resolve('pkg/droplets_ui/example');
 const react = join(out, 'react');
 const flutter = join(out, 'flutter');
 const pin = JSON.parse(fs.readFileSync('reference/upstream_manifest.json')).sources[0].commit;
@@ -32,9 +32,9 @@ function flutterIdentity() {
       files[path] = sha(fs.readFileSync(path));
     }
   }
-  for (const path of ['pkg/liquidglass_ui/lib','pkg/liquidglass_ui/shaders',
-    'pkg/liquidglass_ui/pubspec.yaml','pkg/liquidglass_ui/example/lib',
-    'pkg/liquidglass_ui/example/pubspec.yaml']) visit(path);
+  for (const path of ['pkg/droplets_ui/lib','pkg/droplets_ui/shaders',
+    'pkg/droplets_ui/pubspec.yaml','pkg/droplets_ui/example/lib',
+    'pkg/droplets_ui/example/pubspec.yaml']) visit(path);
   return files;
 }
 

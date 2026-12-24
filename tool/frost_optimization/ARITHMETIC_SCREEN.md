@@ -79,7 +79,7 @@ dart tool/frost_optimization/check_arithmetic_generator.dart
 dart tool/generate_shaders.dart --check
 dart tool/generate_cohesion_shader.dart --check
 dart tool/generate_merged_shader.dart --check
-dart pkg/liquidglass_ui_gpu/tool/prepare.dart --check
+dart pkg/droplets_ui_gpu/tool/prepare.dart --check
 ```
 
 The dedicated check compares both source maps, generates the candidate
@@ -105,8 +105,8 @@ dart tool/generate_shaders.dart --efficient-frost-arithmetic --check
 dart tool/frost_optimization/check_arithmetic_generator.dart --candidate-active
 dart tool/generate_cohesion_shader.dart --check
 dart tool/generate_merged_shader.dart --check
-dart pkg/liquidglass_ui_gpu/tool/prepare.dart "<absolute pinned impellerc path>"
-dart pkg/liquidglass_ui_gpu/tool/prepare.dart --check
+dart pkg/droplets_ui_gpu/tool/prepare.dart "<absolute pinned impellerc path>"
+dart pkg/droplets_ui_gpu/tool/prepare.dart --check
 ```
 
 Use the actual pinned SDK compiler path from the frozen setup; the quoted
@@ -118,16 +118,16 @@ refresh binary custody.
 
 Expected portable source differences (only the insertion):
 
-* `pkg/liquidglass_ui/shaders/surface.frag`
-* `pkg/liquidglass_ui/shaders/surface_edge_frost.frag`
-* `pkg/liquidglass_ui/shaders/surface_edge_frost_live.frag`
-* `pkg/liquidglass_ui/shaders/surface_edge_frost_press.frag`
-* `pkg/liquidglass_ui/shaders/surface_edge_frost_press_live.frag`
-* `pkg/liquidglass_ui/shaders/surface_edge_frost_reflection.frag`
+* `pkg/droplets_ui/shaders/surface.frag`
+* `pkg/droplets_ui/shaders/surface_edge_frost.frag`
+* `pkg/droplets_ui/shaders/surface_edge_frost_live.frag`
+* `pkg/droplets_ui/shaders/surface_edge_frost_press.frag`
+* `pkg/droplets_ui/shaders/surface_edge_frost_press_live.frag`
+* `pkg/droplets_ui/shaders/surface_edge_frost_reflection.frag`
 
-The GPU preparation updates `pkg/liquidglass_ui_gpu/shaders/production.frag`,
+The GPU preparation updates `pkg/droplets_ui_gpu/shaders/production.frag`,
 `production.shaderbundle`, `production.bundle.json` and rewrites
-`pkg/liquidglass_ui_gpu/lib/src/generated_surface_binding.dart` (binding
+`pkg/droplets_ui_gpu/lib/src/generated_surface_binding.dart` (binding
 content should be unchanged). Check unaffected raw hashes, especially
 historical probe, merged, cohesion, clear, radial and bezel outputs.
 

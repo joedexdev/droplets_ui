@@ -1,4 +1,4 @@
-name: liquidglass_ui_clean_consumer
+name: droplets_ui_clean_consumer
 description: Independent public-entry-point consumer acceptance fixture.
 version: 0.0.1
 publish_to: none
@@ -10,8 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  liquidglass_ui:
-    path: ../../pkg/liquidglass_ui
+  droplets_ui:
+    path: ../../pkg/droplets_ui
   material_ui: 1.14.0
   cupertino_ui: 1.1.8
 

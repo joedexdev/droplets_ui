@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquidglass_ui/widgets.dart';
+import 'package:droplets_ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _solid = LiquidMaterial.solid(Color(0xff607d8b));

@@ -155,7 +155,7 @@ observation window accommodates slower native scheduling. Normal-speed
 source trajectories and performance remain separate measurements.
 
 Earlier Wrap-height, density and real-clock sampling experiments are retained
-in [the pre-compaction report at `764897a`](https://github.com/joedexdev/liquidglass_ui/blob/764897a0aeb48cd6f00337f30be3a0c71adf7755/docs/liquid-group-merge.md).
+in the pre-compaction report at `764897a` (historical archived revision 764897a0aeb48cd6f00337f30be3a0c71adf7755; source path docs/liquid-group-merge.md, not part of the public Git history).
 Those fixes established actual equal-height bodies and explicit incompatible
 48/56 px cases. Density itself is not a compatibility rule. No assertion was
 removed to turn an unsupported arrangement into a passing optical merge.

@@ -2,7 +2,7 @@
 
 No signing or device installation is authorized by this gate. The example's
 normal development release mode still uses its existing debug signing config;
-the explicit `liquidglassUiUnsignedAcceptance=true` Gradle property instead sets
+the explicit `dropletsUiUnsignedAcceptance=true` Gradle property instead sets
 the release signing config to null. The hosted build workflow selects that
 property for APK builds, but its execution is not local evidence.
 

@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-PACKAGE=ROOT/'pkg/liquidglass_ui'
+PACKAGE=ROOT/'pkg/droplets_ui'
 PIN='54339a38f2c8df4fd52243ece1e813cc4eeeaa86'
 
 
@@ -55,7 +55,7 @@ def stage(out, validation=False, from_identity=None, require_reviewed_head=False
         source = Path(origin['staged']).resolve()
         before = origin['files']
         canonical = hashlib.sha256(json.dumps(before,sort_keys=True,separators=(',',':')).encode()).hexdigest()
-        if (source != from_identity.parent/'liquidglass_ui' or source.drive.upper()!='D:' or
+        if (source != from_identity.parent/'droplets_ui' or source.drive.upper()!='D:' or
                 origin['pin']!=PIN or
                 origin['includesValidation'] is not True or not validation or
                 len(before)!=origin['sourceCount'] or canonical!=origin['sourceDigest'] or
@@ -70,7 +70,7 @@ def stage(out, validation=False, from_identity=None, require_reviewed_head=False
                     or sha(p)!=expected):
                 raise ValueError(f'Frozen authored member changed: {name}')
         out.mkdir(parents=True,exist_ok=False)
-        package=out/'liquidglass_ui'
+        package=out/'droplets_ui'
         for name,expected in before.items():
             dest=package/name
             dest.parent.mkdir(parents=True,exist_ok=True)
@@ -104,9 +104,9 @@ def stage(out, validation=False, from_identity=None, require_reviewed_head=False
     pin=subprocess.check_output(['git','-C',str(ROOT/'.research/original'),'rev-parse','HEAD'],text=True).strip()
     if pin!=PIN:
         raise ValueError('Upstream pin changed')
-    reviewed=reviewed_members(ROOT,'pkg/liquidglass_ui',files,directories,before) if require_reviewed_head else None
+    reviewed=reviewed_members(ROOT,'pkg/droplets_ui',files,directories,before) if require_reviewed_head else None
     out.mkdir(parents=True,exist_ok=False)
-    package=out/'liquidglass_ui'
+    package=out/'droplets_ui'
     for name,expected in before.items():
         p=PACKAGE/name
         dest=package/name
@@ -122,7 +122,7 @@ def stage(out, validation=False, from_identity=None, require_reviewed_head=False
         originalExampleLock=before['example/pubspec.lock'],
         limitation='Exact copied source bytes only. Dependency resolution/build/runtime verification remain separate.')
     if reviewed:
-        if reviewed_members(ROOT,'pkg/liquidglass_ui',files,directories,before)!=reviewed or report['mainHead']!=reviewed[0]:
+        if reviewed_members(ROOT,'pkg/droplets_ui',files,directories,before)!=reviewed or report['mainHead']!=reviewed[0]:
             raise ValueError('Reviewed commit or source changed during staging')
         if any(sha(package/name)!=digest for name,digest in before.items()):
             raise ValueError('Staged reviewed bytes changed')

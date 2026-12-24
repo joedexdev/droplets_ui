@@ -26,7 +26,7 @@ $oldTmp = $env:TMP
 $env:TEMP = Join-Path $evidence 'temp'
 New-Item -ItemType Directory -Path $env:TEMP
 $env:TMP = $env:TEMP
-$example = Join-Path $stage 'liquidglass_ui/example'
+$example = Join-Path $stage 'droplets_ui/example'
 Push-Location $example
 try {
   flutter --version --machine | Set-Content (Join-Path $evidence 'flutter-version.json') -Encoding UTF8

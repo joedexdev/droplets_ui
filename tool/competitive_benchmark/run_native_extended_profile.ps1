@@ -154,7 +154,7 @@ VerifySource $sourceRoot
 if ((Hash $identityPath) -cne $sourceIdentityHash) { throw 'Input identity changed during preflight' }
 $driverHash=Hash $driver
 $null=New-Item -ItemType Directory -Path $out
-$stage=Join-Path $out 'stage/liquidglass_ui'
+$stage=Join-Path $out 'stage/droplets_ui'
 $temp=Join-Path $out 'temp'
 $null=New-Item -ItemType Directory -Path $stage,$temp
 $retainedIdentity=Join-Path $out 'source-identity.json'
@@ -205,7 +205,7 @@ with open(sys.argv[2],encoding="utf-8-sig") as stream:
     d=json.load(stream)
 assert all(sha256_file(Path(d[p+"Path"]))==d[p+"Sha256"] for p in ("packageConfig","pubspec","lock"))
 assert all(package_files(Path(p["rootPath"]))==p["files"] for p in d["packages"]
-           if sys.argv[3]=="yes" or p["name"] not in ("liquidglass_ui","liquidglass_ui_example"))
+           if sys.argv[3]=="yes" or p["name"] not in ("droplets_ui","droplets_ui_example"))
 '@
     $verify | & $python -B - $PSScriptRoot $activeManifest $includeLocal
     if ($LASTEXITCODE -ne 0) { throw 'Resolved package dependency bytes/configuration changed' }
@@ -268,9 +268,9 @@ try {
         $dependencies=Get-Content -Raw -LiteralPath $dependencyManifest | ConvertFrom-Json
         if ($dependencies.sourceDigest -cne $digest -or $dependencies.pin -cne $pin -or
             $dependencies.lockSha256 -cne $source.originalExampleLock) { throw 'Dependency manifest identity mismatch' }
-        foreach ($local in @('liquidglass_ui','liquidglass_ui_example')) {
+        foreach ($local in @('droplets_ui','droplets_ui_example')) {
             $resolved=@($dependencies.packages | Where-Object name -CEQ $local)
-            $expected=if ($local -ceq 'liquidglass_ui') { $stage } else { $example }
+            $expected=if ($local -ceq 'droplets_ui') { $stage } else { $example }
             if ($resolved.Count -ne 1 -or $resolved[0].rootPath -ine $expected) {
                 throw "Resolved local package is outside the isolated stage: $local"
             }
@@ -308,7 +308,7 @@ Copy-Item -LiteralPath (Join-Path $example 'pubspec.lock') -Destination (Join-Pa
 $built=Join-Path $example 'build/windows/x64/runner/Profile'
 $bundle=Join-Path $out 'bundle'
 Copy-Item -LiteralPath $built -Destination $bundle -Recurse
-$exe=Join-Path $bundle 'liquidglass_ui_example.exe'
+$exe=Join-Path $bundle 'droplets_ui_example.exe'
 foreach ($required in @($exe,(Join-Path $bundle 'flutter_windows.dll'),(Join-Path $bundle 'data/app.so'))) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Missing profile artifact $required" }
 }
@@ -483,7 +483,7 @@ for ($trial=1; $trial -le $Trials; $trial++) {
             catch { $exeOk=$false }
         }
         $configurationOk=$report.schemaVersion -eq 1 -and
-            $report.implementation -ceq 'liquidglass_ui-native-extended-profile' -and
+            $report.implementation -ceq 'droplets_ui-native-extended-profile' -and
             $report.profile -eq $true -and $report.diagnosticsEnabled -eq $true -and
             $report.configuration.quality -ceq 'reference' -and
             $report.configuration.trial -eq $trial -and

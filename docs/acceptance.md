@@ -17,8 +17,8 @@ More relocation, a lingering copy snackbar, disabled range proxies, submenu
 reopening and editor focus. Rerun all cohorts on one revision before closing
 these failures. Later isolated [visual traces](visual-audit.md) use a different protocol.
 
-[Source33 evidence](https://github.com/joedexdev/liquidglass_ui/blob/95f69352b075e4bdff574cb80312df72b2eb18a5/docs/RC1-STATUS-2026-12-10.md)
-and [quality backlog](https://github.com/joedexdev/liquidglass_ui/blob/95f69352b075e4bdff574cb80312df72b2eb18a5/docs/RC1-QUALITY-BACKLOG.md)
+Source33 evidence (historical archived revision 95f69352b075e4bdff574cb80312df72b2eb18a5; source path docs/RC1-STATUS-2026-12-10.md, not part of the public Git history)
+and quality backlog (historical archived revision 95f69352b075e4bdff574cb80312df72b2eb18a5; source path docs/RC1-QUALITY-BACKLOG.md, not part of the public Git history)
 retain the historical gates and failures.
 
-[Full acceptance tracker at `c4eb778`](https://github.com/joedexdev/liquidglass_ui/blob/c4eb7780c8e8fe2e3b375141e26f03395100218a/docs/acceptance.md).
+Full acceptance tracker at `c4eb778` (historical archived revision c4eb7780c8e8fe2e3b375141e26f03395100218a; source path docs/acceptance.md, not part of the public Git history).

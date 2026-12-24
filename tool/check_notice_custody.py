@@ -15,17 +15,17 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE = Path('pkg/liquidglass_ui/example')
+EXAMPLE = Path('pkg/droplets_ui/example')
 LOCK_DIRS = (
-    Path('pkg/liquidglass_ui'), EXAMPLE, Path('pkg/liquidglass_ui_gpu'),
-    Path('pkg/liquidglass_ui_gpu/example'), Path('experiments/flutter_gpu_probe'),
+    Path('pkg/droplets_ui'), EXAMPLE, Path('pkg/droplets_ui_gpu'),
+    Path('pkg/droplets_ui_gpu/example'), Path('experiments/flutter_gpu_probe'),
     Path('tool/api_snapshot'), Path('experiments/clean_consumer'),
     Path('experiments/widgets_consumer'), Path('experiments/production_gpu_candidate'),
-    Path('pkg/liquidglass_ui_cli'),
+    Path('pkg/droplets_ui_cli'),
 )
 LOCKS = tuple(p / 'pubspec.lock' for p in LOCK_DIRS)
 API_LOCK = Path('tool/api_snapshot/pubspec.lock')
-CLI_LOCK = Path('pkg/liquidglass_ui_cli/pubspec.lock')
+CLI_LOCK = Path('pkg/droplets_ui_cli/pubspec.lock')
 CONSUMER_LOCK = Path('experiments/clean_consumer/pubspec.lock')
 PROBE_LOCK = Path('experiments/flutter_gpu_probe/pubspec.lock')
 WIDGETS_LOCK = Path('experiments/widgets_consumer/pubspec.lock')
@@ -33,7 +33,7 @@ GPU_CANDIDATE_LOCK = Path('experiments/production_gpu_candidate/pubspec.lock')
 CONSUMER_PATH_LOCKS = (CONSUMER_LOCK, WIDGETS_LOCK, GPU_CANDIDATE_LOCK)
 NON_MATERIAL_LOCKS = (
     WIDGETS_LOCK, PROBE_LOCK, GPU_CANDIDATE_LOCK,
-    Path('pkg/liquidglass_ui_gpu/pubspec.lock'), Path('pkg/liquidglass_ui_gpu/example/pubspec.lock'),
+    Path('pkg/droplets_ui_gpu/pubspec.lock'), Path('pkg/droplets_ui_gpu/example/pubspec.lock'),
 )
 API_BASELINE = Path('docs/public-api-snapshot.json')
 REQUIRED_CI_FILES = (*LOCKS, API_BASELINE)
@@ -160,7 +160,7 @@ def lock_entries(text, label):
         require(bool(version), f'{label}: empty version {name}')
         if Path(label) in (API_LOCK, CLI_LOCK):
             require(source == 'hosted', f'{label}: independent tool requires hosted dependency {name}')
-        if Path(label) in CONSUMER_PATH_LOCKS and name == 'liquidglass_ui':
+        if Path(label) in CONSUMER_PATH_LOCKS and name == 'droplets_ui':
             require(source == 'path', f'{label}: baseline must be a relative path dependency')
         sha = None
         if source == 'hosted':
@@ -170,10 +170,10 @@ def lock_entries(text, label):
             require(field('url', 6) == 'https://pub.dev' and field('name', 6) == name,
                     f'{label}: unreviewed hosted source {name}')
         elif source == 'path':
-            allowed = {'liquidglass_ui': {'..', '../liquidglass_ui', '../../liquidglass_ui'},
-                       'liquidglass_ui_gpu': {'..'}}
+            allowed = {'droplets_ui': {'..', '../droplets_ui', '../../droplets_ui'},
+                       'droplets_ui_gpu': {'..'}}
             if Path(label) in CONSUMER_PATH_LOCKS:
-                allowed = {'liquidglass_ui': {'../../pkg/liquidglass_ui'}}
+                allowed = {'droplets_ui': {'../../pkg/droplets_ui'}}
             require(field('relative', 6) == 'true' and field('path', 6) in allowed.get(name, set()),
                     f'{label}: unreviewed path dependency {name}')
         elif source == 'sdk':
@@ -189,10 +189,10 @@ def check_package_policy(path, entries):
         for name, version in (('analyzer', '14.8.0'), ('path', '1.9.1')):
             require(name in entries and entries[name][0] == version and entries[name][1] is not None,
                     f'{path}: expected hosted {name} {version}')
-        require(not {'flutter', 'liquidglass_ui', 'liquidglass_ui_gpu'}.intersection(entries),
+        require(not {'flutter', 'droplets_ui', 'droplets_ui_gpu'}.intersection(entries),
                 f'{path}: standalone Dart tooling must not resolve Flutter/UI packages')
     elif path == CLI_LOCK:
-        forbidden = {'flutter', 'flutter_gpu', 'liquidglass_ui', 'liquidglass_ui_gpu',
+        forbidden = {'flutter', 'flutter_gpu', 'droplets_ui', 'droplets_ui_gpu',
                      'material_ui', 'cupertino_ui', 'shiki_flutter',
                      'shiki_flutter_dart_engine', 'shiki_flutter_engine_interface'}
         require(not forbidden.intersection(entries),
@@ -216,11 +216,11 @@ def check_package_policy(path, entries):
             require(entries.get(name) == expected,
                     f'{path}: reviewed Gallery Shiki dependency changed: {name}')
     if path in (CONSUMER_LOCK, WIDGETS_LOCK):
-        require('liquidglass_ui' in entries and entries['liquidglass_ui'][1] is None
-                and not {'liquidglass_ui_gpu', 'flutter_gpu'}.intersection(entries),
+        require('droplets_ui' in entries and entries['droplets_ui'][1] is None
+                and not {'droplets_ui_gpu', 'flutter_gpu'}.intersection(entries),
                 f'{path}: expected local baseline and no optional GPU dependency')
     if path == GPU_CANDIDATE_LOCK:
-        require('flutter_gpu' in entries and 'liquidglass_ui' in entries,
+        require('flutter_gpu' in entries and 'droplets_ui' in entries,
                 f'{path}: expected native GPU experiment and local core')
 
 
@@ -228,16 +228,16 @@ def check(root, tracked=False, bundle=None):
     missing = [p.as_posix() for p in REQUIRED_CI_FILES if not (root / p).is_file()]
     require(not missing, f'missing required CI locks/API baseline: {missing}')
     for path, blocks in (('NOTICE.md', EXAMPLE_BLOCKS),
-                         ('pkg/liquidglass_ui/NOTICE.md', CORE_BLOCKS),
-                         ('pkg/liquidglass_ui_cli/NOTICE.md', CORE_BLOCKS),
-                         ('pkg/liquidglass_ui_gpu/NOTICE.md', CORE_BLOCKS),
+                         ('pkg/droplets_ui/NOTICE.md', CORE_BLOCKS),
+                         ('pkg/droplets_ui_cli/NOTICE.md', CORE_BLOCKS),
+                         ('pkg/droplets_ui_gpu/NOTICE.md', CORE_BLOCKS),
                          (EXAMPLE / 'NOTICE.md', EXAMPLE_BLOCKS)):
         notice_blocks((root / path).read_bytes(), blocks, path)
-    for path in ('LICENSE', 'pkg/liquidglass_ui/LICENSE', 'pkg/liquidglass_ui_cli/LICENSE'):
+    for path in ('LICENSE', 'pkg/droplets_ui/LICENSE', 'pkg/droplets_ui_cli/LICENSE'):
         require(digest(normalized((root / path).read_bytes())) == OWN_MIT_SHA256,
                 f'{path}: owner-approved MIT license changed or missing')
     credits = (root / 'Credits.md').read_bytes()
-    for path in ('pkg/liquidglass_ui/Credits.md', 'pkg/liquidglass_ui_cli/Credits.md'):
+    for path in ('pkg/droplets_ui/Credits.md', 'pkg/droplets_ui_cli/Credits.md'):
         require(normalized((root / path).read_bytes()) == normalized(credits),
                 f'{path}: mirrored credits changed or missing')
     for marker in ('Glimm', 'Lué Studio', 'Glisse', 'Chánh Đại', 'Apple Accordion', 'independently redesigned'):
@@ -272,13 +272,13 @@ def check(root, tracked=False, bundle=None):
         require(f'        - asset: {path}\n' in flutter[1], f'example pubspec: font not declared: {path}')
     for path in LOCK_DIRS:
         text = (root / path / 'pubspec.yaml').read_text(encoding='utf-8')
-        if path in (Path('pkg/liquidglass_ui'), Path('pkg/liquidglass_ui_cli')):
+        if path in (Path('pkg/droplets_ui'), Path('pkg/droplets_ui_cli')):
             # Owner-approved public prerelease packages use the default pub.dev
             # server. There is no upload operation in this checker or CI.
             require(re.search(r'^publish_to:', text, re.M) is None
                     and re.search(r'^name: ' + re.escape(path.name) + r'$', text, re.M)
                     and re.search(r'^version: [^\s]+$', text, re.M)
-                    and re.search(r'^repository: https://github\.com/joedexdev/liquidglass_ui$', text, re.M),
+                    and re.search(r'^repository: https://github\.com/joedexdev/droplets_ui$', text, re.M),
                     f'{path}: approved public package metadata changed')
         else:
             require(re.search(r'^publish_to: none$', text, re.M) is not None,

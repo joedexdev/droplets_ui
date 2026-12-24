@@ -1,0 +1,13 @@
+name: droplets_hosted_demo
+description: Minimal app importing the published Droplets UI development prerelease.
+publish_to: none
+environment:
+  sdk: ^3.14.4
+  flutter: '>=3.50.4'
+dependencies:
+  flutter:
+    sdk: flutter
+  droplets_ui: ^0.1.0-dev.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

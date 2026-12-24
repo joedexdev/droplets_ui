@@ -16,13 +16,13 @@ void main(List<String> args) {
   final candidate = generateShaderSources(common, efficientArithmetic: true);
   final repeated = generateShaderSources(common, efficientArithmetic: true);
   const changed = {
-    'pkg/liquidglass_ui/shaders/surface.frag',
-    'pkg/liquidglass_ui/shaders/surface_edge_frost.frag',
-    'pkg/liquidglass_ui/shaders/surface_edge_frost_live.frag',
-    'pkg/liquidglass_ui/shaders/surface_edge_frost_press.frag',
-    'pkg/liquidglass_ui/shaders/surface_edge_frost_press_live.frag',
-    'pkg/liquidglass_ui/shaders/surface_edge_frost_press_reflection.frag',
-    'pkg/liquidglass_ui/shaders/surface_edge_frost_reflection.frag',
+    'pkg/droplets_ui/shaders/surface.frag',
+    'pkg/droplets_ui/shaders/surface_edge_frost.frag',
+    'pkg/droplets_ui/shaders/surface_edge_frost_live.frag',
+    'pkg/droplets_ui/shaders/surface_edge_frost_press.frag',
+    'pkg/droplets_ui/shaders/surface_edge_frost_press_live.frag',
+    'pkg/droplets_ui/shaders/surface_edge_frost_press_reflection.frag',
+    'pkg/droplets_ui/shaders/surface_edge_frost_reflection.frag',
   };
   if (baseline.length != candidate.length || candidate.length != repeated.length) {
     throw StateError('Generated path set changed');
@@ -61,7 +61,7 @@ void main(List<String> args) {
   if (!changed.every(candidate.containsKey)) {
     throw StateError('Expected candidate output missing');
   }
-  const edge = 'pkg/liquidglass_ui/shaders/surface_edge_frost.frag';
+  const edge = 'pkg/droplets_ui/shaders/surface_edge_frost.frag';
   if (restoreUnrotatedEdgeFrost(candidate[edge]!, common) !=
       restoreUnrotatedEdgeFrost(baseline[edge]!, common)) {
     throw StateError('Cohesion legacy source changed');

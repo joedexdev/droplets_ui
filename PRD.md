@@ -4,7 +4,7 @@
 **Date:** 2026-12-06  
 **Status:** Approved architectural direction; implementation and measured acceptance pending  
 **Audience:** Autonomous AI coding agents, Flutter engineers, graphics engineers and maintainers  
-**Product / public package:** Liquid Glass UI (liquidglass_ui; owner-approved name, unpublished development-preview candidate).
+**Product / public package:** Liquid Glass UI (droplets_ui; owner-approved name, unpublished development-preview candidate).
 **Primary upstream:** https://github.com/bilalgursen/liquid-glass
 
 > Build a native Flutter rendering and interaction library that preserves the original web project's optical character and liquid motion, while minimizing incremental GPU time, memory traffic, latency and energy use. Use a unified optical/geometry/physics model and public Flutter APIs. Do not mistake a proposed optimization for a measured result.
@@ -27,7 +27,7 @@ This document is the implementation specification, not a claim that code or benc
 - **MUST** preserve the upstream project's distinctive appearance and interaction behavior as the primary reference. Apple/UIKit-like materials may be additional, independently calibrated profiles, not replacements for the original.
 - **MUST** use public Flutter APIs for the default package. Do not require a custom engine, private engine hooks, WebView, native graphics plugin, Rust, C++ or direct Metal/Vulkan integration. Flutter GPU may be offered through an isolated optional extension only after capability and build validation.
 - **MUST** prefer measured performance at equivalent quality, freshness and behavior over claimed FPS, technology labels or theoretical sampling counts.
-- **MUST** implement the public `pkg/liquidglass_ui` package using the familiar `Liquid` + Flutter widget name convention, standard Flutter contracts, typed contextual APIs for Dart dot shorthand, and a single regular import. Follow §4 and test compatibility before freezing the API.
+- **MUST** implement the public `pkg/droplets_ui` package using the familiar `Liquid` + Flutter widget name convention, standard Flutter contracts, typed contextual APIs for Dart dot shorthand, and a single regular import. Follow §4 and test compatibility before freezing the API.
 - **MUST** keep normal Flutter text, focus, hit testing, semantics and input responsive. No custom canvas-only widget system that discards accessibility.
 - **MUST NOT** ship fabricated benchmark numbers, unsupported platform claims, silent reductions in quality presented as parity, or fake implementations of GPU operations.
 - **MUST NOT** silently reset user changes, force-push, overwrite unrelated files, publish packages, or make external write actions without authorization. Work in a dedicated project/branch and keep reproducible commits.
@@ -166,7 +166,7 @@ One set of geometry equations, material definitions, motion parameters, coordina
 
 ## 4. Public API and developer experience (API-01–08, P0/P1)
 
-**Approved API direction (revision 1.1): Flutter-first, `Liquid`-prefixed widgets, not a separate application framework.** The public package is `pkg/liquidglass_ui`, with pubspec name `liquidglass_ui` and entry point `package:liquidglass_ui/liquidglass_ui.dart`. The original web project's signature interactions and SwiftUI's material/grouping/identity concepts inform behavior, but Flutter's widget conventions govern naming and composition. This section supersedes all former `Glass*` public API examples. The V3 optical/geometry/physics architecture, portability constraints and performance gates are unchanged.
+**Approved API direction (revision 1.1): Flutter-first, `Liquid`-prefixed widgets, not a separate application framework.** The public package is `pkg/droplets_ui`, with pubspec name `droplets_ui` and entry point `package:droplets_ui/droplets_ui.dart`. The original web project's signature interactions and SwiftUI's material/grouping/identity concepts inform behavior, but Flutter's widget conventions govern naming and composition. This section supersedes all former `Glass*` public API examples. The V3 optical/geometry/physics architecture, portability constraints and performance gates are unchanged.
 
 ### 4.1 API-01 — Naming and composition (P0)
 
@@ -239,11 +239,11 @@ A conventional counterpart is not a reason to reproduce every framework widget. 
 
 ### 4.4 API-04 — Zero-configuration usage and dot shorthand examples (P0)
 
-All snippets below are **normative target examples**, not claims of implemented code. Agent must make these compile as fixtures using only normal Flutter imports and `liquidglass_ui.dart`, with missing application state/callbacks defined in fixtures. A standalone surface/control works without `LiquidTheme`, `LiquidScene`, init calls, texture acquisition or manual shaders. The engine safely chooses standalone resource ownership; a shared scope enables more optimizations but never changes intended appearance. Startup must avoid repeated shader loads, blank controls and unhandled errors.
+All snippets below are **normative target examples**, not claims of implemented code. Agent must make these compile as fixtures using only normal Flutter imports and `droplets_ui.dart`, with missing application state/callbacks defined in fixtures. A standalone surface/control works without `LiquidTheme`, `LiquidScene`, init calls, texture acquisition or manual shaders. The engine safely chooses standalone resource ownership; a shared scope enables more optimizations but never changes intended appearance. Startup must avoid repeated shader loads, blank controls and unhandled errors.
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:liquidglass_ui/liquidglass_ui.dart';
+import 'package:droplets_ui/droplets_ui.dart';
 
 LiquidFilledButton(
   onPressed: save,
@@ -466,11 +466,11 @@ LiquidGroup(
 | `LiquidCapabilities`, `LiquidDiagnostics` | Actual backend, source freshness, quality, fallback reason and counters; read-only | P0 / advanced |
 | `LiquidMorph` and catalog in §4.3 | Accessible controls and transitions built on shared primitives | P1/P2 as §9 / main |
 
-Import `package:liquidglass_ui/liquidglass_ui.dart` for all regular UI. `package:liquidglass_ui/advanced.dart` exports only intentional advanced public capabilities, not internal implementation files or unstable Flutter GPU handles. Flutter GPU extension remains a separate optional workspace package. Shared engine types exposed in signatures are re-exported narrowly; no duplicated wrapper value types with conversion allocations, no dependency cycle. Low-level geometry descriptors remain internal unless genuinely necessary for advanced users; public `ShapeBorder` is the default. No `src/` imports by consumers. Package names for internal engine/GPU may remain provisional, but the requested `pkg/liquidglass_ui` path and `liquidglass_ui` package identity are fixed for development; verify pub.dev availability before authorized publication.
+Import `package:droplets_ui/droplets_ui.dart` for all regular UI. `package:droplets_ui/advanced.dart` exports only intentional advanced public capabilities, not internal implementation files or unstable Flutter GPU handles. Flutter GPU extension remains a separate optional workspace package. Shared engine types exposed in signatures are re-exported narrowly; no duplicated wrapper value types with conversion allocations, no dependency cycle. Low-level geometry descriptors remain internal unless genuinely necessary for advanced users; public `ShapeBorder` is the default. No `src/` imports by consumers. Package names for internal engine/GPU may remain provisional, but the requested `pkg/droplets_ui` path and `droplets_ui` package identity are fixed for development; verify pub.dev availability before authorized publication.
 
 ### 4.8 API-08 — Public API acceptance and change governance (P0/P1)
 
-- Create `pkg/liquidglass_ui/test/api/` compile/analyze fixtures for every documented example, both dot-shorthand and fully-qualified spelling, all constructors, generic inference and nullability. In particular validate `const` construction, `style` contextual type, callback assignability, controller/focus ownership and `PreferredSizeWidget` compatibility. Intentionally invalid examples belong only in analyzer negative fixtures. Use public entry points, never internal imports. Compile a separate clean consumer with standard Flutter imports and `liquidglass_ui` only, no `advanced.dart`, no optional GPU and no manual initialization.
+- Create `pkg/droplets_ui/test/api/` compile/analyze fixtures for every documented example, both dot-shorthand and fully-qualified spelling, all constructors, generic inference and nullability. In particular validate `const` construction, `style` contextual type, callback assignability, controller/focus ownership and `PreferredSizeWidget` compatibility. Intentionally invalid examples belong only in analyzer negative fixtures. Use public entry points, never internal imports. Compile a separate clean consumer with standard Flutter imports and `droplets_ui` only, no `advanced.dart`, no optional GPU and no manual initialization.
 - Add compatibility table `docs/flutter-api-compatibility.md` mapping each public widget to the pinned SDK counterpart, preserved arguments/types, deliberate differences and rationale. Include exact version, API source URL, and executable tests. Validate migration by replacing the familiar widget name with its `Liquid` counterpart in representative real snippets, keeping behavior/state logic intact wherever supported. Do not claim mechanical substitution where differences exist.
 - Test app-wide and nested theme inheritance, overlay/navigator boundaries, `RadioGroup` keyboard/semantics, `TabController`/`DefaultTabController`, standard `FormState`, callback disabled/controlled state, generic segmented selection, standard range types, user-provided controllers surviving widget disposal, focus traversal, RTL, text scaling, reduced motion, identity morph and group batching. Include standard widget wrapped in LiquidSurface to prove composition without duplicating semantics.
 - Keep exported API snapshot (public classes, constructors, parameter names/types/defaults, return types and export library) under version control, review changes as API diffs. Changes to public names require a documented ADR and user approval before stable freeze; after 1.0 follow semantic versioning and deprecation/migration policy. Update API docs, examples and tests together. No public aliases for the earlier draft `Glass*` naming.
@@ -768,9 +768,9 @@ unified_liquid_glass/
 │   │   │   ├── entrypoints/       # specialized variants
 │   │   │   └── generated/         # packaged .frag assets
 │   │   └── test/
-│   ├── liquidglass_ui/                 # approved public package
-│   │   ├── pubspec.yaml           # name: liquidglass_ui
-│   │   ├── lib/liquidglass_ui.dart     # ordinary UI public exports
+│   ├── droplets_ui/                 # approved public package
+│   │   ├── pubspec.yaml           # name: droplets_ui
+│   │   ├── lib/droplets_ui.dart     # ordinary UI public exports
 │   │   ├── lib/advanced.dart      # optional advanced public exports
 │   │   ├── lib/src/{foundation,theme,controls,inputs,navigation,overlays,transitions}/
 │   │   ├── test/api/              # compile fixtures, API snapshot, compatibility
@@ -811,7 +811,7 @@ unified_liquid_glass/
 └── .github/workflows/
 ```
 
-Keep GPU extension isolated from baseline resolution; if workspace resolution would pull preview-only dependencies into standard builds, exclude it from the default workspace and use a separate build. Publish shared generated shader assets with each necessary package without adding duplicate hand-maintained GLSL. Check generated output against shared source hash. Public package path/name `pkg/liquidglass_ui` / `liquidglass_ui` is fixed for development. Internal package names and license are working choices; confirm public registry availability and compatible third-party licenses before publishing. No package publication is authorized by this PRD alone.
+Keep GPU extension isolated from baseline resolution; if workspace resolution would pull preview-only dependencies into standard builds, exclude it from the default workspace and use a separate build. Publish shared generated shader assets with each necessary package without adding duplicate hand-maintained GLSL. Check generated output against shared source hash. Public package path/name `pkg/droplets_ui` / `droplets_ui` is fixed for development. Internal package names and license are working choices; confirm public registry availability and compatible third-party licenses before publishing. No package publication is authorized by this PRD alone.
 
 ### 12.1 Shader ABI and generation
 
@@ -966,7 +966,7 @@ Implement immutable material/shape/motion/source specs, units and validation, an
 
 Build `LiquidSurface`, `LiquidLens`, `LiquidGroup`, `LiquidTheme` / `LiquidThemeData`, optional advanced `LiquidScene`, custom paint/render/layer integration, geometry bounds, foreground isolation, active-motion scheduler and compatibility fallback. Implement native filter path, batch vs merge, nested ordering tests, source selection and capability diagnostics. Ship a first runnable gallery with a glass button, traveling lens and merge demo.
 
-**Exit gate:** supported mobile live lens over moving content, group visual correctness, no idle ticks, shader error fallback, lifecycle and semantics smoke tests; clean consumer imports `liquidglass_ui.dart` without initialization, core API/shorthand fixtures pass. Profile B01, B04, B05, B06, B07 when devices available. Core alpha only when its P0 evidence is satisfied; otherwise label experimental.
+**Exit gate:** supported mobile live lens over moving content, group visual correctness, no idle ticks, shader error fallback, lifecycle and semantics smoke tests; clean consumer imports `droplets_ui.dart` without initialization, core API/shorthand fixtures pass. Profile B01, B04, B05, B06, B07 when devices available. Core alpha only when its P0 evidence is satisfied; otherwise label experimental.
 
 ### Phase 3 — Retained capture, resource planning and optimization
 
@@ -1078,7 +1078,7 @@ All items initially **NOT RUN**. Agent updates `docs/acceptance.md` with status 
 
 | Requirement | Priority | Required evidence | Initial status |
 |---|---|---|---|
-| API-01–05/07 | P0 | `pkg/liquidglass_ui`, naming/export audit, typed shorthand and conventional constructors, clean consumer, theme and style fixtures | NOT RUN |
+| API-01–05/07 | P0 | `pkg/droplets_ui`, naming/export audit, typed shorthand and conventional constructors, clean consumer, theme and style fixtures | NOT RUN |
 | API-06/08 | P0/P1 | Standard route, control, controller, compatibility, lifecycle, accessibility and example compile tests; documented API snapshot | NOT RUN |
 | ARCH-01/02 | P0 | Dependency checks, shared GLSL/physics, public API boundary and ADR | NOT RUN |
 | Research and license | P0 | Exact six source pins, licenses, parity/source ledger | NOT RUN |
@@ -1127,7 +1127,7 @@ A feature is done when its implementation is reachable through real public APIs,
 
 Deliver at minimum:
 
-1. `README.md`: short install and usage, one `liquidglass_ui.dart` import, Flutter-to-Liquid widget name mapping, dot-shorthand and qualified examples, real examples, capability matrix, no misleading claims. Include `docs/flutter-api-compatibility.md`, public API snapshot and migration examples; all examples must compile.
+1. `README.md`: short install and usage, one `droplets_ui.dart` import, Flutter-to-Liquid widget name mapping, dot-shorthand and qualified examples, real examples, capability matrix, no misleading claims. Include `docs/flutter-api-compatibility.md`, public API snapshot and migration examples; all examples must compile.
 2. `docs/architecture.md`: dependency graph, source semantics, material/geometry/physics model, shader ABI, render plan, lifecycle and cache policies, diagrams and ADR links.
 3. `docs/parity-matrix.md`: upstream control/effect mapping and actual fidelity evidence; `docs/evidence-ledger.md`: exact source pins/licenses and adopted techniques.
 4. `docs/performance.md`: methods, device/SDK versions, comparable scenes, actual tables, raw trace references, measured improvements and regressions, recommendations for developers.
@@ -1143,7 +1143,7 @@ At handoff, supply exact Git branch/commit SHA, clean/dirty status, file map, se
 | Decision | Default / resolution method |
 |---|---|
 | Exact Flutter patch and engine hash | Flutter 3.50 / Dart 3.14 minimum baseline fixed; confirm exact stable patch and verify builds in phase 0 |
-| Internal package names and distribution license | Public `pkg/liquidglass_ui` fixed; internal names provisional; audit licenses and pub.dev availability; publication requires authorization |
+| Internal package names and distribution license | Public `pkg/droplets_ui` fixed; internal names provisional; audit licenses and pub.dev availability; publication requires authorization |
 | Upstream source pin / constants / full inventory | Resolve exact commits and extract; never invent |
 | Initial supported full-fidelity devices | Supported Impeller iOS/Android, verified physical hardware; others functional fallback until evidence |
 | Retained capture technique | Public APIs only; select on latency, correctness and measured replay cost |
@@ -1157,7 +1157,7 @@ At handoff, supply exact Git branch/commit SHA, clean/dirty status, file map, se
 
 Copy this document into the project root as `PRD.md`. Start Phase 0 and proceed through authorized local work without waiting on nonessential choices. Use this order:
 
-- Establish exact source and toolchain evidence, then implement the minimal compile/run optical spike and public API fixture for `pkg/liquidglass_ui` against the approved SDK baseline.
+- Establish exact source and toolchain evidence, then implement the minimal compile/run optical spike and public API fixture for `pkg/droplets_ui` against the approved SDK baseline.
 - Verify the live filter contract and explicit texture path with asymmetric test inputs before implementing production abstractions.
 - Port the upstream spring/optical/geometry model into shared source and build the three foundational primitives.
 - Measure before adding atlas or GPU extension complexity; optimize with the reference quality fixed.

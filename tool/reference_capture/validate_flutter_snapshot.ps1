@@ -60,7 +60,7 @@ foreach ($path in @($snapshotPath, (Split-Path -Parent $out))) {
 }
 $identityPath = Join-Path $snapshotPath 'source-identity.json'
 $identity = Get-Content -LiteralPath $identityPath -Raw | ConvertFrom-Json
-$package = Join-Path $snapshotPath 'liquidglass_ui'
+$package = Join-Path $snapshotPath 'droplets_ui'
 $example = Join-Path $package 'example'
 if ($identity.pin -ne '54339a38f2c8df4fd52243ece1e813cc4eeeaa86' -or
     $identity.staged -ine $package -or !$identity.includesValidation) {

@@ -35,7 +35,7 @@ See B13_WEB.md for the exact staged build and build-tree.json creation.
 
 ~~~powershell
 $r = 'D:\liquid-reference-pinned-54339a38'
-$stage = "$r\b13-source-1\liquidglass_ui"
+$stage = "$r\b13-source-1\droplets_ui"
 $evidence = "$r\b13-build-evidence-1"
 $build = "$stage\example\build\b13-web"
 $dependencies = "$evidence\dependency-manifest.json"

@@ -33,7 +33,7 @@ and completions after removal have focused coverage. A local RTL trigger now
 keeps its reading direction and physical trailing edge in an otherwise LTR
 app. Internally owned text controllers survive the reverse transition if
 the anchor is removed, including when another view opens before it ends.
-See [regression tests](../pkg/liquidglass_ui/test/widgets_search_route_regressions_test.dart).
+See [regression tests](../pkg/droplets_ui/test/widgets_search_route_regressions_test.dart).
 On December 23, both desktop and phone-sized macOS Components integration
 cases passed the complete search/select/destination/return flow. Phone-sized
 macOS is not a physical iOS or Android result.
@@ -59,7 +59,7 @@ python3 -B tool/sync_references.py --check
 bash tool/build_beta_preview.sh
 ```
 
-The build prints a fresh directory under `pkg/liquidglass_ui/example/build`.
+The build prints a fresh directory under `pkg/droplets_ui/example/build`.
 It contains web and macOS ZIPs, hashes and a revision record. The
 [parent browser report](../reference/results/widgets-first/indexed-smoke.json)
 records the hashes for `7905a61`. The archives stay out of Git.
@@ -71,7 +71,7 @@ records the hashes for `7905a61`. The archives stay out of Git.
   capsule. The two fields now share tint, blur, saturation and caster values.
   An opt-in painter extends to the outer shadow's finite reach. It translates
   back into body coordinates, so the image mapping, hit area and editor stay
-  fixed. The [pixel test](../pkg/liquidglass_ui/example/test/cohesion_rim_test.dart)
+  fixed. The [pixel test](../pkg/droplets_ui/example/test/cohesion_rim_test.dart)
   compares the body and the alpha falloff beyond its lower edge.
 * **Dropdown.** An inner Material theme restored rectangular hover paint on
   the launcher. The entry styling is now scoped inside the menu. The labeled
@@ -90,7 +90,7 @@ records the hashes for `7905a61`. The archives stay out of Git.
 ## Import boundary
 
 Use [the Widgets API](public-api.md#flutter-widgets-hosts) for the 133
-declarations exported by `package:liquidglass_ui/widgets.dart`. The analyzer
+declarations exported by `package:droplets_ui/widgets.dart`. The analyzer
 [walks the import graph](../tool/api_snapshot/snapshot.dart) during snapshot
 generation, including private code. The optics share a backdrop scope
 without importing the button and search implementations. Flutter Widgets
@@ -166,9 +166,9 @@ and menus. Frame timings cannot establish GPU time, end-to-end input
 latency, a 10× gain or performance on a phone. To repeat on macOS,
 
 ```bash
-cd pkg/liquidglass_ui/example
+cd pkg/droplets_ui/example
 flutter build macos --profile --no-pub -t lib/field_profile_benchmark.dart
-build/macos/Build/Products/Profile/liquidglass_ui_example.app/Contents/MacOS/liquidglass_ui_example
+build/macos/Build/Products/Profile/droplets_ui_example.app/Contents/MacOS/droplets_ui_example
 ```
 
 ## Verification and handoff
@@ -199,10 +199,10 @@ The layered panel uses focusable actions, a painted search glyph and a
 bounded loading arc that stops under reduced motion. Email and search
 use Flutter's menu actions for the current selection. Group tests check
 the retained `EditableTextState` while eligibility changes. The
-[Widgets host test](../pkg/liquidglass_ui/test/api/widgets_host_test.dart) covers
+[Widgets host test](../pkg/droplets_ui/test/api/widgets_host_test.dart) covers
 composing text, Select all and disabled input. Delayed responses, cancellation,
 repeated activation and keyboard completion are covered by
-[layered search tests](../pkg/liquidglass_ui/test/liquid_layered_search_test.dart).
+[layered search tests](../pkg/droplets_ui/test/liquid_layered_search_test.dart).
 
 The search-only change increased desktop mean error by 0.0018 in light
 and 0.0007 in dark. The worst light tile improved from 25.72 to 24.07.
@@ -225,7 +225,7 @@ retained memory before using very large catalogs.
 
 [Raw samples](../reference/results/widgets-first/search-profile.json) compare
 `db86b66` with `7905a61`. Both use the same Widgets editor and the same
-[benchmark source](../pkg/liquidglass_ui/example/lib/search_profile_benchmark.dart).
+[benchmark source](../pkg/droplets_ui/example/lib/search_profile_benchmark.dart).
 The Mac ran four fresh processes in baseline, indexed, indexed, baseline
 order at 60 Hz, DPR 2. One pass warmed the app. Five more passes each
 changed a controller through 11 queries, spaced by 80 ms after each frame.
@@ -245,10 +245,10 @@ frame medians. Run this target on an idle desktop. For the baseline, copy
 the same fixture into a separate checkout of `db86b66`.
 
 ```bash
-cd pkg/liquidglass_ui/example
+cd pkg/droplets_ui/example
 flutter pub get --enforce-lockfile
 flutter build macos --no-pub --profile -t lib/search_profile_benchmark.dart
-build/macos/Build/Products/Profile/liquidglass_ui_example.app/Contents/MacOS/liquidglass_ui_example
+build/macos/Build/Products/Profile/droplets_ui_example.app/Contents/MacOS/droplets_ui_example
 ```
 
 ### Ranking in isolation

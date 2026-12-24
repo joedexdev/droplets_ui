@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:liquid_production_gpu_candidate/production_gpu_candidate.dart';
-import 'package:liquidglass_ui/liquidglass_ui.dart';
+import 'package:droplets_ui/droplets_ui.dart';
 
 const _viewport = Size(320, 224);
 const _bounds = Rect.fromLTWH(50, 52, 220, 120);

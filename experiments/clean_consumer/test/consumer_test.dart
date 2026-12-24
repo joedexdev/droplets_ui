@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquidglass_ui/liquidglass_ui.dart';
-import 'package:liquidglass_ui_clean_consumer/main.dart';
+import 'package:droplets_ui/droplets_ui.dart';
+import 'package:droplets_ui_clean_consumer/main.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

@@ -2,8 +2,8 @@
 
 This is a separate non-published Flutter package, not a test inside the
 library or its example. It resolves dependencies independently. The ordinary
-app and control tests use only `package:liquidglass_ui/liquidglass_ui.dart` from the
-library; a separate advanced test uses `package:liquidglass_ui/advanced.dart`.
+app and control tests use only `package:droplets_ui/droplets_ui.dart` from the
+library; a separate advanced test uses `package:droplets_ui/advanced.dart`.
 It imports the ordinary
 Material and Cupertino libraries for Flutter 3.50.0: `material_ui` 1.13.0
 and `cupertino_ui` 1.1.8 (the SDK's old `flutter/material.dart` and

@@ -251,9 +251,9 @@ The browser runner can consume the exact staged source rather than mutable
 live sources. For the corresponding compiled snapshot and inventory:
 
 ```powershell
-node pkg/liquidglass_ui/example/tool/browser_release_smoke.mjs `
-  --build "$r\flutter-integrated-source-5\liquidglass_ui\example\build\docs-web" `
-  --source-root "$r\flutter-integrated-source-5\liquidglass_ui\example" `
+node pkg/droplets_ui/example/tool/browser_release_smoke.mjs `
+  --build "$r\flutter-integrated-source-5\droplets_ui\example\build\docs-web" `
+  --source-root "$r\flutter-integrated-source-5\droplets_ui\example" `
   --source-identity "$r\flutter-integrated-source-5\source-identity.json" `
   --out "$r\source5-catalog-button-1" --scope catalog --viewport all `
   --catalog-manifest "$r\catalog-inventory-5.json" --catalog-page button `

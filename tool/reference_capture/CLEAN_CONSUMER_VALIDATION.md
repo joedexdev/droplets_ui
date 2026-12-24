@@ -2,7 +2,7 @@
 
 Run this in the exclusive Flutter execution slot after choosing the immutable
 D: package snapshot. The input is the existing `prepare_flutter_docs.py`
-snapshot directory (containing `source-identity.json` and `liquidglass_ui/`), not
+snapshot directory (containing `source-identity.json` and `droplets_ui/`), not
 the live production working tree. Supply the previously recorded
 `sourceDigest` from that snapshot's acceptance record. Do not generate a new
 snapshot or substitute a newer digest to repair a failed run.
@@ -25,13 +25,13 @@ file and the fixture inventory. It copies only manifest-listed package files
 and the current independent fixture's authored inputs into these paths:
 
 ```text
-<out>/pkg/liquidglass_ui/
+<out>/pkg/droplets_ui/
 <out>/experiments/clean_consumer/
 <out>/evidence/
 <out>/temp/
 ```
 
-This preserves the fixture's existing `../../pkg/liquidglass_ui` dependency and
+This preserves the fixture's existing `../../pkg/droplets_ui` dependency and
 never writes to the original snapshot or repository fixture. The consumer
 does not inherit an existing example's resolution or generated project files.
 The validator invokes the selected SDK's absolute `bin/flutter.bat` and

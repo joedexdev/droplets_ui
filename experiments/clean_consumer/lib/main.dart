@@ -1,10 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
-import 'package:liquidglass_ui/liquidglass_ui.dart';
+import 'package:droplets_ui/droplets_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const ConsumerApp());
 
-// All types are native framework or ordinary public liquidglass_ui types.
+// All types are native framework or ordinary public droplets_ui types.
 // No example imports, advanced entry point, scene, GPU or initialization.
 const EdgeInsets consumerInset = .all(8);
 const LiquidButtonStyle consumerStyle = .new(

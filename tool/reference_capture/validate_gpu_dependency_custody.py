@@ -20,12 +20,12 @@ from validate_clean_consumer import (
 sys.path.insert(0, str(ROOT / "tool"))
 import audit_dependency_notices as notices  # noqa: E402
 
-GPU = "pkg/liquidglass_ui_gpu"
+GPU = "pkg/droplets_ui_gpu"
 PROBE = "experiments/flutter_gpu_probe"
-BASELINE = "pkg/liquidglass_ui"
+BASELINE = "pkg/droplets_ui"
 PROJECTS = {
-    GPU: "liquidglass_ui_gpu",
-    GPU + "/example": "liquidglass_ui_gpu_example",
+    GPU: "droplets_ui_gpu",
+    GPU + "/example": "droplets_ui_gpu_example",
     PROBE: "liquid_gpu_probe",
 }
 KNOWN_GENERATED = {".flutter-plugins", ".flutter-plugins-dependencies"}
@@ -107,7 +107,7 @@ def capture(project, name, sdk, cache, stage, source_maps):
     need(config.get("pubCache") and local_uri_path(config["pubCache"], conf.parent) == cache,
          "Resolved pub cache differs from selected cache")
     expected_local = {
-        "liquidglass_ui": stage / BASELINE,
+        "droplets_ui": stage / BASELINE,
         **{n: stage / p for p, n in PROJECTS.items()},
     }
     resolved = []

@@ -44,7 +44,7 @@ independently of the pinned code.
 dependencies:
   liquid_ui:
     git:
-      url: https://github.com/joedexdev/liquidglass_ui.git
+      url: https://github.com/joedexdev/droplets_ui.git
       ref: c75ba787cbb8b64645c0049b49f33c6a71a5d271
       path: pkg/liquid_ui
 ```

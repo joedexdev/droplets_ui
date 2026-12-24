@@ -150,9 +150,9 @@ class OrchestrationTest(unittest.TestCase):
 
     def test_git_blob_and_lock_schema(self):
         self.assertEqual(git_blob(b''), 'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391')
-        lock = parse_lock(ROOT/'pkg/liquidglass_ui/example/pubspec.lock')
-        self.assertEqual(lock['liquidglass_ui']['source'], 'path')
-        self.assertEqual(lock['liquidglass_ui']['path'], '..')
+        lock = parse_lock(ROOT/'pkg/droplets_ui/example/pubspec.lock')
+        self.assertEqual(lock['droplets_ui']['source'], 'path')
+        self.assertEqual(lock['droplets_ui']['path'], '..')
         self.assertEqual(lock['flutter']['source'], 'sdk')
         self.assertEqual(lock['meta']['source'], 'hosted')
         self.assertEqual(len(lock['meta']['sha256']), 64)

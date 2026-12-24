@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:liquidglass_ui/liquidglass_ui.dart';
+import 'package:droplets_ui/droplets_ui.dart';
 
 void main() => runApp(const ConsumerApp());
 

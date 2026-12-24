@@ -14,11 +14,11 @@ Future<void> main(List<String> args) async {
   }
   final candidate = File.fromUri(Platform.script).parent.parent;
   final root = candidate.parent.parent;
-  final shader = File('${root.path}/pkg/liquidglass_ui/shaders/surface.frag')
+  final shader = File('${root.path}/pkg/droplets_ui/shaders/surface.frag')
       .readAsStringSync()
       .replaceAll('\r\n', '\n');
   final binder = File(
-    '${root.path}/pkg/liquidglass_ui/lib/src/foundation/liquid_surface.dart',
+    '${root.path}/pkg/droplets_ui/lib/src/foundation/liquid_surface.dart',
   ).readAsStringSync().replaceAll('\r\n', '\n');
 
   // Require exactly this ordered ABI (42 floats). std140's 16-byte stride is
@@ -102,7 +102,7 @@ Future<void> main(List<String> args) async {
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
-import 'package:liquidglass_ui/liquidglass_ui.dart';
+import 'package:droplets_ui/droplets_ui.dart';
 
 Float32List packSurface(
   LiquidMaterial material,

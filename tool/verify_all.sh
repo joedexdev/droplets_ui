@@ -22,28 +22,28 @@ echo "=== 1. Shader generation checks ==="
 "$DART" tool/benchmark_search.dart --check
 
 echo "=== 2. Registry, generated Gallery recipes and notice checks ==="
-python3 -B pkg/liquidglass_ui_cli/tool/build_registry.py --check
-python3 -B pkg/liquidglass_ui/example/tool/sync_cli_commands.py --check
+python3 -B pkg/droplets_ui_cli/tool/build_registry.py --check
+python3 -B pkg/droplets_ui/example/tool/sync_cli_commands.py --check
 python3 -B tool/check_notice_custody.py --require-tracked-locks
 
 echo "=== 3. Node & Python tool tests ==="
-node --test tool/gallery_motion_test.mjs tool/stage_error_test.mjs pkg/liquidglass_ui/example/tool/*_test.mjs
+node --test tool/gallery_motion_test.mjs tool/stage_error_test.mjs pkg/droplets_ui/example/tool/*_test.mjs
 python3 -B -m unittest discover -s tool -p 'test_*.py'
 
 echo "=== 4. Flutter analyze (package, example, interop and pure Widgets consumers) ==="
-(cd pkg/liquidglass_ui && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
-(cd pkg/liquidglass_ui/example && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
+(cd pkg/droplets_ui && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
+(cd pkg/droplets_ui/example && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
 (cd experiments/clean_consumer && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
 (cd experiments/widgets_consumer && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
 
 echo "=== 5. Pinned Dart formatting, Gallery snippets and source CLI ==="
-(cd pkg/liquidglass_ui && "$DART" format --output=none --set-exit-if-changed lib test example/lib example/test example/integration_test example/tool)
-(cd pkg/liquidglass_ui/example && "$DART" run tool/check_catalog_snippets.dart)
-(cd pkg/liquidglass_ui_cli && "$DART" pub get --enforce-lockfile && "$DART" analyze && "$DART" test)
+(cd pkg/droplets_ui && "$DART" format --output=none --set-exit-if-changed lib test example/lib example/test example/integration_test example/tool)
+(cd pkg/droplets_ui/example && "$DART" run tool/check_catalog_snippets.dart)
+(cd pkg/droplets_ui_cli && "$DART" pub get --enforce-lockfile && "$DART" analyze && "$DART" test)
 
 echo "=== 6. Flutter unit/widget tests ==="
-(cd pkg/liquidglass_ui && "$FLUTTER" test --no-pub)
-(cd pkg/liquidglass_ui/example && "$FLUTTER" test --no-pub)
+(cd pkg/droplets_ui && "$FLUTTER" test --no-pub)
+(cd pkg/droplets_ui/example && "$FLUTTER" test --no-pub)
 (cd experiments/clean_consumer && "$FLUTTER" test --no-pub)
 (cd experiments/widgets_consumer && "$FLUTTER" test --no-pub)
 

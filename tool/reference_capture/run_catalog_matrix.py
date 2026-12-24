@@ -132,7 +132,7 @@ def verify_inputs(snapshot, validation):
     snapshot, validation = snapshot.resolve(), validation.resolve()
     identity_path = snapshot / 'source-identity.json'
     identity, report = read(identity_path), read(validation)
-    package = (snapshot / 'liquidglass_ui').resolve()
+    package = (snapshot / 'droplets_ui').resolve()
     files = identity['files']
     require(identity['pin'] == report['pin'] == PIN and
             identity['sourceDigest'] == report['sourceDigest'] and

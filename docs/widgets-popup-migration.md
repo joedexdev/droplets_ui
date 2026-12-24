@@ -1,6 +1,6 @@
 # Popup, menu and select migration (Flutter 3.50.4)
 
-The Liquid package draws and lays out its own popup rows. Use `package:flutter/widgets.dart` and `package:liquidglass_ui/widgets.dart`; a normal `WidgetsApp` with a Navigator/Overlay is sufficient. MaterialApp clients can keep their existing app shell. Liquid does not add a Material ancestor or install Material localizations behind your back.
+The Liquid package draws and lays out its own popup rows. Use `package:flutter/widgets.dart` and `package:droplets_ui/widgets.dart`; a normal `WidgetsApp` with a Navigator/Overlay is sufficient. MaterialApp clients can keep their existing app shell. Liquid does not add a Material ancestor or install Material localizations behind your back.
 
 ## Public API changes
 
@@ -40,6 +40,6 @@ For selects, use `selectOnly: true` to avoid creating an editor or summoning an 
 
 ## Reproduce behavior and visuals
 
-- Package: run `flutter test test/widgets_popup_route_test.dart test/widgets_dropdown_contract_test.dart test/liquid_anchored_unfold_test.dart test/liquid_navigation_controls_test.dart test/liquid_accessible_motion_test.dart` in `pkg/liquidglass_ui`.
+- Package: run `flutter test test/widgets_popup_route_test.dart test/widgets_dropdown_contract_test.dart test/liquid_anchored_unfold_test.dart test/liquid_navigation_controls_test.dart test/liquid_accessible_motion_test.dart` in `pkg/droplets_ui`.
 - The `example/integration_test` suites for native popup unfold, native popup foreground, stretch rewind, grouped transfer and nested radial optics exercise real rendered states. They are different evidence from headless widget tests.
 - The React optical reference is pinned to `bilalgursen/liquid-glass@54339a38`. Compare the **same theme, control and phase** (idle/opening/open/closing) from the paired reference/Flutter gallery harness. A green interaction test, a shader-oracle match, or a still screenshot does not demonstrate pixel equivalence, physical mobile behavior or release acceptance.

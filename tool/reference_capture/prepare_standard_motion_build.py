@@ -66,7 +66,7 @@ def verify_source(identity_path):
     identity = read(identity_path)
     staged = checked_path(Path(identity['staged']))
     require(identity['pin'] == PIN and identity['includesValidation'] is True
-            and staged == identity_path.parent / 'liquidglass_ui'
+            and staged == identity_path.parent / 'droplets_ui'
             and re.fullmatch(r'[0-9a-f]{40}', identity['mainHead']), 'Unexpected staged identity')
     files = identity['files']
     digest = hashlib.sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()

@@ -15,7 +15,7 @@ class CustodyTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
         self.stage = self.root / 'stage'
-        self.package = self.stage / 'liquidglass_ui'
+        self.package = self.stage / 'droplets_ui'
         self.path = self.stage / 'source-identity.json'
         self.files = {}
         for name in motion.REQUIRED:

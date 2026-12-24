@@ -3,7 +3,7 @@
 This isolated project investigates Flutter GPU capabilities, synthetic texture
 round-trips, optical shader comparison, and Windows-native workload timing.
 It is not the application Gallery or a production dependency. Portable Runtime
-Shaders remain the default renderer in `pkg/liquidglass_ui`.
+Shaders remain the default renderer in `pkg/droplets_ui`.
 
 The normal `lib/main.dart` is the synthetic texture probe;
 `lib/optics_comparison.dart` and `lib/windows_benchmark.dart` are explicitly

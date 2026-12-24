@@ -36,7 +36,7 @@ The source33 example lock SHA-256 is
 These are offline resolved-inventory and known shipped-asset checks only.
 Native/GPU artifact custody, exhaustive shipping reachability and legal
 applicability/authorization remain separate; no license decision or
-publication follows. See [source33 checkpoint](https://github.com/joedexdev/liquidglass_ui/blob/95f69352b075e4bdff574cb80312df72b2eb18a5/docs/rc1-source9-checkpoint.md).
+publication follows. See source33 checkpoint (historical archived revision 95f69352b075e4bdff574cb80312df72b2eb18a5; source path docs/rc1-source9-checkpoint.md, not part of the public Git history).
 
 ## Actual retained input and output identity
 

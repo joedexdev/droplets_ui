@@ -16,7 +16,7 @@ class DependencyManifestTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         # macOS may expose its temporary directory through the /var symlink.
         self.root = Path(self.temp.name).resolve()
-        self.stage = self.root / "stage" / "liquidglass_ui"
+        self.stage = self.root / "stage" / "droplets_ui"
         self.example = self.stage / "example"
         self.dart_tool = self.example / ".dart_tool"
         self.package = self.root / "pub-cache" / "sample-1.0.0"
@@ -144,7 +144,7 @@ class DependencyManifestTests(unittest.TestCase):
     def test_build_transition_preserves_authored_and_external_bytes(self) -> None:
         identity = manifest.read_json(self.identity)
         config = manifest.read_json(self.config)
-        for name, root in (("liquidglass_ui", self.stage), ("liquidglass_ui_example", self.example)):
+        for name, root in (("droplets_ui", self.stage), ("droplets_ui_example", self.example)):
             config["packages"].append({"name": name, "rootUri": root.as_uri() + "/",
                                        "packageUri": "lib/", "languageVersion": "3.0"})
         self.config.write_text(json.dumps(config), encoding="utf-8")
@@ -162,7 +162,7 @@ class DependencyManifestTests(unittest.TestCase):
     def test_build_transition_rejects_unmanifested_authored_file(self) -> None:
         identity = manifest.read_json(self.identity)
         config = manifest.read_json(self.config)
-        for name, root in (("liquidglass_ui", self.stage), ("liquidglass_ui_example", self.example)):
+        for name, root in (("droplets_ui", self.stage), ("droplets_ui_example", self.example)):
             config["packages"].append({"name": name, "rootUri": root.as_uri() + "/",
                                        "packageUri": "lib/", "languageVersion": "3.0"})
         self.config.write_text(json.dumps(config), encoding="utf-8")

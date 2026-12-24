@@ -163,7 +163,7 @@ New-Item -ItemType Directory -Path $ev | Out-Null
 $oldTemp=$env:TEMP; $oldTmp=$env:TMP
 $env:TEMP="$ev/temp"; $env:TMP=$env:TEMP
 New-Item -ItemType Directory -Path $env:TEMP | Out-Null
-$example="$stage/liquidglass_ui/example"
+$example="$stage/droplets_ui/example"
 $stagedId="$stage/source-identity.json"
 $lockHash=(Get-FileHash "$example/pubspec.lock" -Algorithm SHA256).Hash
 Push-Location $example
@@ -243,7 +243,7 @@ Optional GPU package is a separate experimental benchmark, not a substitute
 for portable B01–B13. Existing source30 GPU native stage is not a fresh
 unprepared benchmark stage. Its own runner requires a reviewed committed
 GPU head, exact source digest and a NEW stage via stage_gpu_native.py;
-follow pkg/liquidglass_ui_gpu/example/tool/PRODUCTION_BENCHMARK.md after selecting
+follow pkg/droplets_ui_gpu/example/tool/PRODUCTION_BENCHMARK.md after selecting
 that immutable commit. Never reuse the native validation stage. Even a
 matched two-phase optical cohort does not establish production or ranking
 eligibility.

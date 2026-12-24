@@ -6,7 +6,7 @@ native timing run was executed during its implementation.
 
 ## Workload
 
-`pkg/liquidglass_ui/example/lib/competitive_fixture_benchmark.dart` reads the
+`pkg/droplets_ui/example/lib/competitive_fixture_benchmark.dart` reads the
 existing pinned `reference/captures/manifest.json` and PNG source. It checks
 the upstream commit and fragment hash, decodes the retained source, and
 compares its entire RGBA pixel buffer against an independent integer
@@ -58,7 +58,7 @@ for untimed reference pixels only. This is not a hardware moving-phase
 sample from the original timed trial. The original timed runner's existing
 phase-zero capture is independently checked by the comparator.
 
-Build from `pkg/liquidglass_ui/example`:
+Build from `pkg/droplets_ui/example`:
 
 ```powershell
 flutter build windows --profile --no-pub --target lib/competitive_fixture_benchmark.dart

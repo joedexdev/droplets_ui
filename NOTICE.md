@@ -461,10 +461,10 @@ SOFTWARE.
 
 The pinned `shiki_flutter` 1.1.0 (Dart engine and engine interface 1.0.0)
 provides the Gallery's syntax tokenization only. The complete unchanged
-[package license](pkg/liquidglass_ui/example/assets/licenses/shiki-flutter.txt) and
-[publisher-supplied bundled grammar/theme notices](pkg/liquidglass_ui/example/assets/licenses/shiki-flutter-third-party-notices.txt)
+[package license](pkg/droplets_ui/example/assets/licenses/shiki-flutter.txt) and
+[publisher-supplied bundled grammar/theme notices](pkg/droplets_ui/example/assets/licenses/shiki-flutter-third-party-notices.txt)
 are retained as Gallery assets. The three cached package LICENSE files are
-byte-identical. These notices do not license the original Liquid UI project or
+byte-identical. These notices do not license the original Droplets UI project or
 authorize its distribution.
 
 ### Stock Flutter launcher assets

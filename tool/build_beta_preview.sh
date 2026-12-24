@@ -6,7 +6,7 @@ flutter="${FLUTTER:-flutter}"
 for program in "$flutter" ditto zip unzip shasum; do
   command -v "$program" >/dev/null || { echo "Missing $program" >&2; exit 1; }
 done
-cd pkg/liquidglass_ui/example
+cd pkg/droplets_ui/example
 mkdir -p build
 out="$(mktemp -d "$PWD/build/preview.XXXXXX")"
 git rev-parse HEAD > "$out/revision.txt"
@@ -17,7 +17,7 @@ git status --short -- .. >> "$out/revision.txt"
   --no-wasm-dry-run -t lib/docs_main.dart --output "$out/web"
 (cd "$out/web" && zip -qr "$out/Liquid-UI-beta-preview-web.zip" .)
 "$flutter" build macos --release --no-pub -t lib/docs_main.dart
-ditto -c -k --keepParent build/macos/Build/Products/Release/liquidglass_ui_example.app \
+ditto -c -k --keepParent build/macos/Build/Products/Release/droplets_ui_example.app \
   "$out/Liquid-UI-beta-preview-macOS.zip"
 (
   cd "$out"

@@ -12,7 +12,7 @@ WidgetsApp(
 ```
 
 Show a notice from a descendant context, using the Widgets-only barrel
-`package:liquidglass_ui/widgets.dart`:
+`package:droplets_ui/widgets.dart`:
 
 ```dart
 final handle = LiquidSnackBar(
@@ -30,7 +30,7 @@ final LiquidSnackBarClosedReason why = await handle.closed;
 
 ## Reproduce the checks
 
-From `pkg/liquidglass_ui`: `flutter test --no-pub test/widgets_notification_host_test.dart test/liquid_feedback_controls_test.dart test/liquid_toast_scope_test.dart test/liquid_toast_overlay_lifetime_test.dart`. This exercises the FIFO across two routes, queued cancellation, action/timeout/swipe/teardown reasons, scoped stacks and nested viewport geometry. From `example`: `flutter test --no-pub -d macos integration_test/toast_gather_native_test.dart` checks that the *real bounded page image*, rather than the toast’s own image or a fallback, is sampled and warped on arrival.
+From `pkg/droplets_ui`: `flutter test --no-pub test/widgets_notification_host_test.dart test/liquid_feedback_controls_test.dart test/liquid_toast_scope_test.dart test/liquid_toast_overlay_lifetime_test.dart`. This exercises the FIFO across two routes, queued cancellation, action/timeout/swipe/teardown reasons, scoped stacks and nested viewport geometry. From `example`: `flutter test --no-pub -d macos integration_test/toast_gather_native_test.dart` checks that the *real bounded page image*, rather than the toast’s own image or a fallback, is sampled and warped on arrival.
 
 The native Gather run on Flutter 3.50.4/Dart 3.14.4 reported `observed=true`, 21 mounted samples, 14 active painter samples and peak 0.2058. It is a functional/optical pipeline check on that Mac, not pixel parity with React or physical-mobile acceptance. The reference toast geometry/placement comes from the pinned `glass-toast.tsx` at `54339a38f2c8df4fd52243ece1e813cc4eeeaa86`. The example bell/envelope use the corresponding Hugeicons 4.4.0 outlines; status glyphs follow that pinned source’s inline paths. Compare light/dark triggered arrival **and** a settled visible toast, not two empty idle panels.
 

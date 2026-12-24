@@ -114,6 +114,6 @@ Reviewed as separate performance/architecture references only, not represented a
 
 ## Original code and distribution
 
-Original Liquid Glass UI and CLI project code: MIT, copyright 2026 Youssef Dawoud. See LICENSE and NOTICE.md for full legal terms and exact original authors. Unverified provenance is explicitly marked; publication and affiliation are not implied.
+Original Droplets UI and CLI project code: MIT, copyright 2026 Youssef Dawoud. See LICENSE and NOTICE.md for full legal terms and exact original authors. Unverified provenance is explicitly marked; publication and affiliation are not implied.
 
 This source list records known references, not a blanket grant to redistribute every referenced asset. See NOTICE.md and LICENSE; dated source provenance is recorded in the repository license ledger.

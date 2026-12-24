@@ -10,9 +10,9 @@ WARMUP_SECONDS="${3:-2}"
 mkdir -p "$OUT_DIR"
 
 echo "=== Building Linux AOT profile benchmark ==="
-(cd "$ROOT/pkg/liquidglass_ui/example" && "$FLUTTER" build linux --profile --target lib/production_benchmark.dart)
+(cd "$ROOT/pkg/droplets_ui/example" && "$FLUTTER" build linux --profile --target lib/production_benchmark.dart)
 
-BIN="$ROOT/pkg/liquidglass_ui/example/build/linux/x64/profile/bundle/liquidglass_ui_example"
+BIN="$ROOT/pkg/droplets_ui/example/build/linux/x64/profile/bundle/droplets_ui_example"
 
 for spec in \
   "scene multi reference scene_multi_ref" \

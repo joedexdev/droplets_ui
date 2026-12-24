@@ -25,7 +25,7 @@ def main():
 
     if run(adb + ['shell', 'id']).find('uid=0(') < 0:
         raise SystemExit('Rooted ADB is needed to read the app-owned benchmark report')
-    output = '/data/user/0/com.example.liquidglass_ui_example/cache/device-benchmark.json'
+    output = '/data/user/0/com.example.droplets_ui_example/cache/device-benchmark.json'
     metadata = {
         'git': run(['git', 'rev-parse', 'HEAD'], cwd=root).strip(),
         'diff': run(['git', 'diff', 'HEAD'], cwd=root),
@@ -36,7 +36,7 @@ def main():
         'display': run(adb + ['shell', 'dumpsys', 'display']),
         'workload': 'production_benchmark scene/mobileMulti/reference, 5 s warmup, 30 s measurement',
     }
-    example = root / 'pkg/liquidglass_ui/example'
+    example = root / 'pkg/droplets_ui/example'
     subprocess.run(['flutter', 'build', 'apk', '--profile', '--no-pub',
                     '--target', 'lib/production_benchmark.dart',
                     '--dart-define=BENCH_MODE=scene', '--dart-define=BENCH_CASE=mobileMulti',
@@ -51,11 +51,11 @@ def main():
         trial_data = {}
         for key, service in [('battery', 'battery'), ('thermal', 'thermalservice')]:
             trial_data[key] = run(adb + ['shell', 'dumpsys', service])
-        subprocess.run(adb + ['shell', 'am', 'force-stop', 'com.example.liquidglass_ui_example'], check=True)
+        subprocess.run(adb + ['shell', 'am', 'force-stop', 'com.example.droplets_ui_example'], check=True)
         subprocess.run(adb + ['shell', 'rm', '-f', output], check=True)
         subprocess.run(adb + ['shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'], check=True)
         subprocess.run(adb + ['shell', 'am', 'start', '-n',
-                              'com.example.liquidglass_ui_example/.MainActivity'], check=True)
+                              'com.example.droplets_ui_example/.MainActivity'], check=True)
         deadline = time.monotonic() + 180
         last_wake = time.monotonic()
         while time.monotonic() < deadline:

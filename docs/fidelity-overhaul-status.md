@@ -15,4 +15,4 @@ The API review recorded seven new exports and six additive optional constructor
 parameters. Keep native behavior and keyboard ownership when replacing visual
 chrome. See [current priorities](STATUS.md#open-work).
 
-[Full 15-component report at `c4eb778`](https://github.com/joedexdev/liquidglass_ui/blob/c4eb7780c8e8fe2e3b375141e26f03395100218a/docs/fidelity-overhaul-status.md).
+Full 15-component report at `c4eb778` (historical archived revision c4eb7780c8e8fe2e3b375141e26f03395100218a; source path docs/fidelity-overhaul-status.md, not part of the public Git history).

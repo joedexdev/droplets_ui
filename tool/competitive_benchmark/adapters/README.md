@@ -11,7 +11,7 @@ Source-only harness for the B01 single-surface and B13 native desktop subset of 
 | renderer | 1.0.0-dev.3, 9292da98aa1b07953cab098b725a988546f22414 | mobile/macOS API scaffold only | Windows real optical route not supported |
 | liquidum | 1.0.3, a0541304526209c00b9a62a98cac5a29793bda14 | mobile API scaffold only | Windows real optical route not supported |
 
-The public APIs were inspected using Git objects at these exact commits with GIT_NO_LAZY_FETCH=1. The existing production counterpart remains at `pkg/liquidglass_ui/example/lib/competitive_fixture_benchmark.dart`. Reuse its separately frozen bundle for that engine. Do not compare a cheaper or stale optical result as equivalent quality.
+The public APIs were inspected using Git objects at these exact commits with GIT_NO_LAZY_FETCH=1. The existing production counterpart remains at `pkg/droplets_ui/example/lib/competitive_fixture_benchmark.dart`. Reuse its separately frozen bundle for that engine. Do not compare a cheaper or stale optical result as equivalent quality.
 
 Offline object inventory for the selected archive paths: g1455 54 unique blobs, widgets 191, easy 93; none missing at audit time. Installed Dart reported 3.14.0 stable (windows_x64). This establishes local runtime source availability and Dart floor compatibility, not transitive package resolution, Flutter build success, or native optical parity. All seven new Dart sources passed `dart format` parsing and the preparation script passed the PowerShell AST parser.
 

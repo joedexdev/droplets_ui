@@ -38,7 +38,7 @@ BUNDLE_PATTERNS = {
     "macos": "macos/Build/Products/Release/*.app/Contents/Frameworks/App.framework/Resources/flutter_assets",
     "ios": "ios/iphoneos/*.app/Frameworks/App.framework/flutter_assets",
 }
-PACKAGES = ("liquidglass_ui", "liquidglass_ui_gpu")
+PACKAGES = ("droplets_ui", "droplets_ui_gpu")
 PAYLOAD_ROOTS = {"README.md", "CHANGELOG.md", "LICENSE", "NOTICE.md",
                  "pubspec.yaml", "pubspec.lock"}
 EXCLUDED_ROOTS = {".gitignore", ".metadata", ".pubignore", "analysis_options.yaml",
@@ -250,9 +250,9 @@ def build_preview(package, names, destination, *, git_objects=None):
     guarded = re.search(r"(?m)^publish_to: none\s*$", spec) is not None
     approved_public = (
         not re.search(r"(?m)^publish_to:", spec)
-        and re.search(r"(?m)^name: liquidglass_ui$", spec)
+        and re.search(r"(?m)^name: droplets_ui$", spec)
         and re.search(r"(?m)^version: [^\s]+$", spec)
-        and re.search(r"(?m)^repository: https://github\.com/joedexdev/liquidglass_ui$", spec)
+        and re.search(r"(?m)^repository: https://github\.com/joedexdev/droplets_ui$", spec)
     )
     need(guarded or approved_public, "Publication guard changed")
     declared = re.findall(r"(?m)^\s+- (shaders/[^\s]+)\s*$", spec)

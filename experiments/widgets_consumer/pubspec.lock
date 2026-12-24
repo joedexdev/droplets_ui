@@ -91,10 +91,10 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.2"
-  liquidglass_ui:
+  droplets_ui:
     dependency: "direct main"
     description:
-      path: "../../pkg/liquidglass_ui"
+      path: "../../pkg/droplets_ui"
       relative: true
     source: path
     version: "0.1.0-dev.1"
