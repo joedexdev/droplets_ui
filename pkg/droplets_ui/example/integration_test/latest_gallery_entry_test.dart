@@ -96,7 +96,7 @@ void main() {
       final cliHeading = find.text('Install the source CLI (optional)');
       await topAt(cliHeading, 125, 'catalog-guide-scroll');
       expect(
-        find.text('liquid add button date-reel', findRichText: true),
+        find.text('droplet add button date-reel', findRichText: true),
         findsWidgets,
       );
       await capture('02-source-install');

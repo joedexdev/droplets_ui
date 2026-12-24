@@ -915,7 +915,7 @@ PageRoute<void> catalogArticleRouteFor(String family, String id) {
 // Additional controls for a composed demo are themselves editable. The
 // source installer handles shared internals, shaders and package dependencies.
 String _cliCommand(_Entry entry) =>
-    'liquid add ${catalogCliItemsBySource[entry.source]!.join(' ')}';
+    'droplet add ${catalogCliItemsBySource[entry.source]!.join(' ')}';
 
 // Reference signatures, not acceptance claims. Each detail page documents
 // the actual implementation and remaining differences.

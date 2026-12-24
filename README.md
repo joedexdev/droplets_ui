@@ -2,7 +2,7 @@
 
 **Glass that bends, blends and reacts.** Native Flutter widgets for expressive optical interfaces, with calibrated refraction, editable source components, and a real documentation Gallery.
 
-> **Development prerelease · 0.1.0-dev.1** — [Flutter package](https://pub.dev/packages/droplets_ui) and [source CLI](https://pub.dev/packages/droplets_ui_cli). This is not a production/RC1 claim.
+> **Development prerelease** — [Flutter package · 0.1.0-dev.1](https://pub.dev/packages/droplets_ui) and [source CLI · 0.1.0-dev.2](https://pub.dev/packages/droplets_ui_cli). This is not a production/RC1 claim.
 
 [![The live Droplets UI Gallery showing the glass Button preview and its copyable CLI command](docs/media/gallery-button-web.png)](https://droplets.makerr.site/)
 
@@ -37,14 +37,14 @@ See the [standalone hosted example](examples/hosted_demo) and [complete widget g
 **Own the source instead.** The separate CLI copies real component Dart and shader dependencies into your app. Install the published CLI once:
 
 ```sh
-dart install droplets_ui_cli@0.1.0-dev.1
+dart install droplets_ui_cli@0.1.0-dev.2
 ```
 
 Then from the existing Flutter app's root:
 
 ```sh
-liquid add button date-reel
-liquid list
+droplet add button date-reel
+droplet list
 ```
 
 Use the import printed by the installer and edit the source in your own app. The tool protects local edits and covers 22 component families / 28 registry entries. [Source CLI guide](pkg/droplets_ui_cli/README.md).

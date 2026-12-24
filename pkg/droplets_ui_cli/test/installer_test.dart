@@ -23,6 +23,16 @@ void main() {
   String file(String path) => File('${app.path}/$path').readAsStringSync();
   bool exists(String path) => File('${app.path}/$path').existsSync();
 
+  test('public executable and help advertise the same command', () {
+    final spec = loadYaml(File('pubspec.yaml').readAsStringSync());
+    expect(spec['executables'], {'droplet': 'droplet'});
+    expect(File('bin/droplet.dart').existsSync(), isTrue);
+    expect(dispatch(['--help'], output.add), 0);
+    for (final command in ['add', 'list', 'diff']) {
+      expect(output.single, contains('droplet $command'));
+    }
+  });
+
   test(
     'all 22 Gallery families and composition helpers have source entrypoints',
     () {

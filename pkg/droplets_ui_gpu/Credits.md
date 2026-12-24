@@ -90,7 +90,7 @@ MIT-licensed Gallery-only syntax tokenizer. Exact package licenses and publisher
 
 ## shadcn/ui — editable-source workflow
 
-Design inspiration for the separate liquid add CLI. The installer is our own Dart executable and embeds our reviewed widget source; it is not shadcn code or a Node runtime.
+Design inspiration for the separate droplet add CLI. The installer is our own Dart executable and embeds our reviewed widget source; it is not shadcn code or a Node runtime.
 
 - <https://ui.shadcn.com/docs/registry>
 - <https://ui.shadcn.com/docs/cli>

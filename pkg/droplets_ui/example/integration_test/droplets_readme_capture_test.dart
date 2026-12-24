@@ -38,10 +38,10 @@ void main() {
     await tester.tap(open);
     await tester.pumpAndSettle();
     final btn = find.byKey(const ValueKey('catalog-copy-cli-press_demo'));
-    expect(find.text('liquid add button'), findsOneWidget);
+    expect(find.text('droplet add button'), findsOneWidget);
     await tester.tap(btn);
     await tester.pumpAndSettle();
-    expect(copied.single, 'liquid add button');
+    expect(copied.single, 'droplet add button');
     expect(find.text('CLI command copied'), findsOneWidget);
     final layer = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
     final output = Directory.systemTemp.createTempSync(

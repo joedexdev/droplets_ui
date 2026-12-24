@@ -14,11 +14,11 @@ import 'src/registry.g.dart';
 
 const _receipt = '.liquid/registry.lock.json';
 const _usage =
-    '''liquid add <component> [...] [--dry-run] [--no-pub] [--cwd DIR]
-liquid list
-liquid diff [component ...] [--cwd DIR]
+    '''droplet add <component> [...] [--dry-run] [--no-pub] [--cwd DIR]
+droplet list
+droplet diff [component ...] [--cwd DIR]
 
-Run liquid list to see the available component ids.
+Run droplet list to see the available component ids.
 Copies editable Dart (and required shaders) into an existing Flutter app.
 Existing customizations are never overwritten. No Node or runtime installer.''';
 
@@ -154,7 +154,7 @@ int dispatch(List<String> args, void Function(String) say) {
       default:
         if (!items.containsKey(arg)) {
           throw FormatException(
-            'Unknown item or option "$arg"; try liquid list.',
+            'Unknown item or option "$arg"; try droplet list.',
           );
         }
         requested.add(arg);
@@ -209,7 +209,7 @@ int dispatch(List<String> args, void Function(String) say) {
       return 0;
     }
     throw const FormatException(
-      'Choose one or more components: liquid add button date-reel',
+      'Choose one or more components: droplet add button date-reel',
     );
   }
 

@@ -150,7 +150,7 @@ void main() {
     await hold.up();
     await tester.pump();
     expect(copied.single, startsWith('# Installation\n'));
-    expect(copied.single, contains('liquid add button date-reel'));
+    expect(copied.single, contains('droplet add button date-reel'));
     await verifyToast('Documentation copied', '03-page-toast');
 
     final snippet = find.byWidgetPredicate(

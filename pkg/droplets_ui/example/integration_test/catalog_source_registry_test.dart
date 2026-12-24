@@ -116,9 +116,9 @@ void main() {
       );
       await tester.tap(btn);
       await tester.pumpAndSettle();
-      expect(copied.single, 'liquid add button');
+      expect(copied.single, 'droplet add button');
       expect(find.text('CLI command copied'), findsOneWidget);
-      expect(find.text('liquid add button'), findsNWidgets(2));
+      expect(find.text('droplet add button'), findsNWidgets(2));
       await capture('02-button-cli-and-preview');
 
       await tester.tap(find.text('Source').first);
@@ -157,7 +157,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         copied.last,
-        'liquid add sweep dialog action-button input tabs button',
+        'droplet add sweep dialog action-button input tabs button',
       );
       expect(find.text('CLI command copied'), findsOneWidget);
       expect(find.text(r.command), findsNWidgets(2));

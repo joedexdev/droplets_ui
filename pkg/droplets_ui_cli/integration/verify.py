@@ -15,8 +15,8 @@ def build(out):
     from PIL import Image,ImageDraw,ImageFont
     tmp=Path(tempfile.mkdtemp(prefix='liquid-install-proof-'))
     print('Fixture workspace:',tmp,flush=True); out.mkdir(parents=True,exist_ok=True)
-    executable=tmp/('liquid.exe' if os.name=='nt' else 'liquid')
-    cmd(['dart','compile','exe','bin/liquid.dart','-o',executable],CLI)
+    executable=tmp/('droplet.exe' if os.name=='nt' else 'droplet')
+    cmd(['dart','compile','exe','bin/droplet.dart','-o',executable],CLI)
     manifest={}
     for mode in ('package','source'):
         app=tmp/mode; app.mkdir(); (app/'lib').mkdir(); (app/'test').mkdir()
@@ -67,7 +67,7 @@ def build(out):
     d.text((margin,12),'Liquid Glass  /  Source install proof',fill='white',font=font)
     for i,kind in enumerate(['package','source']):
         x=margin+i*(width+margin)
-        d.text((x,56),'Package import' if i==0 else 'Editable files installed with liquid add',fill='#93ebd2',font=small)
+        d.text((x,56),'Package import' if i==0 else 'Editable files installed with droplet add',fill='#93ebd2',font=small)
         for j,ph in enumerate(['rest','press']):
             y=90+j*(height+32)
             image=Image.open(out/(kind+'-'+ph+'.png')).convert('RGB')

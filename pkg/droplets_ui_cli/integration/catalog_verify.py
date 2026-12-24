@@ -100,9 +100,9 @@ extension FrameSize on TestFlutterView {
 def main(out,workspace=None):
     recipes=resolve();assert json.loads(DEST.read_text())==recipes
     tmp=workspace or Path(tempfile.mkdtemp(prefix='liquid-catalog-owned-'));print('Temporary apps:',tmp,flush=True);out.mkdir(parents=True,exist_ok=True)
-    registry=make_registry(); items=registry['items']; exe=tmp/('liquid.exe' if os.name=='nt' else 'liquid')
+    registry=make_registry(); items=registry['items']; exe=tmp/('droplet.exe' if os.name=='nt' else 'droplet')
     run(['dart','pub','get','--offline'],CLI)
-    run(['dart','compile','exe','bin/liquid.dart','-o',exe],CLI)
+    run(['dart','compile','exe','bin/droplet.dart','-o',exe],CLI)
     ids=run([exe,'list'],tmp,capture_output=True).stdout.splitlines(); assert set(ids)==set(items)
     # Real one-command bootstrap from an empty consumer for every recipe; ensure
     # planned paths/shaders are exactly written (no dependency on a prior add).

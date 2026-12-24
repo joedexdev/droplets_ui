@@ -113,13 +113,13 @@ void main() {
       installation.sections
           .singleWhere((s) => s.title == 'Add editable widgets')
           .code,
-      'liquid add button date-reel',
+      'droplet add button date-reel',
     );
     expect(
       installation.sections
           .singleWhere((s) => s.title == 'Install the source CLI (optional)')
           .code,
-      'dart install droplets_ui_cli@0.1.0-dev.1',
+      'dart install droplets_ui_cli@0.1.0-dev.2',
     );
     expect(
       installation.sections.last.code,
