@@ -1,0 +1,65 @@
+name: liquidglass_ui
+description: Development preview of native Flutter Liquid Glass controls, calibrated refraction, optical cohesion and page effects.
+version: 0.1.0-dev.1
+repository: https://github.com/joedexdev/liquidglass_ui
+issue_tracker: https://github.com/joedexdev/liquidglass_ui/issues
+topics:
+  - flutter
+  - liquid-glass
+  - widgets
+publish_to: none
+
+environment:
+  sdk: ^3.14.4
+  flutter: '>=3.50.4'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  intl: ^0.20.3
+
+dev_dependencies:
+  # Legacy interoperability tests exercise real Material hosts; not a runtime dependency.
+  material_ui: ^1.14.0
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  shaders:
+    - shaders/button_shadow.frag
+    - shaders/surface.frag
+    - shaders/surface_edge_tinted.frag
+    - shaders/surface_edge_tinted_live.frag
+    - shaders/surface_edge_tinted_press.frag
+    - shaders/surface_edge_tinted_press_live.frag
+    - shaders/surface_edge_clear.frag
+    - shaders/surface_edge_frost.frag
+    - shaders/surface_edge_frost_prefiltered.frag
+    - shaders/surface_radial_clear.frag
+    - shaders/surface_radial_frost.frag
+    - shaders/surface_radial_frost_prefiltered.frag
+    - shaders/surface_bezel_clear.frag
+    - shaders/surface_bezel_frost.frag
+    - shaders/surface_bezel_frost_prefiltered.frag
+    - shaders/surface_edge_clear_reflection.frag
+    - shaders/surface_edge_frost_reflection.frag
+    - shaders/surface_edge_clear_press.frag
+    - shaders/surface_edge_clear_press_reflection.frag
+    - shaders/surface_edge_frost_press.frag
+    - shaders/surface_edge_frost_press_reflection.frag
+    - shaders/surface_edge_frost_press_prefiltered.frag
+    - shaders/surface_edge_clear_live.frag
+    - shaders/surface_edge_frost_live.frag
+    - shaders/surface_radial_clear_live.frag
+    - shaders/surface_radial_frost_live.frag
+    - shaders/surface_bezel_clear_live.frag
+    - shaders/surface_bezel_frost_live.frag
+    - shaders/surface_edge_clear_press_live.frag
+    - shaders/surface_edge_frost_press_live.frag
+    - shaders/merged_edge.frag
+    - shaders/cohesion_edge_tinted.frag
+    - shaders/cohesion_edge_clear.frag
+    - shaders/cohesion_edge_frost.frag
+    - shaders/page_gather.frag
+    - shaders/page_sweep.frag
+    - shaders/page_sweep_prepare.frag

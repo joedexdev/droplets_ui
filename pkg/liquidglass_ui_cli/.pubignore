@@ -1,0 +1,10 @@
+# Release payload scope; confirm every file in pub publish --dry-run.
+.dart_tool/
+build/
+coverage/
+test/
+tool/
+integration/
+pubspec.lock
+.DS_Store
+*.log

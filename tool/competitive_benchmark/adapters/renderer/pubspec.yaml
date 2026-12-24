@@ -1,0 +1,16 @@
+name: competitive_adapter
+publish_to: none
+version: 0.0.1
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+  flutter: '>=3.47.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  liquid_glass_renderer:
+    git:
+      url: https://github.com/whynotmake-it/flutter_liquid_glass.git
+      ref: 9292da98aa1b07953cab098b725a988546f22414
+      path: packages/liquid_glass_renderer
+flutter:
+  uses-material-design: true

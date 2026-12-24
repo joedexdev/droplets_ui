@@ -1,0 +1,15 @@
+name: competitive_adapter
+publish_to: none
+version: 0.0.1
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+  flutter: '>=3.47.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  g1455:
+    git:
+      url: https://github.com/PlugFox/g1455.git
+      ref: 9b0f62827c64618648b39772117969bafa7c51a1
+flutter:
+  uses-material-design: true

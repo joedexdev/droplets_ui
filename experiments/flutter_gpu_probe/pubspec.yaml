@@ -1,0 +1,24 @@
+name: liquid_gpu_probe
+description: Isolated native Flutter GPU capability experiment.
+publish_to: none
+version: 0.0.1+1
+environment:
+  sdk: ^3.14.4
+  flutter: '>=3.50.4'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_gpu:
+    sdk: flutter
+  vector_math: ^2.4.4
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  shaders:
+    - shaders/runtime_optics.frag
+  assets:
+    - shaders/optics.shaderbundle

@@ -1,0 +1,14 @@
+.research/
+.dart_tool/
+build/
+.idea/
+*.iml
+**/ephemeral/
+
+.DS_Store
+
+# Generated comparison media and machine-private evidence
+/reference/results/
+/reference/captures/
+*.log
+.DS_Store

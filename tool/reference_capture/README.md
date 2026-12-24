@@ -1,0 +1,21 @@
+# Pinned upstream optical reference capture
+
+Run from the repository root with Node 22+, Git, and an installed Chromium browser:
+
+```powershell
+node tool/reference_capture/capture.mjs
+```
+
+Use `--browser <absolute executable path>` or `CHROME_PATH` to select the browser; use `--fixture edge-isolated-1x` for a focused capture. The script reads the exact committed shader from the existing `.research/original` clone. It runs the original GLSL ES 3.00 vertex and fragment shader unchanged, with the upstream full-screen triangle, texture flip/premultiplication and mip filtering. No dependencies are installed and the upstream checkout is not modified. A temporary isolated headless browser profile is removed at the end. The renderer is explicitly SwiftShader so the captures are reproducible optical evidence, not a hardware performance benchmark.
+
+The output directory is `reference/captures/`. Each fixture includes the exact opaque synthetic source PNG, a composited reference PNG, and the final shader layer with transparency. For a multi-layer fixture the `-layer.png` is only the last drawn glass layer; the composite contains all layers. `manifest.json` records the pinned commit, shader and driver hashes, browser renderer, complete per-draw uniform configuration, dimensions, DPR, source phase and PNG SHA-256 hashes. Unspecified feature uniforms and arrays are explicitly reset to zero. Texture coordinate origin is top left in image space. Source pixels use deterministic integer arithmetic, including sharp RGB bars and grid lines; DPR 2 repeats each logical source pixel in a 2×2 block.
+
+`edge-isolated-1x` is the initial Flutter comparison anchor: 320×224, center (160,112), half size (110,60), radius 59.5, design unit 1, bevel 50.4, bend 44, no center magnification, dispersion 0.12, bend curve 1.6, no explicit mip blur, frost blur, shadow or environmental mirror; 12% white tint, reference directional lighting. Compare the final composite against a Flutter rendering over the identical source PNG, using the same physical output dimensions. The transparent layer can separately diagnose alpha and mask differences. The browser framebuffer is SDR RGBA8; comparison should allow documented tiny raster and color-rounding differences.
+
+`edge-isolated-2x` is exactly the same logical scene at DPR 2 (640×448 physical pixels). `frost-isolated-1x` isolates the frost/tint branch: identical logical bounds, radius 32, bevel 38.4, field band 17.64, sigma 7, 24% tint of RGB (0.76, 0.9, 1), saturation 1.5, magnification 0.12, zero explicit center/edge mip blur and zero shadow. The original Gaussian kernel still uses its own mip LOD. `edge-frost-tint` retains the ordinary upstream shadow and center/edge blur values. The default edge fixtures retain 60% white tint, distinct from the isolated comparison fixtures' 12% tint.
+
+To regenerate the optional labeled contact sheet using an existing Python/Pillow installation, run `python tool/reference_capture/montage.py` after the full capture. `reference/captures/montage.png` is a presentation derivative only; the original per-fixture PNGs are the objective comparison inputs.
+
+Other fixtures expose ordinary edge optics at 1×/2×, frost and saturation, radial card optics, spectral bezel with asymmetric corners, ordered overlapping glass, two controlled moving/press states, a smooth droplet union and environmental reflection. They are explicit shader-level fixtures, not screenshots of the full upstream React controls. The radial card fixture uses the upstream light-card material parameters without its separate CSS shadow or text. The overlap fixture samples a previously composed layer; it does not assert parity with DOM capture or cross-canvas cohesion. The two motion states are discrete controlled inputs, not a measured upstream animation trace. The reflection fixture uses the synthetic backdrop as its surroundings, not an actual DOM neighborhood. The full upstream shader includes a frost prepass and neighbor-based cohesion, but these fixtures do not exercise those scheduling paths. The tool does not measure browser or Flutter frame times.
+
+The exact shader is obtained from the existing MIT-licensed research checkout (see root `NOTICE.md`); the generated images use only synthetic inputs. No upstream GLSL copy is vendored in this harness.

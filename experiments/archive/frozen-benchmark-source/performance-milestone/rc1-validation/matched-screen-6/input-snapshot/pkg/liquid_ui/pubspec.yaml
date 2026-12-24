@@ -1,0 +1,45 @@
+name: liquid_ui
+description: Experimental Flutter liquid glass surfaces and controls.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_ui: ^1.1.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  shaders:
+    - shaders/surface.frag
+    - shaders/surface_edge_clear.frag
+    - shaders/surface_edge_frost.frag
+    - shaders/surface_radial_clear.frag
+    - shaders/surface_radial_frost.frag
+    - shaders/surface_bezel_clear.frag
+    - shaders/surface_bezel_frost.frag
+    - shaders/surface_edge_clear_reflection.frag
+    - shaders/surface_edge_frost_reflection.frag
+    - shaders/surface_edge_clear_press.frag
+    - shaders/surface_edge_frost_press.frag
+    - shaders/surface_edge_clear_live.frag
+    - shaders/surface_edge_frost_live.frag
+    - shaders/surface_radial_clear_live.frag
+    - shaders/surface_radial_frost_live.frag
+    - shaders/surface_bezel_clear_live.frag
+    - shaders/surface_bezel_frost_live.frag
+    - shaders/surface_edge_clear_press_live.frag
+    - shaders/surface_edge_frost_press_live.frag
+    - shaders/merged_edge.frag
+    - shaders/cohesion_edge_clear.frag
+    - shaders/cohesion_edge_frost.frag
+    - shaders/page_gather.frag
+    - shaders/page_sweep.frag

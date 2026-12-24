@@ -1,0 +1,31 @@
+# Release payload scope; confirm every file in pub publish --dry-run.
+.dart_tool/
+build/
+coverage/
+test/
+pubspec.lock
+.metadata
+.DS_Store
+*.log
+# Ship just example/main.dart, not the private complete Gallery.
+example/android/
+example/assets/
+example/build/
+example/integration_test/
+example/ios/
+example/lib/
+example/linux/
+example/macos/
+example/shaders/
+example/test/
+example/tool/
+example/web/
+example/windows/
+example/pubspec.yaml
+example/pubspec.lock
+example/NOTICE.md
+example/README.md
+example/analysis_options.yaml
+example/.metadata
+example/.flutter-plugins-dependencies
+example/Credits.md

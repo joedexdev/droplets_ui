@@ -1,0 +1,11 @@
+.dart_tool/
+build/
+.idea/
+.metadata
+.flutter-plugins-dependencies
+*.iml
+# Exact development and optional GPU example locks are part of validation custody.
+!/pubspec.lock
+!/example/pubspec.lock
+example/windows/
+example/results*/

@@ -1,0 +1,5 @@
+# Measurement evidence includes byte-exact source snapshots and raw reports.
+/reference/results/performance-milestone/** -text
+
+# Upstream Shiki license text is retained byte-for-byte, including its spacing.
+/pkg/liquidglass_ui/example/assets/licenses/shiki-flutter*.txt -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

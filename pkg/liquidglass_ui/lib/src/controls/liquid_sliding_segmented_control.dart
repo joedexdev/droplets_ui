@@ -1,0 +1,399 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import '../foundation/liquid_material.dart';
+import '../theme/liquid_theme.dart';
+import '../physics/liquid_motion.dart';
+import 'liquid_layout_observer.dart';
+import 'liquid_tabs_optical_lens.dart';
+
+/// Controlled segmented selection with a single optical traveling lens.
+/// RawRadio and RadioGroup provide native radio semantics and roving focus.
+/// The lens follows measured segment bounds, including RTL and reordering.
+/// A drag previews without changing [groupValue]; only release requests a
+/// selection. While moving, the lens samples an explicit bounded local
+/// snapshot of the actual rendered options, including labels and icons.
+/// The row is never duplicated for capture. At rest (or when capture is
+/// unavailable) a flat highlight is drawn behind the live foreground.
+/// The local track is composited against the theme surface color; this
+/// does not capture arbitrary surrounding widgets or guarantee continuous
+/// freshness of independently animated descendant repaint layers.
+class LiquidSlidingSegmentedControl<T extends Object> extends StatefulWidget {
+  LiquidSlidingSegmentedControl({
+    super.key,
+    required this.children,
+    required this.onValueChanged,
+    this.groupValue,
+    this.disabledChildren = const <Never>{},
+    this.thumbColor,
+    this.backgroundColor,
+    this.padding = const EdgeInsets.all(4),
+    this.material,
+    this.motion,
+    this.semanticLabel,
+  }) : assert(children.length >= 2),
+       assert(groupValue == null || children.containsKey(groupValue));
+
+  final Map<T, Widget> children;
+  final T? groupValue;
+  final ValueChanged<T?>? onValueChanged;
+  final Set<T> disabledChildren;
+  final Color? thumbColor, backgroundColor;
+  final EdgeInsetsGeometry padding;
+  final LiquidMaterial? material;
+  final LiquidMotion? motion;
+  final String? semanticLabel;
+
+  @override
+  State<LiquidSlidingSegmentedControl<T>> createState() =>
+      _LiquidSlidingSegmentedControlState<T>();
+}
+
+class _LiquidSlidingSegmentedControlState<T extends Object>
+    extends State<LiquidSlidingSegmentedControl<T>> {
+  final _layoutKey = GlobalKey();
+  final _keys = <T, GlobalKey>{};
+  Map<T, Rect> _rects = {};
+  bool _measurementPending = false;
+  bool _keyboard = false;
+  bool _dragging = false;
+  int? _pointer;
+  Timer? _hold;
+  T? _pressedValue;
+  T? _previewValue;
+  Offset? _dragPosition;
+
+  // Upstream md visual pill is 32px high. Keep the native radio's at
+  // least 48px hit region and grow both for large text.
+  Rect? _visualRect(Rect? rect) => rect == null
+      ? null
+      : Rect.fromCenter(
+          center: rect.center,
+          width: rect.width,
+          height: (rect.height - 16).clamp(1.0, rect.height),
+        );
+
+  bool _enabled(T value) =>
+      widget.onValueChanged != null &&
+      !widget.disabledChildren.contains(value) &&
+      widget.children.containsKey(value);
+
+  @override
+  void didUpdateWidget(LiquidSlidingSegmentedControl<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _keys.removeWhere((value, _) => !widget.children.containsKey(value));
+    if (_pressedValue != null && !_enabled(_pressedValue!)) _clearGesture();
+    if (_previewValue != null && !_enabled(_previewValue!)) _clearGesture();
+  }
+
+  void _scheduleMeasure() {
+    if (_measurementPending) return;
+    _measurementPending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _measurementPending = false;
+      if (!mounted) return;
+      final root = _layoutKey.currentContext?.findRenderObject();
+      if (root is! RenderBox || !root.hasSize) return;
+      final next = <T, Rect>{};
+      for (final value in widget.children.keys) {
+        final box = _keys[value]?.currentContext?.findRenderObject();
+        if (box is RenderBox && box.hasSize && box.attached) {
+          final offset = box.localToGlobal(Offset.zero, ancestor: root);
+          if (offset.isFinite && !box.size.isEmpty) {
+            next[value] = offset & box.size;
+          }
+        }
+      }
+      if (next.length != _rects.length ||
+          next.entries.any((entry) => _rects[entry.key] != entry.value)) {
+        setState(() => _rects = next);
+      }
+    });
+  }
+
+  Offset? _local(Offset global) {
+    final root = _layoutKey.currentContext?.findRenderObject();
+    return root is RenderBox && root.hasSize
+        ? root.globalToLocal(global)
+        : null;
+  }
+
+  T? _at(Offset? position, {bool nearest = false}) {
+    if (position == null) return null;
+    T? best;
+    double distance = double.infinity;
+    for (final entry in _rects.entries) {
+      if (!_enabled(entry.key)) continue;
+      if (entry.value.contains(position)) return entry.key;
+      if (nearest) {
+        final delta = (entry.value.center.dx - position.dx).abs();
+        if (delta < distance) {
+          distance = delta;
+          best = entry.key;
+        }
+      }
+    }
+    return best;
+  }
+
+  void _down(PointerDownEvent event) {
+    if (_pointer != null) return;
+    final value = _at(_local(event.position));
+    if (value == null) return;
+    _pointer = event.pointer;
+    _pressedValue = value;
+    _dragPosition = _local(event.position);
+    if (value == widget.groupValue) {
+      setState(() => _previewValue = value);
+    } else {
+      _hold = Timer(const Duration(milliseconds: 100), () {
+        if (mounted && _pressedValue == value && _enabled(value)) {
+          setState(() => _previewValue = value);
+        }
+      });
+    }
+  }
+
+  void _clearGesture() {
+    _hold?.cancel();
+    _hold = null;
+    _pointer = null;
+    _pressedValue = null;
+    _previewValue = null;
+    _dragPosition = null;
+    _dragging = false;
+  }
+
+  void _up(PointerEvent event) {
+    if (event.pointer != _pointer) return;
+    // Drag recognizer owns release and callback after the pointer-up event.
+    if (_dragging && event is PointerUpEvent) return;
+    setState(_clearGesture);
+  }
+
+  void _dragStart(DragStartDetails details) {
+    if (_pressedValue == null) return;
+    _hold?.cancel();
+    final local = _local(details.globalPosition);
+    setState(() {
+      _dragging = true;
+      _dragPosition = local;
+      _previewValue = _at(local, nearest: true) ?? _pressedValue;
+    });
+  }
+
+  void _dragUpdate(DragUpdateDetails details) {
+    if (!_dragging) return;
+    final local = _local(details.globalPosition);
+    setState(() {
+      _dragPosition = local;
+      _previewValue = _at(local, nearest: true);
+    });
+  }
+
+  void _dragEnd(DragEndDetails details) {
+    if (!_dragging) return;
+    final value = _previewValue;
+    setState(_clearGesture);
+    if (value != null && value != widget.groupValue && _enabled(value)) {
+      widget.onValueChanged!(value);
+    }
+  }
+
+  void _dragCancel() {
+    if (_pointer != null || _dragging) setState(_clearGesture);
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent || event is KeyRepeatEvent) {
+      _keyboard = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _keyboard = false);
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  void dispose() {
+    _hold?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _scheduleMeasure();
+    final dark = LiquidTheme.brightnessOf(context) == Brightness.dark;
+    final ink = dark ? const Color(0xfff4f4f5) : const Color(0xff0b0b0c);
+    final surfaceColor = dark
+        ? const Color(0xff0d0e10)
+        : const Color(0xffffffff);
+    final trackColor = Color.alphaBlend(
+      widget.backgroundColor ?? ink.withValues(alpha: dark ? .08 : .05),
+      surfaceColor,
+    );
+    final preview = _previewValue;
+    Rect? target = _rects[preview ?? widget.groupValue];
+    final drag = _dragPosition;
+    if (_dragging && drag != null && target != null) {
+      final eligible = _rects.entries.where((entry) => _enabled(entry.key));
+      final centers = eligible.map((entry) => entry.value.center.dx).toList()
+        ..sort();
+      if (centers.isNotEmpty) {
+        target = Rect.fromCenter(
+          center: Offset(
+            drag.dx.clamp(centers.first, centers.last),
+            target.center.dy,
+          ),
+          width: target.width,
+          height: target.height,
+        );
+      }
+    }
+    return Semantics(
+      label: widget.semanticLabel,
+      child: Listener(
+        onPointerDown: _down,
+        onPointerUp: _up,
+        onPointerCancel: _up,
+        child: GestureDetector(
+          excludeFromSemantics: true,
+          onHorizontalDragStart: widget.onValueChanged == null
+              ? null
+              : _dragStart,
+          onHorizontalDragUpdate: _dragUpdate,
+          onHorizontalDragEnd: _dragEnd,
+          onHorizontalDragCancel: _dragCancel,
+          child: LiquidTabsOpticalLens(
+            target: _visualRect(target),
+            selectedTarget: _visualRect(_rects[widget.groupValue]),
+            trackColor: trackColor,
+            surfaceColor: surfaceColor,
+            material: widget.material,
+            motion: widget.motion,
+            restingColor:
+                widget.thumbColor ??
+                (dark ? const Color(0xff131416) : const Color(0xffffffff)),
+            pressed: preview != null,
+            dragging: _dragging,
+            apart: preview != null && _pressedValue != widget.groupValue,
+            snap: _keyboard && !_dragging,
+            child: LiquidLayoutObserver(
+              key: _layoutKey,
+              onLayout: _scheduleMeasure,
+              child: Padding(
+                padding: widget.padding,
+                child: RadioGroup<T>(
+                  groupValue: widget.groupValue,
+                  onChanged: (value) {
+                    if (value != null && _enabled(value)) {
+                      widget.onValueChanged!(value);
+                    }
+                  },
+                  child: Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    onKeyEvent: _onKey,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 4,
+                      children: [
+                        for (final entry in widget.children.entries)
+                          Flexible(
+                            key: ValueKey(entry.key),
+                            child: _Segment<T>(
+                              key: _keys.putIfAbsent(entry.key, GlobalKey.new),
+                              value: entry.key,
+                              enabled: _enabled(entry.key),
+                              selected: entry.key == widget.groupValue,
+                              child: entry.value,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Segment<T extends Object> extends StatefulWidget {
+  const _Segment({
+    super.key,
+    required this.value,
+    required this.enabled,
+    required this.selected,
+    required this.child,
+  });
+  final T value;
+  final bool enabled, selected;
+  final Widget child;
+  @override
+  State<_Segment<T>> createState() => _SegmentState<T>();
+}
+
+class _SegmentState<T extends Object> extends State<_Segment<T>> {
+  final _focus = FocusNode();
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = LiquidTheme.brightnessOf(context) == Brightness.dark;
+    final ink = dark ? const Color(0xfff4f4f5) : const Color(0xff0b0b0c);
+    return RawRadio<T>(
+      value: widget.value,
+      mouseCursor: WidgetStatePropertyAll(
+        widget.enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      ),
+      toggleable: false,
+      focusNode: _focus,
+      autofocus: false,
+      groupRegistry: RadioGroup.maybeOf<T>(context),
+      enabled: widget.enabled,
+      builder: (context, state) => Container(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        foregroundDecoration: ShapeDecoration(
+          shape: StadiumBorder(
+            side: state.states.contains(WidgetState.focused)
+                ? BorderSide(color: ink, width: 2)
+                : BorderSide.none,
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Align(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: DefaultTextStyle.merge(
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: widget.enabled
+                  ? widget.selected
+                        ? ink
+                        : (dark
+                              ? const Color(0xff8e8f98)
+                              : const Color(0xff66666e))
+                  : ink.withValues(alpha: 0.38),
+            ),
+            child: IconTheme.merge(
+              data: IconThemeData(
+                size: 16,
+                color: widget.enabled ? ink : ink.withValues(alpha: 0.38),
+              ),
+              child: widget.child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

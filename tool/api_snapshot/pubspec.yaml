@@ -1,0 +1,7 @@
+name: liquidglass_ui_api_snapshot
+publish_to: none
+environment:
+  sdk: '^3.14.4'
+dependencies:
+  analyzer: 14.8.0
+  path: 1.9.1

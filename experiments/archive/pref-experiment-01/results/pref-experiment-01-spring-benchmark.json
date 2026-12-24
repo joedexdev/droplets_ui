@@ -1,0 +1,702 @@
+{
+  "variants": {
+    "before": {
+      "runs": [
+        {
+          "samples": {
+            "settled": [
+              {
+                "elapsedUs": 483177,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 273644,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 281553,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 267289,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 273837,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              }
+            ],
+            "mixed": [
+              {
+                "elapsedUs": 362860,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 271352,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 242165,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 323440,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 298573,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              }
+            ],
+            "active": [
+              {
+                "elapsedUs": 230042,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 247879,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 227952,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 290056,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 247731,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              }
+            ]
+          }
+        },
+        {
+          "samples": {
+            "settled": [
+              {
+                "elapsedUs": 270499,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 291820,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 323546,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 288011,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 269749,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              }
+            ],
+            "mixed": [
+              {
+                "elapsedUs": 312248,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 255625,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 254349,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 285341,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 262323,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              }
+            ],
+            "active": [
+              {
+                "elapsedUs": 283650,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 223177,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 252645,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 253034,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 264319,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              }
+            ]
+          }
+        },
+        {
+          "samples": {
+            "settled": [
+              {
+                "elapsedUs": 281532,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 264760,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 283358,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 324743,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 263511,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              }
+            ],
+            "mixed": [
+              {
+                "elapsedUs": 251228,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 310176,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 312043,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 280184,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 254322,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              }
+            ],
+            "active": [
+              {
+                "elapsedUs": 253770,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 302556,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 253377,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 266611,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 251198,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "after": {
+      "runs": [
+        {
+          "samples": {
+            "settled": [
+              {
+                "elapsedUs": 98024,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 98740,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 68791,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 97118,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 92138,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              }
+            ],
+            "mixed": [
+              {
+                "elapsedUs": 166172,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 163207,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 122445,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 142492,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 139992,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              }
+            ],
+            "active": [
+              {
+                "elapsedUs": 279000,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 262227,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 245276,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 227761,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 257012,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              }
+            ]
+          }
+        },
+        {
+          "samples": {
+            "settled": [
+              {
+                "elapsedUs": 85982,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 123253,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 125148,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 83438,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 99406,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              }
+            ],
+            "mixed": [
+              {
+                "elapsedUs": 241402,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 171584,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 164605,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 119703,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 139512,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              }
+            ],
+            "active": [
+              {
+                "elapsedUs": 383143,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 403461,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 282479,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 248850,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 269085,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              }
+            ]
+          }
+        },
+        {
+          "samples": {
+            "settled": [
+              {
+                "elapsedUs": 118148,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 90889,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 108991,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 78664,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              },
+              {
+                "elapsedUs": 79389,
+                "steps": 5120000,
+                "movingSteps": 0,
+                "positionSum": 127.0,
+                "velocitySum": 0.0
+              }
+            ],
+            "mixed": [
+              {
+                "elapsedUs": 306165,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 142033,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 121454,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 111698,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              },
+              {
+                "elapsedUs": 135889,
+                "steps": 5120000,
+                "movingSteps": 1279880,
+                "positionSum": 126.69490397011786,
+                "velocitySum": -328.7674215783627
+              }
+            ],
+            "active": [
+              {
+                "elapsedUs": 329628,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 229024,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 259927,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 225081,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              },
+              {
+                "elapsedUs": 316838,
+                "steps": 5120000,
+                "movingSteps": 5119556,
+                "positionSum": 124.77961588047178,
+                "velocitySum": -1315.069686313452
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[
+  {"id":"edge-isolated-1x","dpr":1,"phase":0,"layers":[{"center":[160,112],"half":[110,60],"radius":59.5,"uniforms":{"uBlurCenter":0,"uBlurEdge":0,"uShadow":0,"uFrost":0.12}}]},
+  {"id":"edge-isolated-2x","dpr":2,"phase":0,"layers":[{"center":[160,112],"half":[110,60],"radius":59.5,"uniforms":{"uBlurCenter":0,"uBlurEdge":0,"uShadow":0,"uFrost":0.12}}]},
+  {"id":"edge-default-1x","dpr":1,"phase":0,"layers":[{"center":[160,112],"half":[110,60],"radius":59.5}]},
+  {"id":"edge-default-2x","dpr":2,"phase":0,"layers":[{"center":[160,112],"half":[110,60],"radius":59.5}]},
+  {"id":"edge-frost-tint","dpr":1,"phase":0,"layers":[{"center":[160,112],"half":[110,60],"radius":32,"uniforms":{"uFrostBlur":7,"uFrost":0.24,"uColor":[0.76,0.9,1],"uSaturation":1.5,"uMag":0.12}}]},
+  {"id":"frost-isolated-1x","dpr":1,"phase":0,"layers":[{"center":[160,112],"half":[110,60],"radius":32,"uniforms":{"uBlurCenter":0,"uBlurEdge":0,"uShadow":0,"uFrostBlur":7,"uFrost":0.24,"uColor":[0.76,0.9,1],"uSaturation":1.5,"uMag":0.12}}]},
+  {"id":"radial-card","dpr":1,"phase":0,"layers":[{"center":[160,112],"half":[120,78],"radius":28,"uniforms":{"uRadial":[16,11.2],"uBendCurve":12,"uEdgeBand":0.245,"uFrostBlur":2.3076923076923075,"uFrost":0.85,"uSaturation":1.5,"uDisp":0,"uRim":0,"uInner":0,"uCaustic":0,"uTopRefl":0,"uTopBase":0,"uShadow":0}}]},
+  {"id":"bezel-spectral","dpr":1,"phase":0,"layers":[{"center":[160,112],"half":[110,60],"radius":[14,40,59.5,24],"uniforms":{"uBand":36,"uBezel":[36,36,1.1,0.12],"uBezelShine":0.8,"uFrost":0.08}}]},
+  {"id":"overlap-ordered","dpr":1,"phase":0,"layers":[{"center":[120,91],"half":[78,45],"radius":30,"uniforms":{"uFrost":0.12}},{"center":[197,136],"half":[78,45],"radius":44.5,"uniforms":{"uFrost":0.12,"uMag":0.12}}]},
+  {"id":"moving-press-a","dpr":1,"phase":0,"layers":[{"center":[145,112],"half":[94,48],"radius":47.5,"press":0,"uniforms":{"uFrost":0.3}}]},
+  {"id":"moving-press-b","dpr":1,"phase":17,"layers":[{"center":[163,112],"half":[105,54],"radius":53.5,"press":0.75,"uniforms":{"uFrost":0.16,"uLight":[-45,-8,110,0.22],"uGlow":[-45,-8,95,0.35],"uLightMix":1,"uLightDir":[-0.8,-0.6]}}]},
+  {"id":"droplet-melt","dpr":1,"phase":0,"layers":[{"center":[125,112],"half":[75,45],"radius":44.5,"uniforms":{"uDrop":[120,45,42],"uFrost":0.15}}]},
+  {"id":"environment-reflection","dpr":1,"phase":0,"layers":[{"center":[160,112],"half":[100,50],"radius":49.5,"around":true,"uniforms":{"uFrost":0.12,"uMirror":[1,0.7,34.8,0.65],"uReach":66,"uSoft":66}}]}
+]

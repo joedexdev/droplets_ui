@@ -1,0 +1,80 @@
+import 'package:liquidglass_ui/liquidglass_ui.dart';
+import 'package:flutter/widgets.dart';
+
+import '../catalog_demos/reference_button_stage.dart';
+
+/// Pinned glass-dialog-stack: three vertically arranged typed answers.
+class DialogStackDemo extends StatefulWidget {
+  const DialogStackDemo({super.key});
+  @override
+  State<DialogStackDemo> createState() => _DialogStackDemoState();
+}
+
+enum _Answer { save, discard }
+
+class _DialogStackDemoState extends State<DialogStackDemo> {
+  _Answer? _answer;
+
+  Future<void> _ask(BuildContext routeContext) async {
+    final answer = await showLiquidDialog<_Answer>(
+      context: routeContext,
+      barrierDismissible: false,
+      builder: (context) => LiquidAlertDialog(
+        scrollable: true,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        title: const Text('Save the changes to “Spring launch”?'),
+        content: const Text('If you don’t, they will be lost.'),
+        actions: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LiquidDialogAction(
+                role: LiquidDialogActionRole.solid,
+                onPressed: () => Navigator.pop(context, _Answer.save),
+                child: const Text('Save'),
+              ),
+              const SizedBox(height: 10),
+              LiquidDialogAction(
+                role: LiquidDialogActionRole.destructive,
+                onPressed: () => Navigator.pop(context, _Answer.discard),
+                child: const Text('Don’t Save'),
+              ),
+              const SizedBox(height: 10),
+              LiquidDialogAction(
+                role: LiquidDialogActionRole.quiet,
+                autofocus: true,
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (mounted && answer != null) setState(() => _answer = answer);
+  }
+
+  @override
+  Widget build(BuildContext context) => ReferenceButtonStage(
+    // Source demo's 22rem grid composition (glass-dialog-stack.tsx:34).
+    height: 22 * 16,
+    child: Builder(
+      builder: (routeContext) => LiquidButton.icon(
+        style: const LiquidButtonStyle(
+          minimumSize: WidgetStatePropertyAll(Size(0, 48)),
+        ),
+        onPressed: _answer == null
+            ? () => _ask(routeContext)
+            : () => setState(() => _answer = null),
+        icon: LiquidSymbol(
+          _answer == null ? LiquidGlyph.close : LiquidGlyph.edit,
+        ),
+        label: Text(switch (_answer) {
+          _Answer.save => 'Saved and closed',
+          _Answer.discard => 'Closed without saving',
+          null => 'Close Draft',
+        }),
+      ),
+    ),
+  );
+}

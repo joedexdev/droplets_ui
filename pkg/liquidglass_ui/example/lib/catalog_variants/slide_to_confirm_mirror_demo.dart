@@ -1,0 +1,250 @@
+import '../catalog_appearance.dart';
+import '../catalog_icons.dart';
+
+import 'dart:async';
+
+import 'package:liquidglass_ui/liquidglass_ui.dart';
+import 'package:flutter/widgets.dart';
+
+/// Pinned alarm composition. The orange neighbor is the real interactive
+/// button in the retained scene background, not a painted rim or image asset.
+class SlideToConfirmMirrorDemo extends StatelessWidget {
+  const SlideToConfirmMirrorDemo({super.key});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 672),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 512;
+        final width = constraints.maxWidth;
+        return SizedBox(
+          width: width,
+          // Keep the same native children/state while changing direction.
+          child: Flex(
+            direction: wide ? Axis.horizontal : Axis.vertical,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: wide ? width - 320 : width,
+                child: _AlarmClock(wide: wide),
+              ),
+              SizedBox(width: wide ? 32 : 0, height: wide ? 0 : 32),
+              SizedBox(
+                width: width.clamp(0.0, 288.0),
+                child: const _AlarmActions(),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _AlarmClock extends StatefulWidget {
+  const _AlarmClock({required this.wide});
+  final bool wide;
+
+  @override
+  State<_AlarmClock> createState() => _AlarmClockState();
+}
+
+class _AlarmClockState extends State<_AlarmClock> {
+  Timer? _timer;
+  String _time = _clock();
+
+  static String _clock() {
+    final now = DateTime.now();
+    return '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+  }
+
+  void _refresh() {
+    final next = _clock();
+    if (mounted && next != _time) setState(() => _time = next);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // CatalogStageActivity disables decorative work outside the viewport.
+    _timer?.cancel();
+    _timer = null;
+    if (TickerMode.valuesOf(context).enabled) {
+      _time = _clock();
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = CatalogAppearance.of(context).isDark;
+    final caption = dark ? const Color(0xFFA3A3A3) : const Color(0xFF525252);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: widget.wide
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(CatalogIcons.alarm_outlined, size: 20, color: caption),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text.rich(
+                const TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'Time to ',
+                      style: TextStyle(fontWeight: FontWeight.w300),
+                    ),
+                    TextSpan(
+                      text: 'wake up',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                style: TextStyle(fontSize: 18, color: caption, height: 1.55),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            _time,
+            style: TextStyle(
+              color: dark ? CatalogAppearance.white : const Color(0xFF171717),
+              fontSize: 72,
+              fontWeight: FontWeight.w600,
+              height: 1,
+              letterSpacing: -1.8,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+}
+
+class _AlarmActions extends StatefulWidget {
+  const _AlarmActions();
+
+  @override
+  State<_AlarmActions> createState() => _AlarmActionsState();
+}
+
+class _AlarmActionsState extends State<_AlarmActions> {
+  int _stopConfirmations = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = CatalogAppearance.of(context).isDark;
+    final stage = dark ? const Color(0xFF121315) : const Color(0xFFECECEE);
+    // Tailwind v4 orange-500, converted to display sRGB.
+    const orange = Color(0xFFFF6900);
+    return SizedBox(
+      width: double.infinity,
+      height: 204,
+      child: LiquidScene(
+        maxPixels: 600000,
+        background: ColoredBox(
+          color: stage,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: double.infinity,
+              height: 96,
+              child: LiquidActionTarget(
+                onPressed: () {}, // The reference Snooze is a local no-op.
+                style: LiquidButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll(orange),
+                  foregroundColor: const WidgetStatePropertyAll(
+                    CatalogAppearance.white,
+                  ),
+                  shape: const WidgetStatePropertyAll(StadiumBorder()),
+                  padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+                  textStyle: const WidgetStatePropertyAll(
+                    TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                child: const Text('Snooze'),
+              ),
+            ),
+          ),
+        ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 108,
+              child: LiquidSlideToConfirm(
+                height: 96,
+                fill: false,
+                mirror: true,
+                surfaceColor: stage,
+                fillColor: dark
+                    ? CatalogAppearance.white
+                    : const Color(0xFF171717),
+                confirmOnReachEnd: true,
+                confirmOnFastFlick: true,
+                icon: const _StopMark(),
+                onConfirm: () async {
+                  setState(() => _stopConfirmations++);
+                },
+                success: const Text('Stopped'),
+                resetAfter: const Duration(milliseconds: 2600),
+                child: const Text('Slide to stop'),
+              ),
+            ),
+            // The sample alarm can be stopped again after the thumb resets.
+            // Retain the actual callback count for assistive technology,
+            // independently of the transient success animation.
+            Positioned(
+              left: 0,
+              bottom: 0,
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                label: 'Alarm stop confirmations: $_stopConfirmations',
+                child: const SizedBox.square(dimension: 1),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StopMark extends StatelessWidget {
+  const _StopMark();
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: IconTheme.of(context).color,
+      borderRadius: BorderRadius.circular(6),
+      boxShadow: [
+        for (final shadow in IconTheme.of(context).shadows ?? const <Shadow>[])
+          BoxShadow(
+            color: shadow.color,
+            offset: shadow.offset,
+            blurRadius: shadow.blurRadius,
+          ),
+      ],
+    ),
+    child: const SizedBox.square(dimension: 28),
+  );
+}

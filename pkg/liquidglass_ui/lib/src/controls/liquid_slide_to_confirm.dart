@@ -1,0 +1,990 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart' show DragStartBehavior, kPrimaryButton;
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import '../foundation/liquid_material.dart';
+import '../physics/liquid_motion.dart';
+import '../theme/liquid_theme.dart';
+import 'liquid_async_action.dart';
+import 'liquid_glyph.dart';
+import 'liquid_progress_indicator.dart';
+import 'liquid_slide_membrane.dart';
+import 'liquid_reference_track.dart' show referenceAccent, referenceSurface;
+
+/// A deliberate, one-shot confirmation. By default, only a drag originating on
+/// the thumb and released at or beyond [threshold] requests confirmation.
+/// With [confirmOnReachEnd], reaching the physical end during that drag also
+/// confirms, without waiting for release. Independently, [confirmOnFastFlick]
+/// allows the upstream release-time velocity shortcut. Tapping the track,
+/// a short drag, a cancelled drag before confirmation, or a second pointer before
+/// confirmation cannot confirm. The threshold and endpoint are based on the
+/// input position, not spring overshoot.
+///
+/// Keyboard users can advance/reverse with arrows (RTL aware), Home/Escape
+/// cancels, End or Space/Enter confirms. The screen reader activation action
+/// is an equivalent deliberate confirmation; adjustable actions step through
+/// the same progress. Visual progress is transient, never a success result.
+///
+/// [onConfirm] is caller-owned asynchronous work. Null disables the control.
+/// A successful Future locks it until [resetKey] changes or [resetAfter]
+/// elapses. Errors spring home and allow retry, with the original error/stack
+/// delivered to [onError] for live requests. Changing [resetKey] mid-request
+/// discards the result but does not unlock until the Future settles. It cannot
+/// cancel caller work.
+/// The duplicate guard is per mounted instance; coordinate irreversible
+/// requests across remounts in application code.
+///
+/// The default release requirement is deliberately safer than the upstream
+/// web control. Both shortcuts are independently opt-in; without
+/// [confirmOnFastFlick], velocity cannot bypass [threshold]. Cancellation after
+/// an immediate confirmation cannot undo caller-owned work. The trailing
+/// membrane, fill, and static Text instruction are painted into a bounded
+/// local optical source, independently of confirmation input. Arbitrary
+/// instruction widgets retain a live, crisp fallback; the glyph remains
+/// ordinary foreground content.
+class LiquidSlideToConfirm extends StatefulWidget {
+  const LiquidSlideToConfirm({
+    super.key,
+    required this.onConfirm,
+    required this.child,
+    this.pending,
+    this.success,
+    this.error,
+    this.errorBuilder,
+    this.onError,
+    this.resetKey,
+    this.resetAfter,
+    this.threshold = .9,
+    this.confirmOnReachEnd = false,
+    this.confirmOnFastFlick = false,
+    this.height = 56,
+    this.fill = true,
+    this.mirror = false,
+    this.hint = true,
+    this.shimmer = true,
+    this.surfaceColor,
+    this.icon,
+    this.fillColor,
+    this.trackColor,
+    this.material,
+    this.motion,
+    this.focusNode,
+    this.autofocus = false,
+    this.semanticLabel,
+  }) : assert(threshold > 0 && threshold <= 1),
+       assert(height >= 40 && height < double.infinity),
+       assert(error == null || errorBuilder == null);
+
+  final Future<void> Function()? onConfirm;
+  final Widget child;
+  final Widget? pending, success, error, icon;
+  final Widget Function(BuildContext, Object, StackTrace)? errorBuilder;
+  final void Function(Object, StackTrace)? onError;
+  final Object? resetKey;
+  final Duration? resetAfter;
+  final double threshold;
+
+  /// Also request confirmation when a valid thumb drag reaches the end of
+  /// its input travel, even if the pointer is still down.
+  ///
+  /// Defaults to false: confirmation by a pointer requires release at
+  /// [threshold]. When true, the release threshold still applies below the
+  /// endpoint unless [confirmOnFastFlick] is also enabled. Spring overshoot
+  /// never confirms.
+  /// Enable only when committing before pointer release is appropriate.
+  final bool confirmOnReachEnd;
+
+  /// On release of a valid thumb drag, also confirm from at least half
+  /// input progress and forward speed of at least 600 logical pixels/second.
+  ///
+  /// Defaults to false, independently of [confirmOnReachEnd]. Matches the
+  /// pinned upstream event-time trail: retain at least two samples while
+  /// trimming samples older than 80 ms; measure from the oldest retained
+  /// sample to release (including any stationary hold), with a maximum age
+  /// of 160 ms. Release position itself is not a new movement sample.
+  /// Cancelled, invalid or ambiguous pointer sequences cannot use this
+  /// shortcut. Speed is measured in stable track-local coordinates, RTL aware.
+  final bool confirmOnFastFlick;
+
+  /// Minimum track height in logical pixels; 96 gives the reference XL
+  /// 88px thumb and 4px inset. The default keeps the original 56px track.
+  final double height;
+
+  /// When false, the traveling thumb bends the bare bed and instruction
+  /// without a trailing colored fill. [fillColor] still colors success.
+  final bool fill;
+
+  /// While the lens is clear, reflect actual neighboring pixels from a
+  /// surrounding LiquidScene background. Without a compatible retained
+  /// scene frame, ordinary local instruction refraction remains available.
+  final bool mirror;
+
+  /// Periodically nudges the thumb gently along the track while untouched so
+  /// users immediately recognize that the handle is draggable.
+  final bool hint;
+
+  /// Sweeps a light shimmer across the idle instruction label while untouched.
+  final bool shimmer;
+
+  /// Matte underneath the local optical source, when no scene pixel covers
+  /// it. Defaults to the control's reference light/dark surface color.
+  final Color? surfaceColor;
+
+  final Color? fillColor, trackColor;
+  final LiquidMaterial? material;
+  final LiquidMotion? motion;
+  final FocusNode? focusNode;
+  final bool autofocus;
+
+  /// Required if [child] does not already expose an accessible text label.
+  final String? semanticLabel;
+
+  @override
+  State<LiquidSlideToConfirm> createState() => _LiquidSlideToConfirmState();
+}
+
+class _LiquidSlideToConfirmState extends State<LiquidSlideToConfirm>
+    with SingleTickerProviderStateMixin {
+  final _action = LiquidAsyncAction();
+  final _position = LiquidSpringState(0);
+  final _tail = LiquidSpringState(0);
+  final _press = LiquidSpringState(0);
+  final _membrane = LiquidSpringState(0);
+  final _collapse = LiquidSpringState(0);
+  final _frame = ValueNotifier<int>(0);
+  final _pointers = <int>{};
+  late final Ticker _ticker;
+  Duration _last = Duration.zero;
+  bool _reduced = false;
+  LiquidMotion _visualMotion = LiquidMotion.elastic;
+  bool _focused = false;
+  bool _dragging = false;
+  bool _blocked = false;
+  bool _nudged = false;
+  double _shimmerTime = 2.0;
+  Timer? _hintTimer;
+  double? _preview;
+  double _originX = 0;
+  double _originProgress = 0;
+  double _dragTravel = 0;
+  TextDirection? _dragDirection;
+  double _visualTravel = 264;
+  double _visualThumb = 48;
+  // Pinned original glass-slide-to-confirm.tsx:83,844–880. Retaining two
+  // samples even beyond the 80ms window is intentional. The hard cap is
+  // a safety extension: fail closed on pathological event density rather
+  // than silently alter the velocity estimate by dropping a live sample.
+  static const _flickWindow = Duration(milliseconds: 80);
+  static const _flickMaxAge = Duration(milliseconds: 160);
+  static const _maxFlickSamples = 256;
+  final _flickTrail = <({double x, Duration time})>[];
+  int? _flickPointer;
+  TextDirection? _flickDirection;
+  Duration? _flickRelease;
+
+  bool get _enabled => widget.onConfirm != null && _action.canStart;
+  bool get _locked =>
+      _action.phase == LiquidAsyncPhase.pending ||
+      _action.phase == LiquidAsyncPhase.success;
+  double get _target => _locked ? 1 : (_preview ?? 0);
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_tick);
+    _action.configureReset(widget.resetAfter);
+    _action.addListener(_actionChanged);
+    _scheduleHint();
+  }
+
+  void _scheduleHint() {
+    _hintTimer?.cancel();
+    _hintTimer = null;
+    if (_nudged ||
+        _reduced ||
+        !_enabled ||
+        _locked ||
+        (!widget.hint && !widget.shimmer)) {
+      return;
+    }
+    // Initial cue after 1.8s (well past widget-test settle windows), then
+    // upstream HINT_EVERY = 4200ms until the user interacts.
+    _hintTimer = Timer(const Duration(milliseconds: 1800), () {
+      _fireHintCue();
+      if (!mounted || _nudged) return;
+      _hintTimer = Timer.periodic(
+        const Duration(milliseconds: 4200),
+        (_) => _fireHintCue(),
+      );
+    });
+  }
+
+  void _fireHintCue() {
+    if (!mounted ||
+        _nudged ||
+        _reduced ||
+        !_enabled ||
+        _locked ||
+        _dragging ||
+        !TickerMode.valuesOf(context).enabled) {
+      return;
+    }
+    if (widget.hint && _visualTravel > 1) {
+      // Upstream glass-slide-to-confirm.tsx:965: x.v = 8 * d
+      _position.velocity = (8.0 * _visualThumb) / _visualTravel;
+    }
+    if (widget.shimmer) {
+      _shimmerTime = 0.0;
+    }
+    _wake();
+  }
+
+  void _markInteracted() {
+    if (_nudged) return;
+    _nudged = true;
+    _shimmerTime = 2.0;
+    _hintTimer?.cancel();
+    _hintTimer = null;
+  }
+
+  void _syncMotion() {
+    _visualMotion = widget.motion ?? LiquidTheme.of(context).motion;
+    _reduced =
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        !_visualMotion.enabled;
+    if (_reduced) {
+      _hintTimer?.cancel();
+      _hintTimer = null;
+      _shimmerTime = 2.0;
+    } else if (_hintTimer == null && !_nudged) {
+      _scheduleHint();
+    }
+    _wake();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_flickDirection != null &&
+        Directionality.of(context) != _flickDirection) {
+      _invalidateFlick();
+    }
+    if (_dragging && Directionality.of(context) != _dragDirection) {
+      if (_pointers.isNotEmpty) _blocked = true;
+      _clearPreview();
+    }
+    _syncMotion();
+  }
+
+  @override
+  void didUpdateWidget(LiquidSlideToConfirm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _action.configureReset(widget.resetAfter);
+    if (oldWidget.resetKey != widget.resetKey) {
+      if (_pointers.isNotEmpty) _blocked = true;
+      _clearPreview();
+      _action.reset();
+    }
+    if (!_enabled ||
+        oldWidget.threshold != widget.threshold ||
+        oldWidget.height != widget.height ||
+        oldWidget.confirmOnReachEnd != widget.confirmOnReachEnd ||
+        oldWidget.confirmOnFastFlick != widget.confirmOnFastFlick) {
+      if (_pointers.isNotEmpty) _blocked = true;
+      _clearPreview();
+    }
+    _syncMotion();
+  }
+
+  void _wake() {
+    if (_reduced) {
+      _ticker.stop();
+      _position.snap(_target);
+      _tail.snap(_target);
+      _press.snap(_dragging && _enabled ? 1 : 0);
+      _membrane.snap(0);
+      _collapse.snap(_locked ? 1 : 0);
+      _frame.value++;
+    } else if (!_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    }
+  }
+
+  void _tick(Duration elapsed) {
+    final dt = (elapsed - _last).inMicroseconds / 1000000;
+    _last = elapsed;
+    final moving = _position.step(
+      _target,
+      _dragging ? LiquidSpringSpec.drag : LiquidSpringSpec.slide,
+      dt,
+      absoluteVelocityThreshold: true,
+    );
+    final open =
+        (_dragging && _enabled) ||
+        (_position.x - _target).abs() * _visualTravel > _visualThumb * .06;
+    final pressing = _press.step(
+      open ? 1 : 0,
+      _visualMotion.press,
+      dt,
+      absoluteVelocityThreshold: true,
+    );
+    final trailing = _tail.step(
+      _position.x,
+      const LiquidSpringSpec(omega: 17, zeta: .8),
+      dt,
+      absoluteVelocityThreshold: true,
+    );
+    final swelling = _membrane.step(
+      _dragging && _enabled ? 1 : 0,
+      const LiquidSpringSpec(omega: 24, zeta: .32),
+      dt,
+      absoluteVelocityThreshold: true,
+    );
+    // Only visual retreat, after the existing async lock is established.
+    // It cannot delay, initiate, or rearm caller-owned confirmation.
+    final arrived =
+        _locked &&
+        (_position.x - 1).abs() * _visualTravel <= _visualThumb * .06;
+    final collapsing = _collapse.step(
+      arrived ? 1 : 0,
+      const LiquidSpringSpec(omega: 13.4, zeta: 1),
+      dt,
+      absoluteVelocityThreshold: true,
+    );
+    var shimmering = false;
+    if (_shimmerTime < 2.0) {
+      _shimmerTime = math.min(2.0, _shimmerTime + dt);
+      shimmering = _shimmerTime < 2.0;
+    }
+    if (!(moving ||
+        pressing ||
+        trailing ||
+        swelling ||
+        collapsing ||
+        shimmering)) {
+      _ticker.stop();
+    }
+    _frame.value++;
+  }
+
+  void _clearPreview() {
+    _invalidateFlick();
+    _dragging = false;
+    _preview = null;
+    _dragDirection = null;
+  }
+
+  void _cancelPreview() {
+    _invalidateFlick();
+    if (_preview == null && !_dragging) return;
+    setState(_clearPreview);
+    _wake();
+  }
+
+  void _actionChanged() {
+    setState(_clearPreview);
+    _wake();
+  }
+
+  void _confirm() {
+    if (!_enabled) return;
+    // Consume this pointer sequence before starting caller work. Even if a
+    // Future fails immediately or a reset completes while the finger is
+    // down, its remaining events cannot start another confirmation.
+    if (_pointers.isNotEmpty) _blocked = true;
+    unawaited(_action.run(widget.onConfirm, widget.onError));
+  }
+
+  void _activate() {
+    if (_dragging || _pointers.isNotEmpty || !_enabled) return;
+    _confirm();
+  }
+
+  void _adjust(double delta) {
+    if (!_enabled || _dragging || _pointers.isNotEmpty) return;
+    final next = ((_preview ?? 0) + delta).clamp(0.0, 1.0);
+    if (next >= .999999) {
+      _confirm();
+    } else {
+      setState(() => _preview = next == 0 ? null : next);
+      _wake();
+    }
+  }
+
+  void _down(PointerDownEvent event) {
+    _markInteracted();
+    _invalidateFlick();
+    if (_pointers.isEmpty) {
+      _blocked = !_enabled;
+      if (!_blocked &&
+          widget.confirmOnFastFlick &&
+          event.buttons == kPrimaryButton) {
+        final x = _localX(event.position);
+        if (x != null) {
+          _flickPointer = event.pointer;
+          _flickDirection = Directionality.of(context);
+          _flickTrail.add((x: x, time: event.timeStamp));
+        }
+      }
+    } else {
+      _blocked = true;
+      _cancelPreview();
+    }
+    _pointers.add(event.pointer);
+  }
+
+  void _up(PointerUpEvent event) {
+    if (_flickPointer == event.pointer && !_blocked) {
+      // Listener receives the hit-tested pointer event before the gesture
+      // arena routes it to onHorizontalDragEnd. Use the actual up timestamp,
+      // not DragEndDetails.velocity (different estimation and age semantics).
+      _flickRelease = event.timeStamp;
+    }
+    _pointers.remove(event.pointer);
+  }
+
+  void _invalidateFlick() {
+    _flickTrail.clear();
+    _flickPointer = null;
+    _flickDirection = null;
+    _flickRelease = null;
+  }
+
+  void _move(PointerMoveEvent event) {
+    if (_flickPointer != event.pointer || _blocked || _flickTrail.isEmpty) {
+      return;
+    }
+    final x = _localX(event.position);
+    final time = event.timeStamp;
+    if (x == null ||
+        event.buttons != kPrimaryButton ||
+        time < _flickTrail.last.time) {
+      _invalidateFlick();
+      return;
+    }
+    // Record every raw move, including those before horizontal arena
+    // acceptance. The gesture recognizer still controls whether the drag
+    // is valid and whether its input progress can commit.
+    _flickTrail.add((x: x, time: time));
+    while (_flickTrail.length > 2 &&
+        time - _flickTrail.first.time > _flickWindow) {
+      _flickTrail.removeAt(0);
+    }
+    if (_flickTrail.length > _maxFlickSamples) _invalidateFlick();
+  }
+
+  bool _fastFlick(TextDirection direction) {
+    final release = _flickRelease;
+    if (!widget.confirmOnFastFlick ||
+        _pointers.isNotEmpty ||
+        _flickPointer == null ||
+        (_preview ?? 0) < .5 ||
+        _flickDirection != direction ||
+        release == null ||
+        _flickTrail.length < 2 ||
+        release < _flickTrail.last.time) {
+      return false;
+    }
+    final first = _flickTrail.first;
+    final age = release - first.time;
+    if (age <= Duration.zero || age > _flickMaxAge) return false;
+    final delta = _flickTrail.last.x - first.x;
+    final forward = direction == TextDirection.rtl ? -delta : delta;
+    // Equivalent to forward / ageSeconds >= 600, without division at the
+    // exact inclusive velocity boundary. No spring/clamped-goal velocity.
+    return forward.isFinite &&
+        forward * Duration.microsecondsPerSecond >= 600 * age.inMicroseconds;
+  }
+
+  void _pointerCancel(PointerCancelEvent event) {
+    _pointers.remove(event.pointer);
+    _blocked = true;
+    _cancelPreview();
+  }
+
+  void _startDrag(
+    DragStartDetails details,
+    double travel,
+    TextDirection direction,
+  ) {
+    if (!_enabled || _blocked || _pointers.length > 1 || travel <= 0) return;
+    final x = _localX(details.globalPosition);
+    if (x == null) return;
+    setState(() {
+      _originX = x;
+      _originProgress = _position.x.clamp(0.0, 1.0);
+      _dragTravel = travel;
+      _dragDirection = direction;
+      _preview = _originProgress;
+      _dragging = true;
+    });
+    _wake();
+  }
+
+  bool _validDrag(double travel, TextDirection direction) =>
+      _dragging &&
+      !_blocked &&
+      _enabled &&
+      _dragTravel == travel &&
+      _dragDirection == direction;
+
+  // The thumb moves during the gesture, so measure pointer movement against
+  // the stable track coordinates (including any ancestor transform).
+  double? _localX(Offset position) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    final local = box.globalToLocal(position);
+    return local.isFinite ? local.dx : null;
+  }
+
+  void _updateDrag(
+    DragUpdateDetails details,
+    double travel,
+    TextDirection direction,
+  ) {
+    if (!_validDrag(travel, direction)) {
+      _cancelPreview();
+      return;
+    }
+    final x = _localX(details.globalPosition);
+    if (x == null) {
+      _cancelPreview();
+      return;
+    }
+    final physicalDelta = x - _originX;
+    final logicalDelta = direction == TextDirection.rtl
+        ? -physicalDelta
+        : physicalDelta;
+    final inputProgress = _originProgress + logicalDelta / travel;
+    if (widget.confirmOnReachEnd && inputProgress >= 1) {
+      // Compare the raw input goal, not the animated thumb or velocity.
+      // LiquidAsyncAction locks synchronously and its listener clears the
+      // drag preview; the subsequent up/cancel cannot confirm again.
+      _confirm();
+      return;
+    }
+    setState(() {
+      _preview = inputProgress.clamp(0.0, 1.0);
+    });
+    _wake();
+  }
+
+  void _endDrag(double travel, TextDirection direction) {
+    final confirm =
+        _validDrag(travel, direction) &&
+        ((_preview ?? 0) >= widget.threshold || _fastFlick(direction));
+    _cancelPreview();
+    if (confirm) _confirm();
+  }
+
+  @override
+  void dispose() {
+    _hintTimer?.cancel();
+    _action.removeListener(_actionChanged);
+    _action.dispose();
+    _ticker.dispose();
+    _frame.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.threshold.isFinite ||
+        widget.threshold <= 0 ||
+        widget.threshold > 1) {
+      throw ArgumentError.value(widget.threshold, 'threshold');
+    }
+    if (!widget.height.isFinite || widget.height < 40) {
+      throw ArgumentError.value(
+        widget.height,
+        'height',
+        'Must be finite and at least 40',
+      );
+    }
+    final phase = _action.phase;
+    final colors = LiquidPalette.of(context);
+    final direction = Directionality.of(context);
+    final rtl = direction == TextDirection.rtl;
+    final themeMaterial = LiquidTheme.of(context).material;
+    final material =
+        widget.material ??
+        (themeMaterial == LiquidMaterial.clear ? null : themeMaterial);
+    final brightness = LiquidTheme.brightnessOf(context);
+    final active = widget.fillColor ?? referenceAccent;
+    final inactive =
+        widget.trackColor ??
+        (brightness == Brightness.dark
+            ? const Color.from(alpha: .1, red: 1, green: 1, blue: 1)
+            : const Color.from(alpha: .06, red: 0, green: 0, blue: 0));
+    final ink = widget.fillColor == null || active.computeLuminance() < .35
+        ? const Color(0xffffffff)
+        : const Color(0xFF17181C);
+    final travelInk = widget.fill
+        ? ink
+        : brightness == Brightness.dark
+        ? const Color(0xffffffff)
+        : const Color(0xFF17181C);
+    final xl = ((widget.height - 56) / 40).clamp(0.0, 1.0);
+    final labelFontSize = widget.height < 56
+        ? 13 + (widget.height - 40) / 8
+        : 15 + 5 * xl;
+    final glyphSize = widget.height < 56
+        ? 16 + (widget.height - 40) / 4
+        : xl > 0
+        ? 24 + 8 * xl
+        : null;
+    final label = switch (phase) {
+      LiquidAsyncPhase.idle => widget.child,
+      LiquidAsyncPhase.pending => widget.pending ?? const Text('Working…'),
+      LiquidAsyncPhase.success => widget.success ?? const Text('Confirmed'),
+      LiquidAsyncPhase.error =>
+        widget.errorBuilder?.call(
+              context,
+              _action.error!,
+              _action.stackTrace!,
+            ) ??
+            widget.error ??
+            const Text('Try again'),
+    };
+    final glyph = switch (phase) {
+      LiquidAsyncPhase.idle || LiquidAsyncPhase.error =>
+        widget.icon ??
+            LiquidSymbol(
+              rtl ? LiquidGlyph.left : LiquidGlyph.right,
+              size: glyphSize,
+            ),
+      LiquidAsyncPhase.pending =>
+        _reduced
+            ? LiquidSymbol(LiquidGlyph.pending, size: glyphSize)
+            : SizedBox.square(
+                dimension: 18 + 14 * xl,
+                child: const LiquidCircularProgressIndicator(strokeWidth: 2),
+              ),
+      LiquidAsyncPhase.success => LiquidSymbol(
+        LiquidGlyph.check,
+        size: glyphSize,
+      ),
+    };
+    final progress = _target.clamp(0.0, 1.0);
+    final accessible = _enabled && !_dragging;
+    String percent(double value) => '${(value.clamp(0.0, 1.0) * 100).round()}%';
+    final status = switch (phase) {
+      LiquidAsyncPhase.idle => percent(progress),
+      LiquidAsyncPhase.pending => 'In progress',
+      LiquidAsyncPhase.success => 'Confirmed',
+      LiquidAsyncPhase.error =>
+        _preview == null ? 'Failed, retry available' : percent(progress),
+    };
+    return MergeSemantics(
+      child: Semantics(
+        slider: true,
+        enabled: _enabled,
+        label: widget.semanticLabel,
+        value: status,
+        liveRegion:
+            phase != LiquidAsyncPhase.idle && (_preview == null || _locked),
+        onTap: accessible ? _activate : null,
+        onIncrease: accessible ? () => _adjust(.1) : null,
+        onDecrease: accessible ? () => _adjust(-.1) : null,
+        increasedValue: accessible ? percent(progress + .1) : null,
+        decreasedValue: accessible ? percent(progress - .1) : null,
+        child: FocusableActionDetector(
+          enabled: _enabled,
+          focusNode: widget.focusNode,
+          autofocus: widget.autofocus,
+          onShowFocusHighlight: (value) => setState(() => _focused = value),
+          onFocusChange: (focused) {
+            if (!focused && !_dragging) _cancelPreview();
+          },
+          shortcuts: {
+            const SingleActivator(LogicalKeyboardKey.arrowRight):
+                _SlideStepIntent(rtl ? -.1 : .1),
+            const SingleActivator(LogicalKeyboardKey.arrowLeft):
+                _SlideStepIntent(rtl ? .1 : -.1),
+            const SingleActivator(LogicalKeyboardKey.arrowUp):
+                const _SlideStepIntent(.1),
+            const SingleActivator(LogicalKeyboardKey.arrowDown):
+                const _SlideStepIntent(-.1),
+            const SingleActivator(LogicalKeyboardKey.pageUp):
+                const _SlideStepIntent(.25),
+            const SingleActivator(LogicalKeyboardKey.pageDown):
+                const _SlideStepIntent(-.25),
+            const SingleActivator(LogicalKeyboardKey.home):
+                const _SlideCancelIntent(),
+            const SingleActivator(LogicalKeyboardKey.escape):
+                const _SlideCancelIntent(),
+            const SingleActivator(
+              LogicalKeyboardKey.end,
+              includeRepeats: false,
+            ): const ActivateIntent(),
+            const SingleActivator(
+              LogicalKeyboardKey.space,
+              includeRepeats: false,
+            ): const ActivateIntent(),
+            const SingleActivator(
+              LogicalKeyboardKey.enter,
+              includeRepeats: false,
+            ): const ActivateIntent(),
+          },
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                _activate();
+                return null;
+              },
+            ),
+            _SlideStepIntent: CallbackAction<_SlideStepIntent>(
+              onInvoke: (intent) {
+                _adjust(intent.delta);
+                return null;
+              },
+            ),
+            _SlideCancelIntent: CallbackAction<_SlideCancelIntent>(
+              onInvoke: (_) {
+                _cancelPreview();
+                return null;
+              },
+            ),
+          },
+          child: Listener(
+            // The membrane is passive paint. Keep the full original track
+            // hit region so an additional finger on empty track still
+            // invalidates an in-progress confirmation.
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: _down,
+            onPointerMove: widget.confirmOnFastFlick ? _move : null,
+            onPointerUp: _up,
+            onPointerCancel: _pointerCancel,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.hasBoundedWidth
+                    ? constraints.maxWidth
+                    : constraints.constrainWidth(320);
+                const inset = 4.0;
+                final height = constraints.hasBoundedHeight
+                    ? math.min(widget.height, constraints.maxHeight)
+                    : widget.height;
+                final thumb = math.min(
+                  math.max(0.0, height - 8),
+                  math.max(0.0, width - 2 * inset),
+                );
+                final travel = math.max(0.0, width - 2 * inset - thumb);
+                _visualTravel = travel;
+                _visualThumb = thumb;
+                final labelInset = math.min(thumb + 8, width * .42);
+                final dragEnabled = _enabled && travel > 0;
+                return SizedBox(
+                  width: width,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: height),
+                    child: AnimatedBuilder(
+                      animation: _frame,
+                      child: ExcludeSemantics(
+                        excluding: widget.semanticLabel != null,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                            _locked ? 8 : labelInset,
+                            10,
+                            _locked ? labelInset : 8,
+                            10,
+                          ),
+                          child: Align(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            child: DefaultTextStyle.merge(
+                              style: TextStyle(
+                                color: _enabled || _locked
+                                    ? (phase == LiquidAsyncPhase.error
+                                          ? colors.error
+                                          : brightness == Brightness.dark
+                                          ? const Color(0xFFD4D4D4)
+                                          : const Color(0xFF525252))
+                                    : colors.onSurface.withValues(alpha: .38),
+                                fontWeight: FontWeight.w500,
+                                fontSize: labelFontSize,
+                              ),
+                              textAlign: TextAlign.center,
+                              child: label,
+                            ),
+                          ),
+                        ),
+                      ),
+                      builder: (context, content) {
+                        final p = _position.x.clamp(0.0, 1.0);
+                        final motion = SlideMembraneMotion(
+                          progress: p,
+                          tail: _tail.x,
+                          press: _press.x,
+                          membrane: _membrane.x,
+                          collapse: _collapse.x,
+                          velocity: _position.velocity,
+                          thumb: thumb,
+                          inset: inset,
+                          rtl: rtl,
+                          locked: _locked,
+                          reduced: _reduced,
+                        );
+                        return Stack(
+                          alignment: Alignment.center,
+                          clipBehavior: Clip.none,
+                          children: [
+                            SizedBox(
+                              width: width,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(minHeight: height),
+                                child: SlideMembraneVisual(
+                                  motion: motion,
+                                  track: inactive,
+                                  fill: active,
+                                  paintTravelFill: widget.fill,
+                                  mirror: widget.mirror,
+                                  ink: ink,
+                                  surface:
+                                      widget.surfaceColor ??
+                                      referenceSurface(brightness),
+                                  material: material,
+                                  captureToken: (
+                                    label,
+                                    width,
+                                    widget.height,
+                                    labelInset,
+                                    constraints.maxHeight,
+                                    direction,
+                                    phase,
+                                    brightness,
+                                    colors.onSurface,
+                                    colors.error,
+                                    _enabled,
+                                    DefaultTextStyle.of(context).style,
+                                    IconTheme.of(context),
+                                  ),
+                                  captureLabel:
+                                      label is Text &&
+                                      (label.data != null ||
+                                          _textOnly(label.textSpan)),
+                                  success: phase == LiquidAsyncPhase.success,
+                                  shimmerProgress:
+                                      widget.shimmer && _shimmerTime < 2.0
+                                      ? _shimmerTime / 2.0
+                                      : null,
+                                  child: content!,
+                                ),
+                              ),
+                            ),
+                            if (thumb > 0)
+                              PositionedDirectional(
+                                start: inset + travel * p,
+                                width: thumb,
+                                height: thumb,
+                                child: ExcludeSemantics(
+                                  child: GestureDetector(
+                                    key: const ValueKey('slide-confirm-thumb'),
+                                    behavior: HitTestBehavior.opaque,
+                                    excludeFromSemantics: true,
+                                    dragStartBehavior: DragStartBehavior.down,
+                                    onHorizontalDragStart: dragEnabled
+                                        ? (details) => _startDrag(
+                                            details,
+                                            travel,
+                                            direction,
+                                          )
+                                        : null,
+                                    onHorizontalDragUpdate: dragEnabled
+                                        ? (details) => _updateDrag(
+                                            details,
+                                            travel,
+                                            direction,
+                                          )
+                                        : null,
+                                    onHorizontalDragEnd: dragEnabled
+                                        ? (_) => _endDrag(travel, direction)
+                                        : null,
+                                    onHorizontalDragCancel: dragEnabled
+                                        ? _cancelPreview
+                                        : null,
+                                    child: Center(
+                                      child: IconTheme.merge(
+                                        data: IconThemeData(
+                                          color:
+                                              phase == LiquidAsyncPhase.success
+                                              ? ink
+                                              : Color.lerp(
+                                                  material?.isSolid == true
+                                                      ? colors.onSurface
+                                                      : const Color(0xFF17181C),
+                                                  travelInk,
+                                                  motion.pc,
+                                                ),
+                                          shadows:
+                                              widget.mirror &&
+                                                  !motion.reduced &&
+                                                  !_locked &&
+                                                  motion.pc > 0
+                                              ? [
+                                                  Shadow(
+                                                    color:
+                                                        const Color(
+                                                          0xffffffff,
+                                                        ).withValues(
+                                                          alpha:
+                                                              .35 * motion.pc,
+                                                        ),
+                                                    blurRadius: 5,
+                                                  ),
+                                                ]
+                                              : null,
+                                        ),
+                                        child: glyph,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            if (_focused && _enabled)
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: ExcludeSemantics(
+                                    child: DecoratedBox(
+                                      decoration: ShapeDecoration(
+                                        shape: StadiumBorder(
+                                          side: BorderSide(
+                                            color: colors.primary,
+                                            width: 2,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SlideStepIntent extends Intent {
+  const _SlideStepIntent(this.delta);
+  final double delta;
+}
+
+bool _textOnly(InlineSpan? span) =>
+    span is TextSpan && (span.children?.every(_textOnly) ?? true);
+
+class _SlideCancelIntent extends Intent {
+  const _SlideCancelIntent();
+}

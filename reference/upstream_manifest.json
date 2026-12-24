@@ -1,0 +1,11 @@
+{
+  "resolvedDate": "2026-12-08",
+  "sources": [
+    {"name":"Original Liquid Glass","url":"https://github.com/bilalgursen/liquid-glass","commit":"54339a38f2c8df4fd52243ece1e813cc4eeeaa86","license":"MIT","status":"pinned tree complete; 207 unique blobs verified; engine and gallery inspected"},
+    {"name":"liquid_glass_renderer","url":"https://github.com/whynotmake-it/flutter_liquid_glass","commit":"9292da98aa1b07953cab098b725a988546f22414","license":"Apache-2.0","status":"pinned tree complete; 1245 unique blobs verified; selected source inspected; nested license audit pending"},
+    {"name":"g1455","url":"https://github.com/PlugFox/g1455","commit":"9b0f62827c64618648b39772117969bafa7c51a1","license":"MIT","status":"pinned tree complete; 521 unique blobs verified; selected source inspected"},
+    {"name":"liquid_glass_widgets","url":"https://github.com/sdegenaar/liquid_glass_widgets","commit":"7f6370053d5562356c6a677e6ade81d54a2431ae","license":"MIT","status":"pinned tree complete; 687 unique blobs verified; selected source inspected"},
+    {"name":"Liquidum","url":"https://github.com/mohamedalsamrai/liquidum","commit":"a0541304526209c00b9a62a98cac5a29793bda14","license":"MIT","status":"pinned tree complete; 348 unique blobs verified; selected source inspected"},
+    {"name":"liquid_glass_easy","url":"https://github.com/AhmeedGamil/liquid_glass_easy","commit":"ba732aa38927a05c2a8604f843fa4bb54b87fb14","license":"MIT","status":"pinned tree complete; 289 unique blobs verified; selected source inspected"}
+  ]
+}

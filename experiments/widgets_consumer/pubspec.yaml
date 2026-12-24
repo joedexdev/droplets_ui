@@ -1,0 +1,15 @@
+name: liquidglass_ui_widgets_consumer
+description: Isolated Widgets-only consumer with no Material or Cupertino package.
+version: 0.0.1
+publish_to: none
+environment:
+  sdk: ^3.14.4
+  flutter: '>=3.50.4'
+dependencies:
+  flutter:
+    sdk: flutter
+  liquidglass_ui:
+    path: ../../pkg/liquidglass_ui
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

@@ -1,0 +1,9 @@
+# Sweep Options: reference geometry and genuine native pixels
+
+Pinned upstream `54339a38`, `glass-sweep-options.tsx`: the outer setting and description tracks are equal, keeping Play centered. Palette choices are 28 px-high pills. Their group wraps within 208 px on narrow viewports.
+
+At a stage height of 520 px the earlier Flutter button centered at y=336 (width 680) or y=355 (width 393), rather than y=260. The corrected widget measured y=260 for both, retained a functioning palette action and narrow wrap, and did not shift when the preset changed. The follow-up captures show this in both themes. Play's glass rim and the direction selector still differ; static agreement is not optical parity.
+
+The first layout correction left the real editor in front of the moving local optical field. A native crest sample rejected it (95th percentile channel error 10.37, original limit 8). The corrected bounded path snapshots the single live editor once and composites the intersecting pixels into each real page source. Only duplicate live pixels covered by the active surface are clipped; the part above it remains live. This preserves input widgets and avoids duplicate callbacks. When the app uses its full-page optical host, the existing page-root path remains in charge.
+
+From the example, run `flutter test --no-pub test/sweep_options_geometry_test.dart` and `flutter test --no-pub -d macos integration_test/sweep_variants_optics_test.dart`. Both viewport regressions and both native-renderer tests passed. At 366.663 ms, the 320×360 bounded options surface produced 1,746 spatial-color witnesses under the original ≤8 criterion. A new witness checks the actual edited red swatch exists in both retained page textures. The payment scenario, disabled inputs, edited controls, motion-reduced branch, texture disposal and reset remain tested. This is not iOS/Android device, full-page wave or full-catalog acceptance.

@@ -1,0 +1,1187 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+import '../physics/liquid_motion.dart';
+import '../theme/liquid_theme.dart';
+import 'liquid_adaptive_quality.dart';
+import 'liquid_diagnostics.dart';
+import 'liquid_material.dart';
+import 'liquid_group.dart';
+import 'liquid_prefilter.dart';
+import 'liquid_scene.dart';
+import 'liquid_shader_programs.dart';
+import 'liquid_source.dart';
+
+/// A passive optical surface. Its child paints normally above the effect.
+/// Arbitrary custom shapes use a clipped frosted fallback.
+class LiquidSurface extends StatefulWidget {
+  const LiquidSurface({
+    super.key,
+    required this.child,
+    this.shape = const StadiumBorder(),
+    this.padding,
+    this.material,
+    this.motion,
+    this.source,
+    this.renderer = .auto,
+    this.quality,
+    this.clipBehavior = Clip.antiAlias,
+  });
+
+  final Widget child;
+  final ShapeBorder shape;
+  final EdgeInsetsGeometry? padding;
+  final LiquidMaterial? material;
+  final LiquidMotion? motion;
+  final LiquidImageSource? source;
+  final LiquidRenderMode renderer;
+  final LiquidQuality? quality;
+  final Clip clipBehavior;
+
+  /// Optionally prepares the optical program before displaying a surface.
+  /// Standalone widgets load their own programs automatically. Set
+  /// [explicitSource] for an image or scene-backed reflection profile.
+  static Future<void> precache(
+    LiquidMaterial material, {
+    bool explicitSource = false,
+  }) async {
+    if (!material.isSolid) {
+      await LiquidShaderPrograms.load(material, explicit: explicitSource);
+      if (LiquidShaderPrograms.canPrefilter(
+        material,
+        explicit: explicitSource,
+      )) {
+        await LiquidShaderPrograms.load(
+          material,
+          explicit: explicitSource,
+          prefiltered: true,
+        );
+      }
+    }
+  }
+
+  @override
+  State<LiquidSurface> createState() => _LiquidSurfaceState();
+}
+
+class _LiquidSurfaceState extends State<LiquidSurface> {
+  String? _requestedAsset;
+  ui.FragmentProgram? _loadedProgram;
+  ui.FragmentShader? _explicitShader;
+  ui.FragmentShader? _sceneShader;
+  ui.Image? _image;
+  ui.Image? _explicitBlurred;
+  int? _explicitBlurredKey;
+  final Paint _explicitPaint = Paint();
+  bool _loading = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _replaceSource();
+  }
+
+  @override
+  void didUpdateWidget(LiquidSurface oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(widget.source?.image, oldWidget.source?.image)) {
+      _replaceSource();
+    }
+  }
+
+  void _replaceSource() {
+    final replacement = widget.source?.image.clone();
+    _image?.dispose();
+    _image = replacement;
+    _explicitBlurred?.dispose();
+    _explicitBlurred = null;
+    _explicitBlurredKey = null;
+  }
+
+  ui.Image? _blurredForExplicit(
+    ui.Image image,
+    Rect region,
+    Size size,
+    double blurSigma,
+  ) {
+    if (size.isEmpty || region.isEmpty || blurSigma <= 0.01) return null;
+    final sx = region.width / size.width;
+    final sy = region.height / size.height;
+    final sigmaX = blurSigma * sx;
+    final sigmaY = blurSigma * sy;
+    final key = prefilterSigmaKey(sigmaX, sigmaY);
+    if (_explicitBlurredKey == key && _explicitBlurred != null) {
+      return _explicitBlurred;
+    }
+    final next = createPrefilteredBlurImage(image, sigmaX, sigmaY);
+    _explicitBlurred?.dispose();
+    _explicitBlurred = next;
+    _explicitBlurredKey = next == null ? null : key;
+    return next;
+  }
+
+  void _ensureShader(String asset) {
+    if (_requestedAsset != asset) {
+      _requestedAsset = asset;
+      _loadedProgram = LiquidShaderPrograms.cachedAsset(asset);
+      _loading = false;
+      _failed = false;
+      final previousExplicit = _explicitShader;
+      final previousScene = _sceneShader;
+      _explicitShader = _sceneShader = null;
+      if (previousExplicit != null || previousScene != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          previousExplicit?.dispose();
+          previousScene?.dispose();
+        });
+      }
+    }
+    if (_loadedProgram != null || _loading || _failed) return;
+    final cached = LiquidShaderPrograms.cachedAsset(asset);
+    if (cached != null) {
+      _loadedProgram = cached;
+      return;
+    }
+    _loading = true;
+    final future = LiquidShaderPrograms.loadAsset(asset);
+    future
+        .then((program) {
+          if (!mounted || _requestedAsset != asset) return;
+          setState(() {
+            _loadedProgram = program;
+            _loading = false;
+          });
+        })
+        .catchError((Object error, StackTrace stack) {
+          if (!mounted || _requestedAsset != asset) return;
+          setState(() {
+            _failed = true;
+            _loading = false;
+          });
+          if (kDebugMode) {
+            debugPrint('LiquidSurface shader unavailable: $error');
+          }
+        });
+  }
+
+  @override
+  void dispose() {
+    _explicitShader?.dispose();
+    _sceneShader?.dispose();
+    _explicitBlurred?.dispose();
+    _image?.dispose();
+    super.dispose();
+  }
+
+  static const _stadiumRadii = BorderRadius.all(Radius.circular(100000));
+
+  static bool _validRadius(Radius r) => r.x == r.y && r.x.isFinite && r.x >= 0;
+
+  BorderRadius? _radii(TextDirection direction) {
+    final shape = widget.shape;
+    if (shape is StadiumBorder) return _stadiumRadii;
+    if (shape is RoundedRectangleBorder) {
+      final radius = shape.borderRadius.resolve(direction);
+      if (!_validRadius(radius.topLeft) ||
+          !_validRadius(radius.topRight) ||
+          !_validRadius(radius.bottomLeft) ||
+          !_validRadius(radius.bottomRight)) {
+        return null;
+      }
+      return radius;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LiquidTheme.of(context);
+    final material = widget.material ?? theme.material;
+    final quality = LiquidAdaptiveQuality.resolve(
+      context,
+      widget.quality ?? theme.quality,
+    );
+    final taps = switch (quality) {
+      LiquidQuality.efficient => 12.0,
+      LiquidQuality.balanced => 24.0,
+      _ => 32.0,
+    };
+    final direction = Directionality.of(context);
+    final radii = _radii(direction);
+    final dpr =
+        MediaQuery.maybeDevicePixelRatioOf(context) ??
+        View.of(context).devicePixelRatio;
+    final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final image = _image;
+    final source = widget.source;
+    final scene =
+        source == null &&
+            (widget.renderer == .auto || widget.renderer == .explicit)
+        ? LiquidSceneFrame.maybeOf(context)
+        : null;
+    final region =
+        widget.source?.rect ??
+        (image == null
+            ? null
+            : Rect.fromLTWH(
+                0,
+                0,
+                image.width.toDouble(),
+                image.height.toDouble(),
+              ));
+    final validRegion =
+        region != null &&
+        image != null &&
+        region.isFinite &&
+        !region.isEmpty &&
+        region.left >= 0 &&
+        region.top >= 0 &&
+        region.right <= image.width &&
+        region.bottom <= image.height;
+    final explicit =
+        image != null &&
+        source != null &&
+        validRegion &&
+        (widget.renderer == .auto || widget.renderer == .explicit);
+    final live =
+        (widget.renderer == .auto || widget.renderer == .backdrop) &&
+        (source == null || widget.renderer == .backdrop) &&
+        scene == null &&
+        LiquidCapabilities.supportsBackdrop;
+    final optical =
+        !material.isSolid &&
+        radii != null &&
+        (explicit || live || scene != null) &&
+        !highContrast;
+    final usePrefilter =
+        (explicit || scene != null) &&
+        LiquidShaderPrograms.canPrefilter(material, explicit: true);
+    if (optical) {
+      _ensureShader(
+        LiquidShaderPrograms.assetFor(
+          material,
+          explicit: explicit || scene != null,
+          prefiltered: usePrefilter,
+        ),
+      );
+    }
+    final program = optical ? _loadedProgram : null;
+    final padded = Padding(
+      padding: widget.padding ?? EdgeInsets.zero,
+      child: widget.child,
+    );
+    final content = widget.motion == null || widget.motion == theme.motion
+        ? padded
+        : LiquidTheme(
+            data: theme.copyWith(motion: widget.motion),
+            child: padded,
+          );
+    Widget result;
+    if (program != null && radii != null && explicit) {
+      final shader = _explicitShader ??= program.fragmentShader();
+      result = CustomPaint(
+        painter: _ExplicitPainter(
+          shader,
+          _explicitPaint,
+          image,
+          region,
+          radii,
+          material,
+          dpr,
+          taps,
+          usePrefilter ? _blurredForExplicit : null,
+        ),
+        child: content,
+      );
+    } else if (program != null && radii != null && scene != null) {
+      result = _ScenePaint(
+        frame: scene,
+        shader: _sceneShader ??= program.fragmentShader(),
+        radii: radii,
+        material: material,
+        dpr: dpr,
+        taps: taps,
+        prefiltered: usePrefilter,
+        child: content,
+      );
+    } else if (program != null && radii != null && live) {
+      result = _LiveBackdrop(
+        program: program,
+        material: material,
+        radii: radii,
+        dpr: dpr,
+        taps: taps,
+        view: View.of(context),
+        child: content,
+      );
+    } else {
+      // A fully transparent tint has no visible hue. Promoting transparent
+      // black to opaque black can hide ordinary light-theme foregrounds.
+      // Keep explicit nontransparent tint hues, but use a theme-neutral
+      // opaque backer when there is no visible tint to preserve.
+      final tint = highContrast
+          ? material.tint.a == 0
+                ? LiquidTheme.brightnessOf(context) == Brightness.dark
+                      ? const Color(0xFF000000)
+                      : const Color(0xFFFFFFFF)
+                : material.tint.withValues(alpha: 1)
+          : material.tint;
+      result = DecoratedBox(
+        decoration: ShapeDecoration(color: tint, shape: widget.shape),
+        child: content,
+      );
+      // On unsupported renderers a clear surface still has a modest frost.
+      final sigma = material.isSolid
+          ? 0.0
+          : (material.blurSigma > 0 ? material.blurSigma : 3.0);
+      if (sigma > 0 &&
+          !highContrast &&
+          image != null &&
+          validRegion &&
+          widget.renderer != .backdrop) {
+        result = CustomPaint(
+          painter: _FallbackImagePainter(image, region, sigma),
+          child: result,
+        );
+      } else if (sigma > 0 && !highContrast) {
+        result = BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          backdropGroupKey: LiquidGroup.backdropKeyOf(context),
+          child: result,
+        );
+      }
+    }
+    final clipped = widget.clipBehavior == Clip.none
+        ? result
+        : ClipPath(
+            clipper: ShapeBorderClipper(
+              shape: widget.shape,
+              textDirection: direction,
+            ),
+            clipBehavior: widget.clipBehavior,
+            child: result,
+          );
+    final shape = widget.shape;
+    if (shape is OutlinedBorder && shape.side != BorderSide.none) {
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: ShapeDecoration(shape: shape),
+        child: clipped,
+      );
+    }
+    return clipped;
+  }
+}
+
+// Engine shader filters receive the current render target, rather than a
+// texture cropped to the glass. Recompute its candidate mapping during
+// composition, not only paint: retained scrolling/translation can change the
+// mapping while the render object's display list stays unchanged.
+class _LiveBackdrop extends SingleChildRenderObjectWidget {
+  const _LiveBackdrop({
+    required this.program,
+    required this.material,
+    required this.radii,
+    required this.dpr,
+    required this.taps,
+    required this.view,
+    required super.child,
+  });
+  final ui.FragmentProgram program;
+  final LiquidMaterial material;
+  final BorderRadius radii;
+  final double dpr, taps;
+  final ui.FlutterView view;
+
+  @override
+  _RenderLiveBackdrop createRenderObject(BuildContext context) =>
+      _RenderLiveBackdrop(program, material, radii, dpr, taps, view);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderLiveBackdrop renderObject,
+  ) => renderObject.update(program, material, radii, dpr, taps, view);
+}
+
+typedef _LiveTarget = ({Rect mapping, Offset scale});
+const _unknownTarget = (mapping: Rect.zero, scale: Offset.zero);
+
+class _RenderLiveBackdrop extends RenderProxyBox {
+  _RenderLiveBackdrop(
+    this._program,
+    this._material,
+    this._radii,
+    this._dpr,
+    this._taps,
+    this._view,
+  );
+
+  ui.FragmentProgram _program;
+  LiquidMaterial _material;
+  BorderRadius _radii;
+  double _dpr, _taps;
+  ui.FlutterView _view;
+  Object? _binding;
+  ui.ImageFilter? _filter;
+  ui.FragmentShader? _shader, _retiredShader;
+
+  void update(
+    ui.FragmentProgram program,
+    LiquidMaterial material,
+    BorderRadius radii,
+    double dpr,
+    double taps,
+    ui.FlutterView view,
+  ) {
+    if (program == _program &&
+        material == _material &&
+        radii == _radii &&
+        dpr == _dpr &&
+        taps == _taps &&
+        view == _view) {
+      return;
+    }
+    _program = program;
+    _material = material;
+    _radii = radii;
+    _dpr = dpr;
+    _taps = taps;
+    _view = view;
+    markNeedsPaint();
+  }
+
+  _LiveTarget _target(RenderObject? ancestor, double ratio, Size extent) {
+    if (!attached ||
+        !extent.isFinite ||
+        extent.isEmpty ||
+        !ratio.isFinite ||
+        ratio <= 0) {
+      if (LiquidDiagnostics.enabled) {
+        LiquidDiagnostics.count(LiquidDiagnosticCounter.liveCandidateUnknown);
+      }
+      return _unknownTarget;
+    }
+    final transformSpan = LiquidDiagnostics.enabled
+        ? LiquidDiagnostics.start()
+        : null;
+    if (LiquidDiagnostics.enabled) {
+      LiquidDiagnostics.count(LiquidDiagnosticCounter.liveTransformCalls);
+    }
+    final m = getTransformTo(ancestor).storage;
+    if (LiquidDiagnostics.enabled) {
+      LiquidDiagnostics.finish(
+        LiquidDiagnosticTimer.liveTransformWall,
+        transformSpan,
+      );
+    }
+    const eps = 1e-8;
+    if (m.any((value) => !value.isFinite) ||
+        m[0] <= 0 ||
+        m[5] <= 0 ||
+        m[1].abs() > eps ||
+        m[4].abs() > eps ||
+        m[3].abs() > eps ||
+        m[7].abs() > eps ||
+        (m[15] - 1).abs() > eps) {
+      // The extent is known even when the transform cannot be represented.
+      // Preserve it so an equal-size valid candidate cannot incorrectly win.
+      if (LiquidDiagnostics.enabled) {
+        LiquidDiagnostics.count(
+          LiquidDiagnosticCounter.liveCandidateUnsupported,
+        );
+      }
+      return (mapping: Offset.zero & extent, scale: Offset.zero);
+    }
+    if (LiquidDiagnostics.enabled) {
+      LiquidDiagnostics.count(LiquidDiagnosticCounter.liveCandidateValid);
+    }
+    return (
+      mapping: Rect.fromLTWH(
+        m[12] * ratio,
+        m[13] * ratio,
+        extent.width,
+        extent.height,
+      ),
+      scale: Offset(m[0] * ratio, m[5] * ratio),
+    );
+  }
+
+  ui.ImageFilter? _resolveFilter() {
+    if (!LiquidDiagnostics.enabled) return _resolveFilterImpl();
+    LiquidDiagnostics.count(LiquidDiagnosticCounter.liveResolve);
+    final span = LiquidDiagnostics.start();
+    try {
+      return _resolveFilterImpl();
+    } finally {
+      LiquidDiagnostics.finish(LiquidDiagnosticTimer.liveResolveWall, span);
+    }
+  }
+
+  ui.ImageFilter? _resolveFilterImpl() {
+    final root = _target(null, _view.devicePixelRatio, _view.physicalSize);
+    // Submitting even an identity filter under rotation can introduce an
+    // extra resampling pass in the engine. The current optical mapping does
+    // not support this geometry; omit the filter, not just its shading.
+    if (root.scale.dx <= 0 || root.scale.dy <= 0) {
+      if (LiquidDiagnostics.enabled) {
+        LiquidDiagnostics.count(LiquidDiagnosticCounter.liveRootRejected);
+      }
+      return null;
+    }
+    var first = _unknownTarget, second = _unknownTarget;
+    var found = 0;
+    RenderObject? ancestor = parent;
+    while (ancestor != null && found < 2) {
+      if (LiquidDiagnostics.enabled) {
+        LiquidDiagnostics.count(LiquidDiagnosticCounter.liveAncestorVisits);
+      }
+      if (ancestor is RenderRepaintBoundary && ancestor.hasSize) {
+        final candidate = _target(
+          ancestor,
+          _dpr,
+          Size(
+            (ancestor.size.width * _dpr).ceilToDouble(),
+            (ancestor.size.height * _dpr).ceilToDouble(),
+          ),
+        );
+        if (found++ == 0) {
+          first = candidate;
+        } else {
+          second = candidate;
+        }
+      }
+      ancestor = ancestor.parent;
+    }
+    final binding = (
+      _program,
+      _material,
+      _radii,
+      _dpr,
+      _taps,
+      size,
+      root,
+      first,
+      second,
+    );
+    if (binding == _binding && _filter != null) {
+      if (LiquidDiagnostics.enabled) {
+        LiquidDiagnostics.count(LiquidDiagnosticCounter.liveBindingHit);
+      }
+      return _filter!;
+    }
+    final bindSpan = LiquidDiagnostics.enabled
+        ? LiquidDiagnostics.start()
+        : null;
+    if (LiquidDiagnostics.enabled) {
+      LiquidDiagnostics.count(LiquidDiagnosticCounter.liveBindingMiss);
+    }
+    final shader = _program.fragmentShader();
+    if (LiquidDiagnostics.enabled) {
+      LiquidDiagnostics.count(LiquidDiagnosticCounter.liveShaderCreated);
+    }
+    _bind(shader, _material, _radii, _dpr, _taps, size: size);
+    var slot = _material.optics.pressLight == null ? 42 : 53;
+    final rm = root.mapping;
+    final fm = first.mapping;
+    final sm = second.mapping;
+    shader
+      ..setFloat(slot++, rm.left)
+      ..setFloat(slot++, rm.top)
+      ..setFloat(slot++, rm.width)
+      ..setFloat(slot++, rm.height)
+      ..setFloat(slot++, fm.left)
+      ..setFloat(slot++, fm.top)
+      ..setFloat(slot++, fm.width)
+      ..setFloat(slot++, fm.height)
+      ..setFloat(slot++, sm.left)
+      ..setFloat(slot++, sm.top)
+      ..setFloat(slot++, sm.width)
+      ..setFloat(slot++, sm.height)
+      ..setFloat(slot++, root.scale.dx)
+      ..setFloat(slot++, root.scale.dy)
+      ..setFloat(slot++, first.scale.dx)
+      ..setFloat(slot++, first.scale.dy)
+      ..setFloat(slot++, second.scale.dx)
+      ..setFloat(slot++, second.scale.dy);
+    final next = ui.ImageFilter.shader(
+      shader,
+      filterQuality: FilterQuality.low,
+    );
+    if (LiquidDiagnostics.enabled) {
+      LiquidDiagnostics.count(LiquidDiagnosticCounter.liveFilterCreated);
+      LiquidDiagnostics.finish(
+        LiquidDiagnosticTimer.liveBindAndFilterWall,
+        bindSpan,
+      );
+    }
+    // Keep the immediately preceding shader wrapper through the next
+    // composition; never mutate uniforms belonging to a submitted filter.
+    _retiredShader?.dispose();
+    _retiredShader = _shader;
+    _shader = shader;
+    _filter = next;
+    _binding = binding;
+    return next;
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child == null || size.isEmpty) {
+      layer = null;
+      return;
+    }
+    final mapped =
+        (layer as _LiveBackdropLayer?) ?? _LiveBackdropLayer(_resolveFilter);
+    layer = mapped;
+    context.pushLayer(mapped, super.paint, offset);
+  }
+
+  @override
+  void dispose() {
+    _shader?.dispose();
+    _retiredShader?.dispose();
+    super.dispose();
+  }
+}
+
+class _LiveBackdropLayer extends ContainerLayer {
+  _LiveBackdropLayer(this.resolve);
+  final ui.ImageFilter? Function() resolve;
+
+  // Mapping can change when a retained ancestor layer moves. A fixed
+  // backdrop key is deliberately not used: these filters depend on each
+  // surface's position, and ordered layers must read preceding content.
+  @override
+  bool get alwaysNeedsAddToScene => true;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    final filter = resolve();
+    if (filter == null) {
+      if (LiquidDiagnostics.enabled) {
+        LiquidDiagnostics.count(LiquidDiagnosticCounter.liveBackdropSkip);
+      }
+      engineLayer = null;
+      addChildrenToScene(builder);
+      return;
+    }
+    engineLayer = builder.pushBackdropFilter(
+      filter,
+      oldLayer: engineLayer as ui.BackdropFilterEngineLayer?,
+    );
+    if (LiquidDiagnostics.enabled) {
+      LiquidDiagnostics.count(LiquidDiagnosticCounter.liveBackdropPush);
+    }
+    addChildrenToScene(builder);
+    builder.pop();
+  }
+}
+
+// Paint-time mapping preserves ordinary layout/scroll offsets without measuring
+// in build or introducing per-surface asynchronous snapshots. The frame's
+// background handle is retained by each render object until its next update.
+class _ScenePaint extends SingleChildRenderObjectWidget {
+  const _ScenePaint({
+    required this.frame,
+    required this.shader,
+    required this.radii,
+    required this.material,
+    required this.dpr,
+    required this.taps,
+    required this.prefiltered,
+    required super.child,
+  });
+  final ValueListenable<LiquidSceneFrame?> frame;
+  final ui.FragmentShader shader;
+  final BorderRadius radii;
+  final LiquidMaterial material;
+  final double dpr, taps;
+  final bool prefiltered;
+
+  @override
+  _RenderScenePaint createRenderObject(BuildContext context) =>
+      _RenderScenePaint(frame, shader, radii, material, dpr, taps, prefiltered);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderScenePaint renderObject,
+  ) => renderObject.update(
+    frame,
+    shader,
+    radii,
+    material,
+    dpr,
+    taps,
+    prefiltered,
+  );
+}
+
+class _RenderScenePaint extends RenderProxyBox {
+  _RenderScenePaint(
+    this._frames,
+    this._shader,
+    this._radii,
+    this._material,
+    this._dpr,
+    this._taps,
+    this._prefiltered,
+  ) {
+    _frame = _frames.value;
+    _image = _frame?.image.clone();
+  }
+
+  ValueListenable<LiquidSceneFrame?> _frames;
+  LiquidSceneFrame? _frame;
+  ui.Image? _image;
+  ui.Image? _blurred;
+  double? _blurredSigma;
+  Object? _boundStatic;
+  Rect? _boundRegion;
+  final Paint _paint = Paint();
+  final Paint _tintPaint = Paint();
+  ui.FragmentShader _shader;
+  BorderRadius _radii;
+  LiquidMaterial _material;
+  double _dpr, _taps;
+  bool _prefiltered;
+
+  void update(
+    ValueListenable<LiquidSceneFrame?> frame,
+    ui.FragmentShader shader,
+    BorderRadius radii,
+    LiquidMaterial material,
+    double dpr,
+    double taps,
+    bool prefiltered,
+  ) {
+    if (frame == _frames &&
+        shader == _shader &&
+        radii == _radii &&
+        material == _material &&
+        dpr == _dpr &&
+        taps == _taps &&
+        prefiltered == _prefiltered) {
+      return;
+    }
+    if (frame != _frames) {
+      if (attached) _frames.removeListener(_frameChanged);
+      _frames = frame;
+      _frameChanged();
+      if (attached) _frames.addListener(_frameChanged);
+    }
+    if (!prefiltered || material.blurSigma != _blurredSigma) {
+      _blurred?.dispose();
+      _blurred = null;
+      _blurredSigma = null;
+    }
+    _shader = shader;
+    _radii = radii;
+    _material = material;
+    _dpr = dpr;
+    _taps = taps;
+    _prefiltered = prefiltered;
+    markNeedsPaint();
+  }
+
+  void _frameChanged() {
+    final frame = _frames.value;
+    if (identical(frame, _frame)) return;
+    if (LiquidDiagnostics.enabled) {
+      LiquidDiagnostics.count(LiquidDiagnosticCounter.sceneFrameChanged);
+    }
+    final next = frame?.image.clone();
+    if (attached) _frame?.geometryChanges?.removeListener(markNeedsPaint);
+    _image?.dispose();
+    _image = next;
+    _blurred?.dispose();
+    _blurred = null;
+    _blurredSigma = null;
+    _frame = frame;
+    _boundStatic = null;
+    _boundRegion = null;
+    if (attached) frame?.geometryChanges?.addListener(markNeedsPaint);
+    markNeedsPaint();
+  }
+
+  Rect? _sourceRegion(LiquidSceneFrame frame, ui.Image image) {
+    if (!LiquidDiagnostics.enabled) return _sourceRegionImpl(frame, image);
+    LiquidDiagnostics.count(LiquidDiagnosticCounter.sceneRegionResolve);
+    final span = LiquidDiagnostics.start();
+    try {
+      final result = _sourceRegionImpl(frame, image);
+      if (result == null) {
+        LiquidDiagnostics.count(LiquidDiagnosticCounter.sceneRegionRejected);
+      }
+      return result;
+    } finally {
+      LiquidDiagnostics.finish(LiquidDiagnosticTimer.sceneRegionWall, span);
+    }
+  }
+
+  Rect? _sourceRegionImpl(LiquidSceneFrame frame, ui.Image image) {
+    final boundary = frame.boundary;
+    if (!boundary.attached ||
+        !boundary.hasSize ||
+        boundary.size != frame.logicalSize ||
+        boundary.owner != owner) {
+      return null;
+    }
+    // Explicit mapping supports translation and positive axis-aligned scale.
+    // Rotation, shear, perspective and flipped axes cannot use a rectangular
+    // sampler mapping without additional shader transforms.
+    final transform = getTransformTo(boundary);
+    final m = transform.storage;
+    const eps = 1e-8;
+    if (m[0] <= 0 ||
+        m[5] <= 0 ||
+        m[1].abs() > eps ||
+        m[4].abs() > eps ||
+        m[3].abs() > eps ||
+        m[7].abs() > eps ||
+        (m[15] - 1).abs() > eps) {
+      return null;
+    }
+    final rect = MatrixUtils.transformRect(transform, Offset.zero & size);
+    final sx = image.width / frame.logicalSize.width;
+    final sy = image.height / frame.logicalSize.height;
+    final region = Rect.fromLTRB(
+      rect.left * sx,
+      rect.top * sy,
+      rect.right * sx,
+      rect.bottom * sy,
+    );
+    if (!region.isFinite ||
+        region.isEmpty ||
+        !region.overlaps(
+          Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+        )) {
+      return null;
+    }
+    return region;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (!size.isEmpty) {
+      if (LiquidDiagnostics.enabled) {
+        LiquidDiagnostics.count(LiquidDiagnosticCounter.scenePaint);
+      }
+      final canvas = context.canvas;
+      final frame = _frame, image = _image;
+      final region = frame == null || image == null
+          ? null
+          : _sourceRegion(frame, image);
+      if (region != null && image != null && frame != null) {
+        ui.Image sampledImage = image;
+        if (_material.optics.reflection > 0) {
+          final withNeighbors = frame.imageWithNeighbors();
+          if (withNeighbors != null) sampledImage = withNeighbors;
+        }
+        ui.Image? blurred;
+        if (_prefiltered) {
+          if (_blurred == null || _blurredSigma != _material.blurSigma) {
+            _blurred?.dispose();
+            _blurred = frame
+                .prefilteredForSigma(_material.blurSigma)
+                ?.clone();
+            _blurredSigma = _blurred == null ? null : _material.blurSigma;
+          }
+          blurred = _blurred ?? sampledImage;
+        }
+        final binding = (
+          _shader,
+          sampledImage,
+          blurred,
+          size,
+          _radii,
+          _material,
+          _dpr,
+          _taps,
+        );
+        final fullBind = _boundStatic != binding;
+        if (fullBind || _boundRegion != region) {
+          final bindSpan = LiquidDiagnostics.enabled
+              ? LiquidDiagnostics.start()
+              : null;
+          if (LiquidDiagnostics.enabled) {
+            LiquidDiagnostics.count(LiquidDiagnosticCounter.sceneBindingMiss);
+          }
+          if (fullBind) {
+            _bind(
+              _shader,
+              _material,
+              _radii,
+              _dpr,
+              _taps,
+              image: sampledImage,
+              blurredImage: blurred,
+              region: region,
+              size: size,
+            );
+            _boundStatic = binding;
+            _paint.shader = _shader;
+            if (LiquidDiagnostics.enabled) {
+              LiquidDiagnostics.count(LiquidDiagnosticCounter.sceneFullBind);
+            }
+          } else {
+            // Same per-surface shader, retained image and static uniforms.
+            // Match the full binder's arithmetic and float ABI exactly.
+            final w = sampledImage.width.toDouble();
+            final h = sampledImage.height.toDouble();
+            _shader.setFloat(4, region.left / w);
+            _shader.setFloat(5, region.top / h);
+            _shader.setFloat(6, region.width / w);
+            _shader.setFloat(7, region.height / h);
+            if (LiquidDiagnostics.enabled) {
+              LiquidDiagnostics.count(LiquidDiagnosticCounter.sceneRegionBind);
+            }
+          }
+          _boundRegion = region;
+          if (LiquidDiagnostics.enabled) {
+            LiquidDiagnostics.finish(
+              LiquidDiagnosticTimer.sceneBindWall,
+              bindSpan,
+            );
+          }
+        } else if (LiquidDiagnostics.enabled) {
+          LiquidDiagnostics.count(LiquidDiagnosticCounter.sceneBindingHit);
+        }
+        canvas.save();
+        canvas.translate(offset.dx, offset.dy);
+        // The enclosing antialiased shape owns edge coverage. As with the
+        // explicit painter, drawPaint avoids fractional tight-rect runtime
+        // shader raster remapping while preserving local sample coordinates.
+        canvas.drawPaint(_paint);
+        if (LiquidDiagnostics.enabled) {
+          LiquidDiagnostics.count(LiquidDiagnosticCounter.sceneOpticalDraw);
+          frame.recordDiagnosticOpticalDraw(region);
+        }
+        canvas.restore();
+      } else {
+        // Never show an unrelated portion of the captured background.
+        _tintPaint.color = _material.tint;
+        canvas.drawRect(offset & size, _tintPaint);
+        if (LiquidDiagnostics.enabled) {
+          LiquidDiagnostics.count(LiquidDiagnosticCounter.sceneTintDraw);
+        }
+      }
+    }
+    super.paint(context, offset);
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _frame?.geometryChanges?.addListener(markNeedsPaint);
+    _frames.addListener(_frameChanged);
+    _frameChanged();
+  }
+
+  @override
+  void detach() {
+    _frames.removeListener(_frameChanged);
+    _frame?.geometryChanges?.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _blurred?.dispose();
+    _image?.dispose();
+    super.dispose();
+  }
+}
+
+// Float ABI: input size(2), logical size(2), source(4), corners(4),
+// optics(4), look(4), tint(4), tuning(4), options(2),
+// profile(4), detail(4), environment(4).
+void _bind(
+  ui.FragmentShader shader,
+  LiquidMaterial material,
+  BorderRadius radii,
+  double dpr,
+  double taps, {
+  ui.Image? image,
+  ui.Image? blurredImage,
+  Rect? region,
+  Size? size,
+}) {
+  final o = material.optics;
+  final tint = material.tint;
+  final source = region ?? const Rect.fromLTWH(0, 0, 1, 1);
+  final w = image?.width.toDouble() ?? 1;
+  final h = image?.height.toDouble() ?? 1;
+  shader
+    ..setFloat(0, w)
+    ..setFloat(1, h)
+    ..setFloat(2, size?.width ?? 0)
+    ..setFloat(3, size?.height ?? 0)
+    ..setFloat(4, source.left / w)
+    ..setFloat(5, source.top / h)
+    ..setFloat(6, source.width / w)
+    ..setFloat(7, source.height / h)
+    ..setFloat(8, radii.topLeft.x)
+    ..setFloat(9, radii.topRight.x)
+    ..setFloat(10, radii.bottomRight.x)
+    ..setFloat(11, radii.bottomLeft.x)
+    ..setFloat(12, o.refraction)
+    ..setFloat(13, o.dispersion)
+    ..setFloat(14, o.magnify)
+    ..setFloat(15, o.thickness)
+    ..setFloat(16, material.blurSigma)
+    ..setFloat(17, o.saturation)
+    ..setFloat(18, o.light)
+    ..setFloat(19, dpr)
+    ..setFloat(20, tint.r)
+    ..setFloat(21, tint.g)
+    ..setFloat(22, tint.b)
+    ..setFloat(23, tint.a)
+    ..setFloat(24, o.bendCurve)
+    ..setFloat(25, o.bendDepth)
+    ..setFloat(26, o.frostMix)
+    ..setFloat(27, 0)
+    ..setFloat(28, taps)
+    ..setFloat(29, 0)
+    ..setFloat(30, o.bendMode.index.toDouble())
+    ..setFloat(31, o.bezelDepth)
+    ..setFloat(32, o.bezelZoom)
+    ..setFloat(33, o.bezelShine)
+    ..setFloat(34, o.clearBlur)
+    ..setFloat(35, o.clearBlurEdge)
+    ..setFloat(36, o.frostEdge)
+    ..setFloat(37, image != null ? o.reflection : 0)
+    ..setFloat(38, 0)
+    ..setFloat(39, 0)
+    ..setFloat(40, o.reflectionReach)
+    ..setFloat(41, 0);
+  if (o.pressLight case final press? when o.bendMode == .edge) {
+    final direction = press.normalizedDirection;
+    shader
+      ..setFloat(42, direction.dx)
+      ..setFloat(43, direction.dy)
+      ..setFloat(44, press.directionalMix)
+      ..setFloat(45, press.glow.center.dx)
+      ..setFloat(46, press.glow.center.dy)
+      ..setFloat(47, press.glow.radius)
+      ..setFloat(48, press.glow.amount)
+      ..setFloat(49, press.white.center.dx)
+      ..setFloat(50, press.white.center.dy)
+      ..setFloat(51, press.white.radius)
+      ..setFloat(52, press.white.amount);
+  }
+  if (image != null) {
+    shader.setImageSampler(0, image, filterQuality: FilterQuality.low);
+  }
+  if (blurredImage != null) {
+    shader.setImageSampler(1, blurredImage, filterQuality: FilterQuality.low);
+  }
+}
+
+class _ExplicitPainter extends CustomPainter {
+  const _ExplicitPainter(
+    this.shader,
+    this.paintObject,
+    this.image,
+    this.region,
+    this.radii,
+    this.material,
+    this.dpr,
+    this.taps,
+    this.resolveBlurred,
+  );
+  final ui.FragmentShader shader;
+  final Paint paintObject;
+  final ui.Image image;
+  final Rect region;
+  final BorderRadius radii;
+  final LiquidMaterial material;
+  final double dpr;
+  final double taps;
+  final ui.Image? Function(ui.Image, Rect, Size, double)? resolveBlurred;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final bindSpan = LiquidDiagnostics.enabled
+        ? LiquidDiagnostics.start()
+        : null;
+    if (LiquidDiagnostics.enabled) {
+      LiquidDiagnostics.count(LiquidDiagnosticCounter.explicitPaint);
+    }
+    final blurred = resolveBlurred?.call(
+      image,
+      region,
+      size,
+      material.blurSigma,
+    );
+    _bind(
+      shader,
+      material,
+      radii,
+      dpr,
+      taps,
+      image: image,
+      blurredImage: resolveBlurred == null ? null : (blurred ?? image),
+      region: region,
+      size: size,
+    );
+    if (LiquidDiagnostics.enabled) {
+      LiquidDiagnostics.count(LiquidDiagnosticCounter.explicitBind);
+      LiquidDiagnostics.finish(
+        LiquidDiagnosticTimer.explicitBindWall,
+        bindSpan,
+      );
+    }
+    // LiquidSurface's enclosing ShapeBorder ClipPath owns coverage. A tight
+    // drawRect can quantize fragment-local coordinates on Windows at fractional
+    // placements, even when its geometry extends beyond the clip. Clipped
+    // drawPaint preserves the nominal shader mapping without a DPR bias.
+    paintObject.shader = shader;
+    canvas.drawPaint(paintObject);
+  }
+
+  @override
+  bool shouldRepaint(_ExplicitPainter oldDelegate) =>
+      shader != oldDelegate.shader ||
+      image != oldDelegate.image ||
+      region != oldDelegate.region ||
+      radii != oldDelegate.radii ||
+      material != oldDelegate.material ||
+      dpr != oldDelegate.dpr ||
+      taps != oldDelegate.taps ||
+      (resolveBlurred != null) != (oldDelegate.resolveBlurred != null);
+}
+
+class _FallbackImagePainter extends CustomPainter {
+  const _FallbackImagePainter(this.image, this.region, this.sigma);
+  final ui.Image image;
+  final Rect region;
+  final double sigma;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawImageRect(
+      image,
+      region,
+      Offset.zero & size,
+      Paint()
+        ..imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)
+        ..filterQuality = FilterQuality.low,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_FallbackImagePainter oldDelegate) =>
+      image != oldDelegate.image ||
+      region != oldDelegate.region ||
+      sigma != oldDelegate.sigma;
+}

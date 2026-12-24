@@ -1,0 +1,30 @@
+{
+  "snapshot_source": "Reviewed prerelease preparation, independent motion redesign",
+  "schema": 1,
+  "active_source_revision": "112329c035a717738280019de366c6f2248abba3",
+  "historical_pref_revision": "44d03ef48a82c93b0b61214f1a6174559b26f6c6",
+  "historical_pref_merge_base": "c4eb7780c8e8fe2e3b375141e26f03395100218a",
+  "counts": {
+    ".gitattributes": 1,
+    ".gitignore": 1,
+    "Credits.md": 1,
+    "LICENSE": 1,
+    "NOTICE.md": 1,
+    "PRD.md": 1,
+    "README.md": 1,
+    "docs": 49,
+    "experiments": 59,
+    "pkg": 664,
+    "reference": 2,
+    "measurement-record": 438,
+    "frozen-source": 465,
+    "shaders": 1,
+    "tool": 143,
+    "pref-source": 45,
+    "pref-result": 4
+  },
+  "raw_reference_media": false,
+  "prior_git_history": false,
+  "native_gallery_capture_sha256": "fd7ffedb566b971abb1b0db48fc983c9cf84f2e45cbd19c3430f85e374d7be3b",
+  "native_gallery_capture": "Actual native Gallery test passed, from reviewed current source"
+}

@@ -1,0 +1,11 @@
+.dart_tool/
+build/
+.idea/
+.metadata
+.flutter-plugins-dependencies
+*.iml
+pubspec.lock
+windows/
+lib/generated_surface_binding.dart
+shaders/production.frag
+shaders/production.shaderbundle

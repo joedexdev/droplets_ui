@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+FLUTTER="${FLUTTER:-flutter}"
+DART="${DART:-dart}"
+
+for executable in "$FLUTTER" "$DART" node python3; do
+  if ! command -v "$executable" >/dev/null; then
+    echo "Missing executable: $executable (see README.md for setup)" >&2
+    exit 1
+  fi
+done
+python3 -c 'import sys; sys.version_info >= (3, 11) or sys.exit("Verification requires Python 3.11+ for hashlib.file_digest")'
+
+cd "$ROOT"
+echo "=== 1. Shader generation checks ==="
+"$DART" tool/generate_shaders.dart --check
+"$DART" tool/generate_cohesion_shader.dart --check
+"$DART" tool/generate_merged_shader.dart --check
+"$DART" tool/frost_optimization/check_arithmetic_generator.dart
+"$DART" tool/benchmark_search.dart --check
+
+echo "=== 2. Registry, generated Gallery recipes and notice checks ==="
+python3 -B pkg/liquidglass_ui_cli/tool/build_registry.py --check
+python3 -B pkg/liquidglass_ui/example/tool/sync_cli_commands.py --check
+python3 -B tool/check_notice_custody.py --require-tracked-locks
+
+echo "=== 3. Node & Python tool tests ==="
+node --test tool/gallery_motion_test.mjs tool/stage_error_test.mjs pkg/liquidglass_ui/example/tool/*_test.mjs
+python3 -B -m unittest discover -s tool -p 'test_*.py'
+
+echo "=== 4. Flutter analyze (package, example, interop and pure Widgets consumers) ==="
+(cd pkg/liquidglass_ui && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
+(cd pkg/liquidglass_ui/example && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
+(cd experiments/clean_consumer && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
+(cd experiments/widgets_consumer && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
+
+echo "=== 5. Pinned Dart formatting, Gallery snippets and source CLI ==="
+(cd pkg/liquidglass_ui && "$DART" format --output=none --set-exit-if-changed lib test example/lib example/test example/integration_test example/tool)
+(cd pkg/liquidglass_ui/example && "$DART" run tool/check_catalog_snippets.dart)
+(cd pkg/liquidglass_ui_cli && "$DART" pub get --enforce-lockfile && "$DART" analyze && "$DART" test)
+
+echo "=== 6. Flutter unit/widget tests ==="
+(cd pkg/liquidglass_ui && "$FLUTTER" test --no-pub)
+(cd pkg/liquidglass_ui/example && "$FLUTTER" test --no-pub)
+(cd experiments/clean_consumer && "$FLUTTER" test --no-pub)
+(cd experiments/widgets_consumer && "$FLUTTER" test --no-pub)
+
+echo "=== ALL CHECKS PASSED ==="

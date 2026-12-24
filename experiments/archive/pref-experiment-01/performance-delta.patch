@@ -1,0 +1,2027 @@
+diff --git a/pkg/liquid_ui/example/integration_test/checkbox_cap_native_test.dart b/pkg/liquid_ui/example/integration_test/checkbox_cap_native_test.dart
+index 56c639c..3a9c2b4 100644
+--- a/pkg/liquid_ui/example/integration_test/checkbox_cap_native_test.dart
++++ b/pkg/liquid_ui/example/integration_test/checkbox_cap_native_test.dart
+@@ -157 +157 @@ void main() {
+-        tester.getCenter(find.byType(Checkbox)),
++        tester.getCenter(find.byType(LiquidCheckbox)),
+diff --git a/pkg/liquid_ui/example/lib/range_profile_benchmark.dart b/pkg/liquid_ui/example/lib/range_profile_benchmark.dart
+new file mode 100644
+index 0000000..15d298b
+--- /dev/null
++++ b/pkg/liquid_ui/example/lib/range_profile_benchmark.dart
+@@ -0,0 +1,177 @@
++// Focused native Profile workload; not a sustained RC1 acceptance benchmark.
++// The same fixture drives real Flutter range recognizers on both revisions.
++import 'dart:convert';
++import 'dart:io';
++import 'dart:ui' as ui;
++
++import 'package:flutter/foundation.dart';
++import 'package:flutter/gestures.dart';
++import 'package:flutter/scheduler.dart';
++import 'package:liquid_ui/liquid_ui.dart';
++// Report internal lens positions on failed preflight without exposing a public test API.
++// ignore: implementation_imports
++import 'package:liquid_ui/src/controls/liquid_reference_track.dart';
++import 'package:material_ui/material_ui.dart';
++
++void main(List<String> args) {
++  if (!kProfileMode || args.length != 2) exit(2);
++  final count = int.parse(args[0]);
++  if (count != 1 && count != 8) exit(2);
++  runApp(MaterialApp(home: _Workload(count, File(args[1]))));
++}
++
++class _Workload extends StatefulWidget {
++  const _Workload(this.count, this.output);
++  final int count;
++  final File output;
++
++  @override
++  State<_Workload> createState() => _WorkloadState();
++}
++
++class _WorkloadState extends State<_Workload> {
++  late final _keys = List.generate(widget.count, (_) => GlobalKey());
++  final _clock = Stopwatch()..start();
++  int _pointer = 0, _requests = 0, _starts = 0, _ends = 0;
++
++  @override
++  void initState() {
++    super.initState();
++    WidgetsBinding.instance.addPostFrameCallback((_) => _run());
++  }
++
++  @override
++  Widget build(BuildContext context) => Scaffold(
++    body: Center(
++      child: Wrap(
++        spacing: 24,
++        runSpacing: 24,
++        children: [
++          for (final key in _keys)
++            SizedBox(
++              width: 240,
++              child: LiquidRangeSlider(
++                key: key,
++                values: const RangeValues(.25, .75),
++                onChanged: (_) => _requests++,
++                onChangeStart: (_) => _starts++,
++                onChangeEnd: (_) => _ends++,
++              ),
++            ),
++        ],
++      ),
++    ),
++  );
++
++  Future<void> _cycle({bool preflight = false}) async {
++    final active = <(int, Offset, Offset)>[];
++    for (final key in _keys) {
++      final box = key.currentContext!.findRenderObject()! as RenderBox;
++      final start = box.localToGlobal(Offset(box.size.width * .25, box.size.height / 2));
++      final pointer = ++_pointer;
++      final end = start + const Offset(25, 0);
++      GestureBinding.instance.handlePointerEvent(PointerDownEvent(
++        pointer: pointer, position: start, timeStamp: _clock.elapsed,
++        kind: PointerDeviceKind.touch, buttons: kPrimaryButton,
++      ));
++      active.add((pointer, start, end));
++    }
++    // Allow the platform gesture recognizers to observe distinct down/move
++    // phases, like the native integration test rather than one event burst.
++    await Future<void>.delayed(const Duration(milliseconds: 32));
++    for (final (pointer, start, end) in active) {
++      GestureBinding.instance.handlePointerEvent(PointerMoveEvent(
++        pointer: pointer, position: end, delta: end - start,
++        timeStamp: _clock.elapsed, kind: PointerDeviceKind.touch,
++        buttons: kPrimaryButton,
++      ));
++    }
++    await Future<void>.delayed(const Duration(milliseconds: 450));
++    if (preflight) {
++      var explicitPainters = 0;
++      final details = <String>[];
++      for (var attempt = 0; attempt < 20; attempt++) {
++        explicitPainters = 0;
++        details.clear();
++        void visit(Element element) {
++          final widget = element.widget;
++          if (widget is CustomPaint && widget.painter.runtimeType.toString() == '_ExplicitPainter') {
++            explicitPainters++;
++          }
++          if (widget is ReferenceRangeGlass) details.add('press=${widget.start.press}/${widget.end.press}');
++          if (widget is LiquidSurface) details.add('source=${widget.source?.isValid}');
++          if (widget is CustomPaint && widget.painter != null) details.add(widget.painter.runtimeType.toString());
++          element.visitChildren(visit);
++        }
++        (context as Element).visitChildren(visit);
++        if (explicitPainters >= widget.count) break;
++        await Future<void>.delayed(const Duration(milliseconds: 100));
++      }
++      if (explicitPainters < widget.count || _starts < widget.count || _requests < widget.count) {
++        throw StateError('Missing native gestures or explicit optical painters: $explicitPainters/$_starts/$_requests: $details');
++      }
++    }
++    for (final (pointer, _, position) in active) {
++      GestureBinding.instance.handlePointerEvent(PointerUpEvent(
++        pointer: pointer, position: position, timeStamp: _clock.elapsed,
++        kind: PointerDeviceKind.touch,
++      ));
++    }
++    await Future<void>.delayed(const Duration(milliseconds: 750));
++  }
++
++  Future<void> _run() async {
++    final report = <String, Object?>{'controls': widget.count, 'sdk': Platform.version, 'profile': kProfileMode};
++    final frames = <Map<String, int>>[];
++    void timings(List<ui.FrameTiming> batch) {
++      for (final frame in batch) {
++        frames.add({
++          'vsyncUs': frame.timestampInMicroseconds(ui.FramePhase.vsyncStart),
++          'buildUs': frame.buildDuration.inMicroseconds,
++          'rasterUs': frame.rasterDuration.inMicroseconds,
++          'totalUs': frame.totalSpan.inMicroseconds,
++        });
++      }
++    }
++    try {
++      final view = View.of(context);
++      report['display'] = {'dpr': view.devicePixelRatio, 'width': view.physicalSize.width, 'height': view.physicalSize.height, 'refreshHz': view.display.refreshRate};
++      await Future<void>.delayed(const Duration(seconds: 1));
++      await _cycle(preflight: true);
++      await _cycle();
++      await Future<void>.delayed(const Duration(milliseconds: 1500));
++      report['preflight'] = 'explicit shader and native start/change callbacks observed';
++      final startCount = _starts, endCount = _ends, requestCount = _requests;
++      SchedulerBinding.instance.addTimingsCallback(timings);
++      final watch = Stopwatch()..start();
++      final rss = [ProcessInfo.currentRss];
++      for (var cycle = 0; cycle < 6; cycle++) {
++        await _cycle();
++        rss.add(ProcessInfo.currentRss);
++      }
++      watch.stop();
++      report['elapsedUs'] = watch.elapsedMicroseconds;
++      report['rssBytes'] = rss;
++      report['starts'] = _starts - startCount;
++      report['ends'] = _ends - endCount;
++      report['requests'] = _requests - requestCount;
++      if (_starts - startCount != widget.count * 6 || _ends - endCount != widget.count * 6) {
++        throw StateError('Incomplete native interaction workload');
++      }
++      await Future<void>.delayed(const Duration(milliseconds: 1500));
++      report['frames'] = List.of(frames);
++      frames.clear();
++      await Future<void>.delayed(const Duration(seconds: 2));
++      await Future<void>.delayed(const Duration(milliseconds: 1500));
++      report['idleFrames'] = frames.length;
++      report['status'] = 'completed';
++    } catch (error, stack) {
++      report['status'] = 'failed';
++      report['error'] = '$error\n$stack';
++    } finally {
++      SchedulerBinding.instance.removeTimingsCallback(timings);
++      await widget.output.writeAsString(jsonEncode(report), flush: true);
++      exit(report['status'] == 'completed' ? 0 : 1);
++    }
++  }
++}
+diff --git a/pkg/liquid_ui/example/test/catalog_variant_controls_test.dart b/pkg/liquid_ui/example/test/catalog_variant_controls_test.dart
+index f9fe640..0131513 100644
+--- a/pkg/liquid_ui/example/test/catalog_variant_controls_test.dart
++++ b/pkg/liquid_ui/example/test/catalog_variant_controls_test.dart
+@@ -131 +131 @@ void main() {
+-    await tester.tap(find.byType(Checkbox).first);
++    await tester.tap(find.byType(LiquidCheckbox).first);
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_action_button.dart b/pkg/liquid_ui/lib/src/controls/liquid_action_button.dart
+index b1a39bc..d8b4366 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_action_button.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_action_button.dart
+@@ -18,0 +19 @@ import '../physics/liquid_pull.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -209,2 +210 @@ class _LiquidActionButtonState extends State<LiquidActionButton>
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
++        liquidSystemReducedMotion(context) ||
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_badge_marquee.dart b/pkg/liquid_ui/lib/src/controls/liquid_badge_marquee.dart
+index 77b1c3d..6b94f4d 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_badge_marquee.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_badge_marquee.dart
+@@ -10 +10 @@ import '../foundation/liquid_surface.dart';
+-import '../theme/liquid_theme.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -326,3 +326 @@ class _MarqueeBodyState extends State<_MarqueeBody>
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
+-        !LiquidTheme.of(context).motion.enabled;
++        liquidReducedMotion(context);
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_button_group_body.dart b/pkg/liquid_ui/lib/src/controls/liquid_button_group_body.dart
+index c45d45f..50a35af 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_button_group_body.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_button_group_body.dart
+@@ -7 +7 @@ import 'package:flutter/scheduler.dart';
+-import 'package:material_ui/material_ui.dart';
++import 'package:flutter/widgets.dart';
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_checkbox.dart b/pkg/liquid_ui/lib/src/controls/liquid_checkbox.dart
+index fddaaa4..889ee15 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_checkbox.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_checkbox.dart
+@@ -7 +7,3 @@ import 'package:flutter/scheduler.dart';
+-import 'package:material_ui/material_ui.dart';
++import 'package:flutter/semantics.dart';
++import 'package:flutter/widgets.dart';
++import 'package:material_ui/material_ui.dart' show CheckboxTheme, Theme;
+@@ -17,2 +19,2 @@ import 'liquid_reference_track.dart' show referenceAccent, referenceSurface;
+-/// The native checkbox handles input, checked/mixed semantics and keyboard;
+-/// its normal paint is replaced by a real explicit-source optical cap.
++/// Flutter's gesture, focus and action primitives handle input; the optical
++/// cap is the only animated visual, including checked/mixed state.
+@@ -75 +76,0 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-  int _nativeEpoch = 0;
+@@ -94 +94,0 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-    _attachGlobalPointer();
+@@ -97,4 +97,11 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-  void _attachGlobalPointer() {
+-    if (_globalListening) return;
+-    _globalListening = true;
+-    GestureBinding.instance.pointerRouter.addGlobalRoute(_onGlobalPointer);
++  late int _viewId;
++
++  void _listenForReflections(bool listen) {
++    if (_globalListening == listen) return;
++    _globalListening = listen;
++    final router = GestureBinding.instance.pointerRouter;
++    if (listen) {
++      router.addGlobalRoute(_onGlobalPointer);
++    } else {
++      router.removeGlobalRoute(_onGlobalPointer);
++    }
+@@ -104 +110,0 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-    if (!mounted || _reduced || !_motion.enabled) return;
+@@ -105,0 +112 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
++    if (event.viewId != _viewId) return;
+@@ -125,0 +133 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
++    _viewId = View.of(context).viewId;
+@@ -139,5 +146,0 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-      // Flutter's ToggleableStateMixin can receive a synchronous tap-cancel
+-      // while its descendant RawGestureDetector is rebuilding when disabled.
+-      // Retire the old native gesture subtree in the held-pointer case so
+-      // cancellation happens on an inactive element, not during its build.
+-      if (oldWidget.onChanged != null && _pointer != null) _nativeEpoch++;
+@@ -153,0 +157,2 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
++  double get _aimTarget => _hovered || _pointerNearby || _pressed ? 1 : 0;
++
+@@ -154,0 +160 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
++    if (!notify) _listenForReflections(!_reduced && _motion.enabled);
+@@ -159,0 +166,8 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
++    // Pointer updates can change the light direction even at full intensity.
++    if (!notify &&
++        _fill.x == _fillTarget &&
++        _mixed.x == _mixedTarget &&
++        _press.x == _pressTarget &&
++        _aimMix == _aimTarget) {
++      return;
++    }
+@@ -180 +194 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-      final a = _fill.step(
++      final fillMoving = _fill.step(
+@@ -186 +200 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-      final b = _press.step(
++      final pressMoving = _press.step(
+@@ -192 +206 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-      final c = _mixed.step(
++      final mixedMoving = _mixed.step(
+@@ -198 +212 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-      final aimGoal = (_hovered || _pointerNearby || _pressed) ? 1.0 : 0.0;
++      final aimGoal = _aimTarget;
+@@ -200,3 +214,6 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-      _aimMix = (_aimMix + (aimGoal - _aimMix) * math.min(1.0, dt * 6))
+-          .clamp(0.0, 1.0);
+-      final aimMoving = (_aimMix - aimGoal).abs() > 0.005 ||
++      _aimMix = (_aimMix + (aimGoal - _aimMix) * math.min(1.0, dt * 6)).clamp(
++        0.0,
++        1.0,
++      );
++      final aimMoving =
++          (_aimMix - aimGoal).abs() > 0.005 ||
+@@ -204 +221 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-      if (!(a || b || c || aimMoving)) {
++      if (!(fillMoving || pressMoving || mixedMoving || aimMoving)) {
+@@ -220,0 +238,15 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
++  void _activate(BuildContext inputContext) {
++    if (!_enabled) return;
++    final next = switch (widget.value) {
++      false => true,
++      true => widget.tristate ? null : false,
++      null => false,
++    };
++    widget.onChanged!(next);
++    if (mounted) {
++      inputContext.findRenderObject()?.sendSemanticsEvent(
++        const TapSemanticEvent(),
++      );
++    }
++  }
++
+@@ -267,2 +299,2 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-        ? Colors.black
+-        : Colors.white;
++        ? const Color(0xff000000)
++        : const Color(0xffffffff);
+@@ -270,2 +302,2 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-        ? Colors.white
+-        : Colors.black;
++        ? const Color(0xffffffff)
++        : const Color(0xff000000);
+@@ -292 +324 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-        return Colors.white;
++        return const Color(0xffffffff);
+@@ -299 +331,3 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-      return (l + .05) / .05 >= 1.05 / (l + .05) ? Colors.black : Colors.white;
++      return (l + .05) / .05 >= 1.05 / (l + .05)
++          ? const Color(0xff000000)
++          : const Color(0xffffffff);
+@@ -321 +355 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-                      : widget.checkColor ?? Colors.white,
++                      : widget.checkColor ?? const Color(0xffffffff),
+@@ -366,2 +400,2 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-          // Keep the native checkbox as the ONLY interactive/semantic node.
+-          // Native controlled tristate cycling, actions and focus remain intact.
++          // A single framework gesture/action/semantics target; no invisible
++          // Material painter or separate animation controllers.
+@@ -426,27 +460,38 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-                  child: CheckboxTheme(
+-                    data: CheckboxTheme.of(context).copyWith(
+-                      overlayColor: const WidgetStatePropertyAll(
+-                        Colors.transparent,
+-                      ),
+-                      splashRadius: 0,
+-                    ),
+-                    child: Checkbox(
+-                      key: ValueKey(_nativeEpoch),
+-                      value: widget.value,
+-                      onChanged: widget.onChanged,
+-                      tristate: widget.tristate,
+-                      focusNode: widget.focusNode,
+-                      autofocus: widget.autofocus,
+-                      semanticLabel: widget.semanticLabel,
+-                      activeColor: Colors.transparent,
+-                      checkColor: Colors.transparent,
+-                      fillColor: const WidgetStatePropertyAll(
+-                        Colors.transparent,
+-                      ),
+-                      isError: widget.isError,
+-                      shape: widget.shape.copyWith(side: BorderSide.none),
+-                      side: WidgetStateBorderSide.resolveWith(
+-                        (_) => BorderSide.none,
+-                      ),
+-                      materialTapTargetSize: MaterialTapTargetSize.padded,
+-                      visualDensity: VisualDensity.standard,
++                  child: Semantics(
++                    label: widget.semanticLabel,
++                    checked: widget.value ?? false,
++                    mixed: widget.tristate ? widget.value == null : null,
++                    enabled: _enabled,
++                    child: Builder(
++                      builder: (inputContext) {
++                        final cursorStates = _states(_selected)
++                          ..remove(WidgetState.error)
++                          ..remove(WidgetState.pressed);
++                        return FocusableActionDetector(
++                          enabled: _enabled,
++                          focusNode: widget.focusNode,
++                          autofocus: widget.autofocus,
++                          mouseCursor:
++                              CheckboxTheme.of(context).mouseCursor
++                                  ?.resolve(cursorStates) ??
++                              WidgetStateMouseCursor.adaptiveClickable.resolve(
++                                cursorStates,
++                              ),
++                          actions: {
++                            ActivateIntent: CallbackAction<ActivateIntent>(
++                              onInvoke: (_) {
++                                _activate(inputContext);
++                                return null;
++                              },
++                            ),
++                          },
++                          child: GestureDetector(
++                            behavior: HitTestBehavior.opaque,
++                            excludeFromSemantics: !_enabled,
++                            onTap: _enabled
++                                ? () => _activate(inputContext)
++                                : null,
++                            child: const SizedBox.expand(),
++                          ),
++                        );
++                      },
+@@ -466,4 +511 @@ class _LiquidCheckboxState extends State<LiquidCheckbox>
+-    if (_globalListening) {
+-      _globalListening = false;
+-      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onGlobalPointer);
+-    }
++    _listenForReflections(false);
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_content_swap.dart b/pkg/liquid_ui/lib/src/controls/liquid_content_swap.dart
+index c2da5b5..c66064e 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_content_swap.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_content_swap.dart
+@@ -4 +4 @@ import 'package:flutter/rendering.dart';
+-import 'package:material_ui/material_ui.dart';
++import 'package:flutter/widgets.dart';
+@@ -5,0 +6 @@ import 'package:material_ui/material_ui.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -66,2 +67 @@ class _LiquidContentSwapState extends State<LiquidContentSwap>
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
++        liquidSystemReducedMotion(context) ||
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_date_reel.dart b/pkg/liquid_ui/lib/src/controls/liquid_date_reel.dart
+index c0bcb04..97f37ec 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_date_reel.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_date_reel.dart
+@@ -14 +14 @@ import 'package:material_ui/material_ui.dart';
+-import '../theme/liquid_theme.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -586,3 +586 @@ class _ReelColumnState extends State<_ReelColumn>
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
+-        !LiquidTheme.of(context).motion.enabled;
++        liquidReducedMotion(context);
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_layered_search.dart b/pkg/liquid_ui/lib/src/controls/liquid_layered_search.dart
+index 1ea65c0..6267090 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_layered_search.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_layered_search.dart
+@@ -219,2 +219 @@ class _LayeredSearchPanelState extends State<_LayeredSearchPanel>
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
++        liquidSystemReducedMotion(context) ||
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_lens.dart b/pkg/liquid_ui/lib/src/controls/liquid_lens.dart
+index 1debce0..3570538 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_lens.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_lens.dart
+@@ -4 +4 @@ import 'package:flutter/scheduler.dart';
+-import 'package:material_ui/material_ui.dart';
++import 'package:flutter/widgets.dart';
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_optical_submenu.dart b/pkg/liquid_ui/lib/src/controls/liquid_optical_submenu.dart
+index f78135a..f0ec3e4 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_optical_submenu.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_optical_submenu.dart
+@@ -12 +12 @@ import '../foundation/liquid_surface.dart';
+-import '../theme/liquid_theme.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -158,2 +158 @@ class _SubmenuState extends State<LiquidOpticalSubmenu>
+-        !MediaQuery.disableAnimationsOf(context) &&
+-        !MediaQuery.accessibleNavigationOf(context) &&
++        !liquidReducedMotion(context) &&
+@@ -162 +160,0 @@ class _SubmenuState extends State<LiquidOpticalSubmenu>
+-        LiquidTheme.of(context).motion.enabled &&
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_progress_indicator.dart b/pkg/liquid_ui/lib/src/controls/liquid_progress_indicator.dart
+index 54f0639..cc3e2cd 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_progress_indicator.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_progress_indicator.dart
+@@ -3,0 +4 @@ import '../foundation/liquid_material.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -183,2 +184 @@ class _MotionAwareProgressState extends State<_MotionAwareProgress>
+-    final reduce =
+-        MediaQuery.maybeDisableAnimationsOf(context) == true || MediaQuery.maybeAccessibleNavigationOf(context) == true;
++    final reduce = liquidSystemReducedMotion(context);
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_range_slider.dart b/pkg/liquid_ui/lib/src/controls/liquid_range_slider.dart
+index 0c0d679..2c4a45e 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_range_slider.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_range_slider.dart
+@@ -6,0 +7 @@ import '../foundation/liquid_material.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -65,0 +67 @@ class _LiquidRangeSliderState extends State<LiquidRangeSlider>
++  final _opticalFrame = ValueNotifier<int>(0);
+@@ -98 +100 @@ class _LiquidRangeSliderState extends State<LiquidRangeSlider>
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
++        liquidSystemReducedMotion(context) ||
+@@ -127 +129 @@ class _LiquidRangeSliderState extends State<LiquidRangeSlider>
+-    final a = _startPress.step(
++    final startMoving = _startPress.step(
+@@ -133 +135 @@ class _LiquidRangeSliderState extends State<LiquidRangeSlider>
+-    final b = _endPress.step(
++    final endMoving = _endPress.step(
+@@ -139,2 +141,2 @@ class _LiquidRangeSliderState extends State<LiquidRangeSlider>
+-    if (!a && !b) _ticker.stop();
+-    setState(() {});
++    if (!startMoving && !endMoving) _ticker.stop();
++    _opticalFrame.value++;
+@@ -213,6 +215,12 @@ class _LiquidRangeSliderState extends State<LiquidRangeSlider>
+-      setState(() {
+-        _geometry = geometry;
+-        _selected = selected;
+-        _held = held;
+-        _wake();
+-      });
++      final availabilityChanged = (_geometry == null) != (geometry == null);
++      _geometry = geometry;
++      _selected = selected;
++      _held = held;
++      _wake();
++      // Only the first/invalid measurement changes native fallback paint.
++      // Subsequent geometry and selection belong to the optical subtree.
++      if (availabilityChanged) {
++        setState(() {});
++      } else {
++        _opticalFrame.value++;
++      }
+@@ -292 +299,0 @@ class _LiquidRangeSliderState extends State<LiquidRangeSlider>
+-        final geometry = _geometry;
+@@ -299 +306 @@ class _LiquidRangeSliderState extends State<LiquidRangeSlider>
+-              if (geometry != null)
++              if (_geometry != null)
+@@ -304,29 +311,39 @@ class _LiquidRangeSliderState extends State<LiquidRangeSlider>
+-                      final visualWidth = math.max(1.0, geometry.rect.width);
+-                      return ReferenceRangeGlass(
+-                        size: size,
+-                        track: ReferenceRangeTrack(
+-                          rect: geometry.rect,
+-                          start: geometry.start,
+-                          end: geometry.end,
+-                          active: active,
+-                          inactive: inactive,
+-                        ),
+-                        start: _lens(
+-                          geometry.start,
+-                          _startPress.x,
+-                          unit,
+-                          material,
+-                          visualWidth,
+-                        ),
+-                        end: _lens(
+-                          geometry.end,
+-                          _endPress.x,
+-                          unit,
+-                          material,
+-                          visualWidth,
+-                        ),
+-                        startOnTop: _selected == Thumb.start,
+-                        surface: referenceSurface(brightness),
+-                        enabled: _enabled,
+-                        focused: _focused,
+-                        customMaterial: material != null,
++                      return AnimatedBuilder(
++                        animation: _opticalFrame,
++                        builder: (context, _) {
++                          final geometry = _geometry;
++                          if (geometry == null) return const SizedBox.shrink();
++                          final visualWidth = math.max(
++                            1.0,
++                            geometry.rect.width,
++                          );
++                          return ReferenceRangeGlass(
++                            size: size,
++                            track: ReferenceRangeTrack(
++                              rect: geometry.rect,
++                              start: geometry.start,
++                              end: geometry.end,
++                              active: active,
++                              inactive: inactive,
++                            ),
++                            start: _lens(
++                              geometry.start,
++                              _startPress.x,
++                              unit,
++                              material,
++                              visualWidth,
++                            ),
++                            end: _lens(
++                              geometry.end,
++                              _endPress.x,
++                              unit,
++                              material,
++                              visualWidth,
++                            ),
++                            startOnTop: _selected == Thumb.start,
++                            surface: referenceSurface(brightness),
++                            enabled: _enabled,
++                            focused: _focused,
++                            customMaterial: material != null,
++                          );
++                        },
+@@ -374,0 +392 @@ class _LiquidRangeSliderState extends State<LiquidRangeSlider>
++    _opticalFrame.dispose();
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_reference_track.dart b/pkg/liquid_ui/lib/src/controls/liquid_reference_track.dart
+index b00a926..ce88162 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_reference_track.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_reference_track.dart
+@@ -20,0 +21,4 @@ Color referenceSurface(Brightness brightness) => brightness == Brightness.dark
++abstract interface class _OpticalTrack {
++  void paint(Canvas canvas);
++}
++
+@@ -23 +27 @@ Color referenceSurface(Brightness brightness) => brightness == Brightness.dark
+-class ControlTrack {
++class ControlTrack implements _OpticalTrack {
+@@ -37,0 +42 @@ class ControlTrack {
++  @override
+@@ -78 +83 @@ class _TrackPainter extends CustomPainter {
+-  final ControlTrack track;
++  final _OpticalTrack track;
+@@ -84,0 +90,124 @@ class _TrackPainter extends CustomPainter {
++typedef _TrackTextureKey = ({
++  ui.FlutterView view,
++  Rect extent,
++  _OpticalTrack track,
++  Color surface,
++  double ratio,
++});
++
++class _SharedTrackImage {
++  _SharedTrackImage(this.image);
++  final ui.Image image;
++  int owners = 1;
++}
++
++/// Exactly matching immutable local track sources may share image storage.
++/// Only live leases are retained; no historical or cross-view image cache.
++/// Each lens keeps its own sampling region and LiquidSurface image clone.
++class _TrackTexture {
++  static final _live = <_TrackTextureKey, _SharedTrackImage>{};
++  _TrackTextureKey? _key;
++  _SharedTrackImage? _entry;
++
++  void release() {
++    final entry = _entry;
++    final key = _key;
++    _entry = null;
++    _key = null;
++    if (entry == null) return;
++    if (--entry.owners == 0) {
++      _live.remove(key);
++      entry.image.dispose();
++    }
++  }
++
++  void update({
++    required ui.FlutterView view,
++    required double dpr,
++    required Size size,
++    required double padding,
++    required _OpticalTrack track,
++    required Color surface,
++    required bool active,
++  }) {
++    final extent = (Offset.zero & size).inflate(padding);
++    if (!extent.isFinite || extent.isEmpty) {
++      release();
++      return;
++    }
++    final ratio = math.min(
++      dpr.clamp(1.0, 3.0),
++      math.sqrt(262144 / (extent.width * extent.height)),
++    );
++    final key = (
++      view: view,
++      extent: extent,
++      track: track,
++      surface: surface,
++      ratio: ratio,
++    );
++    // The range control may retain its unchanged interval across presses.
++    if (_key == key) return;
++    release();
++    if (!active || !ratio.isFinite || ratio <= 0) return;
++    final shared = _live[key];
++    if (shared != null) {
++      shared.owners++;
++      _key = key;
++      _entry = shared;
++      return;
++    }
++    final width = math.max(1, (extent.width * ratio).floor());
++    final height = math.max(1, (extent.height * ratio).floor());
++    if (width > 4096 || height > 4096 || width * height > 262144) return;
++    final recorder = ui.PictureRecorder();
++    final canvas =
++        Canvas(
++            recorder,
++            Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
++          )
++          ..scale(width / extent.width, height / extent.height)
++          ..translate(-extent.left, -extent.top);
++    canvas.drawRect(extent, Paint()..color = surface);
++    track.paint(canvas);
++    final picture = recorder.endRecording();
++    try {
++      final entry = _SharedTrackImage(picture.toImageSync(width, height));
++      _live[key] = entry;
++      _entry = entry;
++      _key = key;
++    } catch (_) {
++      // Unsupported picture images retain the existing flat fallback.
++    } finally {
++      picture.dispose();
++    }
++  }
++
++  LiquidImageSource? sourceFor(Rect lens) {
++    final image = _entry?.image;
++    final extent = _key?.extent;
++    if (image == null ||
++        extent == null ||
++        !lens.isFinite ||
++        lens.isEmpty ||
++        lens.left < extent.left ||
++        lens.top < extent.top ||
++        lens.right > extent.right ||
++        lens.bottom > extent.bottom) {
++      return null;
++    }
++    final scaleX = image.width / extent.width;
++    final scaleY = image.height / extent.height;
++    final source = LiquidImageSource(
++      image,
++      rect: Rect.fromLTWH(
++        (lens.left - extent.left) * scaleX,
++        (lens.top - extent.top) * scaleY,
++        lens.width * scaleX,
++        lens.height * scaleY,
++      ),
++    );
++    return source.isValid ? source : null;
++  }
++}
++
+@@ -192,3 +321,2 @@ class _FrostPainter extends CustomPainter {
+-/// Picture.toImageSync returns a lazily rasterized image; one handle per
+-/// active control is retained, with no unbounded cache or asynchronous
+-/// stale-frame race. LiquidSurface clones the handle before its use.
++/// Each owner holds a lease on the exact shared track image. LiquidSurface
++/// clones the handle for sampling. The last lease releases the shared image.
+@@ -230,81 +358,12 @@ class _ReferenceControlGlassState extends State<ReferenceControlGlass> {
+-  ui.Image? _image;
+-  Rect? _extent;
+-  ControlTrack? _track;
+-  Color? _surface;
+-  double? _ratio;
+-
+-  void _release() {
+-    _image?.dispose();
+-    _image = null;
+-    _extent = null;
+-    _track = null;
+-    _surface = null;
+-    _ratio = null;
+-  }
+-
+-  void _prepare(double dpr) {
+-    // Oversized lens and refracted surroundings remain within the source.
+-    // Track-relative integer margins prevent a moving lens from constantly
+-    // invalidating otherwise identical texture geometry.
+-    final pad = math.max(64.0, widget.size.height * 1.5);
+-    final extent = (Offset.zero & widget.size).inflate(pad);
+-    final ratio = math.min(
+-      dpr.clamp(1.0, 3.0),
+-      math.sqrt(262144 / (extent.width * extent.height)),
+-    );
+-    if (_image != null &&
+-        _extent == extent &&
+-        _track == widget.track &&
+-        _surface == widget.surface &&
+-        _ratio == ratio) {
+-      return;
+-    }
+-    _release();
+-    if (!ratio.isFinite || ratio <= 0 || !extent.isFinite || extent.isEmpty) {
+-      return;
+-    }
+-    final w = math.max(1, (extent.width * ratio).floor());
+-    final h = math.max(1, (extent.height * ratio).floor());
+-    if (w > 4096 || h > 4096 || w * h > 262144) return;
+-    final recorder = ui.PictureRecorder();
+-    final canvas =
+-        Canvas(recorder, Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()))
+-          ..scale(w / extent.width, h / extent.height)
+-          ..translate(-extent.left, -extent.top);
+-    canvas.drawRect(extent, Paint()..color = widget.surface);
+-    widget.track.paint(canvas);
+-    final picture = recorder.endRecording();
+-    try {
+-      _image = picture.toImageSync(w, h);
+-      _extent = extent;
+-      _track = widget.track;
+-      _surface = widget.surface;
+-      _ratio = ratio;
+-    } catch (_) {
+-      // A renderer without picture image support cannot claim optical output.
+-      // The widget remains usable with the flat palette.
+-      _release();
+-    } finally {
+-      picture.dispose();
+-    }
+-  }
+-
+-  LiquidImageSource? _source() {
+-    final image = _image, extent = _extent;
+-    final lens = widget.lens.shift(widget.sourceShift);
+-    if (image == null ||
+-        extent == null ||
+-        !extent.contains(lens.topLeft) ||
+-        lens.right > extent.right ||
+-        lens.bottom > extent.bottom) {
+-      return null;
+-    }
+-    final sx = image.width / extent.width, sy = image.height / extent.height;
+-    return LiquidImageSource(
+-      image,
+-      rect: Rect.fromLTWH(
+-        (lens.left - extent.left) * sx,
+-        (lens.top - extent.top) * sy,
+-        lens.width * sx,
+-        lens.height * sy,
+-      ),
++  final _texture = _TrackTexture();
++
++  void _prepare(BuildContext context) {
++    final view = View.of(context);
++    _texture.update(
++      view: view,
++      dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? view.devicePixelRatio,
++      size: widget.size,
++      padding: math.max(64.0, widget.size.height * 1.5),
++      track: widget.track,
++      surface: widget.surface,
++      active: true,
+@@ -319,4 +378 @@ class _ReferenceControlGlassState extends State<ReferenceControlGlass> {
+-      _prepare(
+-        MediaQuery.maybeDevicePixelRatioOf(context) ??
+-            View.of(context).devicePixelRatio,
+-      );
++      _prepare(context);
+@@ -324 +380 @@ class _ReferenceControlGlassState extends State<ReferenceControlGlass> {
+-      _release();
++      _texture.release();
+@@ -326 +382 @@ class _ReferenceControlGlassState extends State<ReferenceControlGlass> {
+-    final source = _source();
++    final source = _texture.sourceFor(widget.lens.shift(widget.sourceShift));
+@@ -417 +473 @@ class _ReferenceControlGlassState extends State<ReferenceControlGlass> {
+-    _release();
++    _texture.release();
+@@ -426 +482 @@ class _ReferenceControlGlassState extends State<ReferenceControlGlass> {
+-class ReferenceRangeTrack {
++class ReferenceRangeTrack implements _OpticalTrack {
+@@ -445,0 +502 @@ class ReferenceRangeTrack {
++  @override
+@@ -493,12 +549,0 @@ class ReferenceRangeLens {
+-class _RangeTrackPainter extends CustomPainter {
+-  const _RangeTrackPainter(this.track);
+-  final ReferenceRangeTrack track;
+-
+-  @override
+-  void paint(Canvas canvas, Size size) => track.paint(canvas);
+-
+-  @override
+-  bool shouldRepaint(_RangeTrackPainter oldDelegate) =>
+-      oldDelegate.track != track;
+-}
+-
+@@ -534,71 +579,12 @@ class _ReferenceRangeGlassState extends State<ReferenceRangeGlass> {
+-  ui.Image? _image;
+-  Rect? _extent;
+-  Object? _sourceKey;
+-
+-  void _release() {
+-    _image?.dispose();
+-    _image = null;
+-    _extent = null;
+-    _sourceKey = null;
+-  }
+-
+-  void _prepare(double dpr, bool active) {
+-    // Only a bounded local interval/neutral matte is recorded; neither
+-    // thumb, native focus/overlay nor value labels are part of the sampler.
+-    final pad = math.max(64.0, widget.track.rect.height * 5);
+-    final extent = (Offset.zero & widget.size).inflate(pad);
+-    if (!extent.isFinite || extent.isEmpty) {
+-      _release();
+-      return;
+-    }
+-    final ratio = math.min(
+-      dpr.clamp(1.0, 3.0),
+-      math.sqrt(262144 / (extent.width * extent.height)),
+-    );
+-    final key = (extent, widget.track, widget.surface, ratio);
+-    if (_image != null && key == _sourceKey) return;
+-    _release();
+-    if (!active || !ratio.isFinite || ratio <= 0) return;
+-    final w = math.max(1, (extent.width * ratio).floor());
+-    final h = math.max(1, (extent.height * ratio).floor());
+-    if (w > 4096 || h > 4096 || w * h > 262144) return;
+-    final recorder = ui.PictureRecorder();
+-    final canvas =
+-        Canvas(recorder, Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()))
+-          ..scale(w / extent.width, h / extent.height)
+-          ..translate(-extent.left, -extent.top);
+-    canvas.drawRect(extent, Paint()..color = widget.surface);
+-    widget.track.paint(canvas);
+-    final picture = recorder.endRecording();
+-    try {
+-      _image = picture.toImageSync(w, h);
+-      _extent = extent;
+-      _sourceKey = key;
+-    } catch (_) {
+-      _release();
+-    } finally {
+-      picture.dispose();
+-    }
+-  }
+-
+-  LiquidImageSource? _source(Rect lens) {
+-    final image = _image, extent = _extent;
+-    if (image == null ||
+-        extent == null ||
+-        !lens.isFinite ||
+-        lens.isEmpty ||
+-        lens.left < extent.left ||
+-        lens.top < extent.top ||
+-        lens.right > extent.right ||
+-        lens.bottom > extent.bottom) {
+-      return null;
+-    }
+-    final sx = image.width / extent.width, sy = image.height / extent.height;
+-    final source = LiquidImageSource(
+-      image,
+-      rect: Rect.fromLTWH(
+-        (lens.left - extent.left) * sx,
+-        (lens.top - extent.top) * sy,
+-        lens.width * sx,
+-        lens.height * sy,
+-      ),
++  final _texture = _TrackTexture();
++
++  void _prepare(BuildContext context, bool active) {
++    final view = View.of(context);
++    _texture.update(
++      view: view,
++      dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? view.devicePixelRatio,
++      size: widget.size,
++      padding: math.max(64.0, widget.track.rect.height * 5),
++      track: widget.track,
++      surface: widget.surface,
++      active: active,
+@@ -606 +591,0 @@ class _ReferenceRangeGlassState extends State<ReferenceRangeGlass> {
+-    return source.isValid ? source : null;
+@@ -612 +597 @@ class _ReferenceRangeGlassState extends State<ReferenceRangeGlass> {
+-        ? _source(lens.rect)
++        ? _texture.sourceFor(lens.rect)
+@@ -678,2 +663 @@ class _ReferenceRangeGlassState extends State<ReferenceRangeGlass> {
+-        MediaQuery.maybeDevicePixelRatioOf(context) ??
+-            View.of(context).devicePixelRatio,
++        context,
+@@ -684 +668 @@ class _ReferenceRangeGlassState extends State<ReferenceRangeGlass> {
+-      _release();
++      _texture.release();
+@@ -708 +692 @@ class _ReferenceRangeGlassState extends State<ReferenceRangeGlass> {
+-                child: CustomPaint(painter: _RangeTrackPainter(widget.track)),
++                child: CustomPaint(painter: _TrackPainter(widget.track)),
+@@ -720 +704 @@ class _ReferenceRangeGlassState extends State<ReferenceRangeGlass> {
+-    _release();
++    _texture.release();
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_search_bar.dart b/pkg/liquid_ui/lib/src/controls/liquid_search_bar.dart
+index 7cba9ba..90989c6 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_search_bar.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_search_bar.dart
+@@ -17,0 +18 @@ import '../physics/liquid_motion.dart';
++import '../physics/liquid_accessible_motion.dart';
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_switch.dart b/pkg/liquid_ui/lib/src/controls/liquid_switch.dart
+index 50e04bd..21e438c 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_switch.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_switch.dart
+@@ -5 +5 @@ import 'package:flutter/services.dart';
+-import 'package:material_ui/material_ui.dart';
++import 'package:flutter/widgets.dart';
+@@ -119,0 +120,6 @@ class _LiquidSwitchState extends State<LiquidSwitch>
++    if (!notify &&
++        _dragPosition == null &&
++        _position.x == _target &&
++        _press.x == (_enabled && _pressed ? 1 : 0)) {
++      return;
++    }
+@@ -143 +149 @@ class _LiquidSwitchState extends State<LiquidSwitch>
+-      final a = _position.step(
++      final travellingToTarget = _position.step(
+@@ -151 +157 @@ class _LiquidSwitchState extends State<LiquidSwitch>
+-      final b = _press.step(
++      final pressMoving = _press.step(
+@@ -157 +163 @@ class _LiquidSwitchState extends State<LiquidSwitch>
+-      if (!(a || b)) _ticker.stop();
++      if (!(travellingToTarget || pressMoving)) _ticker.stop();
+@@ -211 +217 @@ class _LiquidSwitchState extends State<LiquidSwitch>
+-    final brightness = Theme.of(context).brightness;
++    final brightness = LiquidTheme.brightnessOf(context);
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_tabs_optical_lens.dart b/pkg/liquid_ui/lib/src/controls/liquid_tabs_optical_lens.dart
+index 9d19167..4ae6f78 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_tabs_optical_lens.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_tabs_optical_lens.dart
+@@ -7 +7 @@ import 'package:flutter/scheduler.dart';
+-import 'package:material_ui/material_ui.dart';
++import 'package:flutter/widgets.dart';
+@@ -11,0 +12 @@ import '../foundation/liquid_surface.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -85,4 +86 @@ class _LiquidTabsOpticalLensState extends State<LiquidTabsOpticalLens>
+-    _reduced =
+-        !_motion.enabled ||
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
++    _reduced = !_motion.enabled || liquidSystemReducedMotion(context);
+@@ -104,4 +102 @@ class _LiquidTabsOpticalLensState extends State<LiquidTabsOpticalLens>
+-    _reduced =
+-        !_motion.enabled ||
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
++    _reduced = !_motion.enabled || liquidSystemReducedMotion(context);
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_text_field.dart b/pkg/liquid_ui/lib/src/controls/liquid_text_field.dart
+index 6836e42..0331a95 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_text_field.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_text_field.dart
+@@ -6 +5,0 @@ import '../foundation/liquid_source.dart';
+-import 'liquid_input_feedback.dart';
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_text_form_field.dart b/pkg/liquid_ui/lib/src/controls/liquid_text_form_field.dart
+index fd5ee06..6761e93 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_text_form_field.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_text_form_field.dart
+@@ -7 +7 @@ import '../foundation/liquid_source.dart';
+-import 'liquid_input_feedback.dart';
++import 'liquid_input_feedback.dart' show LiquidInputErrorPill;
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_toast.dart b/pkg/liquid_ui/lib/src/controls/liquid_toast.dart
+index 1900e5e..877063f 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_toast.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_toast.dart
+@@ -15 +15 @@ import '../foundation/liquid_surface.dart';
+-import '../theme/liquid_theme.dart';
++import '../physics/liquid_accessible_motion.dart';
+diff --git a/pkg/liquid_ui/lib/src/controls/liquid_toast_scope.dart b/pkg/liquid_ui/lib/src/controls/liquid_toast_scope.dart
+index de1a15d..c760ec9 100644
+--- a/pkg/liquid_ui/lib/src/controls/liquid_toast_scope.dart
++++ b/pkg/liquid_ui/lib/src/controls/liquid_toast_scope.dart
+@@ -225,3 +225 @@ class _LiquidToastScopeState extends State<LiquidToastScope>
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
+-        !LiquidTheme.of(context).motion.enabled;
++        liquidReducedMotion(context);
+diff --git a/pkg/liquid_ui/lib/src/foundation/liquid_card.dart b/pkg/liquid_ui/lib/src/foundation/liquid_card.dart
+index 75b0e95..c50604b 100644
+--- a/pkg/liquid_ui/lib/src/foundation/liquid_card.dart
++++ b/pkg/liquid_ui/lib/src/foundation/liquid_card.dart
+@@ -1 +1 @@
+-import 'package:material_ui/material_ui.dart';
++import 'package:flutter/widgets.dart';
+@@ -66 +66 @@ class LiquidCard extends StatelessWidget {
+-    final brightness = Theme.of(context).brightness;
++    final brightness = LiquidTheme.brightnessOf(context);
+diff --git a/pkg/liquid_ui/lib/src/foundation/liquid_gather_surface.dart b/pkg/liquid_ui/lib/src/foundation/liquid_gather_surface.dart
+index 34656f3..5597dc1 100644
+--- a/pkg/liquid_ui/lib/src/foundation/liquid_gather_surface.dart
++++ b/pkg/liquid_ui/lib/src/foundation/liquid_gather_surface.dart
+@@ -6,0 +7 @@ import '../physics/liquid_motion.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -114,2 +115 @@ class _LiquidGatherSurfaceState extends State<LiquidGatherSurface> {
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
++        liquidSystemReducedMotion(context);
+diff --git a/pkg/liquid_ui/lib/src/foundation/liquid_gather_transition.dart b/pkg/liquid_ui/lib/src/foundation/liquid_gather_transition.dart
+index 133fdf5..a75a87e 100644
+--- a/pkg/liquid_ui/lib/src/foundation/liquid_gather_transition.dart
++++ b/pkg/liquid_ui/lib/src/foundation/liquid_gather_transition.dart
+@@ -5,0 +6 @@ import '../physics/liquid_motion.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -150,2 +151 @@ class _LiquidGatherTransitionState extends State<LiquidGatherTransition> {
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
++        liquidSystemReducedMotion(context);
+diff --git a/pkg/liquid_ui/lib/src/foundation/liquid_morph.dart b/pkg/liquid_ui/lib/src/foundation/liquid_morph.dart
+index f28da72..bd14439 100644
+--- a/pkg/liquid_ui/lib/src/foundation/liquid_morph.dart
++++ b/pkg/liquid_ui/lib/src/foundation/liquid_morph.dart
+@@ -4,0 +5 @@ import '../physics/liquid_motion.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -110,2 +111 @@ class _LiquidMorphState extends State<LiquidMorph>
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false)) {
++        liquidSystemReducedMotion(context)) {
+diff --git a/pkg/liquid_ui/lib/src/foundation/liquid_page_optics_host.dart b/pkg/liquid_ui/lib/src/foundation/liquid_page_optics_host.dart
+index 9125475..deb6c45 100644
+--- a/pkg/liquid_ui/lib/src/foundation/liquid_page_optics_host.dart
++++ b/pkg/liquid_ui/lib/src/foundation/liquid_page_optics_host.dart
+@@ -9,0 +10 @@ import '../physics/liquid_motion.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -116,2 +117 @@ class LiquidPageOpticsHostState extends State<LiquidPageOpticsHost>
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
++        liquidSystemReducedMotion(context);
+diff --git a/pkg/liquid_ui/lib/src/foundation/liquid_scene.dart b/pkg/liquid_ui/lib/src/foundation/liquid_scene.dart
+index ce95daf..bfa70d8 100644
+--- a/pkg/liquid_ui/lib/src/foundation/liquid_scene.dart
++++ b/pkg/liquid_ui/lib/src/foundation/liquid_scene.dart
+@@ -0,0 +1 @@
++import 'dart:async';
+@@ -472,0 +474,13 @@ class _LiquidSceneState extends State<LiquidScene> {
++  bool _neighborRepaintScheduled = false;
++
++  // Reports arrive together after layout/paint. Publish each entry and cache
++  // version immediately, but wake dependent renderers only once before the
++  // next frame. Explicit geometry invalidation remains synchronous.
++  void _scheduleNeighborRepaint() {
++    if (_neighborRepaintScheduled) return;
++    _neighborRepaintScheduled = true;
++    scheduleMicrotask(() {
++      _neighborRepaintScheduled = false;
++      if (mounted) _notifyGeometry();
++    });
++  }
+@@ -506 +520 @@ class _LiquidSceneState extends State<LiquidScene> {
+-    _notifyGeometry();
++    _scheduleNeighborRepaint();
+@@ -517 +531 @@ class _LiquidSceneState extends State<LiquidScene> {
+-      _notifyGeometry();
++      _scheduleNeighborRepaint();
+diff --git a/pkg/liquid_ui/lib/src/foundation/liquid_surface.dart b/pkg/liquid_ui/lib/src/foundation/liquid_surface.dart
+index 7434812..558c879 100644
+--- a/pkg/liquid_ui/lib/src/foundation/liquid_surface.dart
++++ b/pkg/liquid_ui/lib/src/foundation/liquid_surface.dart
+@@ -6 +5,0 @@ import 'package:flutter/widgets.dart';
+-import 'package:material_ui/material_ui.dart' show Theme;
+@@ -329 +328 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
+-                ? Theme.of(context).brightness == Brightness.dark
++                ? LiquidTheme.brightnessOf(context) == Brightness.dark
+diff --git a/pkg/liquid_ui/lib/src/foundation/liquid_sweep_surface.dart b/pkg/liquid_ui/lib/src/foundation/liquid_sweep_surface.dart
+index 737a115..4be0aca 100644
+--- a/pkg/liquid_ui/lib/src/foundation/liquid_sweep_surface.dart
++++ b/pkg/liquid_ui/lib/src/foundation/liquid_sweep_surface.dart
+@@ -7,0 +8 @@ import '../physics/liquid_motion.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -162,2 +163 @@ class _LiquidSweepSurfaceState extends State<LiquidSweepSurface> {
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
++        liquidSystemReducedMotion(context);
+diff --git a/pkg/liquid_ui/lib/src/foundation/liquid_sweep_transition.dart b/pkg/liquid_ui/lib/src/foundation/liquid_sweep_transition.dart
+index f23cfb3..60e570c 100644
+--- a/pkg/liquid_ui/lib/src/foundation/liquid_sweep_transition.dart
++++ b/pkg/liquid_ui/lib/src/foundation/liquid_sweep_transition.dart
+@@ -7,0 +8 @@ import '../physics/liquid_motion.dart';
++import '../physics/liquid_accessible_motion.dart';
+@@ -160,2 +161 @@ class LiquidSweepTransition extends StatelessWidget {
+-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
++        liquidSystemReducedMotion(context);
+diff --git a/pkg/liquid_ui/lib/src/physics/liquid_accessible_motion.dart b/pkg/liquid_ui/lib/src/physics/liquid_accessible_motion.dart
+index 81d3048..359469d 100644
+--- a/pkg/liquid_ui/lib/src/physics/liquid_accessible_motion.dart
++++ b/pkg/liquid_ui/lib/src/physics/liquid_accessible_motion.dart
+@@ -1 +1 @@
+-import 'package:material_ui/material_ui.dart';
++import 'package:flutter/widgets.dart';
+diff --git a/pkg/liquid_ui/lib/src/physics/liquid_motion.dart b/pkg/liquid_ui/lib/src/physics/liquid_motion.dart
+index c52d6a2..a6c0003 100644
+--- a/pkg/liquid_ui/lib/src/physics/liquid_motion.dart
++++ b/pkg/liquid_ui/lib/src/physics/liquid_motion.dart
+@@ -134 +134,8 @@ final class LiquidSpringState {
+-    final d = x - target;
++    // A spring already at exact equilibrium cannot move. Controls often
++    // advance several independent springs while only one is animating.
++    // Keep the overdamped numeric-range validation on its existing path.
++    if (x == target && velocity == 0 && zeta <= 1) {
++      snap(target);
++      return false;
++    }
++    final displacement = x - target;
+@@ -138,4 +145,4 @@ final class LiquidSpringState {
+-        final q = math.sqrt(zeta - 1) * math.sqrt(zeta + 1);
+-        final r1 = -omega / (zeta + q);
+-        final r2 = -omega * (zeta + q);
+-        if (!r2.isFinite) {
++        final dampingRoot = math.sqrt(zeta - 1) * math.sqrt(zeta + 1);
++        final slowRoot = -omega / (zeta + dampingRoot);
++        final fastRoot = -omega * (zeta + dampingRoot);
++        if (!fastRoot.isFinite) {
+@@ -144,6 +151,7 @@ final class LiquidSpringState {
+-        final c2 = (velocity - r1 * d) / (r2 - r1);
+-        final c1 = d - c2;
+-        final a = c1 * math.exp(r1 * dt);
+-        final b = c2 * math.exp(r2 * dt);
+-        x = target + a + b;
+-        velocity = r1 * a + r2 * b;
++        final fastCoefficient =
++            (velocity - slowRoot * displacement) / (fastRoot - slowRoot);
++        final slowCoefficient = displacement - fastCoefficient;
++        final slowContribution = slowCoefficient * math.exp(slowRoot * dt);
++        final fastContribution = fastCoefficient * math.exp(fastRoot * dt);
++        x = target + slowContribution + fastContribution;
++        velocity = slowRoot * slowContribution + fastRoot * fastContribution;
+@@ -151,2 +159,2 @@ final class LiquidSpringState {
+-        final b = velocity + omega * d;
+-        final e = math.exp(-omega * dt);
++        final coefficient = velocity + omega * displacement;
++        final decay = math.exp(-omega * dt);
+@@ -154 +162 @@ final class LiquidSpringState {
+-        if (e == 0) {
++        if (decay == 0) {
+@@ -157,2 +165,2 @@ final class LiquidSpringState {
+-          x = target + (d + b * dt) * e;
+-          velocity = (velocity - omega * b * dt) * e;
++          x = target + (displacement + coefficient * dt) * decay;
++          velocity = (velocity - omega * coefficient * dt) * decay;
+@@ -161,3 +169,3 @@ final class LiquidSpringState {
+-        final wd = omega * math.sqrt(1 - zeta * zeta);
+-        final e = math.exp(-zeta * omega * dt);
+-        if (e == 0) {
++        final dampedFrequency = omega * math.sqrt(1 - zeta * zeta);
++        final decay = math.exp(-zeta * omega * dt);
++        if (decay == 0) {
+@@ -166,4 +174,5 @@ final class LiquidSpringState {
+-          final b = (velocity + zeta * omega * d) / wd;
+-          final c = math.cos(wd * dt);
+-          final s = math.sin(wd * dt);
+-          final delta = (d * c + b * s) * e;
++          final coefficient =
++              (velocity + zeta * omega * displacement) / dampedFrequency;
++          final cosine = math.cos(dampedFrequency * dt);
++          final sine = math.sin(dampedFrequency * dt);
++          final delta = (displacement * cosine + coefficient * sine) * decay;
+@@ -171 +180,5 @@ final class LiquidSpringState {
+-          velocity = e * wd * (b * c - d * s) - zeta * omega * delta;
++          velocity =
++              decay *
++                  dampedFrequency *
++                  (coefficient * cosine - displacement * sine) -
++              zeta * omega * delta;
+diff --git a/pkg/liquid_ui/lib/src/theme/liquid_theme.dart b/pkg/liquid_ui/lib/src/theme/liquid_theme.dart
+index a112a8e..98f0039 100644
+--- a/pkg/liquid_ui/lib/src/theme/liquid_theme.dart
++++ b/pkg/liquid_ui/lib/src/theme/liquid_theme.dart
+@@ -116,0 +117,7 @@ class LiquidTheme extends InheritedTheme {
++  /// Compatibility boundary for the existing app theme. Keep Material's
++  /// exact brightness resolution (including Cupertino-derived themes) here,
++  /// rather than importing a design system in passive optical widgets.
++  @internal
++  static Brightness brightnessOf(BuildContext context) =>
++      Theme.of(context).brightness;
++
+@@ -120 +127 @@ class LiquidTheme extends InheritedTheme {
+-    return Theme.of(context).brightness == Brightness.dark
++    return brightnessOf(context) == Brightness.dark
+diff --git a/pkg/liquid_ui/test/liquid_accessible_motion_test.dart b/pkg/liquid_ui/test/liquid_accessible_motion_test.dart
+index f854abe..70c33f8 100644
+--- a/pkg/liquid_ui/test/liquid_accessible_motion_test.dart
++++ b/pkg/liquid_ui/test/liquid_accessible_motion_test.dart
+@@ -154 +154 @@ void main() {
+-      await tester.tap(find.byType(Checkbox));
++      await tester.tap(find.byType(LiquidCheckbox));
+diff --git a/pkg/liquid_ui/test/liquid_checkbox_cap_test.dart b/pkg/liquid_ui/test/liquid_checkbox_cap_test.dart
+index e45ce14..a0728dd 100644
+--- a/pkg/liquid_ui/test/liquid_checkbox_cap_test.dart
++++ b/pkg/liquid_ui/test/liquid_checkbox_cap_test.dart
+@@ -23,0 +24,33 @@ void main() {
++  testWidgets('disabled decorative motion schedules no hidden checkbox ticks', (
++    tester,
++  ) async {
++    const count = 32;
++    Widget controls(bool value) => _host(
++      Wrap(
++        children: [
++          for (var index = 0; index < count; index++)
++            LiquidCheckbox(
++              key: ValueKey(index),
++              value: value,
++              onChanged: (_) {},
++              motion: LiquidMotion.none,
++            ),
++        ],
++      ),
++    );
++    await tester.pumpWidget(controls(false));
++    await tester.pumpAndSettle();
++    await tester.pumpWidget(controls(true));
++    final ticks = tester.binding.transientCallbackCount;
++    // ignore: avoid_print
++    print('CHECKBOX_VALUE_UPDATE controls=$count scheduledTicks=$ticks');
++    expect(
++      tester
++          .widgetList<ReferenceCheckboxCap>(find.byType(ReferenceCheckboxCap))
++          .every((cap) => cap.frame.fill == 1),
++      isTrue,
++    );
++    expect(ticks, 0, reason: 'No hidden design-system position animation');
++    await tester.pumpWidget(const SizedBox.shrink());
++  });
++
+@@ -53 +86,4 @@ void main() {
+-        expect(tester.getSize(find.byType(Checkbox)), const Size.square(48));
++        expect(
++          tester.getSize(find.byType(LiquidCheckbox)),
++          const Size.square(48),
++        );
+@@ -67 +103 @@ void main() {
+-      await tester.tap(find.byType(Checkbox));
++      await tester.tap(find.byType(LiquidCheckbox));
+@@ -87 +123 @@ void main() {
+-      await tester.tap(find.byType(Checkbox));
++      await tester.tap(find.byType(LiquidCheckbox));
+@@ -106 +142 @@ void main() {
+-      tester.getCenter(find.byType(Checkbox)),
++      tester.getCenter(find.byType(LiquidCheckbox)),
+@@ -120 +156 @@ void main() {
+-      tester.getCenter(find.byType(Checkbox)),
++      tester.getCenter(find.byType(LiquidCheckbox)),
+@@ -158 +194 @@ void main() {
+-      tester.getCenter(find.byType(Checkbox)),
++      tester.getCenter(find.byType(LiquidCheckbox)),
+diff --git a/pkg/liquid_ui/test/liquid_checkbox_high_contrast_test.dart b/pkg/liquid_ui/test/liquid_checkbox_high_contrast_test.dart
+index ed1c5f5..9190cf2 100644
+--- a/pkg/liquid_ui/test/liquid_checkbox_high_contrast_test.dart
++++ b/pkg/liquid_ui/test/liquid_checkbox_high_contrast_test.dart
+@@ -128 +128 @@ void main() {
+-        final native = find.byType(Checkbox);
++        final native = find.byType(LiquidCheckbox);
+diff --git a/pkg/liquid_ui/test/liquid_geometry_motion_test.dart b/pkg/liquid_ui/test/liquid_geometry_motion_test.dart
+index bb01708..74ee4ea 100644
+--- a/pkg/liquid_ui/test/liquid_geometry_motion_test.dart
++++ b/pkg/liquid_ui/test/liquid_geometry_motion_test.dart
+@@ -130,0 +131,25 @@ void main() {
++    test('exact equilibrium stays settled without changing validation', () {
++      for (final spec in [
++        LiquidSpringSpec.press,
++        LiquidSpringSpec.switchDrag,
++        const LiquidSpringSpec(omega: 16, zeta: 2),
++      ]) {
++        for (final target in [-2.5, -0.0, 0.0, 4.5]) {
++          final state = LiquidSpringState(target);
++          for (final dt in [0.0, 1 / 120, 1 / 60, 100.0]) {
++            expect(state.step(target, spec, dt), isFalse);
++            expect(state.x, target);
++            expect(state.x.isNegative, target.isNegative);
++            expect(state.velocity, 0);
++          }
++          expect(() => state.step(target, spec, -1), throwsArgumentError);
++          expect(
++            () => state.step(target, spec, double.nan),
++            throwsArgumentError,
++          );
++        }
++      }
++      final moving = LiquidSpringState(0, velocity: 3);
++      expect(moving.step(0, LiquidSpringSpec.press, 1 / 60), isTrue);
++      expect(moving.x, greaterThan(0));
++    });
+diff --git a/pkg/liquid_ui/test/liquid_native_controls_test.dart b/pkg/liquid_ui/test/liquid_native_controls_test.dart
+index 06e7608..052b36f 100644
+--- a/pkg/liquid_ui/test/liquid_native_controls_test.dart
++++ b/pkg/liquid_ui/test/liquid_native_controls_test.dart
+@@ -197 +197 @@ void main() {
+-      final target = find.byType(Checkbox);
++      final target = find.byType(LiquidCheckbox);
+@@ -200 +200 @@ void main() {
+-      expect(tester.widget<Checkbox>(target).value, isNull);
++      expect(tester.widget<LiquidCheckbox>(target).value, isNull);
+@@ -210 +210 @@ void main() {
+-      expect(tester.widget<Checkbox>(target).onChanged, isNull);
++      expect(tester.widget<LiquidCheckbox>(target).onChanged, isNull);
+diff --git a/pkg/liquid_ui/test/liquid_range_optics_test.dart b/pkg/liquid_ui/test/liquid_range_optics_test.dart
+index b462fd2..2a04e91 100644
+--- a/pkg/liquid_ui/test/liquid_range_optics_test.dart
++++ b/pkg/liquid_ui/test/liquid_range_optics_test.dart
+@@ -21,0 +22 @@ Widget _host({
++  bool accessibleNavigation = false,
+@@ -22,0 +24,5 @@ Widget _host({
++  builder: (context, child) => MediaQuery(
++    data: MediaQuery.of(context)
++        .copyWith(accessibleNavigation: accessibleNavigation),
++    child: child!,
++  ),
+@@ -53,0 +60,84 @@ void main() {
++  testWidgets(
++    'accessible navigation snaps range lenses while preserving proposals',
++    (tester) async {
++      final changes = <RangeValues>[];
++      await tester.pumpWidget(
++        _host(
++          changed: changes.add,
++          motion: LiquidMotion.elastic,
++          accessibleNavigation: true,
++        ),
++      );
++      await tester.pumpAndSettle();
++      final gesture = await tester.startGesture(
++        _global(tester, _glass(tester).track.start),
++      );
++      try {
++        await gesture.moveBy(const Offset(25, 0));
++        await tester.pump();
++        await tester.pump(const Duration(milliseconds: 16));
++        expect(changes, isNotEmpty);
++        expect(tester.widget<RangeSlider>(_range).values, _values);
++        expect(_glass(tester).start.press, 1);
++        expect(_glass(tester).end.press, 0);
++      } finally {
++        await gesture.up();
++        await tester.pump();
++        await tester.pump(const Duration(milliseconds: 16));
++      }
++      expect(_glass(tester).start.press, 0);
++    },
++  );
++
++  testWidgets('optical press frames retain the native range configuration', (
++    tester,
++  ) async {
++    final changes = <RangeValues>[];
++    await tester.pumpWidget(
++      _host(changed: changes.add, motion: LiquidMotion.elastic),
++    );
++    await tester.pumpAndSettle();
++    final initial = _glass(tester);
++    final gesture = await tester.startGesture(
++      _global(tester, initial.track.start),
++    );
++    try {
++      await gesture.moveBy(const Offset(25, 0));
++      await tester.pump();
++      await tester.pump(const Duration(milliseconds: 16));
++      var native = tester.widget<RangeSlider>(_range);
++      var replacements = 0;
++      var visualUpdates = 0;
++      var previousPress = _glass(tester).start.press;
++      final watch = Stopwatch()..start();
++      for (var frame = 0; frame < 24; frame++) {
++        await tester.pump(const Duration(milliseconds: 16));
++        final next = tester.widget<RangeSlider>(_range);
++        if (!identical(native, next)) replacements++;
++        native = next;
++        final press = _glass(tester).start.press;
++        if (press != previousPress) visualUpdates++;
++        previousPress = press;
++      }
++      watch.stop();
++      // Operation-count and controlled-clock wall-time witness, not GPU timing.
++      // ignore: avoid_print
++      print(
++        'RANGE_PRESS_FRAMES nativeReplacements=$replacements '
++        'visualUpdates=$visualUpdates elapsedUs=${watch.elapsedMicroseconds}',
++      );
++      expect(visualUpdates, greaterThan(10));
++      expect(changes, isNotEmpty);
++      expect(_glass(tester).track, initial.track);
++      expect(
++        replacements,
++        0,
++        reason: 'Decorative spring frames must not rebuild native input.',
++      );
++    } finally {
++      await gesture.cancel();
++      await tester.pumpAndSettle();
++      await tester.pumpWidget(const SizedBox.shrink());
++    }
++  });
++
+diff --git a/pkg/liquid_ui/test/liquid_scene_neighbor_batch_test.dart b/pkg/liquid_ui/test/liquid_scene_neighbor_batch_test.dart
+new file mode 100644
+index 0000000..7bb4ad2
+--- /dev/null
++++ b/pkg/liquid_ui/test/liquid_scene_neighbor_batch_test.dart
+@@ -0,0 +1,130 @@
++import 'dart:ui' as ui;
++
++import 'package:flutter/widgets.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:liquid_ui/src/foundation/liquid_scene.dart';
++
++void main() {
++  testWidgets('neighbor mutations share one repaint notification per batch', (
++    tester,
++  ) async {
++    const count = 32;
++    const background = Color(0xff112233);
++    const tint = Color(0xffee4411);
++    final controller = LiquidSceneController();
++    final keys = List.generate(count, (_) => GlobalKey());
++    final identities = List.generate(count, (_) => Object());
++    late BuildContext scopeContext;
++    LiquidSceneFrame? captured;
++    await tester.pumpWidget(
++      Directionality(
++        textDirection: TextDirection.ltr,
++        child: Center(
++          child: SizedBox(
++            width: 160,
++            height: 80,
++            child: LiquidScene(
++              controller: controller,
++              pixelRatio: 1,
++              background: const ColoredBox(color: background),
++              child: Builder(
++                builder: (context) {
++                  scopeContext = context;
++                  captured = LiquidSceneFrame.maybeOf(context)?.value;
++                  return Stack(
++                    children: [
++                      for (var i = 0; i < count; i++)
++                        Positioned(
++                          left: (i % 8) * 20.0,
++                          top: (i ~/ 8) * 20.0,
++                          child: SizedBox(key: keys[i], width: 10, height: 10),
++                        ),
++                    ],
++                  );
++                },
++              ),
++            ),
++          ),
++        ),
++      ),
++    );
++    for (var i = 0; i < 50 && captured == null; i++) {
++      await tester.runAsync(() async {
++        await Future<void>.delayed(const Duration(milliseconds: 20));
++      });
++      await tester.pump();
++    }
++    final frame = captured!;
++    final signal = frame.geometryChanges!;
++    var notifications = 0;
++    final listeners = List<VoidCallback>.generate(
++      count,
++      (_) => () {
++        notifications++;
++      },
++    );
++    for (final listener in listeners) {
++      signal.addListener(listener);
++    }
++    void registerAll() {
++      for (var i = 0; i < count; i++) {
++        LiquidScene.reportNeighbor(
++          scopeContext,
++          identities[i],
++          keys[i].currentContext!.findRenderObject()! as RenderBox,
++          BorderRadius.zero,
++          tint,
++        );
++      }
++    }
++
++    try {
++      final captureCount = controller.captureCount;
++      registerAll();
++      expect(frame.hasNeighbors, isTrue);
++      final composite = frame.imageWithNeighbors()!;
++      final pixels = await tester.runAsync(
++        () => composite.toByteData(format: ui.ImageByteFormat.rawRgba),
++      );
++      expect(pixels!.getUint32((5 * 160 + 5) * 4), 0xee4411ff);
++      expect(pixels.getUint32((15 * 160 + 15) * 4), 0x112233ff);
++      await tester.pump();
++      final registrationNotifications = notifications;
++      notifications = 0;
++      registerAll();
++      await tester.pump();
++      expect(notifications, 0, reason: 'identical registrations stay idle');
++      expect(frame.imageWithNeighbors(), same(composite));
++
++      for (final identity in identities) {
++        LiquidScene.removeNeighbor(scopeContext, identity);
++      }
++      expect(frame.hasNeighbors, isFalse);
++      expect(frame.imageWithNeighbors(), isNull);
++      await tester.pump();
++      final removalNotifications = notifications;
++      notifications = 0;
++      controller.invalidateGeometry();
++      expect(
++        notifications,
++        count,
++        reason: 'explicit geometry stays synchronous',
++      );
++      expect(controller.captureCount, captureCount);
++      // Record real listener invocations, not estimated GPU/frame speedups.
++      // ignore: avoid_print
++      print(
++        'NEIGHBOR_BATCH registrations=$registrationNotifications '
++        'removals=$removalNotifications listeners=$count',
++      );
++      expect(registrationNotifications, count);
++      expect(removalNotifications, count);
++    } finally {
++      for (final listener in listeners) {
++        signal.removeListener(listener);
++      }
++      await tester.pumpWidget(const SizedBox.shrink());
++      controller.dispose();
++    }
++  });
++}
+diff --git a/pkg/liquid_ui/test/liquid_toggle_idle_test.dart b/pkg/liquid_ui/test/liquid_toggle_idle_test.dart
+new file mode 100644
+index 0000000..d48da97
+--- /dev/null
++++ b/pkg/liquid_ui/test/liquid_toggle_idle_test.dart
+@@ -0,0 +1,77 @@
++import 'package:flutter/gestures.dart';
++import 'package:flutter/widgets.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:liquid_ui/liquid_ui.dart';
++
++void main() {
++  testWidgets('changing switch availability leaves resting springs idle', (
++    tester,
++  ) async {
++    Future<void> mount(bool enabled) => tester.pumpWidget(
++      Directionality(
++        textDirection: TextDirection.ltr,
++        child: MediaQuery(
++          data: const MediaQueryData(),
++          child: Wrap(
++            children: [
++              for (var i = 0; i < 32; i++)
++                LiquidSwitch(
++                  value: i.isEven,
++                  onChanged: enabled ? (_) {} : null,
++                ),
++            ],
++          ),
++        ),
++      ),
++    );
++    await mount(true);
++    await tester.pumpAndSettle();
++    await mount(false);
++    final ticks = tester.binding.transientCallbackCount;
++    debugPrint('SWITCH_IDLE disableTicks=$ticks');
++    expect(ticks, 0);
++    await mount(true);
++    expect(tester.binding.transientCallbackCount, 0);
++  });
++
++  testWidgets('resting checkboxes only observe pointers for live reflections', (
++    tester,
++  ) async {
++    final router = GestureBinding.instance.pointerRouter;
++    final initial = router.debugGlobalRouteCount;
++    Future<void> mount(LiquidMotion motion, {bool contrast = false}) =>
++        tester.pumpWidget(
++          Directionality(
++            textDirection: TextDirection.ltr,
++            child: MediaQuery(
++              data: MediaQueryData(highContrast: contrast),
++              child: Wrap(
++                children: [
++                  for (var i = 0; i < 32; i++)
++                    LiquidCheckbox(
++                      value: i.isEven,
++                      onChanged: (_) {},
++                      motion: motion,
++                    ),
++                ],
++              ),
++            ),
++          ),
++        );
++
++    await mount(LiquidMotion.elastic);
++    final ticks = tester.binding.transientCallbackCount;
++    expect(router.debugGlobalRouteCount - initial, 32);
++    await mount(LiquidMotion.none);
++    final inactive = router.debugGlobalRouteCount - initial;
++    debugPrint('CHECKBOX_IDLE mountTicks=$ticks inactiveRoutes=$inactive');
++    expect(inactive, 0);
++    expect(ticks, 0);
++    await mount(LiquidMotion.elastic, contrast: true);
++    expect(router.debugGlobalRouteCount, initial);
++    await mount(LiquidMotion.elastic);
++    expect(router.debugGlobalRouteCount, initial + 32);
++    await tester.pumpWidget(const SizedBox());
++    expect(router.debugGlobalRouteCount, initial);
++  });
++}
+diff --git a/pkg/liquid_ui/test/liquid_track_texture_sharing_test.dart b/pkg/liquid_ui/test/liquid_track_texture_sharing_test.dart
+new file mode 100644
+index 0000000..695c05d
+--- /dev/null
++++ b/pkg/liquid_ui/test/liquid_track_texture_sharing_test.dart
+@@ -0,0 +1,118 @@
++import 'dart:ui' as ui;
++
++import 'package:flutter/widgets.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:liquid_ui/liquid_ui.dart';
++import 'package:liquid_ui/src/controls/liquid_reference_track.dart';
++
++void main() {
++  testWidgets('identical local track textures share one live source', (
++    tester,
++  ) async {
++    const count = 32;
++    const size = Size(240, 48);
++    const matte = Color(0xffdedfe2);
++    const active = Color(0xff3291ff);
++    const inactive = Color(0xffc6c5c9);
++    const trackRect = Rect.fromLTWH(0, 18, 240, 12);
++    const lensRect = Rect.fromLTWH(35, 4, 50, 40);
++    const material = LiquidMaterial.clear;
++    Widget host(
++      int controls, {
++      Color firstColor = active,
++      double firstProgress = .5,
++    }) => Directionality(
++      textDirection: TextDirection.ltr,
++      child: MediaQuery(
++        data: const MediaQueryData(devicePixelRatio: 1),
++        child: Center(
++          child: SizedBox.fromSize(
++            size: size,
++            child: Stack(
++              children: [
++                for (var index = 0; index < controls; index++)
++                  Positioned.fill(
++                    key: ValueKey(index),
++                    child: ReferenceControlGlass(
++                      size: size,
++                      track: ControlTrack(
++                        rect: trackRect,
++                        inactive: inactive,
++                        active: index == 0 ? firstColor : active,
++                        progress: index == 0 ? firstProgress : .5,
++                        rtl: false,
++                      ),
++                      lens: lensRect,
++                      radius: 20,
++                      press: 1,
++                      material: material,
++                      surface: matte,
++                      bevel: 20,
++                      shadowSoftness: 8,
++                      shadowOffset: 4,
++                    ),
++                  ),
++              ],
++            ),
++          ),
++        ),
++      ),
++    );
++    List<LiquidImageSource> sources() => tester
++        .widgetList<LiquidSurface>(find.byType(LiquidSurface))
++        .map((surface) => surface.source!)
++        .toList();
++    Future<int> sample(LiquidImageSource source) async {
++      final bytes = await tester.runAsync(
++        () => source.image.toByteData(format: ui.ImageByteFormat.rawRgba),
++      );
++      final x = (source.region.left + source.region.width / 2).floor();
++      final y = (source.region.top + source.region.height / 2).floor();
++      return bytes!.getUint32((y * source.image.width + x) * 4);
++    }
++
++    final watch = Stopwatch()..start();
++    await tester.pumpWidget(host(count));
++    watch.stop();
++    final initial = sources();
++    expect(initial, hasLength(count));
++    expect(initial.every((source) => source.isValid), isTrue);
++    final unique = initial.map((source) => source.image).toSet().length;
++    // ignore: avoid_print
++    print(
++      'TRACK_TEXTURES controls=$count uniqueImages=$unique '
++      'mountUs=${watch.elapsedMicroseconds}',
++    );
++    final shared = initial.last.image;
++    expect(await sample(initial.last), 0x3291ffff);
++    await tester.pumpWidget(host(count, firstColor: const Color(0xffee4411)));
++    final changed = sources();
++    expect(changed.first.image, isNot(same(shared)));
++    expect(await sample(changed.first), 0xee4411ff);
++    expect(changed.last.image, same(shared));
++    expect(await sample(changed.last), 0x3291ffff);
++    await tester.pumpWidget(host(count, firstProgress: .1));
++    expect(await sample(sources().first), 0xc6c5c9ff);
++    expect(sources().last.image, same(shared));
++    await tester.pumpWidget(host(1));
++    final remaining = sources().single;
++    expect(await sample(remaining), 0x3291ffff);
++    expect(
++      unique,
++      1,
++      reason: 'identical painted tracks must not allocate duplicate sources',
++    );
++    expect(
++      remaining.image,
++      same(shared),
++      reason: 'acquire before releasing last live peers',
++    );
++    await tester.pumpWidget(const SizedBox.shrink());
++    expect(
++      shared.debugDisposed,
++      isTrue,
++      reason: 'Last owner releases the shared handle',
++    );
++    expect(tester.takeException(), isNull);
++  });
++}
+diff --git a/pkg/liquid_ui/test/liquid_widgets_host_test.dart b/pkg/liquid_ui/test/liquid_widgets_host_test.dart
+new file mode 100644
+index 0000000..216e64e
+--- /dev/null
++++ b/pkg/liquid_ui/test/liquid_widgets_host_test.dart
+@@ -0,0 +1,129 @@
++import 'dart:ui' as ui;
++
++import 'package:flutter/services.dart';
++import 'package:flutter/widgets.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:liquid_ui/liquid_ui.dart';
++
++void main() {
++  testWidgets(
++    'checkbox uses a widgets-only host with one semantic tap target',
++    (tester) async {
++      final focus = FocusNode();
++      final calls = <bool?>[];
++      final semantics = tester.ensureSemantics();
++      Widget host(bool? value, bool enabled) => WidgetsApp(
++        color: const Color(0xffffffff),
++        builder: (context, child) => Center(
++          child: LiquidCheckbox(
++            value: value,
++            tristate: true,
++            motion: LiquidMotion.none,
++            onChanged: enabled ? calls.add : null,
++            focusNode: focus,
++            semanticLabel: 'Select all',
++          ),
++        ),
++      );
++      try {
++        await tester.pumpWidget(host(null, true));
++        await tester.pumpAndSettle();
++        final target = find.bySemanticsLabel('Select all');
++        expect(target, findsOneWidget);
++        final node = tester.getSemantics(target);
++        expect(
++          node.getSemanticsData().hasAction(ui.SemanticsAction.tap),
++          isTrue,
++        );
++        expect(
++          tester.getSize(find.byType(LiquidCheckbox)),
++          const Size.square(48),
++        );
++        // Near-edge hit proves the full padded native gesture target is active.
++        await tester.tapAt(
++          tester.getTopLeft(find.byType(LiquidCheckbox)) + const Offset(2, 2),
++        );
++        expect(calls, [false]);
++        node.owner!.performAction(node.id, ui.SemanticsAction.tap);
++        await tester.pump();
++        expect(calls, [false, false]);
++        focus.requestFocus();
++        await tester.pump();
++        await tester.sendKeyEvent(LogicalKeyboardKey.space);
++        expect(calls, [false, false, false]);
++        await tester.pumpWidget(host(true, true));
++        await tester.pump();
++        await tester.sendKeyEvent(LogicalKeyboardKey.space);
++        expect(calls.last, isNull);
++        await tester.pumpWidget(host(true, false));
++        await tester.pump();
++        expect(
++          tester
++              .getSemantics(target)
++              .getSemanticsData()
++              .hasAction(ui.SemanticsAction.tap),
++          isFalse,
++        );
++        expect(tester.binding.transientCallbackCount, 0);
++        expect(tester.takeException(), isNull);
++      } finally {
++        await tester.pumpWidget(const SizedBox.shrink());
++        semantics.dispose();
++        focus.dispose();
++      }
++    },
++  );
++
++  testWidgets('passive surfaces and switch work in a widgets-only host', (
++    tester,
++  ) async {
++    final focus = FocusNode();
++    final changes = <bool>[];
++    final semantics = tester.ensureSemantics();
++    try {
++      await tester.pumpWidget(
++        Directionality(
++          textDirection: TextDirection.ltr,
++          child: MediaQuery(
++            data: const MediaQueryData(disableAnimations: true),
++            child: FocusScope(
++              child: LiquidTheme(
++                data: const LiquidThemeData(),
++                child: Center(
++                  child: LiquidCard(
++                    shadows: false,
++                    material: const LiquidMaterial.solid(Color(0xffffffff)),
++                    child: LiquidSurface(
++                      material: const LiquidMaterial.solid(Color(0xff112233)),
++                      child: LiquidSwitch(
++                        value: false,
++                        onChanged: changes.add,
++                        focusNode: focus,
++                        semanticLabel: 'Notifications',
++                      ),
++                    ),
++                  ),
++                ),
++              ),
++            ),
++          ),
++        ),
++      );
++      await tester.pumpAndSettle();
++      await tester.tap(find.byType(LiquidSwitch));
++      await tester.pump();
++      focus.requestFocus();
++      await tester.pump();
++      await tester.sendKeyEvent(LogicalKeyboardKey.space);
++      await tester.pumpAndSettle();
++      expect(changes, [true, true]);
++      expect(find.bySemanticsLabel('Notifications'), findsOneWidget);
++      expect(tester.takeException(), isNull);
++      expect(tester.binding.transientCallbackCount, 0);
++    } finally {
++      await tester.pumpWidget(const SizedBox.shrink());
++      semantics.dispose();
++      focus.dispose();
++    }
++  });
++}
+diff --git a/tool/benchmark_springs.dart b/tool/benchmark_springs.dart
+new file mode 100644
+index 0000000..d48d802
+--- /dev/null
++++ b/tool/benchmark_springs.dart
+@@ -0,0 +1,65 @@
++// Run the same executable workload on both Git revisions with `dart compile
++// exe tool/benchmark_springs.dart -o <file>` and compare the JSON output.
++// This measures CPU spring integration only, not frame or raster timing.
++import 'dart:convert';
++import 'dart:io';
++
++import '../pkg/liquid_ui/lib/src/physics/liquid_motion.dart';
++
++const _stateCount = 256;
++const _frames = 20000;
++const _specifications = [
++  LiquidSpringSpec.press,
++  LiquidSpringSpec.hoverX,
++  LiquidSpringSpec.slide,
++  LiquidSpringSpec.switchDrag,
++];
++
++Map<String, Object> _run(int activeCount, int frames) {
++  final states = List.generate(
++    _stateCount,
++    (index) => LiquidSpringState((index % 7) / 6),
++  );
++  final stationaryTargets = states.map((state) => state.x).toList();
++  var movingSteps = 0;
++  final watch = Stopwatch()..start();
++  for (var frame = 0; frame < frames; frame++) {
++    final movingTarget = (frame ~/ 12).isEven ? 0.0 : 1.0;
++    for (var index = 0; index < states.length; index++) {
++      if (states[index].step(
++        index < activeCount ? movingTarget : stationaryTargets[index],
++        _specifications[index % _specifications.length],
++        1 / 120,
++      )) {
++        movingSteps++;
++      }
++    }
++  }
++  watch.stop();
++  return {
++    'elapsedUs': watch.elapsedMicroseconds,
++    'steps': frames * _stateCount,
++    'movingSteps': movingSteps,
++    'positionSum': states.fold<double>(0, (sum, state) => sum + state.x),
++    'velocitySum': states.fold<double>(0, (sum, state) => sum + state.velocity),
++  };
++}
++
++void main() {
++  final samples = <String, List<Map<String, Object>>>{
++    'settled': [],
++    'mixed': [],
++    'active': [],
++  };
++  const modes = {'settled': 0, 'mixed': 64, 'active': _stateCount};
++  for (final count in modes.values) {
++    _run(count, 1000);
++  }
++  for (var trial = 0; trial < 5; trial++) {
++    for (final entry
++        in (trial.isEven ? modes.entries : modes.entries.toList().reversed)) {
++      samples[entry.key]!.add(_run(entry.value, _frames));
++    }
++  }
++  stdout.writeln(jsonEncode({'sdk': Platform.version, 'samples': samples}));
++}

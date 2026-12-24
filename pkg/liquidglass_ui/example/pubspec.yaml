@@ -1,0 +1,54 @@
+name: liquidglass_ui_example
+description: Liquid UI optical research and gallery.
+publish_to: none
+version: 0.0.1+1
+environment:
+  sdk: ^3.14.4
+  flutter: '>=3.50.4'
+dependencies:
+  flutter:
+    sdk: flutter
+  liquidglass_ui:
+    path: ..
+  intl: ^0.20.3
+  shiki_flutter: 1.1.0
+dev_dependencies:
+  # Material is only used by interoperability/legacy test hosts.
+  material_ui: ^1.14.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - NOTICE.md
+    - lib/catalog_appearance.dart
+    - lib/catalog_choice.dart
+    - lib/catalog_icons.dart
+    - lib/catalog_text.dart
+    - lib/catalog_demos/
+    - lib/catalog_variants/
+    - lib/catalog_remaining_variants/
+    - assets/fonts/Geist-OFL.txt
+    - assets/fonts/GeistMono-OFL.txt
+    - assets/fonts/CalSans-OFL.txt
+    - assets/licenses/hugeicons.txt
+    - assets/licenses/number-flow.txt
+    - assets/licenses/shiki-flutter.txt
+    - assets/licenses/shiki-flutter-third-party-notices.txt
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist.ttf
+    - family: Geist Mono
+      fonts:
+        - asset: assets/fonts/GeistMono.ttf
+    - family: Cal Sans
+      fonts:
+        - asset: assets/fonts/CalSans.ttf
+  shaders:
+    - shaders/optics.frag
+    - shaders/live_mapping.frag
+    - shaders/fractional_parent_space.frag
