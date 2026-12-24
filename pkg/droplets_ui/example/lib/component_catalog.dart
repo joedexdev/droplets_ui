@@ -1053,7 +1053,7 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'LIQUID UI  /  DOCUMENTATION',
+                        'DROPLETS UI  /  DOCUMENTATION',
                         style: CatalogType.labelSmall.copyWith(
                           letterSpacing: 1.6,
                           fontWeight: FontWeight.w600,

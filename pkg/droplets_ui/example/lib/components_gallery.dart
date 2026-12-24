@@ -209,7 +209,7 @@ class _WorkspaceState extends State<_Workspace> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'LIQUID UI / NATIVE COMPOSITION',
+                      'DROPLETS UI / NATIVE COMPOSITION',
                       style: TextStyle(
                         letterSpacing: 1.6,
                         fontSize: 12,

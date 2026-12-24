@@ -150,7 +150,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'LIQUID UI  /  INTERACTIVE STUDY',
+                    'DROPLETS UI  /  INTERACTIVE STUDY',
                     style: TextStyle(
                       color: Color(0xFF93E5DB),
                       letterSpacing: 2,

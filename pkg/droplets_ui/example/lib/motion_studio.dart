@@ -69,7 +69,7 @@ class _MotionStudioState extends State<MotionStudio> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'LIQUID UI / MOTION STUDIO',
+                          'DROPLETS UI / MOTION STUDIO',
                           style: TextStyle(
                             color: _accent,
                             letterSpacing: 1.8,

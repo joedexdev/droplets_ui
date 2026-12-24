@@ -1,11 +1,11 @@
 {
-    "name": "droplets_ui_example",
-    "short_name": "droplets_ui_example",
+    "name": "Droplets UI Gallery",
+    "short_name": "Droplets UI",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Interactive Flutter components and source documentation.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
