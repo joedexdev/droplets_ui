@@ -6,6 +6,8 @@
 
 [![Droplets UI Gallery: the Button preview and its copied droplet add button command](docs/media/gallery-button.png)](https://droplets.makerr.site/)
 
+[Watch the 50-second Floating Glass film](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/demo/films/floating-glass.mp4) · [Browse all demo videos](demo/)
+
 ## Two ways to use it
 
 **Import the package.** In your Flutter app (Flutter **3.50.4 / Dart 3.14.4** tested baseline):
