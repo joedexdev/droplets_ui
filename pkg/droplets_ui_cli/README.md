@@ -1,5 +1,7 @@
 # Droplets UI source installer (development prerelease)
 
+[Explore the live interactive Droplets UI Gallery and documentation](https://droplets.makerr.site).
+
 Use the ordinary [droplets_ui](https://pub.dev/packages/droplets_ui) Flutter package when you want a normal dependency. Use this tool when you want to own and edit the actual widget and its supporting files.
 
 Install the public CLI once (Dart 3.14.4+; Flutter 3.50.4+ for consuming apps):

@@ -1,5 +1,7 @@
 # Development preview status
 
+[Live interactive documentation and Gallery](https://droplets.makerr.site).
+
 [droplets_ui](https://pub.dev/packages/droplets_ui) and [droplets_ui_cli](https://pub.dev/packages/droplets_ui_cli) **0.1.0-dev.1** are published development prereleases (not RC1). The public package manifests now use default pub.dev metadata; all other experimental/fixture packages retain publication guards. The original private history is preserved separately.
 
 - Flutter 3.50.4 / Dart 3.14.4; native Widgets-only runtime, 77 Gallery placements, Shiki syntax and 28 registry entries (22 component families).

@@ -2,6 +2,7 @@ name: droplets_ui
 description: Development preview of native Flutter Liquid Glass controls, calibrated refraction, optical cohesion and page effects.
 version: 0.1.0-dev.1
 repository: https://github.com/joedexdev/droplets_ui
+documentation: https://droplets.makerr.site
 issue_tracker: https://github.com/joedexdev/droplets_ui/issues
 topics:
   - flutter

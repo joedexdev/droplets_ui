@@ -1,5 +1,7 @@
 # Droplets UI
 
+[Explore the live interactive Droplets UI Gallery and documentation](https://droplets.makerr.site).
+
 A high-fidelity, GPU-accelerated Droplets UI design system for Flutter
 inspired by [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass),
 with real calibrated edge/radial/bezel refraction, 1-read prefiltered Gaussian
