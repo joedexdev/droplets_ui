@@ -1,0 +1,46 @@
+# Droplets UI for Flutter
+
+> Native Flutter glass controls. Choose a component by what it does, then use the package or install its editable Dart source.
+
+Development prereleases: droplets_ui 0.1.0-dev.2, droplets_ui_cli 0.1.0-dev.3. Runtime constraints: Flutter >=3.50.4, Dart ^3.14.4. Not a production/RC1 acceptance claim.
+
+## Start here
+- [Install and run a real Flutter example](https://droplets.makerr.site/agents/getting-started.md): package dependency versus editable sources; imports, scene setup, and verification.
+- [Complete Gallery recipes](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui_cli/gallery_commands.json): map each real demo source path to all the CLI IDs it needs.
+
+## Components
+- [accordion](https://droplets.makerr.site/agents/components/accordion.md): Reveal or collapse a section of content.
+- [action-button](https://droplets.makerr.site/agents/components/action-button.md): Show an action and its changing state in the same button.
+- [action-target](https://droplets.makerr.site/agents/components/action-target.md): Make a custom target usable as an action.
+- [app-bar](https://droplets.makerr.site/agents/components/app-bar.md): Place actions and a title above a page.
+- [badge](https://droplets.makerr.site/agents/components/badge.md): Show a short status label.
+- [button](https://droplets.makerr.site/agents/components/button.md): Trigger one action on press.
+- [button-group](https://droplets.makerr.site/agents/components/button-group.md): Present related actions as one control.
+- [card](https://droplets.makerr.site/agents/components/card.md): Place content on a glass surface.
+- [checkbox](https://droplets.makerr.site/agents/components/checkbox.md): Select or clear one option in a form.
+- [date-reel](https://droplets.makerr.site/agents/components/date-reel.md): Scroll through date or time values.
+- [dialog](https://droplets.makerr.site/agents/components/dialog.md): Present a modal decision or a short form.
+- [dropdown-menu](https://droplets.makerr.site/agents/components/dropdown-menu.md): Open a compact list of actions from a trigger.
+- [glyph](https://droplets.makerr.site/agents/components/glyph.md): Draw the library's small interface symbols.
+- [group](https://droplets.makerr.site/agents/components/group.md): Group nearby glass surfaces for optical merging.
+- [input](https://droplets.makerr.site/agents/components/input.md): Edit text and show validation feedback.
+- [menu](https://droplets.makerr.site/agents/components/menu.md): Anchor directional or nested menus.
+- [popover](https://droplets.makerr.site/agents/components/popover.md): Show a small contextual surface beside an anchor.
+- [progress](https://droplets.makerr.site/agents/components/progress.md): Display progress or a pending state.
+- [range-slider](https://droplets.makerr.site/agents/components/range-slider.md): Choose two bounds with two thumbs; not a single value.
+- [search](https://droplets.makerr.site/agents/components/search.md): Enter a query in a search field.
+- [select](https://droplets.makerr.site/agents/components/select.md): Choose a value from a dropdown.
+- [slide-to-confirm](https://droplets.makerr.site/agents/components/slide-to-confirm.md): Require a deliberate drag before committing an action.
+- [slider](https://droplets.makerr.site/agents/components/slider.md): Adjust one continuous value with one thumb; not a range.
+- [sweep](https://droplets.makerr.site/agents/components/sweep.md): Transition page content using a moving optical band.
+- [switch](https://droplets.makerr.site/agents/components/switch.md): Turn a setting on or off.
+- [tabs](https://droplets.makerr.site/agents/components/tabs.md): Move the selected indicator between segments.
+- [toast](https://droplets.makerr.site/agents/components/toast.md): Show a temporary notification, optionally with an action.
+- [tooltip](https://droplets.makerr.site/agents/components/tooltip.md): Label or explain a control on focus or hover.
+
+## Optional
+- [Runtime widget guide](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/README.md): integration notes, notifications and host interoperability.
+- [CLI reference](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui_cli/README.md): ownership, dry runs, receipts, conflicts and local development.
+- [Release status](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/docs/STATUS.md): measured configurations and outstanding gates.
+- [MIT license](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/LICENSE): original project code.
+- [Third-party notices](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/NOTICE.md): attribution and third-party terms shipped with the code.

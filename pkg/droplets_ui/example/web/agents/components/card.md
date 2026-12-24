@@ -1,0 +1,25 @@
+# card
+
+> Place content on a glass surface.
+
+## Use it
+
+Package: import `package:droplets_ui/droplets_ui.dart`. For **editable source instead**, from the Flutter app root:
+
+```sh
+droplet add card --dry-run
+droplet add card
+```
+
+The local entry is `lib/ui/liquid/card.dart`. Use the package import printed for your app, not a relative internal implementation path.
+
+## Source and usage
+
+- [Dart implementation: liquid_card.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/lib/src/foundation/liquid_card.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
+
+Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
+
+- [card_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_variants/card_basic_demo.dart) — `droplet add card`.
+- [card_widgets_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_variants/card_widgets_demo.dart) — `droplet add card`.
+
+[Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

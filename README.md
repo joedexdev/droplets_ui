@@ -51,6 +51,8 @@ droplet list
 
 Use the import printed by the installer and edit the source in your own app. The tool protects local edits and covers 22 component families / 28 registry entries. [Source CLI guide](pkg/droplets_ui_cli/README.md).
 
+Read the [agent index](llms.txt) in this checkout or fetch [the Gallery’s plain-text index](https://droplets.makerr.site/llms.txt). It links each supported control to its install command and real Dart usage; no JavaScript is required.
+
 ## Explore the Gallery
 
 **[Open the live Gallery](https://droplets.makerr.site/)** to try the controls, inspect the Dart source, and copy the CLI commands. To run the same documentation locally:

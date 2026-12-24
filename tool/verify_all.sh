@@ -22,6 +22,7 @@ echo "=== 1. Shader generation checks ==="
 "$DART" tool/benchmark_search.dart --check
 
 echo "=== 2. Registry, generated Gallery recipes and notice checks ==="
+python3 -B tool/agent_docs.py --check
 python3 -B pkg/droplets_ui_cli/tool/build_registry.py --check
 python3 -B pkg/droplets_ui/example/tool/sync_cli_commands.py --check
 python3 -B tool/check_notice_custody.py --require-tracked-locks

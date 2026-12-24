@@ -1,0 +1,28 @@
+# dropdown-menu
+
+> Open a compact list of actions from a trigger.
+
+## Use it
+
+Package: import `package:droplets_ui/droplets_ui.dart`. For **editable source instead**, from the Flutter app root:
+
+```sh
+droplet add dropdown-menu --dry-run
+droplet add dropdown-menu
+```
+
+The local entry is `lib/ui/liquid/dropdown_menu.dart`. Use the package import printed for your app, not a relative internal implementation path.
+
+## Source and usage
+
+- [Dart implementation: liquid_popup_menu_button.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/lib/src/controls/liquid_popup_menu_button.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
+
+Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
+
+- [dropdown_menu_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_remaining_variants/dropdown_menu_basic_demo.dart) — `droplet add dropdown-menu`.
+- [dropdown_menu_stretch_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_remaining_variants/dropdown_menu_stretch_demo.dart) — `droplet add dropdown-menu`.
+- [dropdown_menu_group_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_remaining_variants/dropdown_menu_group_demo.dart) — `droplet add dropdown-menu button-group`.
+- [button_group_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_variants/button_group_basic_demo.dart) — `droplet add button-group dropdown-menu`.
+- [More recipes](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui_cli/gallery_commands.json).
+
+[Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

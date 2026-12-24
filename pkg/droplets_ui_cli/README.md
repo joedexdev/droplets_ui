@@ -51,6 +51,8 @@ loads are copied into the host and registered in its pubspec: no hand-written sh
 No Node, CLI package, whole Droplets UI library, Material UI, Cupertino UI or snippet
 highlighter is added to the runtime.
 
+Read the [agent index](llms.txt) in this checkout or fetch [the Gallery’s plain-text index](https://droplets.makerr.site/llms.txt). It links each supported control to its install command and real Dart usage; no JavaScript is required.
+
 ### Ownership & repeatability
 
 - Stable public entrypoints live in `lib/ui/liquid/<id_with_underscores>.dart`. The full editable widget implementations live under `lib/src/liquid/` (and the unchanged legacy Button/Date Reel paths in `lib/ui/liquid/controls/`). Shared type identity is retained; shader sources are in `shaders/liquid/`. Canonical sources remain in `pkg/droplets_ui/`, not a template fork. Only imported controls are exposed; shared sources are written once.

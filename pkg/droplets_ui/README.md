@@ -10,6 +10,8 @@ Flutter controls.
 
 Requires **Flutter 3.50.4+ / Dart 3.14.4+**. **0.1.0-dev.2** is a development prerelease, not RC1 or production acceptance.
 
+Read the [agent index](llms.txt) in this checkout or fetch [the Gallery’s plain-text index](https://droplets.makerr.site/llms.txt). It links each supported control to its install command and real Dart usage; no JavaScript is required.
+
 ## Quick start
 
 In an existing Flutter application:

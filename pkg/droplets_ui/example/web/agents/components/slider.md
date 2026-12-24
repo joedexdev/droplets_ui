@@ -1,0 +1,26 @@
+# slider
+
+> Adjust one continuous value with one thumb; not a range.
+
+## Use it
+
+Package: import `package:droplets_ui/droplets_ui.dart`. For **editable source instead**, from the Flutter app root:
+
+```sh
+droplet add slider --dry-run
+droplet add slider
+```
+
+The local entry is `lib/ui/liquid/slider.dart`. Use the package import printed for your app, not a relative internal implementation path.
+
+## Source and usage
+
+- [Dart implementation: liquid_slider.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/lib/src/controls/liquid_slider.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
+
+Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
+
+- [slider_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_variants/slider_basic_demo.dart) — `droplet add slider`.
+- [slider_colors_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_variants/slider_colors_demo.dart) — `droplet add slider`.
+- [button_props_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_variants/button_props_demo.dart) — `droplet add button dialog glyph slider`.
+
+[Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)
