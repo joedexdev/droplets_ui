@@ -1932,12 +1932,18 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
   ),
   "For AI agents": CatalogReferenceGuide(
     upstreamSlug: "ai",
-    description:
-        "Use the public Flutter exports, actual demos and measured evidence.",
+    description: "Use machine-readable documentation, real Flutter demos and public exports.",
     sections: [
       CatalogReferenceSection(
+        "Agent documentation",
+        "Give your assistant the URL below. The plain-text index links to Markdown for all source-installable controls, with exact install commands and real Dart examples. No Flutter app or JavaScript is required to read it.",
+        language: CatalogCodeLanguage.plain,
+        code: "https://droplets.makerr.site/llms.txt",
+        codeTitle: "Copy documentation URL",
+      ),
+      CatalogReferenceSection(
         "Sources of truth",
-        "Read PRD.md, pkg/droplets_ui/lib/droplets_ui.dart, the relevant Dart implementation and the pinned upstream article and component. The local example provides actual demo sources; do not assume upstream React props have Dart equivalents.",
+        "Choose the component from the index, then inspect its Dart implementation and real Gallery usage. Use the Flutter API, not guessed equivalents of React props. The public package import and editable source installer are alternatives.",
       ),
       CatalogReferenceSection(
         "A prompt that works",

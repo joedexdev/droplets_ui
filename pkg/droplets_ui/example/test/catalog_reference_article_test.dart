@@ -108,6 +108,10 @@ void main() {
     );
     expect(catalogReferenceDependency, contains('droplets_ui:'));
     expect(catalogReferenceDependency, isNot(contains('material_ui:')));
+    expect(
+      catalogReferenceGuides['For AI agents']!.sections.first.code,
+      'https://droplets.makerr.site/llms.txt',
+    );
     final installation = catalogReferenceGuides['Installation']!;
     expect(
       installation.sections
