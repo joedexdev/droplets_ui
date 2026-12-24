@@ -85,11 +85,11 @@ class CatalogReferenceGuide {
 
 /// The ordinary import uses Flutter Widgets; legacy interoperability tests
 /// have a Material dependency but consumers and gallery controls do not.
-const catalogReferenceDependency = "dependencies:\n  droplets_ui: ^0.1.0-dev.1";
+const catalogReferenceDependency = "dependencies:\n  droplets_ui: ^0.1.0-dev.2";
 const catalogReferenceInstall =
     "import 'package:flutter/widgets.dart';\nimport 'package:droplets_ui/droplets_ui.dart';";
 const catalogReferencePackageNote =
-    'The droplets_ui 0.1.0-dev.1 development prerelease requires '
+    'The droplets_ui 0.1.0-dev.2 development prerelease requires '
     'Dart ^3.14.4 and Flutter >=3.50.4; its runtime dependencies are Flutter '
     'and intl. No Material UI package is required.';
 
@@ -1691,7 +1691,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       CatalogReferenceSection("Requirements", catalogReferencePackageNote),
       CatalogReferenceSection(
         "Add the package",
-        "Add the published development prerelease to your app’s dependencies and run flutter pub get. You can also use flutter pub add 'droplets_ui:^0.1.0-dev.1'.",
+        "Add the published development prerelease to your app’s dependencies and run flutter pub get. You can also use flutter pub add 'droplets_ui:^0.1.0-dev.2'.",
         language: CatalogCodeLanguage.yaml,
         code: catalogReferenceDependency,
       ),
@@ -1705,7 +1705,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
         "Install the source CLI (optional)",
         "Prefer to edit a widget directly? Install the published source CLI once and follow Dart’s PATH hint if needed. This is an alternative to the package import, not a required step.",
         language: CatalogCodeLanguage.shell,
-        code: r'dart install droplets_ui_cli@0.1.0-dev.2',
+        code: r'dart install droplets_ui_cli@0.1.0-dev.3',
       ),
       CatalogReferenceSection(
         "Add editable widgets",
@@ -1739,7 +1739,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
         "Install once",
         "Install the published development prerelease. For a working-tree development build, use a local package descriptor instead.",
         language: CatalogCodeLanguage.shell,
-        code: r'dart install droplets_ui_cli@0.1.0-dev.2',
+        code: r'dart install droplets_ui_cli@0.1.0-dev.3',
       ),
       CatalogReferenceSection(
         "Choose a component",

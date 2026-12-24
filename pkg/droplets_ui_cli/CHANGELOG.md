@@ -1,3 +1,7 @@
+## 0.1.0-dev.3
+
+- Synchronize the source registry with runtime 0.1.0-dev.2, including the smooth icon-button label size transition. The installed executable remains `droplet`.
+
 ## 0.1.0-dev.2
 
 - Rename the executable from `liquid` to `droplet`. Reinstall this CLI version and use `droplet add button`; no changes to runtime APIs, source paths, shaders or existing installation receipts are required.

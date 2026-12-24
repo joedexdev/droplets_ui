@@ -1,3 +1,7 @@
+## 0.1.0-dev.2
+
+- Smooth the intrinsic label size when icon-button text changes (for example Play/Pause), eliminating the one-frame jump in the optical body and icon position. Existing press and hover springs, content reveal, reduced-motion behavior and public APIs remain intact.
+
 ## 0.1.0-dev.1
 
 - Owner-approved rename to droplets_ui; Widgets-first controls and calibrated runtime-shader optics, unchanged public class APIs.

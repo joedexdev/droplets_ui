@@ -119,7 +119,7 @@ void main() {
       installation.sections
           .singleWhere((s) => s.title == 'Install the source CLI (optional)')
           .code,
-      'dart install droplets_ui_cli@0.1.0-dev.2',
+      'dart install droplets_ui_cli@0.1.0-dev.3',
     );
     expect(
       installation.sections.last.code,
@@ -128,7 +128,7 @@ void main() {
     expect(catalogReferencePackageNote, contains('Dart ^3.14.4'));
     expect(catalogReferencePackageNote, contains('Flutter >=3.50.4'));
     expect(catalogReferencePackageNote, contains('development prerelease'));
-    expect(catalogReferenceDependency, contains('^0.1.0-dev.1'));
+    expect(catalogReferenceDependency, contains('^0.1.0-dev.2'));
   });
 
   for (final size in [const Size(1200, 900), const Size(393, 852)]) {

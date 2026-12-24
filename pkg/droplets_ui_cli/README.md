@@ -7,10 +7,10 @@ Use the ordinary [droplets_ui](https://pub.dev/packages/droplets_ui) Flutter pac
 Install the public CLI once (Dart 3.14.4+; Flutter 3.50.4+ for consuming apps):
 
 ```sh
-dart install droplets_ui_cli@0.1.0-dev.2
+dart install droplets_ui_cli@0.1.0-dev.3
 ```
 
-Updating from dev.1? Reinstall using the command above and replace `liquid` with `droplet` in scripts. Existing installed sources and receipts do not move. If Dart prints a PATH hint, follow it. Alternatively run a single command without global installation: `dart run droplets_ui_cli:droplet@0.1.0-dev.2 add button`.
+Updating from dev.1? Reinstall using the command above and replace `liquid` with `droplet` in scripts. Existing installed sources and receipts do not move. If Dart prints a PATH hint, follow it. Alternatively run a single command without global installation: `dart run droplets_ui_cli:droplet@0.1.0-dev.3 add button`.
 
 For maintainers testing unpublished working-tree changes, use the local checkout explicitly from the repository root: `dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"`. On Windows use the absolute checkout path.
 

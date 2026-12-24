@@ -8,21 +8,21 @@ with real calibrated edge/radial/bezel refraction, 1-read prefiltered Gaussian
 frost, smooth-min SDF cohesion, page-level Gather/Sweep optics, and idiomatic
 Flutter controls.
 
-Requires **Flutter 3.50.4+ / Dart 3.14.4+**. **0.1.0-dev.1** is a development prerelease, not RC1 or production acceptance.
+Requires **Flutter 3.50.4+ / Dart 3.14.4+**. **0.1.0-dev.2** is a development prerelease, not RC1 or production acceptance.
 
 ## Quick start
 
 In an existing Flutter application:
 
 ```sh
-flutter pub add 'droplets_ui:^0.1.0-dev.1'
+flutter pub add 'droplets_ui:^0.1.0-dev.2'
 ```
 
 Or set the dependency in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  droplets_ui: ^0.1.0-dev.1
+  droplets_ui: ^0.1.0-dev.2
 ```
 
 Run `flutter pub get`. For editable source instead, see the [source installer](https://pub.dev/packages/droplets_ui_cli). The package and CLI are independent alternatives. A development prerelease constraint is intentional. For repository contributors, the checkout Gallery still runs against the local working tree.
