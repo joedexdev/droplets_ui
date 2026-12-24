@@ -102,7 +102,11 @@ class LiquidButton extends StatefulWidget {
              LiquidContentSwap(motion: motion, child: icon),
              SizedBox(width: iconGap),
              Flexible(
-               child: LiquidContentSwap(motion: motion, child: label),
+               child: LiquidContentSwap(
+                 motion: motion,
+                 animateLabelSize: true,
+                 child: label,
+               ),
              ),
            ],
          ),
@@ -198,7 +202,11 @@ class LiquidFilledButton extends LiquidButton {
              LiquidContentSwap(motion: motion, child: icon),
              const SizedBox(width: 8),
              Flexible(
-               child: LiquidContentSwap(motion: motion, child: label),
+               child: LiquidContentSwap(
+                 motion: motion,
+                 animateLabelSize: true,
+                 child: label,
+               ),
              ),
            ],
          ),
@@ -262,7 +270,11 @@ class LiquidFilledButton extends LiquidButton {
              LiquidContentSwap(motion: motion, child: icon),
              const SizedBox(width: 8),
              Flexible(
-               child: LiquidContentSwap(motion: motion, child: label),
+               child: LiquidContentSwap(
+                 motion: motion,
+                 animateLabelSize: true,
+                 child: label,
+               ),
              ),
            ],
          ),
@@ -325,7 +337,11 @@ class LiquidOutlinedButton extends LiquidButton {
              LiquidContentSwap(motion: motion, child: icon),
              const SizedBox(width: 8),
              Flexible(
-               child: LiquidContentSwap(motion: motion, child: label),
+               child: LiquidContentSwap(
+                 motion: motion,
+                 animateLabelSize: true,
+                 child: label,
+               ),
              ),
            ],
          ),
@@ -388,7 +404,11 @@ class LiquidTextButton extends LiquidButton {
              LiquidContentSwap(motion: motion, child: icon),
              const SizedBox(width: 8),
              Flexible(
-               child: LiquidContentSwap(motion: motion, child: label),
+               child: LiquidContentSwap(
+                 motion: motion,
+                 animateLabelSize: true,
+                 child: label,
+               ),
              ),
            ],
          ),

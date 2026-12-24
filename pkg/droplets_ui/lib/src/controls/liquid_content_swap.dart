@@ -12,10 +12,16 @@ import '../theme/liquid_theme.dart';
 /// Short simple labels use their laid-out paragraph's glyph positions; longer
 /// or complex labels fade/blur as one unit, preserving the real child layout.
 class LiquidContentSwap extends StatefulWidget {
-  const LiquidContentSwap({super.key, required this.child, this.motion});
+  const LiquidContentSwap({
+    super.key,
+    required this.child,
+    this.motion,
+    this.animateLabelSize = false,
+  });
 
   final Widget child;
   final LiquidMotion? motion;
+  final bool animateLabelSize;
 
   @override
   State<LiquidContentSwap> createState() => _LiquidContentSwapState();
@@ -106,17 +112,34 @@ class _LiquidContentSwapState extends State<LiquidContentSwap>
   }
 
   @override
-  Widget build(BuildContext context) => _look(widget.child) == null
-      ? widget.child
-      : _SwapPaint(
-          animation: _controller,
-          baseMs: _baseMs,
-          letters: _letters,
-          text: _text,
-          quick: _quick,
-          reduced: _reduced,
-          child: widget.child,
-        );
+  Widget build(BuildContext context) {
+    if (_look(widget.child) == null) return widget.child;
+    final paint = _SwapPaint(
+      animation: _controller,
+      baseMs: _baseMs,
+      letters: _letters,
+      text: _text,
+      quick: _quick,
+      reduced: _reduced,
+      child: widget.child,
+    );
+    // Keep the rim and icon from jumping sideways on the first invisible
+    // frame of a longer label. Let the incoming glyphs blur into the padding.
+    if (!widget.animateLabelSize ||
+        !_text ||
+        _reduced ||
+        !_visible ||
+        !_motion.enabled) {
+      return paint;
+    }
+    return AnimatedSize(
+      duration: Duration(milliseconds: _quick ? 150 : 200),
+      curve: Curves.easeInOut,
+      alignment: AlignmentDirectional.centerStart,
+      clipBehavior: Clip.none,
+      child: paint,
+    );
+  }
 }
 
 class _SwapPaint extends SingleChildRenderObjectWidget {
