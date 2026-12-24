@@ -4,9 +4,13 @@
 
 > **Development prerelease** — [Flutter package · 0.1.0-dev.2](https://pub.dev/packages/droplets_ui) and [source CLI · 0.1.0-dev.3](https://pub.dev/packages/droplets_ui_cli). This is not a production/RC1 claim.
 
-[![Droplets UI Gallery: the Button preview and its copied droplet add button command](docs/media/gallery-button.png)](https://droplets.makerr.site/)
+## Visual demos
 
-[Watch the 50-second Floating Glass film](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/demo/films/floating-glass.mp4) · [Browse all demo videos](demo/)
+[![Droplets UI — click to watch the Floating Glass film](pkg/droplets_ui/example/web/social/droplets-ui-card-v1.jpg)](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/demo/films/floating-glass.mp4)
+
+**[Watch Floating Glass (50.4 s)](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/demo/films/floating-glass.mp4)** — 15 native Flutter components in action.
+
+[Browse component demos and Dart source](demo/README.md#individual-components) · [All films and shorter cuts](demo/README.md#films) · [Try the live Gallery](https://droplets.makerr.site/)
 
 ## Two ways to use it
 
@@ -55,6 +59,8 @@ Read the [agent index](llms.txt) in this checkout or fetch [the Gallery’s plai
 
 ## Explore the Gallery
 
+[![Droplets UI Gallery: the Button preview and its copied droplet add button command](docs/media/gallery-button.png)](https://droplets.makerr.site/)
+
 **[Open the live Gallery](https://droplets.makerr.site/)** to try the controls, inspect the Dart source, and copy the CLI commands. To run the same documentation locally:
 
 ```sh
@@ -77,6 +83,7 @@ The full development Gallery deliberately resolves local package source, so it v
 | [experiments/results](experiments/results) | Curated historical measured data and evidence hashes |
 | [tool](tool) | Shader generation, verification and benchmark tooling |
 | [docs](docs/README.md) | API, architecture, evaluations and next steps |
+| [demo](demo/README.md) | Launch films, individual interaction videos and Dart source links |
 
 ## Develop and verify
 
