@@ -2,13 +2,17 @@
 
 [Live interactive documentation and Gallery](https://droplets.makerr.site).
 
-[droplets_ui **0.1.0-dev.1**](https://pub.dev/packages/droplets_ui) and [droplets_ui_cli **0.1.0-dev.2**](https://pub.dev/packages/droplets_ui_cli) are published development prereleases (not RC1). The public package manifests now use default pub.dev metadata; all other experimental/fixture packages retain publication guards. The original private history is preserved separately.
+[droplets_ui **0.1.0-dev.2**](https://pub.dev/packages/droplets_ui) and [droplets_ui_cli **0.1.0-dev.3**](https://pub.dev/packages/droplets_ui_cli) are published development prereleases (not RC1). The public package manifests now use default pub.dev metadata; all other experimental/fixture packages retain publication guards. The original private history is preserved separately.
 
 - Flutter 3.50.4 / Dart 3.14.4; native Widgets-only runtime, 77 Gallery placements, Shiki syntax and 28 registry entries (22 component families).
 - Prior rename checkpoint: 336 runtime, 74 Gallery, 6 interop and 2 pure Widgets consumer tests, 9 CLI, 53 Node and 39 Python passed; analyzers and 26 snippets checked. The current independent validation-motion change adds 3 focused passing tests, regenerates the registry and preserves the API snapshot. Actual native Gallery walkthrough passed and produced the README capture.
 - Historical catalog proof: 56/56 identical resting-frame package-versus-source-install Flutter comparisons, 35 recipes, 37 shader programs loaded. Not React parity or physical device acceptance.
 - Prior visual evidence: 216 static and 160 interaction pairs across sizes/themes, plus 12 corrective pairs; reveal/close timing, pressed dark Scrim/refraction and some optics still require review.
 - Optional GPU remains experimental. Historical performance experiments are preserved separately.
+
+## Current motion release
+
+The icon-button geometry fix removes the instantaneous Play/Pause width and icon jump while retaining final layout, glass springs and reduced-motion behavior. Runtime and source CLI were both republished under the same verified publisher. The complete local gate passed 339 runtime, 77 Gallery, 6 interop, 2 pure Widgets and 10 CLI tests, plus tool tests and analyzers. The actual hosted runtime consumer resolved the new archive and passed its widget/shader and analyzer checks; both dry-runs reported zero warnings. Official online scores may be processed asynchronously.
 
 ## First publication verification
 

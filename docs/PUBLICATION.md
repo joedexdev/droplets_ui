@@ -2,7 +2,7 @@
 
 The independent public development-preview snapshot contains reviewed current project code and documentation, not the preceding private Git objects, raw third-party reference media or raw private captures. Original history stays in the private archive.
 
-- The current hosted versions are runtime **0.1.0-dev.1** and CLI **0.1.0-dev.2**. Use `dart install droplets_ui_cli@0.1.0-dev.2` then `droplet add button`. Only the CLI changed; both originally launched at 0.1.0-dev.1. Each carries MIT original-code LICENSE, NOTICE and Credits; the source installer includes notices in consumer-owned source. Both uploads were explicitly authorized and independently verified.
+- The current hosted versions are runtime **0.1.0-dev.2** and CLI **0.1.0-dev.3**. Use `dart install droplets_ui_cli@0.1.0-dev.3` then `droplet add button`. Both now include the icon-button label geometry fix; both originally launched at 0.1.0-dev.1. Each carries MIT original-code LICENSE, NOTICE and Credits; the source installer includes notices in consumer-owned source. Both uploads were explicitly authorized and independently verified.
 - See the [license ledger](third-party-license-ledger.md) for provenance and required original notices. Lué Studio is credited as historical contact-form inspiration; current validation motion is independently redesigned. Old motion source files are not exported in the archival snapshots. MIT-licensed published Glimm expressions were verified and their license retained.
 - Flutter runner icons: 37 stock files byte-matched to an official Flutter 3.50.4 template; [SDK license](../licenses/Flutter-SDK-LICENSE.txt) retained. Gallery fonts have applicable notices; two compiled shader bundles are from auditable shader sources.
 - The README screenshot is actual native Droplets UI Gallery output. Its SHA-256 and the preserved historical pre-rename screenshot hash are recorded in the snapshot manifest.
@@ -15,4 +15,12 @@ The independent public development-preview snapshot contains reviewed current pr
 - [droplets_ui_cli 0.1.0-dev.1](https://pub.dev/packages/droplets_ui_cli/versions/0.1.0-dev.1): archive SHA-256 15337ab03dac979f14b8d836d15237d44456611dc0372b9df88e84764ec0eed6; prepublication dry-run 377 KB compressed.
 - Exact released source revision: 4933587500eec4735540f110ae7e2ee9d34fc08e. Both local official Pana reports 160/160; zero dry-run warnings. The hosted consumer lock records the actual runtime archive SHA. The complete Gallery and test harnesses were excluded from the runtime publish payload. Public repo Gallery/tests use the current local source intentionally; the standalone hosted consumer uses its pinned public package and CI checks it separately. No new version or re-upload is implied by docs/CI follow-up commits.
 
-The live interactive Gallery and documentation is served at [droplets.makerr.site](https://droplets.makerr.site). Public repository package source now has a documentation URL for the next published version; immutable 0.1.0-dev.1 pubspecs and READMEs were not re-uploaded.
+## Icon-button motion release
+
+- Published source revision: `9a6ef10fa084a597466dde349217c06f8a4c3894` (runtime and generated CLI source registry).
+- [droplets_ui 0.1.0-dev.2](https://pub.dev/packages/droplets_ui/versions/0.1.0-dev.2): official archive SHA-256 `560ce7462fed5a7e9a1c01b869c02c64ad8c0cc9609a39ce5767c2cc05a16762`; publish dry-run 389 KB, zero warnings.
+- [droplets_ui_cli 0.1.0-dev.3](https://pub.dev/packages/droplets_ui_cli/versions/0.1.0-dev.3): official archive SHA-256 `e31010094d08dca4507995393bfc0258db04b9db190a570750c879b3a9ab6362`; publish dry-run 378 KB, zero warnings.
+- Both archives were accepted by pub.dev and retain the verified publisher `makerr.site`. The full local release gate passed (339 runtime, 77 Gallery, 6 interop, 2 pure Widgets, 10 CLI tests plus tool tests and analyzers). The hosted runtime consumer installed the new archive and passed its analyzer and shader-rendering test. Real platform frame-rate and physical-device acceptance remain out of scope.
+- Gallery evidence: the release-time intrinsic-width change of 15.39 logical pixels in Play/Pause is now continuous over 200 ms, with the existing hover/press springs and text reveal retained. The matched 60 Hz widget-test clock confirms geometry continuity, not real GPU frame performance.
+
+The live interactive Gallery and documentation is served at [droplets.makerr.site](https://droplets.makerr.site). The new immutable archives include the current documentation URL. Older published archives remain unchanged.
