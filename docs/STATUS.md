@@ -1,6 +1,6 @@
 # Development preview status
 
-Planned runtime and CLI version **0.1.0-dev.1**. Manifests prevent hosted publication until explicit approval. Not RC1.
+[droplets_ui](https://pub.dev/packages/droplets_ui) and [droplets_ui_cli](https://pub.dev/packages/droplets_ui_cli) **0.1.0-dev.1** are published development prereleases (not RC1). The public package manifests now use default pub.dev metadata; all other experimental/fixture packages retain publication guards. The original private history is preserved separately.
 
 - Flutter 3.50.4 / Dart 3.14.4; native Widgets-only runtime, 77 Gallery placements, Shiki syntax and 28 registry entries (22 component families).
 - Prior rename checkpoint: 336 runtime, 74 Gallery, 6 interop and 2 pure Widgets consumer tests, 9 CLI, 53 Node and 39 Python passed; analyzers and 26 snippets checked. The current independent validation-motion change adds 3 focused passing tests, regenerates the registry and preserves the API snapshot. Actual native Gallery walkthrough passed and produced the README capture.
@@ -8,9 +8,13 @@ Planned runtime and CLI version **0.1.0-dev.1**. Manifests prevent hosted public
 - Prior visual evidence: 216 static and 160 interaction pairs across sizes/themes, plus 12 corrective pairs; reveal/close timing, pressed dark Scrim/refraction and some optics still require review.
 - Optional GPU remains experimental. Historical performance experiments are preserved separately.
 
+## First publication verification
+
+The published package payloads come from public source revision 4933587500eec4735540f110ae7e2ee9d34fc08e. Official Pana 0.23.20 scored both locally **160/160** before upload; both official publish dry-runs exited zero with **0 warnings**. The actual hosted runtime independently resolved version 0.1.0-dev.1 from pub.dev, analyzed cleanly, mounted a Widgets-only LiquidScene and button, and loaded its packaged shader. The hosted CLI was installed as a native standalone executable, listed 28 IDs, copied button and date-reel into a separate consumer (65 file changes), performed zero-change reinstall/diff, analyzed and rendered both controls, and loaded a copied shader without importing the runtime package. The renamed Gallery native button/copy-toast capture passed; 28 focused runtime, 9 CLI and 6 focused Gallery tests also passed. These checks are scoped, not physical-device acceptance. Official online analyzer results are independently available on the package Score tabs.
+
 ## Next steps
 
-1. Verify actual pub.dev dry-run archives; upload a dev prerelease only with explicit authorization. Preserve required license notices.
+1. Maintain the published dev prerelease, track official pub.dev analysis and future releases, and preserve required license notices. Do not overwrite immutable hosted package versions.
 2. Repeat matched-quality profiling on the current SDK. Use [performance review](performance-review.md) and [historical experiment](../experiments/archive/pref-experiment-01) to select measured bottlenecks before optimizing.
 3. Close remaining visual residuals with matched-clock renders; keep optical fidelity and accessibility.
 4. Physical iOS/Android, native Windows/Linux, full accessibility-device coverage and sustained thermal/GPU tests are **deferred by the owner for this dev preview**, not passed or waived for a production release.

@@ -1691,7 +1691,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       CatalogReferenceSection("Requirements", catalogReferencePackageNote),
       CatalogReferenceSection(
         "Add the package",
-        "Once the development prerelease is published, add it to your app’s dependencies and run flutter pub get. You can also use flutter pub add 'droplets_ui:^0.1.0-dev.1'.",
+        "Add the published development prerelease to your app’s dependencies and run flutter pub get. You can also use flutter pub add 'droplets_ui:^0.1.0-dev.1'.",
         language: CatalogCodeLanguage.yaml,
         code: catalogReferenceDependency,
       ),
@@ -1703,7 +1703,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "Install the source CLI (optional)",
-        "Prefer to edit a widget directly? When released, install the source CLI once and follow Dart’s PATH hint if needed. This is an alternative to the package import, not a required step.",
+        "Prefer to edit a widget directly? Install the published source CLI once and follow Dart’s PATH hint if needed. This is an alternative to the package import, not a required step.",
         language: CatalogCodeLanguage.shell,
         code: r'dart install droplets_ui_cli@0.1.0-dev.1',
       ),
@@ -1737,7 +1737,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
     sections: [
       CatalogReferenceSection(
         "Install once",
-        "Install the development prerelease once it is published. For a working-tree development build, use a local package descriptor instead.",
+        "Install the published development prerelease. For a working-tree development build, use a local package descriptor instead.",
         language: CatalogCodeLanguage.shell,
         code: r'dart install droplets_ui_cli@0.1.0-dev.1',
       ),

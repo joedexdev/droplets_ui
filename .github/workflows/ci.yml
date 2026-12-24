@@ -33,3 +33,9 @@ jobs:
           flutter-version: '3.50.4'
           channel: stable
       - run: bash tool/verify_all.sh
+      - name: Verify published runtime consumer
+        working-directory: examples/hosted_demo
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub

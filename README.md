@@ -2,9 +2,9 @@
 
 **Glass that bends, blends and reacts.** Native Flutter widgets for expressive optical interfaces, with calibrated refraction, editable source components, and a real documentation Gallery.
 
-> **Development prerelease · 0.1.0-dev.1 (first publication in preparation)** — [Flutter package](https://pub.dev/packages/droplets_ui) and [source CLI](https://pub.dev/packages/droplets_ui_cli). This is not a production/RC1 claim.
+> **Development prerelease · 0.1.0-dev.1** — [Flutter package](https://pub.dev/packages/droplets_ui) and [source CLI](https://pub.dev/packages/droplets_ui_cli). This is not a production/RC1 claim.
 
-![Actual Liquid Glass Button preview, source installer and notification in the native macOS Gallery](docs/media/gallery-button.png)
+![Actual Droplets UI glass button and source-install command in the native macOS Gallery](docs/media/gallery-button.png)
 
 ## Two ways to use it
 

@@ -20,7 +20,7 @@ Search for **Range slider**, open its article, then choose **Source**. The Code 
 - **Whole package:** add a path dependency on `pkg/droplets_ui`, run `flutter pub get` and import `package:droplets_ui/droplets_ui.dart`. There's no Material UI or Shiki dependency required for the app's controls. `shiki_flutter` is a gallery-only dependency.
 - **Editable source:** the [source CLI](../../droplets_ui_cli/README.md) supports all 22 Gallery families and 56 distinct demo-source recipes. Every component and variant page has a copyable command beside **Source**, and **Get started → Source CLI** explains the workflow. From this repository root, run `dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"` once. In your consumer app, run `liquid add button date-reel`. It prints the exact local import and wires required helpers and shaders; don't install the whole package as well for those copied controls.
 
-This preview is not published. The setup doesn't require changing either original feature branch.
+The full Gallery is a working-tree development and verification app. The runtime and CLI development prereleases are available on pub.dev; ordinary consumer apps use their hosted dependencies.
 
 ## Credits and licenses
 

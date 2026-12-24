@@ -13,8 +13,7 @@ Future<void> main() async {
     await File('../../../docs/public-api-snapshot.json').readAsString(),
   ) as Map;
   final library =
-      (snapshot['libraries']
-              as Map)['package:droplets_ui/droplets_ui.dart']
+      (snapshot['libraries'] as Map)['package:droplets_ui/droplets_ui.dart']
           as Map;
   Set<String> propertiesFor(String name) {
     final declaration = library[name] as Map?;

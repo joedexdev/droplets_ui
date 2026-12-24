@@ -26,5 +26,9 @@
   "raw_reference_media": false,
   "prior_git_history": false,
   "native_gallery_capture_sha256": "fd7ffedb566b971abb1b0db48fc983c9cf84f2e45cbd19c3430f85e374d7be3b",
-  "native_gallery_capture": "Actual native Gallery test passed, from reviewed current source"
+  "native_gallery_capture": "Actual native Gallery test passed, from reviewed current source",
+  "historical_native_gallery_capture_path": "docs/media/archive/gallery-button-pre-rename.png",
+  "droplets_native_gallery_capture_path": "docs/media/gallery-button.png",
+  "droplets_native_gallery_capture_sha256": "70a874daba1fdc7d9fcd539df7d73b070bef9052900893fe2afcd0b9b407f011",
+  "droplets_native_gallery_capture": "Actual renamed native macOS Gallery button, copied CLI recipe and notification test passed"
 }

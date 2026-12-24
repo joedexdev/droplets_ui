@@ -18,8 +18,7 @@ const _body = Rect.fromLTWH(48, 44, 192, 176);
 const _pixelBudget = 1200000;
 const _radius = 28.0;
 final _reference = LiquidCard.referenceMaterial(Brightness.dark);
-const _radialAsset =
-    'packages/droplets_ui/shaders/surface_radial_frost.frag';
+const _radialAsset = 'packages/droplets_ui/shaders/surface_radial_frost.frag';
 
 class _Pixels {
   const _Pixels(this.width, this.height, this.rgba);

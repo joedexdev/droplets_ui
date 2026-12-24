@@ -8,8 +8,32 @@ void main() => runApp(
       settings: settings,
       pageBuilder: (context, _, _) => builder(context),
     ),
-    home: Center(
-      child: LiquidButton(onPressed: () {}, child: const Text('Liquid Glass')),
-    ),
+    home: const GlassDemo(),
   ),
 );
+
+class GlassDemo extends StatelessWidget {
+  const GlassDemo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return LiquidTheme(
+      data: const LiquidThemeData(material: LiquidMaterial.clear),
+      child: LiquidScene(
+        background: const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xffc6dffd), Color(0xffffd8ec)],
+            ),
+          ),
+        ),
+        child: Center(
+          child: LiquidButton(
+            onPressed: () {},
+            child: const Text('Droplets UI'),
+          ),
+        ),
+      ),
+    );
+  }
+}
