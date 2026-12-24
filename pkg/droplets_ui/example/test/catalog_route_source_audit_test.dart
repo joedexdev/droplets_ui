@@ -22,6 +22,21 @@ class _AuditedBundle extends CachingAssetBundle {
 }
 
 void main() {
+  test(
+    'current docs routes and older bookmarks resolve to the Droplets path',
+    () {
+      const current = '/droplets-ui/local-documentation';
+      expect(catalogGuideRouteFor('Source CLI').settings.name, current);
+      for (final name in [current, '/liquid-ui/local-documentation']) {
+        final route = catalogInboundDocsRoute(RouteSettings(name: name));
+        expect(route?.settings.name, current);
+      }
+      expect(
+        catalogInboundDocsRoute(const RouteSettings(name: '/other')),
+        isNull,
+      );
+    },
+  );
   testWidgets(
     'each actual route displays its own compiled preview source and copyable CLI command',
     (tester) async {

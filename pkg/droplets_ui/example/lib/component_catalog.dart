@@ -1427,7 +1427,16 @@ class CatalogThemeAction extends InheritedWidget {
 // Name only routes created by this catalog, including the modal index. The
 // Components action returns to the original catalog even when embedded in
 // another app, rather than assuming that its Navigator's first route is ours.
-const _articleRouteName = '/liquid-ui/local-documentation';
+const _articleRouteName = '/droplets-ui/local-documentation';
+
+/// A bookmarked docs fragment has never contained an article identifier.
+/// Open the introduction and emit the current brand even for older bookmarks.
+Route<void>? catalogInboundDocsRoute(RouteSettings settings) =>
+    switch (settings.name) {
+      _articleRouteName ||
+      '/liquid-ui/local-documentation' => catalogGuideRouteFor('Introduction'),
+      _ => null,
+    };
 
 PageRoute<void> _articleRoute(Widget page) => catalogPageRoute<void>(
   settings: const RouteSettings(name: _articleRouteName),

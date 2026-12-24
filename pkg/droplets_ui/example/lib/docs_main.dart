@@ -83,6 +83,7 @@ class _LiquidDocsAppState extends State<LiquidDocsApp> {
     debugShowCheckedModeBanner: false,
     color: const Color(0xfffbfbfc),
     pageRouteBuilder: catalogRouteFactory,
+    onGenerateRoute: catalogInboundDocsRoute,
     textStyle: CatalogType.bodyMedium,
     builder: (context, child) {
       final brightness = switch (_mode) {
