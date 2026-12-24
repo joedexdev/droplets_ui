@@ -2,7 +2,7 @@
 
 The independent public development-preview snapshot contains reviewed current project code and documentation, not the preceding private Git objects, raw third-party reference media or raw private captures. Original history stays in the private archive.
 
-- Runtime and CLI version 0.1.0-dev.1 are actually hosted on pub.dev. Each carries MIT original-code LICENSE, NOTICE and Credits; the source installer includes notices in consumer-owned source. Both uploads were explicitly authorized and independently verified.
+- The current hosted versions are runtime **0.1.0-dev.1** and CLI **0.1.0-dev.2**. Use `dart install droplets_ui_cli@0.1.0-dev.2` then `droplet add button`. Only the CLI changed; both originally launched at 0.1.0-dev.1. Each carries MIT original-code LICENSE, NOTICE and Credits; the source installer includes notices in consumer-owned source. Both uploads were explicitly authorized and independently verified.
 - See the [license ledger](third-party-license-ledger.md) for provenance and required original notices. Lué Studio is credited as historical contact-form inspiration; current validation motion is independently redesigned. Old motion source files are not exported in the archival snapshots. MIT-licensed published Glimm expressions were verified and their license retained.
 - Flutter runner icons: 37 stock files byte-matched to an official Flutter 3.50.4 template; [SDK license](../licenses/Flutter-SDK-LICENSE.txt) retained. Gallery fonts have applicable notices; two compiled shader bundles are from auditable shader sources.
 - The README screenshot is actual native Droplets UI Gallery output. Its SHA-256 and the preserved historical pre-rename screenshot hash are recorded in the snapshot manifest.

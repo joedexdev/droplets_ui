@@ -2,7 +2,7 @@
 
 [Live interactive documentation and Gallery](https://droplets.makerr.site).
 
-[droplets_ui](https://pub.dev/packages/droplets_ui) and [droplets_ui_cli](https://pub.dev/packages/droplets_ui_cli) **0.1.0-dev.1** are published development prereleases (not RC1). The public package manifests now use default pub.dev metadata; all other experimental/fixture packages retain publication guards. The original private history is preserved separately.
+[droplets_ui **0.1.0-dev.1**](https://pub.dev/packages/droplets_ui) and [droplets_ui_cli **0.1.0-dev.2**](https://pub.dev/packages/droplets_ui_cli) are published development prereleases (not RC1). The public package manifests now use default pub.dev metadata; all other experimental/fixture packages retain publication guards. The original private history is preserved separately.
 
 - Flutter 3.50.4 / Dart 3.14.4; native Widgets-only runtime, 77 Gallery placements, Shiki syntax and 28 registry entries (22 component families).
 - Prior rename checkpoint: 336 runtime, 74 Gallery, 6 interop and 2 pure Widgets consumer tests, 9 CLI, 53 Node and 39 Python passed; analyzers and 26 snippets checked. The current independent validation-motion change adds 3 focused passing tests, regenerates the registry and preserves the API snapshot. Actual native Gallery walkthrough passed and produced the README capture.

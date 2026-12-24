@@ -4,7 +4,7 @@
 
 > **Development prerelease** — [Flutter package · 0.1.0-dev.1](https://pub.dev/packages/droplets_ui) and [source CLI · 0.1.0-dev.2](https://pub.dev/packages/droplets_ui_cli). This is not a production/RC1 claim.
 
-[![The live Droplets UI Gallery showing the glass Button preview and its copyable CLI command](docs/media/gallery-button-web.png)](https://droplets.makerr.site/)
+[![Droplets UI Gallery: the Button preview and its copied droplet add button command](docs/media/gallery-button.png)](https://droplets.makerr.site/)
 
 ## Two ways to use it
 

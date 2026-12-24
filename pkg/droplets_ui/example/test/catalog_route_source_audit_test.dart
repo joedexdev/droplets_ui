@@ -195,6 +195,13 @@ void main() {
         }
         final command = find.byKey(ValueKey('catalog-cli-text-${r.id}'));
         final copyCommand = find.byKey(ValueKey('catalog-copy-cli-${r.id}'));
+        // Independent of the data used to render and copy: every route must
+        // advertise our real, installed executable (including compound recipes).
+        expect(
+          r.command,
+          matches(RegExp(r'^droplet add [a-z0-9-]+(?: [a-z0-9-]+)*$')),
+          reason: r.title,
+        );
         expect(command, findsOneWidget, reason: r.title);
         expect(tester.widget<Text>(command).data, r.command, reason: r.title);
         // Use the adjacent real action; exact clipboard, not only the visible command.
