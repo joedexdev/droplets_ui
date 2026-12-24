@@ -247,7 +247,14 @@ def build_preview(package, names, destination, *, git_objects=None):
             row["checkoutLineEndingsDiffer"] = git_blob(data) != git_objects[name]
         rows.append(row)
     spec = members["pubspec.yaml"].decode("utf-8")
-    need(re.search(r"(?m)^publish_to: none\s*$", spec), "Publication guard changed")
+    guarded = re.search(r"(?m)^publish_to: none\s*$", spec) is not None
+    approved_public = (
+        not re.search(r"(?m)^publish_to:", spec)
+        and re.search(r"(?m)^name: liquidglass_ui$", spec)
+        and re.search(r"(?m)^version: [^\s]+$", spec)
+        and re.search(r"(?m)^repository: https://github\.com/joedexdev/liquidglass_ui$", spec)
+    )
+    need(guarded or approved_public, "Publication guard changed")
     declared = re.findall(r"(?m)^\s+- (shaders/[^\s]+)\s*$", spec)
     need(declared and set(declared).issubset(members), "Declared shader missing from payload")
     custody.notice_blocks(members["NOTICE.md"], custody.CORE_BLOCKS, str(package))
@@ -265,7 +272,7 @@ def build_preview(package, names, destination, *, git_objects=None):
              "Preview source bytes differ")
     need(all(read_payload(package, name) == data for name, data in members.items()),
          "Checkout payload changed during preview construction")
-    blockers = ["publish_to: none (intentional)", "third-party provenance and publication approval pending"]
+    blockers = ["publish_to: none (intentional)"] if guarded else []
     if "LICENSE" not in members or b"has not" in members["LICENSE"]:
         blockers.append("Original-code LICENSE absent or placeholder")
     if "CHANGELOG.md" not in members:

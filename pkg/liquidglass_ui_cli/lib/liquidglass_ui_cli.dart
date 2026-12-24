@@ -1,3 +1,6 @@
+/// Standalone editable Liquid Glass source installer.
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -107,6 +110,13 @@ void _apply(Directory root, List<_Change> plan) {
   }
 }
 
+/// Runs a Liquid Glass source-installer command.
+///
+/// [args] are the command-line arguments, such as `['list']` or
+/// `['add', 'button', '--dry-run']`. [say] receives output lines. Returns
+/// zero on success; invalid commands, incompatible constraints and file
+/// conflicts throw a [FormatException], [StateError] or filesystem exception.
+/// Callers should handle errors without overwriting local customizations.
 int dispatch(List<String> args, void Function(String) say) {
   if (args.isEmpty || args.any((x) => x == '--help' || x == '-h')) {
     say(_usage);
@@ -123,8 +133,9 @@ int dispatch(List<String> args, void Function(String) say) {
     }
     return 0;
   }
-  if (cmd != 'add' && cmd != 'diff')
+  if (cmd != 'add' && cmd != 'diff') {
     throw FormatException('Unknown command: $cmd\n$_usage');
+  }
   var dry = cmd == 'diff', noPub = false;
   var cwd = Directory.current.path;
   final requested = <String>{};
@@ -136,23 +147,26 @@ int dispatch(List<String> args, void Function(String) say) {
       case '--no-pub':
         noPub = true;
       case '--cwd':
-        if (++i >= options.length)
+        if (++i >= options.length) {
           throw const FormatException('--cwd needs a Flutter app directory.');
+        }
         cwd = options[i];
       default:
-        if (!items.containsKey(arg))
+        if (!items.containsKey(arg)) {
           throw FormatException(
             'Unknown item or option "$arg"; try liquid list.',
           );
+        }
         requested.add(arg);
     }
   }
   final root = Directory(Directory(cwd).resolveSymbolicLinksSync());
   final spec = _read(_target(root, 'pubspec.yaml'));
-  if (spec == null)
+  if (spec == null) {
     throw const FormatException(
       'Run this from the root of an existing Flutter app.',
     );
+  }
   final yaml = loadYaml(spec);
   if (yaml is! YamlMap ||
       yaml['name'] is! String ||
@@ -203,8 +217,9 @@ int dispatch(List<String> args, void Function(String) say) {
   final dependencies = <String, String>{};
   for (final name in requested) {
     final item = items[name];
-    if (item == null)
+    if (item == null) {
       throw FormatException('Installed item "$name" not in this registry.');
+    }
     paths.addAll(List<String>.from(item['files']));
     shaders.addAll(List<String>.from(item['shaders']));
     dependencies.addAll(Map<String, String>.from(item['pub']));
@@ -230,8 +245,9 @@ int dispatch(List<String> args, void Function(String) say) {
           conflicts.add('local edit/deletion needs manual review: $path');
         }
       } else {
-        if (cmd == 'diff' || dry)
+        if (cmd == 'diff' || dry) {
           say('${current == null ? "create" : "update"} $path');
+        }
         plan.add(_Change(path, current, next));
       }
     }
@@ -256,11 +272,13 @@ int dispatch(List<String> args, void Function(String) say) {
   }
   if (shaders.isNotEmpty) {
     final flutter = yaml['flutter'];
-    if (flutter != null && flutter is! YamlMap)
+    if (flutter != null && flutter is! YamlMap) {
       throw const FormatException('flutter must be a YAML mapping.');
+    }
     final existing = flutter?['shaders'];
-    if (existing != null && existing is! YamlList)
+    if (existing != null && existing is! YamlList) {
       throw const FormatException('flutter.shaders must be a list.');
+    }
     final missing =
         shaders
             .where(
@@ -288,8 +306,9 @@ int dispatch(List<String> args, void Function(String) say) {
     say('No files changed.');
     return 2;
   }
-  if (editor.toString() != spec)
+  if (editor.toString() != spec) {
     plan.add(_Change('pubspec.yaml', spec, editor.toString()));
+  }
   installed.addAll(requested);
   for (final id in requested) {
     origins[id] = registryRevision;

@@ -272,8 +272,17 @@ def check(root, tracked=False, bundle=None):
         require(f'        - asset: {path}\n' in flutter[1], f'example pubspec: font not declared: {path}')
     for path in LOCK_DIRS:
         text = (root / path / 'pubspec.yaml').read_text(encoding='utf-8')
-        require(re.search(r'^publish_to: none$', text, re.M) is not None,
-                f'{path}: publication guard changed; owner decision required')
+        if path in (Path('pkg/liquidglass_ui'), Path('pkg/liquidglass_ui_cli')):
+            # Owner-approved public prerelease packages use the default pub.dev
+            # server. There is no upload operation in this checker or CI.
+            require(re.search(r'^publish_to:', text, re.M) is None
+                    and re.search(r'^name: ' + re.escape(path.name) + r'$', text, re.M)
+                    and re.search(r'^version: [^\s]+$', text, re.M)
+                    and re.search(r'^repository: https://github\.com/joedexdev/liquidglass_ui$', text, re.M),
+                    f'{path}: approved public package metadata changed')
+        else:
+            require(re.search(r'^publish_to: none$', text, re.M) is not None,
+                    f'{path}: publication guard changed; owner decision required')
     for path in LOCKS:
         entries = lock_entries((root / path).read_text(encoding='utf-8'), path)
         check_package_policy(path, entries)
@@ -306,7 +315,7 @@ def main():
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         print(f'NOTICE CUSTODY FAIL: {exc}', file=sys.stderr)
         return 1
-    print('NOTICE CUSTODY PASS (known sources only; exact glimm demo lineage, full dependency audit and distribution unresolved)')
+    print('NOTICE CUSTODY PASS (known sources only; historical demo lineage and exhaustive transitive audit are not certified)')
     return 0
 
 

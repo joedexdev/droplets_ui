@@ -119,6 +119,18 @@ class ReleaseAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Declared shader missing"):
             audit.build_preview(package, [n for n in names if n != "shaders/a.frag"], self.root / "missing.zip")
 
+    def test_preview_accepts_approved_public_metadata(self):
+        package, names = self.package_fixture()
+        spec = package / "pubspec.yaml"
+        spec.write_bytes(spec.read_bytes().replace(
+            b"publish_to: none", b"version: 0.1.0-dev.1\nrepository: https://github.com/joedexdev/liquidglass_ui"))
+        result = audit.build_preview(package, names, self.root / "public.zip")
+        self.assertNotIn("publish_to: none (intentional)", result["publicationBlockers"])
+        spec.write_bytes(spec.read_bytes().replace(b"https://github.com/joedexdev/liquidglass_ui",
+                                                   b"https://example.invalid/liquidglass_ui"))
+        with self.assertRaisesRegex(ValueError, "Publication guard changed"):
+            audit.build_preview(package, names, self.root / "unapproved.zip")
+
     def test_preview_rejects_publication_guard_change(self):
         package, names = self.package_fixture()
         spec = package / "pubspec.yaml"

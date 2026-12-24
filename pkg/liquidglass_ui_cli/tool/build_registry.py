@@ -134,7 +134,7 @@ def encode(registry):
     data=json.dumps(registry,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
     packed=base64.b64encode(zlib.compress(data,9)).decode()
     return '// Generated from pkg/liquidglass_ui by tool/build_registry.py. Do not edit.\n' + \
-        "const registryRevision = '"+hashlib.sha256(data).hexdigest()+"';\n" + \
+        "const registryRevision =\n    '"+hashlib.sha256(data).hexdigest()+"';\n" + \
         'const registryArchive =\n'+ '\n'.join("    '"+l+"'" for l in textwrap.wrap(packed,100)) + ';\n'
 
 if __name__=='__main__':

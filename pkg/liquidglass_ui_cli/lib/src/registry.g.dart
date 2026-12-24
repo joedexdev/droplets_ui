@@ -1,5 +1,6 @@
 // Generated from pkg/liquidglass_ui by tool/build_registry.py. Do not edit.
-const registryRevision = '88daa2c5919d7553f8c00258e784ec520b62cd901b35b89cae8e31d8213920c2';
+const registryRevision =
+    '88daa2c5919d7553f8c00258e784ec520b62cd901b35b89cae8e31d8213920c2';
 const registryArchive =
     'eNrsvYt220aWKPorcM6amIwpWJJlx6Et6ziOnfh0HHtsd2eyMr5qiIQktEGCDYCW1GmvNf9w/uF+2HzJ3Y967CoUQFB5TCcX6bXa'
     'IupdtWu/aj9++iSr00X1yfSnT5LZrCjnWbHEH+myLq8+mX6SZye319ntPPv7OpvfNlXieVLWn0w+Oc3yFBr/SPWqcqYrzgpoX+SV'
