@@ -1,29 +1,8 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-
-void _exposePackageShaderAssets() {
-  final assets = Directory('build/unit_test_assets');
-  final source = Directory('${assets.path}/shaders');
-  final packageDir = Directory('${assets.path}/packages/droplets_ui');
-  final target = Directory('${packageDir.path}/shaders');
-  if (!source.existsSync() || target.existsSync()) return;
-  packageDir.createSync(recursive: true);
-  try {
-    Link(target.path).createSync('../../shaders');
-  } on FileSystemException {
-    for (final entity in source.listSync(recursive: true)) {
-      if (entity is! File) continue;
-      final relative = entity.path.substring(source.path.length + 1);
-      final copy = File('${target.path}/$relative');
-      copy.parent.createSync(recursive: true);
-      entity.copySync(copy.path);
-    }
-  }
-}
 
 Future<ui.Image> _sourceImage(WidgetTester tester) async {
   final result = await tester.runAsync(() async {
@@ -57,8 +36,6 @@ Widget _host({required Widget child, Size size = const Size(140, 90)}) {
 }
 
 void main() {
-  setUpAll(_exposePackageShaderAssets);
-
   testWidgets(
     'fallback BackdropFilter reuses ImageFilter until blurSigma changes',
     (tester) async {

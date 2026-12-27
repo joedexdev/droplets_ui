@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -12,29 +11,6 @@ const _capsuleWidth = 84.0;
 const _capsuleHeight = 48.0;
 const _gap = 2.0;
 const _labels = ['A', 'B', 'C', 'D', 'E'];
-
-// Flutter bundles the tested package's own assets unprefixed, while
-// LiquidShaderPrograms addresses them by package key. Mirror the package
-// namespace in the generated test asset directory before loading shaders.
-void _exposePackageShaderAssets() {
-  final assets = Directory('build/unit_test_assets');
-  final source = Directory('${assets.path}/shaders');
-  final packageDir = Directory('${assets.path}/packages/droplets_ui');
-  final target = Directory('${packageDir.path}/shaders');
-  if (!source.existsSync() || target.existsSync()) return;
-  packageDir.createSync(recursive: true);
-  try {
-    Link(target.path).createSync('../../shaders');
-  } on FileSystemException {
-    for (final entity in source.listSync(recursive: true)) {
-      if (entity is! File) continue;
-      final relative = entity.path.substring(source.path.length + 1);
-      final copy = File('${target.path}/$relative');
-      copy.parent.createSync(recursive: true);
-      entity.copySync(copy.path);
-    }
-  }
-}
 
 Future<void> _prepare(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
@@ -191,8 +167,6 @@ Future<Color> _pixel(WidgetTester tester, GlobalKey key, Offset global) async {
 }
 
 void main() {
-  setUpAll(_exposePackageShaderAssets);
-
   testWidgets('optimized clear cohesion paints 2, 3 and 5 Row capsules', (
     tester,
   ) async {

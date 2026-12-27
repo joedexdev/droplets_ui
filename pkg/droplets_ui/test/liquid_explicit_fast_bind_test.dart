@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -46,29 +45,6 @@ Future<void> _precache(WidgetTester tester) async {
     await LiquidSurface.precache(_clear, explicitSource: true);
     await LiquidSurface.precache(_frost, explicitSource: true);
   });
-}
-
-// Flutter bundles the tested package's own assets unprefixed, while
-// LiquidShaderPrograms addresses them by package key. Mirror the package
-// namespace in the generated test asset directory before loading shaders.
-void _exposePackageShaderAssets() {
-  final assets = Directory('build/unit_test_assets');
-  final source = Directory('${assets.path}/shaders');
-  final packageDir = Directory('${assets.path}/packages/droplets_ui');
-  final target = Directory('${packageDir.path}/shaders');
-  if (!source.existsSync() || target.existsSync()) return;
-  packageDir.createSync(recursive: true);
-  try {
-    Link(target.path).createSync('../../shaders');
-  } on FileSystemException {
-    for (final entity in source.listSync(recursive: true)) {
-      if (entity is! File) continue;
-      final relative = entity.path.substring(source.path.length + 1);
-      final copy = File('${target.path}/$relative');
-      copy.parent.createSync(recursive: true);
-      entity.copySync(copy.path);
-    }
-  }
 }
 
 Widget _host({
@@ -177,8 +153,6 @@ void _repaintLive(WidgetTester tester) {
 }
 
 void main() {
-  setUpAll(_exposePackageShaderAssets);
-
   testWidgets('moving resizing and hitting explicit paints reuse static binds', (
     tester,
   ) async {

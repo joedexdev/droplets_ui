@@ -58,7 +58,7 @@ committed-phase rate of `zeroCopy` divided by the same mode's `multi` rate) and
 `zeroCopy` source-gate tolerance validation. Its Python unit tests, including
 the new `zeroCopy` tolerance cases, pass 29/29 with Python 3.13.
 
-See the [Mac run and device results](../../../../docs/scene-performance.md).
+See the [archived GPU results](#wave-3-archived-results) and the [portable scene measurements](../../../../docs/scene-performance.md).
 ## macOS
 
 Use a temporary copy of both packages so generated platform files stay out

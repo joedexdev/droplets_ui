@@ -162,7 +162,28 @@ accidentally changed assets, not compiler authenticity. Failed compilation
 invalidates the custody record; source-only changes cannot pass until the
 bundle is regenerated with the pinned compiler. The current record covers the regenerated bundle and its explicit shader inputs. The regression
 uses isolated temporary copies, no Flutter or shader compiler. The package is non-published pending
-acceptance. Current native measurements are in the [atlas performance report](../../docs/scene-performance.md).
+acceptance.
+
+## Native acceptance and benchmark
+
+Use the [isolated native readiness procedure](../../docs/optional-gpu-native-readiness.md)
+to create a fresh D: stage from reviewed inputs and run the exact pinned
+SDK commands. The Windows preparation helper now requires explicit
+`-StageRoot`, `-FlutterRoot` and `-PubCache`; it must not be run on the
+live or archived package. The detached benchmark has its own fresh,
+unprepared native stage and explicit marker/SDK/cache contract; follow
+the [benchmark procedure](example/tool/PRODUCTION_BENCHMARK.md).
+No sustained performance or production-default claim follows from
+staging or source custody alone.
+
+The runner preparation generates only the example's Windows runner, if
+absent, and enables GPU using the pinned SDK's
+`DartProject::set_enable_flutter_gpu(true)`. All benchmark modes run the
+same enabled runner and compiled AOT profile bundle; GPU trials fail if
+actual GPU setup or rendering fails. The integration suite includes atlas tile comparisons, 16 optical profiles, lifecycle coverage and a
+source/quality pressure test. The latter checks actual output pixels, immediate stale-frame
+rejection, child state preservation, disable fallback and disposal during
+pending work. Widget tests cover eligibility, high contrast, fallback and disabled behavior.
 
 ## Native evidence
 

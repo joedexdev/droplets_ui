@@ -1,5 +1,9 @@
 # Performance experiments
 
+Start with [scene selection and Android device measurements](scene-performance.md)
+for the portable renderer. The [native GPU benchmarks](../pkg/droplets_ui_gpu/example/tool/PRODUCTION_BENCHMARK.md#wave-3-archived-results)
+measure a separate experimental backend.
+
 ## Widgets modal sampling
 
 The macOS debug integration test `dialog_radial_native_test.dart` reported

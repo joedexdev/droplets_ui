@@ -24,6 +24,21 @@ checks. Sustained thermal behavior, other devices, accessibility and
 remaining visual differences still need review. The APIs in this preview
 are ahead of the packages on pub.dev.
 
+### Local verification and hosted preview
+
+The full verification script passed with 395 runtime, 88 Gallery, 10 CLI
+and eight consumer tests. The separate GPU suite passed 43 tests. The
+hosted-package example resolved the published runtime and passed its
+analyzer and widget test. The API snapshot and editable registry match
+the source.
+
+The [Gallery build](https://github.com/joedexdev/droplets_ui/commit/25216f0f0cf6fcfd734e14e4e69e2e8276444b28)
+is deployed as `37a606dfaba61977`. Chrome loaded the Wasm module at desktop
+and phone sizes and completed the docs walkthrough. The release shaders
+passed six checks with CanvasKit and six with Wasm. These were browser
+tests on macOS. The [physical phone results](scene-performance.md) come
+from separate native profile runs.
+
 ## Published motion release
 
 The icon-button geometry fix removes the instantaneous Play/Pause width and icon jump while retaining final layout, glass springs and reduced-motion behavior. Runtime and source CLI were both republished under the same verified publisher. The complete local gate passed 339 runtime, 77 Gallery, 6 interop, 2 pure Widgets and 10 CLI tests, plus tool tests and analyzers. The actual hosted runtime consumer resolved the new archive and passed its widget/shader and analyzer checks; both dry-runs reported zero warnings. Official online scores may be processed asynchronously.
