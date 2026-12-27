@@ -106,12 +106,20 @@ Future<Color> _pixel(WidgetTester tester, GlobalKey key, Offset global) async {
   }))!;
 }
 
+// LiquidTheme reads platform brightness independently of MaterialApp.
+// Keep the direction of the bridge pixel checks fixed on dark-mode phones.
+void _brightness(WidgetTester tester, Brightness brightness) {
+  tester.platformDispatcher.platformBrightnessTestValue = brightness;
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('default scene cohesion follows the pinned layout gap', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
+    _brightness(tester, Brightness.light);
     tester.view.physicalSize = const Size(760, 720);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
@@ -197,6 +205,14 @@ void main() {
       await tester.tap(find.text('One'));
       await tester.tap(find.text('Two'));
       expect(taps, 11);
+
+      // Dark glass has a black tint and should darken the same source.
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      await tester.pumpWidget(tree(2));
+      await tester.pumpAndSettle();
+      await _waitForMerge(tester);
+      final darkBridge = await _pixel(tester, boundary, midpoint);
+      expect(darkBridge.r, lessThan(_background.r - .02));
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
       controller.dispose();
@@ -277,6 +293,7 @@ void main() {
           tester.view.physicalSize = const Size(680, 520);
           addTearDown(tester.view.resetDevicePixelRatio);
           addTearDown(tester.view.resetPhysicalSize);
+          _brightness(tester, brightness);
           final capture = GlobalKey();
           await tester.pumpWidget(
             MaterialApp(
@@ -440,6 +457,7 @@ void main() {
     final oldDilation = timeDilation;
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
     tester.view.devicePixelRatio = 1;
+    _brightness(tester, Brightness.light);
     tester.view.physicalSize = const Size(760, 720);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
@@ -600,6 +618,7 @@ void main() {
       final oldDilation = timeDilation;
       binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
       tester.view.devicePixelRatio = 1;
+      _brightness(tester, Brightness.light);
       tester.view.physicalSize = const Size(760, 720);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
@@ -756,6 +775,7 @@ void main() {
     'during native interaction and incompatibility',
     (tester) async {
       tester.view.devicePixelRatio = 1;
+      _brightness(tester, Brightness.light);
       tester.view.physicalSize = const Size(760, 720);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);

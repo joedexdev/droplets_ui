@@ -206,6 +206,17 @@ void main() {
         expect(crop.top, crop.top.floorToDouble());
         expect(crop.right, crop.right.ceilToDouble());
         expect(crop.bottom, crop.bottom.ceilToDouble());
+        expect(crop.left % SceneRegionalCapturePlan.phaseAlignmentPixels, 0);
+        expect(crop.top % SceneRegionalCapturePlan.phaseAlignmentPixels, 0);
+        if (crop.right < g.pixelSize.width) {
+          expect(crop.right % SceneRegionalCapturePlan.phaseAlignmentPixels, 0);
+        }
+        if (crop.bottom < g.pixelSize.height) {
+          expect(
+            crop.bottom % SceneRegionalCapturePlan.phaseAlignmentPixels,
+            0,
+          );
+        }
         expect(
           plan.pixelCount,
           lessThan(g.pixelSize.width * g.pixelSize.height),
@@ -326,6 +337,23 @@ void main() {
       isNull,
     );
     expect(SceneRegionalCapturePlan.tryCreate(g, []), isNull);
+    // Origin alignment to 8 px can push a borderline tight crop past the
+    // area guard; verify fail-closed rejection.
+    final small = SceneCaptureGrid.tryCreate(
+      const Size(100, 100),
+      1,
+      maxPixels: 10000,
+    )!;
+    // Unaligned required rect for clear demand (dpr=2, reach=0.5, +2 texels ->
+    // padding 2.5 => floor(left-2.5)=left-3, ceil(right+2.5)=right+3):
+    // sceneRect = (10, 10, 80, 80) -> tight (7, 7, 93, 93) = 86*86 = 7396
+    // (< 7500), 8-px aligned (0, 0, 93, 93) = 8649 (>= 7500).
+    final border = demand(
+      const Rect.fromLTWH(10, 10, 80, 80),
+      size: const Size(80, 80),
+      dpr: 2,
+    );
+    expect(SceneRegionalCapturePlan.tryCreate(small, [border]), isNull);
   });
 
   test(

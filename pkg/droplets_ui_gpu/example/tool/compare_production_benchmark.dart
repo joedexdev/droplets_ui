@@ -113,7 +113,11 @@ Future<void> main(List<String> args) async {
         jsonDecode(await File(path).readAsString()) as Map<String, dynamic>,
     ];
     final baseline = reports.first;
-    const modes = ['baseline', 'explicit', 'gpu'];
+    final transport = reports.last['mode'];
+    if (transport != 'gpu' && transport != 'atlas') {
+      throw StateError('Expected an explicit GPU transport report');
+    }
+    final modes = ['baseline', 'explicit', transport];
     for (var i = 0; i < reports.length; i++) {
       final r = reports[i];
       if (r['mode'] != modes[i] ||
@@ -173,6 +177,7 @@ Future<void> main(List<String> args) async {
       const JsonEncoder.withIndent('  ').convert({
         'case': baseline['case'],
         'quality': baseline['quality'],
+        'transport': transport,
         'phases': phases,
         'passed': passed,
         'note': 'Two sampled phases, independent explicit source optics; not all-frame or upstream fidelity proof.',

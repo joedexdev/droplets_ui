@@ -117,10 +117,18 @@ void main() {
           return count;
         }
 
+        // The toolbar and navigation bar float above the scroll view.
+        // Aligning a target to the leading edge can put it under the
+        // toolbar, especially with a physical display cutout.
+        Future<void> reveal(Finder target) async {
+          await Scrollable.ensureVisible(tester.element(target), alignment: .5);
+          await tester.pumpAndSettle();
+          expect(target.hitTestable(), findsOneWidget);
+        }
+
         await capture('initial');
         final sort = find.byKey(const ValueKey('components-sort'));
-        await tester.ensureVisible(sort);
-        await tester.pumpAndSettle();
+        await reveal(sort);
         final closed = await capture('menu-closed');
         await tester.tap(sort);
         await tester.pumpAndSettle();
@@ -148,8 +156,7 @@ void main() {
         expect(menuPanel, findsNothing);
 
         final popover = find.byKey(const ValueKey('components-popover'));
-        await tester.ensureVisible(popover);
-        await tester.pumpAndSettle();
+        await reveal(popover);
         await tester.tap(popover);
         await tester.pumpAndSettle();
         expect(find.text('Filter guide'), findsOneWidget);
@@ -160,11 +167,9 @@ void main() {
         expect(find.text('Filter guide'), findsNothing);
 
         final region = find.byKey(const ValueKey('components-region'));
-        await tester.ensureVisible(region);
-        await tester.pumpAndSettle();
-        await tester.tap(
-          find.descendant(of: region, matching: find.byType(EditableText)),
-        );
+        await reveal(region);
+        // A select-only dropdown has no EditableText.
+        await tester.tap(region);
         await tester.pumpAndSettle();
         expect(find.text('Mountains'), findsOneWidget);
         await tester.tap(find.text('Mountains'));
@@ -177,8 +182,7 @@ void main() {
         );
 
         final search = find.byKey(const ValueKey('components-search'));
-        await tester.ensureVisible(search);
-        await tester.pumpAndSettle();
+        await reveal(search);
         await tester.tap(search);
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(EditableText).last, 'nuw');
@@ -189,8 +193,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final review = find.text('Current filters');
-        await tester.ensureVisible(review);
-        await tester.pumpAndSettle();
+        await reveal(review);
         await tester.tap(review);
         await tester.pumpAndSettle();
         expect(find.text('Selected region: Mountains'), findsOneWidget);
@@ -201,8 +204,7 @@ void main() {
               .data,
           'Nuweiba',
         );
-        await tester.ensureVisible(find.text('Open destination'));
-        await tester.pumpAndSettle();
+        await reveal(find.text('Open destination'));
         await capture('review');
 
         await tester.tap(find.text('Open destination'));

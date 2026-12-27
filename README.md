@@ -12,6 +12,11 @@
 
 [Browse component demos and Dart source](demo/README.md#individual-components) · [All films and shorter cuts](demo/README.md#films) · [Try the live Gallery](https://droplets.makerr.site/)
 
+**New on main** · [Rendering guide and device measurements](docs/scene-performance.md)
+cover shared backdrops, painted scenes and regional capture. The
+[Gallery](https://droplets.makerr.site/) runs the source preview. The
+install commands below use the published prereleases.
+
 ## Two ways to use it
 
 **Import the package.** In your Flutter app (Flutter **3.50.4 / Dart 3.14.4** tested baseline):

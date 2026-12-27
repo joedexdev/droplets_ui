@@ -251,11 +251,14 @@ class _LiquidSlideToConfirmState extends State<LiquidSlideToConfirm>
     _hintTimer = null;
   }
 
-  void _syncMotion() {
-    _visualMotion = widget.motion ?? LiquidTheme.of(context).motion;
-    _reduced =
+  bool _syncMotion() {
+    final motion = widget.motion ?? LiquidTheme.of(context).motion;
+    final reduced =
         (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
-        !_visualMotion.enabled;
+        !motion.enabled;
+    final changed = motion != _visualMotion || reduced != _reduced;
+    _visualMotion = motion;
+    _reduced = reduced;
     if (_reduced) {
       _hintTimer?.cancel();
       _hintTimer = null;
@@ -263,12 +266,13 @@ class _LiquidSlideToConfirmState extends State<LiquidSlideToConfirm>
     } else if (_hintTimer == null && !_nudged) {
       _scheduleHint();
     }
-    _wake();
+    return changed;
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final previousTarget = _target;
     if (_flickDirection != null &&
         Directionality.of(context) != _flickDirection) {
       _invalidateFlick();
@@ -277,12 +281,14 @@ class _LiquidSlideToConfirmState extends State<LiquidSlideToConfirm>
       if (_pointers.isNotEmpty) _blocked = true;
       _clearPreview();
     }
-    _syncMotion();
+    final motionChanged = _syncMotion();
+    if (motionChanged || _target != previousTarget) _wake();
   }
 
   @override
   void didUpdateWidget(LiquidSlideToConfirm oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final previousTarget = _target;
     _action.configureReset(widget.resetAfter);
     if (oldWidget.resetKey != widget.resetKey) {
       if (_pointers.isNotEmpty) _blocked = true;
@@ -297,7 +303,8 @@ class _LiquidSlideToConfirmState extends State<LiquidSlideToConfirm>
       if (_pointers.isNotEmpty) _blocked = true;
       _clearPreview();
     }
-    _syncMotion();
+    final motionChanged = _syncMotion();
+    if (motionChanged || _target != previousTarget) _wake();
   }
 
   void _wake() {

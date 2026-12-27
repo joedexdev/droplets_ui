@@ -145,43 +145,53 @@ class _AlarmActions extends StatefulWidget {
 
 class _AlarmActionsState extends State<_AlarmActions> {
   int _stopConfirmations = 0;
+  bool? _backgroundDark;
+  Widget? _background;
+
+  Widget _backgroundFor(bool dark) {
+    if (_backgroundDark != dark || _background == null) {
+      _backgroundDark = dark;
+      const orange = Color(0xFFFF6900);
+      final stage = dark ? const Color(0xFF121315) : const Color(0xFFECECEE);
+      _background = ColoredBox(
+        color: stage,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: double.infinity,
+            height: 96,
+            child: LiquidActionTarget(
+              onPressed: () {}, // The reference Snooze is a local no-op.
+              style: const LiquidButtonStyle(
+                backgroundColor: WidgetStatePropertyAll(orange),
+                foregroundColor: WidgetStatePropertyAll(
+                  CatalogAppearance.white,
+                ),
+                shape: WidgetStatePropertyAll(StadiumBorder()),
+                padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                textStyle: WidgetStatePropertyAll(
+                  TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                ),
+              ),
+              child: const Text('Snooze'),
+            ),
+          ),
+        ),
+      );
+    }
+    return _background!;
+  }
 
   @override
   Widget build(BuildContext context) {
     final dark = CatalogAppearance.of(context).isDark;
     final stage = dark ? const Color(0xFF121315) : const Color(0xFFECECEE);
-    // Tailwind v4 orange-500, converted to display sRGB.
-    const orange = Color(0xFFFF6900);
     return SizedBox(
       width: double.infinity,
       height: 204,
       child: LiquidScene(
         maxPixels: 600000,
-        background: ColoredBox(
-          color: stage,
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: SizedBox(
-              width: double.infinity,
-              height: 96,
-              child: LiquidActionTarget(
-                onPressed: () {}, // The reference Snooze is a local no-op.
-                style: LiquidButtonStyle(
-                  backgroundColor: WidgetStatePropertyAll(orange),
-                  foregroundColor: const WidgetStatePropertyAll(
-                    CatalogAppearance.white,
-                  ),
-                  shape: const WidgetStatePropertyAll(StadiumBorder()),
-                  padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-                  textStyle: const WidgetStatePropertyAll(
-                    TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                child: const Text('Snooze'),
-              ),
-            ),
-          ),
-        ),
+        background: _backgroundFor(dark),
         child: Stack(
           clipBehavior: Clip.none,
           children: [

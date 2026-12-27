@@ -44,6 +44,12 @@
                 "default": "true"
               },
               {
+                "name": "followDisplayRefreshRate",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "child",
                 "type": "Widget",
                 "kind": "requiredNamed"
@@ -69,6 +75,14 @@
           },
           {
             "kind": "field",
+            "name": "followDisplayRefreshRate",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
             "name": "observeFrames",
             "type": "bool",
             "final": true,
@@ -81,6 +95,25 @@
             "typeParameters": [],
             "parameters": [],
             "returnType": "State<LiquidAdaptiveQuality>"
+          },
+          {
+            "kind": "method",
+            "name": "effectReduction",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "context",
+                "type": "BuildContext",
+                "kind": "requiredPositional"
+              },
+              {
+                "name": "requested",
+                "type": "LiquidQuality",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "int"
           },
           {
             "kind": "method",
@@ -1324,6 +1357,13 @@
             "typeParameters": [],
             "parameters": [],
             "returnType": "Rect"
+          },
+          {
+            "kind": "method",
+            "name": "cropToImage",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "Future<Image>"
           }
         ]
       },
@@ -2160,6 +2200,12 @@
                 "default": "LiquidQuality.balanced"
               },
               {
+                "name": "shedEffectsFirst",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "initial",
                 "type": "LiquidQuality",
                 "kind": "optionalNamed",
@@ -2178,16 +2224,16 @@
           },
           {
             "kind": "field",
-            "name": "frameBudget",
-            "type": "Duration",
+            "name": "minimum",
+            "type": "LiquidQuality",
             "final": true,
             "readable": true,
             "writable": false
           },
           {
             "kind": "field",
-            "name": "minimum",
-            "type": "LiquidQuality",
+            "name": "shedEffectsFirst",
+            "type": "bool",
             "final": true,
             "readable": true,
             "writable": false
@@ -2210,6 +2256,20 @@
           },
           {
             "kind": "getter",
+            "name": "effectReduction",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int"
+          },
+          {
+            "kind": "getter",
+            "name": "frameBudget",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "Duration"
+          },
+          {
+            "kind": "getter",
             "name": "quality",
             "typeParameters": [],
             "parameters": [],
@@ -2228,6 +2288,19 @@
               {
                 "name": "raster",
                 "type": "Duration",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "void"
+          },
+          {
+            "kind": "method",
+            "name": "updateRefreshRate",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "hz",
+                "type": "double",
                 "kind": "requiredPositional"
               }
             ],
@@ -2356,6 +2429,12 @@
                 "default": "true"
               },
               {
+                "name": "regionalCapture",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "controller",
                 "type": "LiquidSceneController?",
                 "kind": "optionalNamed",
@@ -2384,6 +2463,56 @@
                 "type": "int?",
                 "kind": "optionalNamed",
                 "default": "null"
+              }
+            ],
+            "returnType": "LiquidScene"
+          },
+          {
+            "kind": "constructor",
+            "name": "painted",
+            "const": false,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "key",
+                "type": "Key?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "painter",
+                "type": "CustomPainter",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "child",
+                "type": "Widget",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "buttonCohesion",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "true"
+              },
+              {
+                "name": "controller",
+                "type": "LiquidSceneController?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "pixelRatio",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "maxPixels",
+                "type": "int",
+                "kind": "optionalNamed",
+                "default": "4000000"
               }
             ],
             "returnType": "LiquidScene"
@@ -2440,6 +2569,14 @@
             "kind": "field",
             "name": "pixelRatio",
             "type": "double?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "regionalCapture",
+            "type": "bool",
             "final": true,
             "readable": true,
             "writable": false
@@ -3706,6 +3843,12 @@
                 "default": "true"
               },
               {
+                "name": "followDisplayRefreshRate",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "child",
                 "type": "Widget",
                 "kind": "requiredNamed"
@@ -3731,6 +3874,14 @@
           },
           {
             "kind": "field",
+            "name": "followDisplayRefreshRate",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
             "name": "observeFrames",
             "type": "bool",
             "final": true,
@@ -3743,6 +3894,25 @@
             "typeParameters": [],
             "parameters": [],
             "returnType": "State<LiquidAdaptiveQuality>"
+          },
+          {
+            "kind": "method",
+            "name": "effectReduction",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "context",
+                "type": "BuildContext",
+                "kind": "requiredPositional"
+              },
+              {
+                "name": "requested",
+                "type": "LiquidQuality",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "int"
           },
           {
             "kind": "method",
@@ -11566,6 +11736,13 @@
             "typeParameters": [],
             "parameters": [],
             "returnType": "Rect"
+          },
+          {
+            "kind": "method",
+            "name": "cropToImage",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "Future<Image>"
           }
         ]
       },
@@ -17820,6 +17997,12 @@
                 "default": "LiquidQuality.balanced"
               },
               {
+                "name": "shedEffectsFirst",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "initial",
                 "type": "LiquidQuality",
                 "kind": "optionalNamed",
@@ -17838,16 +18021,16 @@
           },
           {
             "kind": "field",
-            "name": "frameBudget",
-            "type": "Duration",
+            "name": "minimum",
+            "type": "LiquidQuality",
             "final": true,
             "readable": true,
             "writable": false
           },
           {
             "kind": "field",
-            "name": "minimum",
-            "type": "LiquidQuality",
+            "name": "shedEffectsFirst",
+            "type": "bool",
             "final": true,
             "readable": true,
             "writable": false
@@ -17870,6 +18053,20 @@
           },
           {
             "kind": "getter",
+            "name": "effectReduction",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int"
+          },
+          {
+            "kind": "getter",
+            "name": "frameBudget",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "Duration"
+          },
+          {
+            "kind": "getter",
             "name": "quality",
             "typeParameters": [],
             "parameters": [],
@@ -17888,6 +18085,19 @@
               {
                 "name": "raster",
                 "type": "Duration",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "void"
+          },
+          {
+            "kind": "method",
+            "name": "updateRefreshRate",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "hz",
+                "type": "double",
                 "kind": "requiredPositional"
               }
             ],
@@ -18610,6 +18820,12 @@
                 "default": "true"
               },
               {
+                "name": "regionalCapture",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "controller",
                 "type": "LiquidSceneController?",
                 "kind": "optionalNamed",
@@ -18638,6 +18854,56 @@
                 "type": "int?",
                 "kind": "optionalNamed",
                 "default": "null"
+              }
+            ],
+            "returnType": "LiquidScene"
+          },
+          {
+            "kind": "constructor",
+            "name": "painted",
+            "const": false,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "key",
+                "type": "Key?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "painter",
+                "type": "CustomPainter",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "child",
+                "type": "Widget",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "buttonCohesion",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "true"
+              },
+              {
+                "name": "controller",
+                "type": "LiquidSceneController?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "pixelRatio",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "maxPixels",
+                "type": "int",
+                "kind": "optionalNamed",
+                "default": "4000000"
               }
             ],
             "returnType": "LiquidScene"
@@ -18694,6 +18960,14 @@
             "kind": "field",
             "name": "pixelRatio",
             "type": "double?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "regionalCapture",
+            "type": "bool",
             "final": true,
             "readable": true,
             "writable": false
@@ -29776,6 +30050,12 @@
                 "default": "true"
               },
               {
+                "name": "followDisplayRefreshRate",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "child",
                 "type": "Widget",
                 "kind": "requiredNamed"
@@ -29801,6 +30081,14 @@
           },
           {
             "kind": "field",
+            "name": "followDisplayRefreshRate",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
             "name": "observeFrames",
             "type": "bool",
             "final": true,
@@ -29813,6 +30101,25 @@
             "typeParameters": [],
             "parameters": [],
             "returnType": "State<LiquidAdaptiveQuality>"
+          },
+          {
+            "kind": "method",
+            "name": "effectReduction",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "context",
+                "type": "BuildContext",
+                "kind": "requiredPositional"
+              },
+              {
+                "name": "requested",
+                "type": "LiquidQuality",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "int"
           },
           {
             "kind": "method",
@@ -37636,6 +37943,13 @@
             "typeParameters": [],
             "parameters": [],
             "returnType": "Rect"
+          },
+          {
+            "kind": "method",
+            "name": "cropToImage",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "Future<Image>"
           }
         ]
       },
@@ -43890,6 +44204,12 @@
                 "default": "LiquidQuality.balanced"
               },
               {
+                "name": "shedEffectsFirst",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "initial",
                 "type": "LiquidQuality",
                 "kind": "optionalNamed",
@@ -43908,16 +44228,16 @@
           },
           {
             "kind": "field",
-            "name": "frameBudget",
-            "type": "Duration",
+            "name": "minimum",
+            "type": "LiquidQuality",
             "final": true,
             "readable": true,
             "writable": false
           },
           {
             "kind": "field",
-            "name": "minimum",
-            "type": "LiquidQuality",
+            "name": "shedEffectsFirst",
+            "type": "bool",
             "final": true,
             "readable": true,
             "writable": false
@@ -43940,6 +44260,20 @@
           },
           {
             "kind": "getter",
+            "name": "effectReduction",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int"
+          },
+          {
+            "kind": "getter",
+            "name": "frameBudget",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "Duration"
+          },
+          {
+            "kind": "getter",
             "name": "quality",
             "typeParameters": [],
             "parameters": [],
@@ -43958,6 +44292,19 @@
               {
                 "name": "raster",
                 "type": "Duration",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "void"
+          },
+          {
+            "kind": "method",
+            "name": "updateRefreshRate",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "hz",
+                "type": "double",
                 "kind": "requiredPositional"
               }
             ],
@@ -44680,6 +45027,12 @@
                 "default": "true"
               },
               {
+                "name": "regionalCapture",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "controller",
                 "type": "LiquidSceneController?",
                 "kind": "optionalNamed",
@@ -44708,6 +45061,56 @@
                 "type": "int?",
                 "kind": "optionalNamed",
                 "default": "null"
+              }
+            ],
+            "returnType": "LiquidScene"
+          },
+          {
+            "kind": "constructor",
+            "name": "painted",
+            "const": false,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "key",
+                "type": "Key?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "painter",
+                "type": "CustomPainter",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "child",
+                "type": "Widget",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "buttonCohesion",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "true"
+              },
+              {
+                "name": "controller",
+                "type": "LiquidSceneController?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "pixelRatio",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "maxPixels",
+                "type": "int",
+                "kind": "optionalNamed",
+                "default": "4000000"
               }
             ],
             "returnType": "LiquidScene"
@@ -44764,6 +45167,14 @@
             "kind": "field",
             "name": "pixelRatio",
             "type": "double?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "regionalCapture",
+            "type": "bool",
             "final": true,
             "readable": true,
             "writable": false

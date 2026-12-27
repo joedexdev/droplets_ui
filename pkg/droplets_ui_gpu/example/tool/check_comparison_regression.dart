@@ -76,6 +76,10 @@ Future<void> main() async {
     }
 
     await check(true, 'two exact source phases and matched optical output');
+    reports[2]['mode'] = 'widget';
+    await check(false, 'reject a diagnostic widget as an explicit transport');
+    reports[2]['mode'] = 'atlas';
+    await check(true, 'two matched phases with a single-pass atlas');
     final later = File('${paths[2]}.preflight-91-source.rgba');
     final original = later.readAsBytesSync();
     later.writeAsBytesSync([...original]..[0] = 42);

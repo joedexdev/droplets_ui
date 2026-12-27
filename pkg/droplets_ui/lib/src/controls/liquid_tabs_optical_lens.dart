@@ -68,6 +68,13 @@ class _LiquidTabsOpticalLensState extends State<LiquidTabsOpticalLens>
   late LiquidMaterial _material;
   double _ratio = 1;
   bool _highContrast = false;
+  bool _dependenciesReady = false;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('captureRevision', _revision));
+  }
 
   bool get _canCapture => !_reduced && !_highContrast && !_material.isSolid;
 
@@ -81,18 +88,33 @@ class _LiquidTabsOpticalLensState extends State<LiquidTabsOpticalLens>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final theme = LiquidTheme.of(context);
-    _motion = widget.motion ?? theme.motion;
-    _reduced =
-        !_motion.enabled ||
+    final motion = widget.motion ?? theme.motion;
+    final reduced =
+        !motion.enabled ||
         (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
         (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
-    _highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    _ratio =
+    final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final ratio =
         (MediaQuery.maybeDevicePixelRatioOf(context) ??
                 View.of(context).devicePixelRatio)
             .clamp(1.0, 2.0);
-    _material = widget.material ?? theme.material;
-    _invalidate();
+    final material = widget.material ?? theme.material;
+    final needsCapture =
+        !_dependenciesReady ||
+        material != _material ||
+        ratio != _ratio ||
+        reduced != _reduced ||
+        highContrast != _highContrast;
+    _dependenciesReady = true;
+    _motion = motion;
+    _reduced = reduced;
+    _highContrast = highContrast;
+    _ratio = ratio;
+    _material = material;
+    // Snapshot content changes repaint the foreground boundary and invalidate
+    // through _painted(); unrelated inherited rebuilds (e.g. MediaQuery padding)
+    // must not allocate a fresh raster snapshot.
+    if (needsCapture) _invalidate();
     _sync();
   }
 

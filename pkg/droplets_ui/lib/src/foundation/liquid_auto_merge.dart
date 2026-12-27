@@ -88,14 +88,16 @@ class _LiquidAutoMergeHostState extends State<LiquidAutoMergeHost> {
         'packages/droplets_ui/shaders/cohesion_edge_clear.frag',
       );
     }
-    final quality = LiquidAdaptiveQuality.resolve(
+    final theme = LiquidTheme.of(context);
+    final quality = LiquidAdaptiveQuality.resolve(context, theme.quality);
+    final reduction = LiquidAdaptiveQuality.effectReduction(
       context,
-      LiquidTheme.of(context).quality,
+      theme.quality,
     );
     final dpr =
         MediaQuery.maybeDevicePixelRatioOf(context) ??
         View.of(context).devicePixelRatio;
-    final motion = LiquidTheme.of(context).motion;
+    final motion = theme.motion;
     final animate =
         !liquidReducedMotion(context) && TickerMode.valuesOf(context).enabled;
     return FutureBuilder<ui.FragmentProgram>(
@@ -110,6 +112,7 @@ class _LiquidAutoMergeHostState extends State<LiquidAutoMergeHost> {
             ? snapshot.data
             : null,
         quality: quality,
+        reduction: reduction,
         dpr: dpr,
         highContrast: highContrast,
         motion: motion,
@@ -310,6 +313,7 @@ class _AutoMergePaint extends SingleChildRenderObjectWidget {
     required this.frames,
     required this.program,
     required this.quality,
+    required this.reduction,
     required this.dpr,
     required this.highContrast,
     required this.motion,
@@ -324,6 +328,7 @@ class _AutoMergePaint extends SingleChildRenderObjectWidget {
   final ValueListenable<LiquidSceneFrame?>? frames;
   final ui.FragmentProgram? program;
   final LiquidQuality quality;
+  final int reduction;
   final double dpr;
   final bool highContrast;
   final LiquidMotion motion;
@@ -406,6 +411,7 @@ class LiquidAutoMergeRenderBox extends RenderProxyBox {
     }
     if (old.registry != config.registry ||
         old.expected != config.expected ||
+        old.reduction != config.reduction ||
         old.proximity != config.proximity ||
         old.cohesion != config.cohesion ||
         old.frames != config.frames ||
@@ -830,6 +836,7 @@ class LiquidAutoMergeRenderBox extends RenderProxyBox {
           tint: active.material.tint,
           optics: active.material.optics.copyWith(
             pressLight: active.pull!.light,
+            clearPressLight: _config.reduction >= 2,
           ),
         ),
         active.shadows,
@@ -1008,6 +1015,7 @@ class LiquidAutoMergeRenderBox extends RenderProxyBox {
                 body._config.material.copyWith(
                   optics: body._config.material.optics.copyWith(
                     pressLight: body._config.pull!.light,
+                    clearPressLight: _config.reduction >= 2,
                   ),
                 ),
             ],
@@ -1037,7 +1045,9 @@ class LiquidAutoMergeRenderBox extends RenderProxyBox {
       );
       LiquidCohesionPainter(
         shader: shader,
-        image: _frame?.imageWithNeighbors() ?? _image!,
+        image: _config.reduction >= 1
+            ? _image!
+            : _frame?.imageWithNeighbors() ?? _image!,
         region: plan.region,
         output: plan.canvas.size,
         geometry: plan.geometry,

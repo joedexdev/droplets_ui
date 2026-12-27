@@ -34,19 +34,28 @@ float lensDistance(vec2 p, vec2 halfSize, vec4 corners) {
 }
 
 float lensHeight(float d, float bevel) {
-  float t = pow(clamp(-d / bevel, 0.0, 1.0), 1.0 / 1.4);
-  return sqrt(max(0.0, 1.0 - (1.0 - t) * (1.0 - t)));
+  if (-d >= bevel) return 1.0;
+  if (d >= 0.0) return 0.0;
+  float t = pow(-d / bevel, 1.0 / 1.4);
+  return sqrt(max(0.0, t * (2.0 - t)));
 }
 
 vec3 lensDim(vec3 k) {
-  return pow(clamp(k, 0.0, 1.0), vec3(1.0 / 2.2));
+  vec3 c = clamp(k, 0.0, 1.0);
+  float rg = pow(c.r, 1.0 / 2.2);
+  float g = c.g == c.r ? rg : pow(c.g, 1.0 / 2.2);
+  return vec3(rg, g, pow(c.b, 1.0 / 2.2));
+}
+
+vec4 lensSampleRadius(vec2 p, float r) {
+  if (r <= 0.0) return sampleAt(p);
+  return (sampleAt(p + vec2(-r,-r)) + sampleAt(p + vec2(r,-r))
+        + sampleAt(p + vec2(-r,r)) + sampleAt(p + vec2(r,r))) * 0.25;
 }
 
 vec4 lensSample(vec2 p, float lod, float devicePx) {
   if (lod <= 0.01) return sampleAt(p);
-  float r = (exp2(lod) - 1.0) * devicePx * 0.5;
-  return (sampleAt(p + vec2(-r,-r)) + sampleAt(p + vec2(r,-r))
-        + sampleAt(p + vec2(-r,r)) + sampleAt(p + vec2(r,r))) * 0.25;
+  return lensSampleRadius(p, (exp2(lod) - 1.0) * devicePx * 0.5);
 }
 
 vec4 lensFrost(vec2 p, float sigma, float taps, float devicePx) {
@@ -86,10 +95,11 @@ vec4 lensFrost(vec2 p, float sigma, float taps, float devicePx) {
 }
 
 vec4 lensSplit(vec2 at, vec2 bend, float split, float lod, float devicePx) {
-  vec4 color = lensSample(at + bend, lod, devicePx);
+  float r = lod <= 0.01 ? 0.0 : (exp2(lod) - 1.0) * devicePx * 0.5;
+  vec4 color = lensSampleRadius(at + bend, r);
   if (split > 0.0 && dot(bend, bend) * split * split >= 0.0064 * devicePx * devicePx) {
-    color.r = lensSample(at + bend * (1.0 + split), lod, devicePx).r;
-    color.b = lensSample(at + bend * (1.0 - split), lod, devicePx).b;
+    color.r = lensSampleRadius(at + bend * (1.0 + split), r).r;
+    color.b = lensSampleRadius(at + bend * (1.0 - split), r).b;
     color.rgb = min(color.rgb, vec3(color.a));
   }
   return color;
@@ -155,20 +165,21 @@ vec4 lensRadialFrost(vec2 p, float centerD, vec2 center, vec2 halfSize, vec4 cor
 vec4 lensBezel(vec2 base, vec2 spread, float devicePx) {
   if (dot(spread, spread) < 0.04 * devicePx * devicePx) return sampleAt(base);
   float lod = max(log2(max(length(spread) / (devicePx * 3.0), 1.0)), 0.0);
-  vec4 a = lensSample(base + spread, lod, devicePx);
-  vec4 b = lensSample(base + spread * 0.6667, lod, devicePx);
-  vec4 c = lensSample(base + spread * 0.3333, lod, devicePx);
-  vec4 d = lensSample(base, lod, devicePx);
-  vec4 f = lensSample(base - spread * 0.3333, lod, devicePx);
-  vec4 g = lensSample(base - spread * 0.6667, lod, devicePx);
-  vec4 k = lensSample(base - spread, lod, devicePx);
+  float r = lod <= 0.01 ? 0.0 : (exp2(lod) - 1.0) * devicePx * 0.5;
+  vec4 a = lensSampleRadius(base + spread, r);
+  vec4 b = lensSampleRadius(base + spread * 0.6667, r);
+  vec4 c = lensSampleRadius(base + spread * 0.3333, r);
+  vec4 d = lensSampleRadius(base, r);
+  vec4 f = lensSampleRadius(base - spread * 0.3333, r);
+  vec4 g = lensSampleRadius(base - spread * 0.6667, r);
+  vec4 k = lensSampleRadius(base - spread, r);
   return vec4(min(vec3((a.r + b.r * 0.6667 + c.r * 0.3333) * 0.5,
       (b.g * 0.3333 + c.g * 0.6667 + d.g + f.g * 0.6667 + g.g * 0.3333) / 3.0,
       (f.b * 0.3333 + g.b * 0.6667 + k.b) * 0.5), vec3(d.a)), d.a);
 }
 
-vec3 lensAround(vec2 p, float spread, float devicePx) {
-  vec4 c = lensSample(p, log2(max(spread / devicePx, 1.0)), devicePx);
+vec3 lensAround(vec2 p, float r) {
+  vec4 c = lensSampleRadius(p, r);
   return c.rgb + (1.0 - c.a);
 }
 
@@ -191,16 +202,19 @@ vec4 shadeLensProfile(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
     bool inInterior = (-d > edgeReach) && (profile.x <= 1.5) && (detail.w <= 0.0);
     vec2 dir = vec2(0.0, 1.0);
     float h = 1.0;
-    vec3 normal = vec3(0.0, 0.0, 1.0);
+    float normalZ = 1.0;
     float field = d;
     vec2 fieldDir = dir;
     if (!inInterior) {
       float dx = lensDistance(local + vec2(e, 0.0), halfSize, corners);
       float dy = lensDistance(local + vec2(0.0, e), halfSize, corners);
       dir = normalize(vec2(dx - d, dy - d) + vec2(0.000001));
-      h = lensHeight(d, bevel);
-      vec2 grad = vec2(lensHeight(dx, bevel) - h, lensHeight(dy, bevel) - h) / e;
-      normal = normalize(vec3(-grad * 42.0 * unit, 1.0));
+      h = (light > 0.0 || (magnify != 0.0 && profile.x <= 0.5)) ? lensHeight(d, bevel) : 1.0;
+      if (light > 0.0) {
+        vec2 grad = vec2(lensHeight(dx, bevel) - h, lensHeight(dy, bevel) - h) / e;
+        vec2 gv = grad * (42.0 * unit);
+        normalZ = inversesqrt(dot(gv, gv) + 1.0);
+      }
       fieldDir = dir;
       vec4 fieldCorners = max(corners, vec4(band));
       if (any(lessThan(corners, vec4(band)))) {
@@ -213,10 +227,17 @@ vec4 shadeLensProfile(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
     float edge = inInterior ? 0.0 : (1.0 - smoothstep(0.0, band, -field));
     vec2 bend = edge > 0.0 ? (-fieldDir * refract * pow(edge, curve)) : vec2(0.0);
     vec2 at = center + local / (1.0 + magnify * h);
-    float lodShift = log2(max(unit / devicePx / 2.27, 0.001));
-    float lod = max(mix(detail.x, detail.y, edge > 0.0 ? pow(edge, 1.3) : 0.0) + lodShift, 0.0);
-    // An explicitly zero mip profile preserves the original isolated edge ABI.
-    if (detail.x == 0.0 && detail.y == 0.0) lod = 0.0;
+    bool pureFrost = sigma > 0.01 && frostMix >= 0.9999;
+    float lodShift = 0.0;
+    float lod = 0.0;
+    if (!pureFrost && profile.x <= 1.5) {
+      if (profile.x > 0.5) {
+        lodShift = log2(max(unit / devicePx / 2.27, 0.001));
+      } else if (detail.x != 0.0 || detail.y != 0.0) {
+        lodShift = log2(max(unit / devicePx / 2.27, 0.001));
+        lod = max(mix(detail.x, detail.y, (edge > 0.0 && detail.x != detail.y) ? pow(edge, 1.3) : 0.0) + lodShift, 0.0);
+      }
+    }
     vec4 glass;
     if (profile.x > 1.5) {
       float x = clamp(-d / max(profile.y, 0.001), 0.0, 1.0);
@@ -238,7 +259,7 @@ vec4 shadeLensProfile(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
     } else if (profile.x > 0.5) {
       vec2 radial = environment.xy;
       vec2 radialBend = lensRadialBend(local, d, halfSize, radial, curve, bandScale);
-      vec4 sharp = (sigma > 0.01 && frostMix >= 0.9999)
+      vec4 sharp = pureFrost
           ? vec4(0.0)
           : lensSplit(center + local, radialBend, dispersion * 0.35, max(lodShift, 0.0), devicePx);
       glass = sharp;
@@ -250,7 +271,7 @@ vec4 shadeLensProfile(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
         glass = frostMix >= 0.9999 ? frosted : mix(sharp, frosted, frostMix);
       }
     } else {
-      vec4 sharp = (sigma > 0.01 && frostMix >= 0.9999)
+      vec4 sharp = pureFrost
           ? vec4(0.0)
           : lensSplit(at, bend, dispersion * 0.35, lod, devicePx);
       glass = sharp;
@@ -270,27 +291,35 @@ vec4 shadeLensProfile(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
       float ny = local.y / max(halfSize.y, aa);
       float nx = local.x / max(halfSize.x, aa);
       float top = ((1.0 - smoothstep(-0.05, 0.75, ny)) * (1.0 - nx * 0.12) * 0.3 * 0.6 + 0.02) * light;
-      glass.rgb *= lensDim(1.0 - vec3(1.0, 1.0, 0.72) * top);
+      float dimRG = pow(clamp(1.0 - top, 0.0, 1.0), 1.0 / 2.2);
+      float dimB = pow(clamp(1.0 - 0.72 * top, 0.0, 1.0), 1.0 / 2.2);
+      glass.rgb *= vec3(dimRG, dimRG, dimB);
     }
     glass = vec4(glass.rgb * (1.0 - tint.a) + tint.rgb * tint.a,
                  glass.a * (1.0 - tint.a) + tint.a);
-    float up = clamp(-dir.y, 0.0, 1.0);
-    float right = clamp(dir.x, 0.0, 1.0);
-    float left = clamp(-dir.x, 0.0, 1.0);
-    float down = clamp(dir.y, 0.0, 1.0);
+    float up = 0.0;
+    float right = 0.0;
+    float left = 0.0;
+    float down = 0.0;
     float rimLine = 0.0;
-    if (light > 0.0 && !inInterior) {
-      float inner = 0.1 * light;
-      float innerBand = smoothstep(bevel * -0.19, bevel * -0.024, d);
-      float k1 = clamp(1.0 - innerBand * (up + left * 0.6 + right * 0.3 + down * 0.15) * inner * 2.2, 0.0, 1.0);
-      float deepBand = smoothstep(bevel * -0.73, bevel * -0.13, d);
-      float k2 = clamp(1.0 - deepBand * left * inner * 2.0, 0.0, 1.0);
-      float hx = (d + bevel * 0.45) / max(bevel * 0.26, 0.001);
-      float k3 = clamp(1.0 - exp(-hx * hx) * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * inner * 1.5, 0.0, 1.0);
-      glass.rgb *= pow(k1 * k2 * k3, 1.0 / 2.2);
-    }
-    if (light > 0.0 || detail.w > 0.0) {
-      rimLine = 1.0 - smoothstep(0.0, rimW * 1.6, abs(d + rimW * 1.8));
+    if (!inInterior) {
+      if (light > 0.0) {
+        up = clamp(-dir.y, 0.0, 1.0);
+        right = clamp(dir.x, 0.0, 1.0);
+        left = clamp(-dir.x, 0.0, 1.0);
+        down = clamp(dir.y, 0.0, 1.0);
+        float inner = 0.1 * light;
+        float innerBand = smoothstep(bevel * -0.19, bevel * -0.024, d);
+        float k1 = clamp(1.0 - innerBand * (up + left * 0.6 + right * 0.3 + down * 0.15) * (inner * 2.2), 0.0, 1.0);
+        float deepBand = smoothstep(bevel * -0.73, bevel * -0.13, d);
+        float k2 = clamp(1.0 - deepBand * left * (inner * 2.0), 0.0, 1.0);
+        float hx = (d + bevel * 0.45) / max(bevel * 0.26, 0.001);
+        float k3 = clamp(1.0 - exp(-hx * hx) * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * (inner * 1.5), 0.0, 1.0);
+        glass.rgb *= pow(k1 * k2 * k3, 1.0 / 2.2);
+      }
+      if (light > 0.0 || detail.w > 0.0) {
+        rimLine = 1.0 - smoothstep(0.0, rimW * 1.6, abs(d + rimW * 1.8));
+      }
     }
     vec3 bounce = vec3(1.0);
     vec3 seen = vec3(1.0);
@@ -303,6 +332,7 @@ vec4 shadeLensProfile(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
       into = clamp(-d / mirrorDepth, 0.0, 1.0);
       if (into < 1.0 || (light > 0.0 && -d < max(bevel, 3.6 * rimW))) {
         float look = reach * (1.0 - into);
+        float aroundR = reach > devicePx * 1.00695555 ? (reach - devicePx) * 0.5 : 0.0;
         vec2 rimAt = p - dir * d;
         vec2 across = vec2(-dir.y, dir.x) * reach * 0.7;
         seen = vec3(0.0);
@@ -312,8 +342,8 @@ vec4 shadeLensProfile(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
           float ahead = look * (0.4 + 0.3 * float(i));
           vec2 outAt = rimAt + dir * ahead;
           vec2 inAt = rimAt - dir * min(ahead, inside);
-          seen += (lensAround(outAt, reach, devicePx) * 0.4 + lensAround(outAt + across, reach, devicePx) * 0.3 + lensAround(outAt - across, reach, devicePx) * 0.3) * weight;
-          under += (lensAround(inAt, reach, devicePx) * 0.4 + lensAround(inAt + across, reach, devicePx) * 0.3 + lensAround(inAt - across, reach, devicePx) * 0.3) * weight;
+          seen += (lensAround(outAt, aroundR) * 0.4 + lensAround(outAt + across, aroundR) * 0.3 + lensAround(outAt - across, aroundR) * 0.3) * weight;
+          under += (lensAround(inAt, aroundR) * 0.4 + lensAround(inAt + across, aroundR) * 0.3 + lensAround(inAt - across, aroundR) * 0.3) * weight;
         }
         vec3 lies = abs(under - 1.0);
         under = mix(vec3(1.0), under, smoothstep(0.08, 0.24, max(max(lies.r, lies.g), lies.b)));
@@ -322,7 +352,7 @@ vec4 shadeLensProfile(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
       }
     }
     if (light > 0.0 && !inInterior) {
-      float f1 = clamp(1.0 - normal.z, 0.0, 1.0);
+      float f1 = clamp(1.0 - normalZ, 0.0, 1.0);
       float f2 = f1 * f1;
       float fresnel = f2 * f2 * f2;
       float ly = local.y / max(30.0 * unit, 0.001);
@@ -346,8 +376,11 @@ vec4 shadeLensProfile(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
     if (profile.x > 1.5 && profile.w > 0.0) {
       float toLight = abs(dir.x + dir.y);
       float along = max(-d, 0.0) / (1.22 * sqrt(max(1.0, toLight)));
-      if (along < 1.0) glass.rgb = mix(glass.rgb, vec3(glass.a), profile.w *
-          pow(min(1.0, toLight), 1.5) * (1.0 - pow(along, 1.5)));
+      if (along < 1.0) {
+        float clampedLight = min(1.0, toLight);
+        glass.rgb = mix(glass.rgb, vec3(glass.a), profile.w *
+            (clampedLight * sqrt(clampedLight)) * (1.0 - along * sqrt(along)));
+      }
     }
     glass.rgb = clamp(glass.rgb, 0.0, glass.a);
     result = d < -aa ? glass : mix(base, glass, 1.0 - smoothstep(-aa, aa, d));

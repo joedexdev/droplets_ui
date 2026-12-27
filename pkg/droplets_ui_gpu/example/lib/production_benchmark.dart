@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_gpu/droplets_ui_gpu.dart';
@@ -29,6 +30,7 @@ const _defaultOutput = String.fromEnvironment(
   'BENCH_OUTPUT',
   defaultValue: 'production_benchmark.json',
 );
+const _terminationChannel = MethodChannel('droplets_ui_gpu/terminate');
 
 // The generated Windows runner forwards UTF-8 command-line arguments to
 // Dart's entrypoint. One AOT profile bundle can therefore run every trial.
@@ -90,7 +92,7 @@ void _configure(List<String> args) {
   _entrypointArgs = List.unmodifiable(args);
 }
 
-enum _Mode { explicit, baseline, gpu, widget }
+enum _Mode { explicit, baseline, gpu, atlas, widget }
 
 class _Case {
   const _Case(
@@ -99,12 +101,15 @@ class _Case {
     this.count,
     this.moving, {
     this.overlap = false,
+    this.stationary = false,
   });
   final double width, height;
   final int count;
   final bool moving;
   final bool overlap;
+  final bool stationary;
   Rect bounds(int index, int phase) {
+    if (stationary) phase = 0;
     if (overlap) {
       // Four independent explicit lenses: deliberately overlap and resize.
       // They all sample the same immutable background, never preceding glass.
@@ -136,6 +141,10 @@ const _cases = {
   'small': _Case(320, 240, 1, true),
   'large': _Case(640, 360, 1, true),
   'multi': _Case(640, 360, 4, true),
+  'direct': _Case(640, 360, 4, true),
+  'pipelined': _Case(640, 360, 4, true),
+  'zeroCopy': _Case(640, 360, 4, true),
+  'stationary': _Case(640, 360, 4, false, stationary: true),
   'retained': _Case(640, 360, 4, false),
   'overlap': _Case(640, 360, 4, true, overlap: true),
   'overlapRetained': _Case(640, 360, 4, false, overlap: true),
@@ -177,6 +186,22 @@ void main(List<String> args) {
   runApp(const _App());
 }
 
+Future<Never> _exitCleanly() async {
+  if (Platform.isMacOS) {
+    try {
+      await _terminationChannel
+          .invokeMethod<void>('terminate')
+          .timeout(const Duration(seconds: 2));
+      // NSApplication.terminate should end the process cleanly; wait briefly
+      // before falling back so AppKit can finish its normal termination path.
+      await Future<void>.delayed(const Duration(seconds: 2));
+    } catch (_) {
+      // Fall through to the direct exit if the runner cannot handle it.
+    }
+  }
+  exit(0);
+}
+
 class _App extends StatefulWidget {
   const _App();
   @override
@@ -214,10 +239,16 @@ class _State extends State<_App> {
   late final _Mode _mode;
   late final _Case _case;
   ui.Image? _source;
+  ui.Image? _backing;
+  bool get _direct => _caseName == 'direct';
+  bool get _pipelined => _caseName == 'pipelined';
+  bool get _zeroCopy => _caseName == 'zeroCopy';
+  int? _preparedPhase;
   int _sourceRevision = 0;
   int _sourcePhase = 0;
   LiquidGpuRenderer? _gpuRenderer;
-  List<ui.Image> _gpuFrames = const [];
+  bool _gpuSourceSet = false;
+  List<({ui.Image image, Rect? tile})> _gpuFrames = const [];
   int _phase = 0;
   bool _effect = true;
   bool _initialized = false;
@@ -225,7 +256,7 @@ class _State extends State<_App> {
   Size? _initialPhysicalSize;
 
   bool get _baseline => _mode == _Mode.baseline;
-  bool get _gpu => _mode == _Mode.gpu;
+  bool get _gpu => _mode == _Mode.gpu || _mode == _Mode.atlas;
   bool get _widget => _mode == _Mode.widget;
 
   // Count real mounted GPU image widgets, not submissions, elapsed time or
@@ -293,32 +324,85 @@ class _State extends State<_App> {
     rect.bottom * image.height / _case.height,
   );
 
-  Future<List<ui.Image>> _renderGpu(
+  Rect _viewportFor(int phase) {
+    final offset = _offsetFor(_case.moving ? phase : 0);
+    return Rect.fromLTWH(
+      0,
+      offset * _dpr,
+      _case.width * _dpr,
+      _case.height * _dpr,
+    );
+  }
+
+  Rect _zeroCopyRegion(Rect rect, double offset) => Rect.fromLTRB(
+    rect.left * _dpr,
+    (rect.top + offset) * _dpr,
+    rect.right * _dpr,
+    (rect.bottom + offset) * _dpr,
+  );
+
+  Rect _sourceRegion(ui.Image image, Rect rect, int phase) {
+    if (!_zeroCopy) return _regionFor(image, rect);
+    final offset = _offsetFor(_case.moving ? phase : 0);
+    return _zeroCopyRegion(rect, offset);
+  }
+
+  Future<List<({ui.Image image, Rect? tile})>> _renderGpu(
     ui.Image source,
     int phase, {
     required bool fresh,
+    Rect? viewportClamp,
+    double offsetY = 0,
   }) async {
     final renderer = _gpuRenderer!;
     if (fresh) renderer.setSource(source);
-    final frames = <ui.Image>[];
+    Rect regionFor(Rect rect) =>
+        _zeroCopy ? _zeroCopyRegion(rect, offsetY) : _regionFor(source, rect);
+    if (_mode == _Mode.atlas) {
+      final atlas = await renderer.renderAtlas(
+        retain: _case.stationary,
+        lenses: [
+          for (var i = 0; i < _case.count; i++)
+            (
+              region: regionFor(_boundsFor(i, phase)),
+              size: _boundsFor(i, phase).size,
+            ),
+        ],
+        dpr: _dpr,
+        shape: _shape,
+        material: _material,
+        quality: _quality,
+        viewportClamp: viewportClamp,
+      );
+      return [
+        for (var i = 0; i < atlas.tiles.length; i++)
+          (
+            image: i == 0 ? atlas.image : atlas.image.clone(),
+            tile: atlas.tiles[i],
+          ),
+      ];
+    }
+    final frames = <({ui.Image image, Rect? tile})>[];
     try {
       for (var i = 0; i < _case.count; i++) {
         final rect = _boundsFor(i, phase);
-        frames.add(
-          await renderer.render(
-            region: _regionFor(source, rect),
+        frames.add((
+          tile: null,
+          image: await renderer.render(
+            region: regionFor(rect),
             size: rect.size,
             dpr: _dpr,
             shape: _shape,
             material: _material,
             quality: _quality,
+            viewportClamp: viewportClamp,
           ),
-        );
+        ));
       }
       return frames;
     } catch (_) {
       for (final frame in frames) {
-        frame.dispose();
+        frame.image.dispose();
       }
       rethrow;
     }
@@ -342,9 +426,24 @@ class _State extends State<_App> {
     return boundary.toImage(pixelRatio: _dpr);
   }
 
-  /// Commit the scrolling phase first; matched modes retain their last complete
-  /// scene on top while the new background pixels are captured underneath.
-  /// Then publish the new source, glass positions and visible background together.
+  // Triangle wave avoids abrupt jumps at the end of the scroll cycle.
+  double _offsetFor(int phase) {
+    final period = phase % 240;
+    return (period <= 120 ? period : 240 - period) * 2.0;
+  }
+
+  // The direct path always crops a new viewport. No previous phase is reused.
+  Future<ui.Image> _viewport(double offset) {
+    final viewport = Rect.fromLTWH(
+      0,
+      offset * _dpr,
+      _case.width * _dpr,
+      _case.height * _dpr,
+    );
+    return LiquidImageSource(_backing!, rect: viewport).cropToImage();
+  }
+
+  /// Publish the new source, lens positions and visible background together.
   Future<Map<String, int>> _step(int phase) async {
     final view = View.of(context);
     if (view.devicePixelRatio != _dpr ||
@@ -353,28 +452,70 @@ class _State extends State<_App> {
     }
     final timer = Stopwatch()..start();
     final scrollPhase = _case.moving ? phase : 0;
-    // Triangle wave avoids abrupt jumps at the end of the scroll cycle.
-    final period = scrollPhase % 240;
-    final offset = (period <= 120 ? period : 240 - period) * 2.0;
+    final offset = _offsetFor(scrollPhase);
     var captureUs = 0;
     var captureFrameUs = 0;
     var composeUs = 0;
     var gpuRenderUs = 0;
     {
-      if (_source == null || _case.moving) {
-        _scroll.jumpTo(offset);
-        await WidgetsBinding.instance.endOfFrame;
-        if ((_scroll.offset - offset).abs() > 1e-6) {
-          throw StateError(
-            'Scroll did not reach requested source phase $scrollPhase',
-          );
+      if (_zeroCopy) {
+        final backing = _backing;
+        if (backing == null) {
+          throw StateError('Zero-copy backing was not prepared');
         }
-        captureFrameUs = timer.elapsedMicroseconds;
-        final next = await _capture(_captureKey);
+        final viewport = _viewportFor(phase);
+        final oldFrames = _gpuFrames;
+        List<({ui.Image image, Rect? tile})> nextFrames = const [];
+        if (_gpu) {
+          final gpuStart = timer.elapsedMicroseconds;
+          final firstCall = !_gpuSourceSet;
+          nextFrames = await _renderGpu(
+            backing,
+            phase,
+            fresh: firstCall,
+            viewportClamp: viewport,
+            offsetY: offset,
+          );
+          _gpuSourceSet = true;
+          gpuRenderUs = timer.elapsedMicroseconds - gpuStart;
+        }
+        final composeStart = timer.elapsedMicroseconds;
+        setState(() {
+          _source = backing;
+          _sourceRevision++;
+          _sourcePhase = scrollPhase;
+          _gpuFrames = nextFrames;
+          _phase = phase;
+        });
+        await WidgetsBinding.instance.endOfFrame;
+        composeUs = timer.elapsedMicroseconds - composeStart;
+        // The backing image is retained across phases; only release old GPU
+        // frames, never the backing itself.
+        for (final frame in oldFrames) {
+          frame.image.dispose();
+        }
+      } else if (_source == null || _case.moving) {
+        final ui.Image next;
+        if (_direct) {
+          next = await _viewport(offset);
+        } else {
+          if (!_pipelined || _preparedPhase != phase) {
+            // Cold start, seek, or the first measured step after warmup.
+            _scroll.jumpTo(offset);
+            await WidgetsBinding.instance.endOfFrame;
+            captureFrameUs = timer.elapsedMicroseconds;
+          }
+          if ((_scroll.offset - offset).abs() > 1e-6) {
+            throw StateError(
+              'Scroll did not reach requested source phase $scrollPhase',
+            );
+          }
+          next = await _capture(_captureKey);
+        }
         captureUs = timer.elapsedMicroseconds - captureFrameUs;
         final old = _source;
         final oldFrames = _gpuFrames;
-        List<ui.Image> nextFrames = const [];
+        List<({ui.Image image, Rect? tile})> nextFrames = const [];
         if (_gpu) {
           final gpuStart = timer.elapsedMicroseconds;
           try {
@@ -386,6 +527,10 @@ class _State extends State<_App> {
           gpuRenderUs = timer.elapsedMicroseconds - gpuStart;
         }
         final composeStart = timer.elapsedMicroseconds;
+        // The benchmark knows the next scroll position. Paint its ListView
+        // behind the complete, opaque current image during this very frame.
+        // The next step still captures the real list, with no previous pixels.
+        if (_pipelined) _scroll.jumpTo(_offsetFor(phase + 1));
         setState(() {
           _source = next;
           _sourceRevision++;
@@ -395,13 +540,14 @@ class _State extends State<_App> {
         });
         await WidgetsBinding.instance.endOfFrame;
         composeUs = timer.elapsedMicroseconds - composeStart;
+        if (_pipelined) _preparedPhase = phase + 1;
         old?.dispose();
         for (final frame in oldFrames) {
-          frame.dispose();
+          frame.image.dispose();
         }
       } else {
         final oldFrames = _gpuFrames;
-        List<ui.Image> nextFrames = const [];
+        List<({ui.Image image, Rect? tile})> nextFrames = const [];
         if (_gpu) {
           final gpuStart = timer.elapsedMicroseconds;
           nextFrames = await _renderGpu(_source!, phase, fresh: false);
@@ -415,7 +561,7 @@ class _State extends State<_App> {
         await WidgetsBinding.instance.endOfFrame;
         composeUs = timer.elapsedMicroseconds - composeStart;
         for (final frame in oldFrames) {
-          frame.dispose();
+          frame.image.dispose();
         }
       }
     }
@@ -497,15 +643,34 @@ class _State extends State<_App> {
       await file.parent.create(recursive: true);
       final baselineFile = File('$prefix-baseline.rgba');
       final sourceFile = File('$prefix-source.rgba');
-      final sourceData = (await _source!.toByteData(
-        format: ui.ImageByteFormat.rawRgba,
-      ))!;
-      await sourceFile.writeAsBytes(
-        sourceData.buffer.asUint8List(
-          sourceData.offsetInBytes,
-          sourceData.lengthInBytes,
-        ),
-      );
+      ui.Image? cropped;
+      late final int sourceWidth;
+      late final int sourceHeight;
+      try {
+        final ui.Image source;
+        if (_zeroCopy) {
+          cropped = await LiquidImageSource(
+            _backing!,
+            rect: _viewportFor(phase),
+          ).cropToImage();
+          source = cropped;
+        } else {
+          source = _source!;
+        }
+        sourceWidth = source.width;
+        sourceHeight = source.height;
+        final sourceData = (await source.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        ))!;
+        await sourceFile.writeAsBytes(
+          sourceData.buffer.asUint8List(
+            sourceData.offsetInBytes,
+            sourceData.lengthInBytes,
+          ),
+        );
+      } finally {
+        cropped?.dispose();
+      }
       await baselineFile.writeAsBytes(
         a.buffer.asUint8List(a.offsetInBytes, a.lengthInBytes),
       );
@@ -528,8 +693,8 @@ class _State extends State<_App> {
         'rgbaFile': file.absolute.path,
         'baselineRgbaFile': baselineFile.absolute.path,
         'sourceRgbaFile': sourceFile.absolute.path,
-        'sourceWidth': _source!.width,
-        'sourceHeight': _source!.height,
+        'sourceWidth': sourceWidth,
+        'sourceHeight': sourceHeight,
         'sourceRevision': _sourceRevision,
         'sourcePhase': _sourcePhase,
         if (_widget) 'gpuVisibleSurfaces': _visibleGpuSurfaces(),
@@ -559,6 +724,13 @@ class _State extends State<_App> {
           _cases[_caseName] ??
           (throw ArgumentError('Unknown BENCH_CASE: $_caseName'));
       final view = View.of(context);
+      // Android can schedule the warm-up frame before the first surface
+      // metrics arrive. Record the real display for every matched process.
+      if (view.physicalSize.isEmpty) {
+        await WidgetsBinding.instance.waitUntilFirstFrameRasterized.timeout(
+          const Duration(seconds: 15),
+        );
+      }
       _dpr = view.devicePixelRatio;
       _initialPhysicalSize = view.physicalSize;
       final refresh = view.display.refreshRate;
@@ -574,8 +746,15 @@ class _State extends State<_App> {
         'height': _case.height,
         'surfaces': _case.count,
         'scrolling': _case.moving,
-        'animatedLenses': true,
-        'sourcePolicy': 'matched committed capture',
+        'animatedLenses': !_case.stationary,
+        'sourcePolicy': _zeroCopy
+            ? 'retained backing with viewport clamp'
+            : _direct
+            ? 'crop from retained background'
+            : _pipelined
+            ? 'capture list prepared during previous composition'
+            : 'matched committed capture',
+        'scrollbars': false,
         'overlap': _case.overlap,
         'resizing': _case.overlap,
         'overlapPolicy': 'independent explicit source, ordinary stack order',
@@ -603,6 +782,22 @@ class _State extends State<_App> {
       }
       setState(() => _initialized = true);
       await WidgetsBinding.instance.endOfFrame;
+      if (_direct || _zeroCopy) {
+        // The fixture advances in two-logical-pixel steps. Do not round
+        // fractional origins and silently compare different backgrounds.
+        if ((_dpr * 2) % 1 != 0) {
+          throw UnsupportedError(
+            'Direct viewport requires integral scroll steps',
+          );
+        }
+        final prepare = Stopwatch()..start();
+        final backing = _backing = await _capture(_captureKey);
+        _report['backing'] = {
+          'width': backing.width,
+          'height': backing.height,
+          'captureUs': prepare.elapsedMicroseconds,
+        };
+      }
       final cold = await _step(0);
       _report['coldCycle'] = cold;
       await _settleFrames();
@@ -709,7 +904,7 @@ class _State extends State<_App> {
       _report['completedUtc'] = DateTime.now().toUtc().toIso8601String();
       await _save();
       debugPrint('PRODUCTION_BENCH_DONE ${File(_output).absolute.path}');
-      exit(0);
+      await _exitCleanly();
     } catch (error, stack) {
       _report['status'] = 'failed';
       _report['error'] = '$error';
@@ -722,36 +917,61 @@ class _State extends State<_App> {
 
   Widget _background() => RepaintBoundary(
     key: _captureKey,
-    child: ListView.builder(
-      controller: _scroll,
-      padding: EdgeInsets.zero,
-      itemExtent: 56,
-      itemCount: 100,
-      physics: const ClampingScrollPhysics(),
-      itemBuilder: (context, index) => Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: List.generate(
-          4,
-          (column) => Expanded(
-            child: ColoredBox(
-              color: const [
-                Color(0xFFBF5748),
-                Color(0xFF2B9C91),
-                Color(0xFF394E91),
-                Color(0xFFE6A84A),
-              ][(index + column) % 4],
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Text(
-                    '$index / $column',
-                    style: const TextStyle(
-                      color: Color(0xFFFFFFFF),
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
+    // Platform scroll indicators are time-dependent overlays. Keep them
+    // outside the sampled fixture in every variant.
+    child: ScrollConfiguration(
+      behavior: const ScrollBehavior().copyWith(scrollbars: false),
+      child: ListView.builder(
+        controller: _scroll,
+        padding: EdgeInsets.zero,
+        itemExtent: 56,
+        itemCount: 100,
+        physics: const ClampingScrollPhysics(),
+        itemBuilder: (context, index) => _row(index),
+      ),
+    ),
+  );
+
+  // Same rows as the live list. Prepare only the reachable scroll range.
+  // Remove this subtree once the first viewport image is available.
+  Widget _backingContent() {
+    const rowHeight = 56.0;
+    final rows = ((_case.height + 240) / rowHeight).ceil();
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: RepaintBoundary(
+        key: _captureKey,
+        child: Column(
+          children: [
+            for (var i = 0; i < rows; i++)
+              SizedBox(height: rowHeight, child: _row(i)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(int index) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: List.generate(
+      4,
+      (column) => Expanded(
+        child: ColoredBox(
+          color: const [
+            Color(0xFFBF5748),
+            Color(0xFF2B9C91),
+            Color(0xFF394E91),
+            Color(0xFFE6A84A),
+          ][(index + column) % 4],
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Text(
+                '$index / $column',
+                style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 13),
               ),
             ),
           ),
@@ -773,14 +993,19 @@ class _State extends State<_App> {
 
   Widget _surface(int i) {
     final rect = _boundsFor(i, _phase);
-    final image = _source;
+    final image = _zeroCopy ? _backing : _source;
     final child = _foreground(i);
     return Positioned.fromRect(
       rect: rect,
       child: !_effect || _baseline || image == null
           ? child
           : _gpu
-          ? LiquidGpuFrame(image: _gpuFrames[i], shape: _shape, child: child)
+          ? LiquidGpuFrame(
+              image: _gpuFrames[i].image,
+              tile: _gpuFrames[i].tile,
+              shape: _shape,
+              child: child,
+            )
           : _widget
           ? LiquidGpuSurface(
               key: _widgetKeys[i],
@@ -788,7 +1013,10 @@ class _State extends State<_App> {
               material: _material,
               quality: _quality,
               shape: _shape,
-              source: LiquidImageSource(image, rect: _regionFor(image, rect)),
+              source: LiquidImageSource(
+                image,
+                rect: _sourceRegion(image, rect, _phase),
+              ),
               onGpuError: (error, stack) => _widgetErrors.add('$error'),
               child: child,
             )
@@ -797,7 +1025,10 @@ class _State extends State<_App> {
               material: _material,
               quality: _quality,
               shape: _shape,
-              source: LiquidImageSource(image, rect: _regionFor(image, rect)),
+              source: LiquidImageSource(
+                image,
+                rect: _sourceRegion(image, rect, _phase),
+              ),
               child: child,
             ),
     );
@@ -822,13 +1053,24 @@ class _State extends State<_App> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        _scrollBackground,
-                        if (_source != null)
-                          RawImage(
-                            image: _source,
-                            fit: BoxFit.fill,
-                            filterQuality: FilterQuality.none,
+                        if (_zeroCopy && _backing == null) _backingContent(),
+                        if (_zeroCopy && _backing != null)
+                          CustomPaint(
+                            painter: _ViewportImagePainter(
+                              _backing!,
+                              _viewportFor(_phase),
+                            ),
                           ),
+                        if (!_zeroCopy) ...[
+                          if (!_direct) _scrollBackground,
+                          if (_direct && _source == null) _backingContent(),
+                          if (_source != null)
+                            RawImage(
+                              image: _source,
+                              fit: BoxFit.fill,
+                              filterQuality: FilterQuality.none,
+                            ),
+                        ],
                         for (var i = 0; i < _case.count; i++) _surface(i),
                       ],
                     ),
@@ -843,11 +1085,33 @@ class _State extends State<_App> {
   void dispose() {
     _scroll.dispose();
     _qualityController.dispose();
-    _source?.dispose();
+    _backing?.dispose();
+    if (!identical(_source, _backing)) _source?.dispose();
     for (final frame in _gpuFrames) {
-      frame.dispose();
+      frame.image.dispose();
     }
     _gpuRenderer?.close();
     super.dispose();
   }
+}
+
+class _ViewportImagePainter extends CustomPainter {
+  _ViewportImagePainter(this.image, this.viewport);
+
+  final ui.Image image;
+  final Rect viewport;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawImageRect(
+      image,
+      viewport,
+      Offset.zero & size,
+      Paint()..filterQuality = FilterQuality.none,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ViewportImagePainter oldDelegate) =>
+      oldDelegate.image != image || oldDelegate.viewport != viewport;
 }

@@ -50,6 +50,7 @@ class _LiquidButtonGroupBodyState extends State<LiquidButtonGroupBody>
   final _hoverX = LiquidSpringState(0);
   final _hoverY = LiquidSpringState(0);
   late final Ticker _ticker;
+  final _frame = ValueNotifier<int>(0);
   Duration _last = Duration.zero;
   Size? _size;
   _GroupMapping? _mapping;
@@ -97,11 +98,16 @@ class _LiquidButtonGroupBodyState extends State<LiquidButtonGroupBody>
   @override
   void didUpdateWidget(LiquidButtonGroupBody oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.axis != widget.axis ||
+    final mappingChanged =
+        oldWidget.axis != widget.axis ||
         oldWidget.source?.rect != widget.source?.rect ||
-        !identical(oldWidget.source?.image, widget.source?.image)) {
-      _releaseMapping();
-    }
+        !identical(oldWidget.source?.image, widget.source?.image);
+    final reconfigure =
+        mappingChanged ||
+        oldWidget.material != widget.material ||
+        oldWidget.motion != widget.motion ||
+        (oldWidget.source == null) != (widget.source == null);
+    if (mappingChanged) _releaseMapping();
     if (!identical(oldWidget.source?.image, widget.source?.image)) {
       _replaceExplicit();
     }
@@ -110,7 +116,13 @@ class _LiquidButtonGroupBodyState extends State<LiquidButtonGroupBody>
         widget.source == null ? LiquidSceneFrame.maybeOf(context) : null,
       );
     }
-    _configure();
+    if (reconfigure) {
+      _configure();
+    } else {
+      // Press/hover-only updates retarget springs; layout, mapping and scene
+      // observation inputs are unchanged, so no post-frame remeasure is needed.
+      _syncMotion();
+    }
   }
 
   final _neighborKey = Object();
@@ -359,7 +371,7 @@ class _LiquidButtonGroupBodyState extends State<LiquidButtonGroupBody>
     final b = _hoverX.step(hover, widget.motion.hoverX, dt);
     final c = _hoverY.step(hover, widget.motion.hoverY, dt);
     if (!(a || b || c)) _ticker.stop();
-    setState(() {});
+    _frame.value++;
   }
 
   void _releaseMapping() {
@@ -376,25 +388,91 @@ class _LiquidButtonGroupBodyState extends State<LiquidButtonGroupBody>
     _frames?.removeListener(_schedule);
     _geometryChanges?.removeListener(_schedule);
     _ticker.dispose();
+    _frame.dispose();
     _releaseMapping();
     _explicitImage?.dispose();
     super.dispose();
   }
 
+  LiquidButtonGroupGeometry _geometryFor(Size size) =>
+      LiquidButtonGroupGeometry(
+        size: size,
+        axis: widget.axis,
+        press: _press.x,
+        hoverX: _hoverX.x,
+        hoverY: _hoverY.x,
+      );
+
+  Widget _background(BuildContext context) {
+    final size = _size;
+    final mapping = _mapping;
+    // Before the first post-layout measurement, paint the ordinary glass
+    // from the current constraints so the group never flashes unbacked.
+    if (mapping != null && size != null && !size.isEmpty) {
+      final geometry = _geometryFor(size);
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fromRect(
+            key: const ValueKey('cohesive-group-body'),
+            rect: mapping.bounds,
+            child: LiquidCohesionSurface(
+              outputSize: mapping.bounds.size,
+              geometry: geometry.geometry(origin: mapping.bounds.topLeft),
+              source: LiquidImageSource(mapping.image, rect: mapping.region),
+              material: widget.material,
+              quality: LiquidTheme.of(context).quality,
+              shadow: geometry.shadow,
+            ),
+          ),
+        ],
+      );
+    }
+    return LayoutBuilder(
+      key: const ValueKey('native-group-backing'),
+      builder: (context, bounds) {
+        // The label already animates the width. Sample this layout directly
+        // instead of springing towards last frame's size.
+        final size = bounds.biggest;
+        final geometry = _geometryFor(size);
+        final hasNeighbors = _frames?.value?.hasNeighbors ?? false;
+        final autoReflect =
+            widget.source == null &&
+            !widget.material.isSolid &&
+            widget.material.blurSigma <= 0.01 &&
+            widget.material.tint.a < 0.35 &&
+            widget.material.optics.bendMode == LiquidBendMode.edge &&
+            widget.material.optics.reflection == 0 &&
+            hasNeighbors;
+        final effectiveMat = autoReflect
+            ? widget.material.copyWith(
+                optics: widget.material.optics.copyWith(
+                  reflection: 1.0,
+                  reflectionReach: (size.shortestSide * 0.85).clamp(24.0, 48.0),
+                ),
+              )
+            : widget.material;
+        final body = geometry.body;
+        return OverflowBox(
+          minWidth: body.width,
+          maxWidth: body.width,
+          minHeight: body.height,
+          maxHeight: body.height,
+          child: LiquidSurface(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(geometry.radius),
+            ),
+            material: effectiveMat,
+            child: const SizedBox.expand(),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final size = _size;
-    _syncNeighbor(size);
-    final mapping = _mapping;
-    LiquidButtonGroupGeometry geometryFor(Size size) =>
-        LiquidButtonGroupGeometry(
-          size: size,
-          axis: widget.axis,
-          press: _press.x,
-          hoverX: _hoverX.x,
-          hoverY: _hoverY.x,
-        );
-    final geometry = size == null || size.isEmpty ? null : geometryFor(size);
+    _syncNeighbor(_size);
     return _GroupGeometryObserver(
       key: _key,
       onLayout: _schedule,
@@ -402,78 +480,16 @@ class _LiquidButtonGroupBodyState extends State<LiquidButtonGroupBody>
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          if (mapping != null && geometry != null)
-            Positioned.fromRect(
-              key: const ValueKey('cohesive-group-body'),
-              rect: mapping.bounds,
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  child: LiquidCohesionSurface(
-                    outputSize: mapping.bounds.size,
-                    geometry: geometry.geometry(origin: mapping.bounds.topLeft),
-                    source: LiquidImageSource(
-                      mapping.image,
-                      rect: mapping.region,
-                    ),
-                    material: widget.material,
-                    quality: LiquidTheme.of(context).quality,
-                    shadow: geometry.shadow,
-                  ),
-                ),
-              ),
-            )
-          else
-            Positioned.fill(
-              key: const ValueKey('native-group-backing'),
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  child: LayoutBuilder(
-                    builder: (context, bounds) {
-                      // The label already animates the width. Sample this layout
-                      // directly instead of springing towards last frame's size.
-                      final size = bounds.biggest;
-                      final geometry = geometryFor(size);
-                      final hasNeighbors =
-                          _frames?.value?.hasNeighbors ?? false;
-                      final autoReflect =
-                          widget.source == null &&
-                          !widget.material.isSolid &&
-                          widget.material.blurSigma <= 0.01 &&
-                          widget.material.tint.a < 0.35 &&
-                          widget.material.optics.bendMode ==
-                              LiquidBendMode.edge &&
-                          widget.material.optics.reflection == 0 &&
-                          hasNeighbors;
-                      final effectiveMat = autoReflect
-                          ? widget.material.copyWith(
-                              optics: widget.material.optics.copyWith(
-                                reflection: 1.0,
-                                reflectionReach: (size.shortestSide * 0.85)
-                                    .clamp(24.0, 48.0),
-                              ),
-                            )
-                          : widget.material;
-                      final body = geometry.body;
-                      return OverflowBox(
-                        minWidth: body.width,
-                        maxWidth: body.width,
-                        minHeight: body.height,
-                        maxHeight: body.height,
-                        child: LiquidSurface(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              geometry.radius,
-                            ),
-                          ),
-                          material: effectiveMat,
-                          child: const SizedBox.expand(),
-                        ),
-                      );
-                    },
-                  ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: AnimatedBuilder(
+                  animation: _frame,
+                  builder: (context, _) => _background(context),
                 ),
               ),
             ),
+          ),
           // Keep the actual native controls mounted even when the backend
           // changes from native to explicit or a scene frame is replaced.
           KeyedSubtree(

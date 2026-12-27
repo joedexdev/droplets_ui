@@ -24,7 +24,7 @@ class MotionStudio extends StatefulWidget {
 
 class _MotionStudioState extends State<MotionStudio> {
   final _scene = LiquidSceneController();
-  final _policy = LiquidQualityController();
+  final _policy = LiquidQualityController(shedEffectsFirst: true);
   // Stable identity: changing selection must not invalidate the retained scene.
   final Widget _background = const CustomPaint(painter: _StudioBackdrop());
   int _position = 1;
@@ -47,6 +47,7 @@ class _MotionStudioState extends State<MotionStudio> {
   @override
   Widget build(BuildContext context) => LiquidAdaptiveQuality(
     controller: _policy,
+    followDisplayRefreshRate: true,
     child: LiquidTheme(
       data: LiquidTheme.of(context)
           .copyWith(material: _glass, quality: _quality),
@@ -101,7 +102,7 @@ class _MotionStudioState extends State<MotionStudio> {
                         LayoutBuilder(
                           builder: (context, constraints) {
                             final motion = _motionPanel();
-                            final cohesion = _CohesionPanel(quality: effective);
+                            final cohesion = _CohesionPanel(quality: _quality);
                             // Keep real control sizes on phones; no FittedBox.
                             if (constraints.maxWidth >= 820) {
                               return Row(

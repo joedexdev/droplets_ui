@@ -32,6 +32,9 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
   final _composition = GlobalKey();
   double _sceneHeight = 416;
   bool _measurementQueued = false;
+  bool? _stageDark;
+  Widget? _discBackground;
+  Widget? _pageBackground;
 
   void _measureScene() {
     if (_measurementQueued) return;
@@ -365,7 +368,6 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
 
   Widget _tintButton(BuildContext context, double tint) {
     final dark = CatalogAppearance.of(context).isDark;
-    final stage = dark ? const Color(0xFF121315) : const Color(0xFFECECEE);
     final label = tint == 0 || tint == 1 ? tint.toInt().toString() : '$tint';
     final extra = math.max(
       0.0,
@@ -387,18 +389,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
         maxHeight: sceneHeight,
         child: LiquidScene(
           maxPixels: 64000,
-          background: ColoredBox(
-            color: stage,
-            child: const Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Color(0xFFFF6B35),
-                  shape: BoxShape.circle,
-                ),
-                child: SizedBox.square(dimension: 64),
-              ),
-            ),
-          ),
+          background: _discBackground!,
           child: Center(
             child: _button(
               context,
@@ -419,6 +410,24 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
   @override
   Widget build(BuildContext context) {
     final dark = CatalogAppearance.of(context).isDark;
+    if (_stageDark != dark) {
+      _stageDark = dark;
+      _pageBackground = ColoredBox(
+        color: dark ? const Color(0xff121315) : const Color(0xffececee),
+      );
+      _discBackground = ColoredBox(
+        color: dark ? const Color(0xFF121315) : const Color(0xFFECECEE),
+        child: const Center(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color(0xFFFF6B35),
+              shape: BoxShape.circle,
+            ),
+            child: SizedBox.square(dimension: 64),
+          ),
+        ),
+      );
+    }
     const white = CatalogAppearance.white;
     // Tailwind 4.3.3's pinned palette, converted from OKLCH to sRGB.
     const green = LiquidMaterial.tinted(Color(0xFF009966));
@@ -548,11 +557,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
                     top: -24,
                     bottom: -24,
                     child: LiquidScene(
-                      background: ColoredBox(
-                        color: dark
-                            ? const Color(0xff121315)
-                            : const Color(0xffececee),
-                      ),
+                      background: _pageBackground!,
                       child: OverflowBox(
                         minHeight: 0,
                         maxHeight: double.infinity,

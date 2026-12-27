@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
+import 'gpu_atlas_scope.dart';
 import 'gpu_renderer.dart';
 import 'gpu_retry_gate.dart';
 
@@ -59,7 +60,8 @@ class LiquidGpuSurface extends StatefulWidget {
   State<LiquidGpuSurface> createState() => _LiquidGpuSurfaceState();
 }
 
-class _LiquidGpuSurfaceState extends State<LiquidGpuSurface> {
+class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
+    implements LiquidGpuAtlasMember {
   ui.Image? _source;
   Rect? _region;
   int _sourceRevision = 0;
@@ -72,6 +74,13 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface> {
   bool _scheduled = false;
   bool _running = false;
   final _retry = GpuRetryGate();
+  LiquidGpuAtlasScopeController? _atlasController;
+  LiquidGpuLensRequest? _atlasRequest;
+  ui.Image? _atlasImage;
+  Rect? _atlasTile;
+  LiquidGpuLensRequest? _atlasPublishedRequest;
+  int? _atlasPublishedRevision;
+  int? _atlasPublishedGeneration;
 
   @override
   void initState() {
@@ -91,7 +100,9 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface> {
   @override
   void didUpdateWidget(LiquidGpuSurface oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.source?.image, widget.source?.image)) {
+    final next = widget.source?.image;
+    if (!identical(oldWidget.source?.image, next) &&
+        !(next != null && (_source?.isCloneOf(next) ?? false))) {
       _replaceSource();
     } else {
       _region =
@@ -224,6 +235,64 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface> {
     }
   }
 
+  void _retireImage(ui.Image image) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      image.dispose();
+    });
+  }
+
+  void _clearAtlasState() {
+    final old = _atlasImage;
+    _atlasImage = null;
+    _atlasTile = null;
+    _atlasPublishedRequest = null;
+    _atlasPublishedRevision = null;
+    _atlasPublishedGeneration = null;
+    if (old != null) _retireImage(old);
+  }
+
+  @override
+  void atlasPublish(
+    ui.Image image,
+    Rect tile,
+    LiquidGpuLensRequest request,
+    int sourceRevision,
+    int generation,
+  ) {
+    final scope = _atlasController;
+    if (!mounted ||
+        scope == null ||
+        scope.generation != generation ||
+        scope.sourceRevision != sourceRevision ||
+        _atlasRequest != request ||
+        !widget.enabled ||
+        !scope.enabled) {
+      image.dispose();
+      return;
+    }
+    final old = _atlasImage;
+    setState(() {
+      _atlasImage = image;
+      _atlasTile = tile;
+      _atlasPublishedRequest = request;
+      _atlasPublishedRevision = sourceRevision;
+      _atlasPublishedGeneration = generation;
+    });
+    old?.dispose();
+  }
+
+  @override
+  void atlasClear() {
+    final old = _atlasImage;
+    _atlasImage = null;
+    _atlasTile = null;
+    _atlasPublishedRequest = null;
+    _atlasPublishedRevision = null;
+    _atlasPublishedGeneration = null;
+    if (mounted) setState(() {});
+    old?.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = LiquidTheme.of(context);
@@ -235,6 +304,7 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface> {
     final direction = Directionality.of(context);
     final media = MediaQuery.maybeOf(context);
     final dpr = media?.devicePixelRatio ?? View.of(context).devicePixelRatio;
+    final atlasScope = LiquidGpuAtlasScopeController.maybeOf(context);
     return SizedBox.fromSize(
       size: widget.size,
       child: LayoutBuilder(
@@ -242,6 +312,123 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface> {
           final size = constraints.biggest;
           final source = _source;
           final region = _region;
+          var participating = false;
+          LiquidGpuAtlasScopeController? controller;
+          LiquidGpuLensRequest? lensRequest;
+          Rect? lensRegion;
+          if (atlasScope != null) {
+            final scopeSource = atlasScope.sourceImage;
+            final memberSource = widget.source;
+            final compatible =
+                memberSource == null ||
+                atlasScope.sourceMatches(memberSource.image);
+            final candidateRegion = memberSource?.rect ?? atlasScope.region;
+            if (atlasScope.enabled &&
+                atlasScope.hasValidSource &&
+                scopeSource != null &&
+                compatible &&
+                dpr == atlasScope.activeDpr &&
+                widget.enabled &&
+                !_retry.blocked &&
+                !(media?.highContrast ?? false) &&
+                LiquidGpuRenderer.supportsRequest(
+                  source: scopeSource,
+                  region: candidateRegion,
+                  size: size,
+                  dpr: dpr,
+                  shape: widget.shape,
+                  material: material,
+                  direction: direction,
+                )) {
+              participating = true;
+              controller = atlasScope;
+              lensRegion = candidateRegion;
+              lensRequest = (
+                region: candidateRegion,
+                size: size,
+                shape: widget.shape,
+                material: material,
+                quality: quality,
+                direction: direction,
+                viewportClamp: null,
+              );
+            }
+          }
+          if (participating) {
+            final scope = controller!;
+            final request = lensRequest!;
+            if (_atlasController != null &&
+                !identical(_atlasController, scope)) {
+              _atlasController!.removeMember(this);
+            }
+            _atlasController = scope;
+            _atlasRequest = request;
+            scope.syncMember(this, request, dpr);
+            _request(null);
+            final published =
+                _atlasImage != null &&
+                _atlasPublishedRequest == request &&
+                _atlasPublishedRevision == scope.sourceRevision &&
+                _atlasPublishedGeneration == scope.generation;
+            if (!published &&
+                (_atlasImage != null ||
+                    _atlasPublishedRequest != null ||
+                    _atlasTile != null)) {
+              _clearAtlasState();
+            }
+            final fallbackImage = source ?? scope.sourceImage!;
+            final fallbackSource = LiquidImageSource(
+              fallbackImage,
+              rect: lensRegion,
+            );
+            final fallbackMode = widget.source == null
+                ? LiquidRenderMode.fallback
+                : LiquidRenderMode.explicit;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                // Keep the foreground in the same element/slot across fallback
+                // and GPU transitions, preserving focus, state, hit testing.
+                IgnorePointer(
+                  child: published
+                      ? LiquidGpuFrame(
+                          image: _atlasImage!,
+                          tile: _atlasTile,
+                          shape: widget.shape,
+                          child: const SizedBox.expand(),
+                        )
+                      : LiquidSurface(
+                          source: fallbackSource,
+                          renderer: fallbackMode,
+                          material: material,
+                          quality: quality,
+                          shape: widget.shape,
+                          child: const SizedBox.expand(),
+                        ),
+                ),
+                ClipPath(
+                  clipper: ShapeBorderClipper(
+                    shape: widget.shape,
+                    textDirection: direction,
+                  ),
+                  child: Padding(
+                    padding: widget.padding ?? EdgeInsets.zero,
+                    child: widget.child,
+                  ),
+                ),
+              ],
+            );
+          }
+          if (_atlasController != null) {
+            _atlasController!.removeMember(this);
+            _atlasController = null;
+          }
+          _atlasRequest = null;
+          if (_atlasImage != null ||
+              _atlasPublishedRequest != null ||
+              _atlasTile != null) {
+            _clearAtlasState();
+          }
           final eligible =
               widget.enabled &&
               !_retry.blocked &&
@@ -327,6 +514,15 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface> {
 
   @override
   void dispose() {
+    _atlasController?.removeMember(this);
+    _atlasController = null;
+    _atlasRequest = null;
+    _atlasImage?.dispose();
+    _atlasImage = null;
+    _atlasTile = null;
+    _atlasPublishedRequest = null;
+    _atlasPublishedRevision = null;
+    _atlasPublishedGeneration = null;
     _generation++;
     _source?.dispose();
     _published?.dispose();

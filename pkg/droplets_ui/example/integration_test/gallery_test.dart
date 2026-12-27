@@ -50,14 +50,21 @@ void main() {
     await tester.pump();
     final scene = tester.widget<LiquidScene>(find.byType(LiquidScene));
     final controller = scene.controller!;
-    for (var i = 0; i < 80 && controller.captureCount == 0; i++) {
-      await tester.pump();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 25)),
-      );
-    }
     await tester.pumpAndSettle();
-    expect(controller.captureCount, greaterThan(0));
+    final wallpaper = find.descendant(
+      of: find.byType(LiquidScene),
+      matching: find.byType(RawImage),
+    );
+    final image = tester.widget<RawImage>(wallpaper.first).image!;
+    final display = tester.getRect(wallpaper.first);
+    final dpr = tester.view.devicePixelRatio;
+    debugPrint(
+      'SHARED_TEXTURE ${image.width}x${image.height} '
+      'display=${display.size} dpr=$dpr',
+    );
+    expect(image.width, closeTo(display.width * dpr, 1));
+    expect(image.height, closeTo(display.height * dpr, 1));
+    expect(controller.captureCount, 0);
     await tester.ensureVisible(find.text('Light, motion, depth'));
     await tester.pumpAndSettle();
     await capture('gallery-milestone-shared');

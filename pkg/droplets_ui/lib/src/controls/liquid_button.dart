@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
+import '../foundation/liquid_adaptive_quality.dart';
 import '../foundation/liquid_auto_merge.dart';
 import '../foundation/liquid_material.dart';
 import '../foundation/liquid_scene.dart';
@@ -489,10 +490,15 @@ class _LiquidButtonState extends State<LiquidButton>
   final _frame = ValueNotifier<int>(0);
   late final Ticker _ticker;
   late WidgetStatesController _states;
+  // WidgetStatesController mutates its set in place. Each spring has a
+  // separate target, including presses while a pointer is still hovering.
+  bool _wasPressed = false;
+  bool _wasHovered = false;
   Duration _last = Duration.zero;
   LiquidMotion _motion = LiquidMotion.elastic;
   bool _reduced = false;
   bool _staticFrameScheduled = false;
+  bool _animateLight = true;
   // A content replacement may paint animated glyphs outside the native
   // foreground bounds. Leave that element independent thereafter.
   bool _autoMergeContentChanged = false;
@@ -512,12 +518,32 @@ class _LiquidButtonState extends State<LiquidButton>
     if (icon is LiquidIconButton && icon.isSelected != null) {
       _states.update(WidgetState.selected, icon.isSelected!);
     }
-    _states.addListener(_wake);
+    _wasPressed = _states.value.contains(WidgetState.pressed);
+    _wasHovered = _states.value.contains(WidgetState.hovered);
+    _states.addListener(_onStatesChanged);
   }
 
   void _detachStates(WidgetStatesController? external) {
-    _states.removeListener(_wake);
+    _states.removeListener(_onStatesChanged);
     if (external == null) _states.dispose();
+  }
+
+  void _onStatesChanged() {
+    final states = _states.value;
+    final pressed = states.contains(WidgetState.pressed);
+    final hovered = states.contains(WidgetState.hovered);
+    if (pressed != _wasPressed || hovered != _wasHovered) {
+      _wasPressed = pressed;
+      _wasHovered = hovered;
+      _wake();
+      return;
+    }
+    // Focus/selected/disabled changes affect static paint only; they never
+    // retarget the spring ticker. Refresh once without waking a resting ticker.
+    if (!_ticker.isActive) {
+      if (!_motion.enabled || _reduced) _snapRest();
+      _bumpFrame();
+    }
   }
 
   @override
@@ -539,9 +565,11 @@ class _LiquidButtonState extends State<LiquidButton>
       _states.update(WidgetState.selected, icon.isSelected ?? false);
     }
     if (!widget.pull || !_enabled) {
+      final hadPull =
+          _pointer != null || _pull.held || _pull.offset != Offset.zero;
       _pointer = null;
       _pullTracking.release();
-      _wake();
+      if (hadPull) _wake();
     }
     if (motionChanged ||
         oldWidget.motion != widget.motion ||
@@ -554,9 +582,21 @@ class _LiquidButtonState extends State<LiquidButton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final motion = widget.motion ?? LiquidTheme.of(context).motion;
-    // In contrast mode the opaque body and native focus border must remain
-    // aligned with the foreground, including while a pointer is held.
+    final theme = LiquidTheme.of(context);
+    final motion = widget.motion ?? theme.motion;
+    final reduction = LiquidAdaptiveQuality.effectReduction(
+      context,
+      theme.quality,
+    );
+    final animateLight = reduction < 2;
+    if (_animateLight && !animateLight) {
+      // Stop the long lighting tail without disturbing a held pull or press.
+      _glow.snap(0);
+      _spread.snap(0);
+      _glowHold = _glowTarget = _hoverAimMix = 0;
+    }
+    _animateLight = animateLight;
+    // High contrast keeps the opaque body aligned with the focus border.
     final reduced =
         liquidSystemReducedMotion(context) ||
         (MediaQuery.maybeHighContrastOf(context) ?? false);
@@ -570,25 +610,30 @@ class _LiquidButtonState extends State<LiquidButton>
   void _wake() {
     if (!_motion.enabled || _reduced) {
       _snapRest();
-      // Native LiquidButtonStyle state listeners may fire while the LiquidActionTarget is
-      // building. Refresh its sibling surface after that build, if needed.
-      if (SchedulerBinding.instance.schedulerPhase ==
-          SchedulerPhase.persistentCallbacks) {
-        if (!_staticFrameScheduled) {
-          _staticFrameScheduled = true;
-          SchedulerBinding.instance.addPostFrameCallback((_) {
-            _staticFrameScheduled = false;
-            if (mounted) _frame.value++;
-          });
-        }
-      } else {
-        _frame.value++;
-      }
+      _bumpFrame();
       return;
     }
     if (!_ticker.isActive) {
       _last = Duration.zero;
       _ticker.start();
+    }
+  }
+
+  void _bumpFrame() {
+    // Native state listeners may fire while LiquidActionTarget is building.
+    // Refresh the sibling surface after that build instead of marking it
+    // dirty during build.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      if (!_staticFrameScheduled) {
+        _staticFrameScheduled = true;
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          _staticFrameScheduled = false;
+          if (mounted) _frame.value++;
+        });
+      }
+    } else {
+      _frame.value++;
     }
   }
 
@@ -623,6 +668,11 @@ class _LiquidButtonState extends State<LiquidButton>
       final b = _hoverX.step(h, _motion.hoverX, dt);
       final c = _hoverY.step(h, _motion.hoverY, dt);
       final d = _pull.step(dt);
+      if (!_animateLight) {
+        if (!(a || b || c || d)) _ticker.stop();
+        _frame.value++;
+        return;
+      }
       // engine.ts stepFlash. A held press stays lit even outside the hit
       // target. Once the springs settle, pointer up wakes the ticker.
       final lit = _pointer != null || _glowHold > 0;
@@ -675,18 +725,20 @@ class _LiquidButtonState extends State<LiquidButton>
     _scaleCap = 12 / math.max(1.0, box.size.width);
     _lightPoint =
         box.globalToLocal(event.position) - box.size.center(Offset.zero);
-    _flashPoint = _lightPoint!;
-    final t = (box.size.aspectRatio * 2.5 - 5).clamp(0.0, 1.0);
-    _wide = t * t * (3 - 2 * t); // GLOW_SMALL → GLOW over aspect 2–2.4.
-    if (_glow.x < .08) _spread.snap(0);
-    _glowTarget = math.min(3.0, _glow.x + 1);
-    _glowHold = 0.2;
+    if (_animateLight) {
+      _flashPoint = _lightPoint!;
+      final t = (box.size.aspectRatio * 2.5 - 5).clamp(0.0, 1.0);
+      _wide = t * t * (3 - 2 * t); // GLOW_SMALL → GLOW over aspect 2–2.4.
+      if (_glow.x < .08) _spread.snap(0);
+      _glowTarget = math.min(3.0, _glow.x + 1);
+      _glowHold = 0.2;
+    }
     if (widget.pull) _pullTracking.begin(event.position);
     _wake();
   }
 
   void _hoverPointer(PointerHoverEvent event) {
-    if (!_enabled || _reduced || !_motion.enabled) return;
+    if (!_enabled || _reduced || !_motion.enabled || !_animateLight) return;
     final box = _hitBox;
     if (box == null) return;
     _scaleCap = 12 / math.max(1.0, box.size.width);
@@ -988,7 +1040,7 @@ class _LiquidButtonState extends State<LiquidButton>
                         baseMaterial.optics.pressLight == null;
                     final glowRadius =
                         h * (.7 + .95 * _wide + (.7 + 2.3 * _wide) * _spread.x);
-                    final effectiveMaterial = eligible
+                    final effectiveMaterial = eligible && _animateLight
                         ? baseMaterial.copyWith(
                             optics: baseMaterial.optics.copyWith(
                               reflection: autoReflect
@@ -1092,7 +1144,9 @@ class _LiquidButtonState extends State<LiquidButton>
                                 height: height,
                               ),
                               moving: _pull.offset.distanceSquared > .0001,
-                              light: effectiveMaterial.optics.pressLight!,
+                              light:
+                                  effectiveMaterial.optics.pressLight ??
+                                  LiquidPressLight.none,
                               press: press.clamp(0.0, 1.0),
                             )
                           : null,

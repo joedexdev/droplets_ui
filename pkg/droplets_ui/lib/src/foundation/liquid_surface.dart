@@ -12,6 +12,7 @@ import 'liquid_material.dart';
 import 'liquid_backdrop_scope.dart';
 import 'liquid_prefilter.dart';
 import 'liquid_scene.dart';
+import 'liquid_scene_capture_plan.dart';
 import 'liquid_shader_programs.dart';
 import 'liquid_source.dart';
 
@@ -73,9 +74,20 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
   ui.FragmentShader? _explicitShader;
   ui.FragmentShader? _sceneShader;
   ui.Image? _image;
-  ui.Image? _explicitBlurred;
-  int? _explicitBlurredKey;
-  final Paint _explicitPaint = Paint();
+  SharedExplicitBlur? _explicitBlurred;
+  PrefilterKey? _explicitBlurredKey;
+  ui.Image? _explicitBlurInputImage;
+  double? _explicitBlurInputRegionWidth;
+  double? _explicitBlurInputRegionHeight;
+  Size? _explicitBlurInputSize;
+  double? _explicitBlurInputSigma;
+  ui.Image? _explicitBlurOutput;
+  bool _explicitBlurCached = false;
+  final _ExplicitBindCache _explicitBindCache = _ExplicitBindCache();
+  late final Paint _explicitPaint = Paint();
+  double? _fallbackBlurSigma;
+  ui.ImageFilter? _fallbackBlurFilter;
+  late final Paint _fallbackPaint = Paint();
   bool _loading = false;
   bool _failed = false;
 
@@ -88,7 +100,9 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
   @override
   void didUpdateWidget(LiquidSurface oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(widget.source?.image, oldWidget.source?.image)) {
+    final next = widget.source?.image;
+    if (!identical(next, oldWidget.source?.image) &&
+        !(next != null && (_image?.isCloneOf(next) ?? false))) {
       _replaceSource();
     }
   }
@@ -97,12 +111,49 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
     final replacement = widget.source?.image.clone();
     _image?.dispose();
     _image = replacement;
-    _explicitBlurred?.dispose();
+    _releaseExplicitBlur();
+    _explicitBindCache.invalidate();
+  }
+
+  void _releaseExplicitBlur() {
+    _explicitBlurred?.release();
     _explicitBlurred = null;
     _explicitBlurredKey = null;
+    _explicitBlurInputImage = null;
+    _explicitBlurInputRegionWidth = null;
+    _explicitBlurInputRegionHeight = null;
+    _explicitBlurInputSize = null;
+    _explicitBlurInputSigma = null;
+    _explicitBlurOutput = null;
+    _explicitBlurCached = false;
   }
 
   ui.Image? _blurredForExplicit(
+    ui.Image image,
+    Rect region,
+    Size size,
+    double blurSigma,
+  ) {
+    if (_explicitBlurCached &&
+        identical(_explicitBlurInputImage, image) &&
+        _explicitBlurInputRegionWidth == region.width &&
+        _explicitBlurInputRegionHeight == region.height &&
+        _explicitBlurInputSize == size &&
+        _explicitBlurInputSigma == blurSigma) {
+      return _explicitBlurOutput;
+    }
+    final resolved = _blurredForExplicitImpl(image, region, size, blurSigma);
+    _explicitBlurInputImage = image;
+    _explicitBlurInputRegionWidth = region.width;
+    _explicitBlurInputRegionHeight = region.height;
+    _explicitBlurInputSize = size;
+    _explicitBlurInputSigma = blurSigma;
+    _explicitBlurOutput = resolved;
+    _explicitBlurCached = true;
+    return resolved;
+  }
+
+  ui.Image? _blurredForExplicitImpl(
     ui.Image image,
     Rect region,
     Size size,
@@ -115,13 +166,34 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
     final sigmaY = blurSigma * sy;
     final key = prefilterSigmaKey(sigmaX, sigmaY);
     if (_explicitBlurredKey == key && _explicitBlurred != null) {
-      return _explicitBlurred;
+      return _explicitBlurred!.image;
     }
-    final next = createPrefilteredBlurImage(image, sigmaX, sigmaY);
-    _explicitBlurred?.dispose();
+    final next = SharedExplicitBlur.acquire(
+      widget.source!.image,
+      image,
+      sigmaX,
+      sigmaY,
+    );
+    _explicitBlurred?.release();
     _explicitBlurred = next;
     _explicitBlurredKey = next == null ? null : key;
-    return next;
+    return next?.image;
+  }
+
+  void _retireShaders() {
+    final previousExplicit = _explicitShader;
+    final previousScene = _sceneShader;
+    if (previousExplicit == null && previousScene == null) return;
+    _explicitShader = _sceneShader = null;
+    if (previousExplicit != null) {
+      _explicitPaint.shader = null;
+      _explicitBindCache.invalidate();
+    }
+    // The old painter may still be installed during this build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      previousExplicit?.dispose();
+      previousScene?.dispose();
+    });
   }
 
   void _ensureShader(String asset) {
@@ -130,15 +202,7 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
       _loadedProgram = LiquidShaderPrograms.cachedAsset(asset);
       _loading = false;
       _failed = false;
-      final previousExplicit = _explicitShader;
-      final previousScene = _sceneShader;
-      _explicitShader = _sceneShader = null;
-      if (previousExplicit != null || previousScene != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          previousExplicit?.dispose();
-          previousScene?.dispose();
-        });
-      }
+      _retireShaders();
     }
     if (_loadedProgram != null || _loading || _failed) return;
     final cached = LiquidShaderPrograms.cachedAsset(asset);
@@ -172,7 +236,8 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
   void dispose() {
     _explicitShader?.dispose();
     _sceneShader?.dispose();
-    _explicitBlurred?.dispose();
+    _releaseExplicitBlur();
+    _explicitBindCache.invalidate();
     _image?.dispose();
     super.dispose();
   }
@@ -180,6 +245,15 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
   static const _stadiumRadii = BorderRadius.all(Radius.circular(100000));
 
   static bool _validRadius(Radius r) => r.x == r.y && r.x.isFinite && r.x >= 0;
+
+  ui.ImageFilter _fallbackBlurFor(double sigma) {
+    final cached = _fallbackBlurFilter;
+    if (cached != null && _fallbackBlurSigma == sigma) return cached;
+    final filter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma);
+    _fallbackBlurSigma = sigma;
+    _fallbackBlurFilter = filter;
+    return filter;
+  }
 
   BorderRadius? _radii(TextDirection direction) {
     final shape = widget.shape;
@@ -200,11 +274,19 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
   @override
   Widget build(BuildContext context) {
     final theme = LiquidTheme.of(context);
-    final material = widget.material ?? theme.material;
-    final quality = LiquidAdaptiveQuality.resolve(
-      context,
-      widget.quality ?? theme.quality,
+    final requested = widget.quality ?? theme.quality;
+    final tier = LiquidAdaptiveQuality.resolve(context, requested);
+    final reduction = LiquidAdaptiveQuality.effectReduction(context, requested);
+    final material = _reducedSurfaceMaterial(
+      widget.material ?? theme.material,
+      reduction,
     );
+    // Keep the shared per-tier tap table identical for the GPU adapter.
+    final quality = reduction >= 3 && material.blurSigma > .01
+        ? (tier == LiquidQuality.high
+              ? LiquidQuality.balanced
+              : LiquidQuality.efficient)
+        : tier;
     final taps = switch (quality) {
       LiquidQuality.efficient => 12.0,
       LiquidQuality.balanced => 24.0,
@@ -218,11 +300,12 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
     final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     final image = _image;
     final source = widget.source;
-    final scene =
+    final sceneSub =
         source == null &&
             (widget.renderer == .auto || widget.renderer == .explicit)
-        ? LiquidSceneFrame.maybeOf(context)
+        ? LiquidSceneFrame.subscribeSurface(context)
         : null;
+    final scene = sceneSub?.frames;
     final region =
         widget.source?.rect ??
         (image == null
@@ -260,6 +343,19 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
     final usePrefilter =
         (explicit || scene != null) &&
         LiquidShaderPrograms.canPrefilter(material, explicit: true);
+    // Release the lease even if the caller keeps the same source while
+    // switching to clear glass, high contrast or the compositor.
+    if ((!optical || !explicit || !usePrefilter) && _explicitBlurCached) {
+      _releaseExplicitBlur();
+      _explicitBindCache.invalidate();
+    }
+    // A bound sampler can retain an entire previous scene, even after its
+    // Dart image handle was disposed. Retire it when leaving that renderer.
+    if (!optical ||
+        (_explicitShader != null && !explicit) ||
+        (_sceneShader != null && scene == null)) {
+      _retireShaders();
+    }
     if (optical) {
       _ensureShader(
         LiquidShaderPrograms.assetFor(
@@ -302,12 +398,14 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
           dpr,
           taps,
           usePrefilter ? _blurredForExplicit : null,
+          _explicitBindCache,
         ),
         child: content,
       );
     } else if (program != null && radii != null && scene != null) {
       result = _ScenePaint(
         frame: scene,
+        registry: sceneSub?.registry,
         shader: _sceneShader ??= program.fragmentShader(),
         radii: radii,
         material: material,
@@ -324,6 +422,7 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
         dpr: dpr,
         taps: taps,
         view: View.of(context),
+        backdropKey: LiquidBackdropScope.of(context),
         child: content,
       );
     } else {
@@ -352,12 +451,18 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
           validRegion &&
           widget.renderer != .backdrop) {
         result = CustomPaint(
-          painter: _FallbackImagePainter(image, region, sigma),
+          painter: _FallbackImagePainter(
+            image,
+            region,
+            sigma,
+            _fallbackBlurFor(sigma),
+            _fallbackPaint,
+          ),
           child: result,
         );
       } else if (sigma > 0 && !highContrast) {
         result = BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          filter: _fallbackBlurFor(sigma),
           backdropGroupKey: LiquidBackdropScope.of(context),
           child: result,
         );
@@ -385,6 +490,18 @@ class _LiquidSurfaceState extends State<LiquidSurface> {
   }
 }
 
+/// Only automatic quality may request a reduction. Keep the original
+/// material (including its identity) on the steady-state path.
+LiquidMaterial _reducedSurfaceMaterial(LiquidMaterial material, int reduction) {
+  if (reduction == 0) return material;
+  final optics = material.optics;
+  final clearPress = reduction >= 2 && optics.pressLight != null;
+  if (optics.reflection == 0 && !clearPress) return material;
+  return material.copyWith(
+    optics: optics.copyWith(reflection: 0, clearPressLight: clearPress),
+  );
+}
+
 // Engine shader filters receive the current render target, rather than a
 // texture cropped to the glass. Recompute its candidate mapping during
 // composition, not only paint: retained scrolling/translation can change the
@@ -397,6 +514,7 @@ class _LiveBackdrop extends SingleChildRenderObjectWidget {
     required this.dpr,
     required this.taps,
     required this.view,
+    required this.backdropKey,
     required super.child,
   });
   final ui.FragmentProgram program;
@@ -404,20 +522,34 @@ class _LiveBackdrop extends SingleChildRenderObjectWidget {
   final BorderRadius radii;
   final double dpr, taps;
   final ui.FlutterView view;
+  final BackdropKey? backdropKey;
 
   @override
   _RenderLiveBackdrop createRenderObject(BuildContext context) =>
-      _RenderLiveBackdrop(program, material, radii, dpr, taps, view);
+      _RenderLiveBackdrop(
+        program,
+        material,
+        radii,
+        dpr,
+        taps,
+        view,
+        backdropKey,
+      );
 
   @override
   void updateRenderObject(
     BuildContext context,
     _RenderLiveBackdrop renderObject,
-  ) => renderObject.update(program, material, radii, dpr, taps, view);
+  ) => renderObject.update(
+    program,
+    material,
+    radii,
+    dpr,
+    taps,
+    view,
+    backdropKey,
+  );
 }
-
-typedef _LiveTarget = ({Rect mapping, Offset scale});
-const _unknownTarget = (mapping: Rect.zero, scale: Offset.zero);
 
 class _RenderLiveBackdrop extends RenderProxyBox {
   _RenderLiveBackdrop(
@@ -427,6 +559,7 @@ class _RenderLiveBackdrop extends RenderProxyBox {
     this._dpr,
     this._taps,
     this._view,
+    this._backdropKey,
   );
 
   ui.FragmentProgram _program;
@@ -434,9 +567,49 @@ class _RenderLiveBackdrop extends RenderProxyBox {
   BorderRadius _radii;
   double _dpr, _taps;
   ui.FlutterView _view;
-  Object? _binding;
+  BackdropKey? _backdropKey;
   ui.ImageFilter? _filter;
   ui.FragmentShader? _shader, _retiredShader;
+
+  ui.FragmentProgram? _boundProgram;
+  LiquidMaterial? _boundMaterial;
+  BorderRadius? _boundRadii;
+  double _boundDpr = 0;
+  double _boundTaps = 0;
+  Size? _boundSize;
+
+  double _rootLeft = 0, _rootTop = 0, _rootWidth = 0, _rootHeight = 0;
+  double _rootScaleX = 0, _rootScaleY = 0;
+  bool _rootPresent = false, _rootValid = false;
+
+  double _firstLeft = 0, _firstTop = 0, _firstWidth = 0, _firstHeight = 0;
+  double _firstScaleX = 0, _firstScaleY = 0;
+  bool _firstPresent = false, _firstValid = false;
+
+  double _secondLeft = 0, _secondTop = 0, _secondWidth = 0, _secondHeight = 0;
+  double _secondScaleX = 0, _secondScaleY = 0;
+  bool _secondPresent = false, _secondValid = false;
+
+  double _boundRootLeft = 0,
+      _boundRootTop = 0,
+      _boundRootWidth = 0,
+      _boundRootHeight = 0;
+  double _boundRootScaleX = 0, _boundRootScaleY = 0;
+  bool _boundRootPresent = false, _boundRootValid = false;
+
+  double _boundFirstLeft = 0,
+      _boundFirstTop = 0,
+      _boundFirstWidth = 0,
+      _boundFirstHeight = 0;
+  double _boundFirstScaleX = 0, _boundFirstScaleY = 0;
+  bool _boundFirstPresent = false, _boundFirstValid = false;
+
+  double _boundSecondLeft = 0,
+      _boundSecondTop = 0,
+      _boundSecondWidth = 0,
+      _boundSecondHeight = 0;
+  double _boundSecondScaleX = 0, _boundSecondScaleY = 0;
+  bool _boundSecondPresent = false, _boundSecondValid = false;
 
   void update(
     ui.FragmentProgram program,
@@ -445,13 +618,15 @@ class _RenderLiveBackdrop extends RenderProxyBox {
     double dpr,
     double taps,
     ui.FlutterView view,
+    BackdropKey? backdropKey,
   ) {
     if (program == _program &&
         material == _material &&
         radii == _radii &&
         dpr == _dpr &&
         taps == _taps &&
-        view == _view) {
+        view == _view &&
+        backdropKey == _backdropKey) {
       return;
     }
     _program = program;
@@ -460,19 +635,71 @@ class _RenderLiveBackdrop extends RenderProxyBox {
     _dpr = dpr;
     _taps = taps;
     _view = view;
+    _backdropKey = backdropKey;
     markNeedsPaint();
   }
 
-  _LiveTarget _target(RenderObject? ancestor, double ratio, Size extent) {
+  void _storeTarget(
+    int slot,
+    double left,
+    double top,
+    double width,
+    double height,
+    double scaleX,
+    double scaleY, {
+    required bool present,
+    required bool valid,
+  }) {
+    if (slot == 0) {
+      _rootLeft = left;
+      _rootTop = top;
+      _rootWidth = width;
+      _rootHeight = height;
+      _rootScaleX = scaleX;
+      _rootScaleY = scaleY;
+      _rootPresent = present;
+      _rootValid = valid;
+    } else if (slot == 1) {
+      _firstLeft = left;
+      _firstTop = top;
+      _firstWidth = width;
+      _firstHeight = height;
+      _firstScaleX = scaleX;
+      _firstScaleY = scaleY;
+      _firstPresent = present;
+      _firstValid = valid;
+    } else {
+      _secondLeft = left;
+      _secondTop = top;
+      _secondWidth = width;
+      _secondHeight = height;
+      _secondScaleX = scaleX;
+      _secondScaleY = scaleY;
+      _secondPresent = present;
+      _secondValid = valid;
+    }
+  }
+
+  void _target(
+    RenderObject? ancestor,
+    double ratio,
+    double extentWidth,
+    double extentHeight,
+    int slot,
+    bool present,
+  ) {
     if (!attached ||
-        !extent.isFinite ||
-        extent.isEmpty ||
+        !extentWidth.isFinite ||
+        !extentHeight.isFinite ||
+        extentWidth <= 0 ||
+        extentHeight <= 0 ||
         !ratio.isFinite ||
         ratio <= 0) {
       if (LiquidDiagnostics.enabled) {
         LiquidDiagnostics.count(LiquidDiagnosticCounter.liveCandidateUnknown);
       }
-      return _unknownTarget;
+      _storeTarget(slot, 0, 0, 0, 0, 0, 0, present: present, valid: false);
+      return;
     }
     final transformSpan = LiquidDiagnostics.enabled
         ? LiquidDiagnostics.start()
@@ -488,7 +715,14 @@ class _RenderLiveBackdrop extends RenderProxyBox {
       );
     }
     const eps = 1e-8;
-    if (m.any((value) => !value.isFinite) ||
+    var finite = true;
+    for (var i = 0; i < 16; i++) {
+      if (!m[i].isFinite) {
+        finite = false;
+        break;
+      }
+    }
+    if (!finite ||
         m[0] <= 0 ||
         m[5] <= 0 ||
         m[1].abs() > eps ||
@@ -503,19 +737,32 @@ class _RenderLiveBackdrop extends RenderProxyBox {
           LiquidDiagnosticCounter.liveCandidateUnsupported,
         );
       }
-      return (mapping: Offset.zero & extent, scale: Offset.zero);
+      _storeTarget(
+        slot,
+        0,
+        0,
+        extentWidth,
+        extentHeight,
+        0,
+        0,
+        present: present,
+        valid: false,
+      );
+      return;
     }
     if (LiquidDiagnostics.enabled) {
       LiquidDiagnostics.count(LiquidDiagnosticCounter.liveCandidateValid);
     }
-    return (
-      mapping: Rect.fromLTWH(
-        m[12] * ratio,
-        m[13] * ratio,
-        extent.width,
-        extent.height,
-      ),
-      scale: Offset(m[0] * ratio, m[5] * ratio),
+    _storeTarget(
+      slot,
+      m[12] * ratio,
+      m[13] * ratio,
+      extentWidth,
+      extentHeight,
+      m[0] * ratio,
+      m[5] * ratio,
+      present: present,
+      valid: true,
     );
   }
 
@@ -531,17 +778,26 @@ class _RenderLiveBackdrop extends RenderProxyBox {
   }
 
   ui.ImageFilter? _resolveFilterImpl() {
-    final root = _target(null, _view.devicePixelRatio, _view.physicalSize);
+    final physicalSize = _view.physicalSize;
+    _target(
+      null,
+      _view.devicePixelRatio,
+      physicalSize.width,
+      physicalSize.height,
+      0,
+      true,
+    );
     // Submitting even an identity filter under rotation can introduce an
     // extra resampling pass in the engine. The current optical mapping does
     // not support this geometry; omit the filter, not just its shading.
-    if (root.scale.dx <= 0 || root.scale.dy <= 0) {
+    if (_rootScaleX <= 0 || _rootScaleY <= 0) {
       if (LiquidDiagnostics.enabled) {
         LiquidDiagnostics.count(LiquidDiagnosticCounter.liveRootRejected);
       }
       return null;
     }
-    var first = _unknownTarget, second = _unknownTarget;
+    _storeTarget(1, 0, 0, 0, 0, 0, 0, present: false, valid: false);
+    _storeTarget(2, 0, 0, 0, 0, 0, 0, present: false, valid: false);
     var found = 0;
     RenderObject? ancestor = parent;
     while (ancestor != null && found < 2) {
@@ -549,34 +805,51 @@ class _RenderLiveBackdrop extends RenderProxyBox {
         LiquidDiagnostics.count(LiquidDiagnosticCounter.liveAncestorVisits);
       }
       if (ancestor is RenderRepaintBoundary && ancestor.hasSize) {
-        final candidate = _target(
+        _target(
           ancestor,
           _dpr,
-          Size(
-            (ancestor.size.width * _dpr).ceilToDouble(),
-            (ancestor.size.height * _dpr).ceilToDouble(),
-          ),
+          (ancestor.size.width * _dpr).ceilToDouble(),
+          (ancestor.size.height * _dpr).ceilToDouble(),
+          found == 0 ? 1 : 2,
+          true,
         );
-        if (found++ == 0) {
-          first = candidate;
-        } else {
-          second = candidate;
-        }
+        found++;
       }
       ancestor = ancestor.parent;
     }
-    final binding = (
-      _program,
-      _material,
-      _radii,
-      _dpr,
-      _taps,
-      size,
-      root,
-      first,
-      second,
-    );
-    if (binding == _binding && _filter != null) {
+    final hit =
+        _filter != null &&
+        _boundProgram == _program &&
+        _boundMaterial == _material &&
+        _boundRadii == _radii &&
+        _boundDpr == _dpr &&
+        _boundTaps == _taps &&
+        _boundSize == size &&
+        _boundRootPresent == _rootPresent &&
+        _boundRootValid == _rootValid &&
+        _boundRootLeft == _rootLeft &&
+        _boundRootTop == _rootTop &&
+        _boundRootWidth == _rootWidth &&
+        _boundRootHeight == _rootHeight &&
+        _boundRootScaleX == _rootScaleX &&
+        _boundRootScaleY == _rootScaleY &&
+        _boundFirstPresent == _firstPresent &&
+        _boundFirstValid == _firstValid &&
+        _boundFirstLeft == _firstLeft &&
+        _boundFirstTop == _firstTop &&
+        _boundFirstWidth == _firstWidth &&
+        _boundFirstHeight == _firstHeight &&
+        _boundFirstScaleX == _firstScaleX &&
+        _boundFirstScaleY == _firstScaleY &&
+        _boundSecondPresent == _secondPresent &&
+        _boundSecondValid == _secondValid &&
+        _boundSecondLeft == _secondLeft &&
+        _boundSecondTop == _secondTop &&
+        _boundSecondWidth == _secondWidth &&
+        _boundSecondHeight == _secondHeight &&
+        _boundSecondScaleX == _secondScaleX &&
+        _boundSecondScaleY == _secondScaleY;
+    if (hit) {
       if (LiquidDiagnostics.enabled) {
         LiquidDiagnostics.count(LiquidDiagnosticCounter.liveBindingHit);
       }
@@ -594,28 +867,25 @@ class _RenderLiveBackdrop extends RenderProxyBox {
     }
     _bind(shader, _material, _radii, _dpr, _taps, size: size);
     var slot = _material.optics.pressLight == null ? 42 : 53;
-    final rm = root.mapping;
-    final fm = first.mapping;
-    final sm = second.mapping;
     shader
-      ..setFloat(slot++, rm.left)
-      ..setFloat(slot++, rm.top)
-      ..setFloat(slot++, rm.width)
-      ..setFloat(slot++, rm.height)
-      ..setFloat(slot++, fm.left)
-      ..setFloat(slot++, fm.top)
-      ..setFloat(slot++, fm.width)
-      ..setFloat(slot++, fm.height)
-      ..setFloat(slot++, sm.left)
-      ..setFloat(slot++, sm.top)
-      ..setFloat(slot++, sm.width)
-      ..setFloat(slot++, sm.height)
-      ..setFloat(slot++, root.scale.dx)
-      ..setFloat(slot++, root.scale.dy)
-      ..setFloat(slot++, first.scale.dx)
-      ..setFloat(slot++, first.scale.dy)
-      ..setFloat(slot++, second.scale.dx)
-      ..setFloat(slot++, second.scale.dy);
+      ..setFloat(slot++, _rootLeft)
+      ..setFloat(slot++, _rootTop)
+      ..setFloat(slot++, _rootWidth)
+      ..setFloat(slot++, _rootHeight)
+      ..setFloat(slot++, _firstLeft)
+      ..setFloat(slot++, _firstTop)
+      ..setFloat(slot++, _firstWidth)
+      ..setFloat(slot++, _firstHeight)
+      ..setFloat(slot++, _secondLeft)
+      ..setFloat(slot++, _secondTop)
+      ..setFloat(slot++, _secondWidth)
+      ..setFloat(slot++, _secondHeight)
+      ..setFloat(slot++, _rootScaleX)
+      ..setFloat(slot++, _rootScaleY)
+      ..setFloat(slot++, _firstScaleX)
+      ..setFloat(slot++, _firstScaleY)
+      ..setFloat(slot++, _secondScaleX)
+      ..setFloat(slot++, _secondScaleY);
     final next = ui.ImageFilter.shader(
       shader,
       filterQuality: FilterQuality.low,
@@ -633,7 +903,36 @@ class _RenderLiveBackdrop extends RenderProxyBox {
     _retiredShader = _shader;
     _shader = shader;
     _filter = next;
-    _binding = binding;
+    _boundProgram = _program;
+    _boundMaterial = _material;
+    _boundRadii = _radii;
+    _boundDpr = _dpr;
+    _boundTaps = _taps;
+    _boundSize = size;
+    _boundRootPresent = _rootPresent;
+    _boundRootValid = _rootValid;
+    _boundRootLeft = _rootLeft;
+    _boundRootTop = _rootTop;
+    _boundRootWidth = _rootWidth;
+    _boundRootHeight = _rootHeight;
+    _boundRootScaleX = _rootScaleX;
+    _boundRootScaleY = _rootScaleY;
+    _boundFirstPresent = _firstPresent;
+    _boundFirstValid = _firstValid;
+    _boundFirstLeft = _firstLeft;
+    _boundFirstTop = _firstTop;
+    _boundFirstWidth = _firstWidth;
+    _boundFirstHeight = _firstHeight;
+    _boundFirstScaleX = _firstScaleX;
+    _boundFirstScaleY = _firstScaleY;
+    _boundSecondPresent = _secondPresent;
+    _boundSecondValid = _secondValid;
+    _boundSecondLeft = _secondLeft;
+    _boundSecondTop = _secondTop;
+    _boundSecondWidth = _secondWidth;
+    _boundSecondHeight = _secondHeight;
+    _boundSecondScaleX = _secondScaleX;
+    _boundSecondScaleY = _secondScaleY;
     return next;
   }
 
@@ -648,6 +947,7 @@ class _RenderLiveBackdrop extends RenderProxyBox {
     }
     final mapped =
         (layer as _LiveBackdropLayer?) ?? _LiveBackdropLayer(_resolveFilter);
+    mapped.backdropKey = _backdropKey;
     layer = mapped;
     context.pushLayer(mapped, super.paint, offset);
   }
@@ -660,19 +960,24 @@ class _RenderLiveBackdrop extends RenderProxyBox {
   }
 }
 
-class _LiveBackdropLayer extends ContainerLayer {
+class _LiveBackdropLayer extends BackdropFilterLayer {
   _LiveBackdropLayer(this.resolve);
   final ui.ImageFilter? Function() resolve;
 
-  // Mapping can change when a retained ancestor layer moves. A fixed
-  // backdrop key is deliberately not used: these filters depend on each
-  // surface's position, and ordered layers must read preceding content.
+  // A retained ancestor can move without repainting this lens. Let Flutter
+  // submit the shared key for disjoint inputs, while resolving each lens's
+  // own positional uniforms on every composition.
   @override
   bool get alwaysNeedsAddToScene => true;
 
+  // BackdropFilterLayer setters normally mark a retained layer dirty.
+  // Layer forbids marking an always-composited layer dirty a second time.
+  @override
+  void markNeedsAddToScene() {}
+
   @override
   void addToScene(ui.SceneBuilder builder) {
-    final filter = resolve();
+    filter = resolve();
     if (filter == null) {
       if (LiquidDiagnostics.enabled) {
         LiquidDiagnostics.count(LiquidDiagnosticCounter.liveBackdropSkip);
@@ -681,15 +986,10 @@ class _LiveBackdropLayer extends ContainerLayer {
       addChildrenToScene(builder);
       return;
     }
-    engineLayer = builder.pushBackdropFilter(
-      filter,
-      oldLayer: engineLayer as ui.BackdropFilterEngineLayer?,
-    );
+    super.addToScene(builder);
     if (LiquidDiagnostics.enabled) {
       LiquidDiagnostics.count(LiquidDiagnosticCounter.liveBackdropPush);
     }
-    addChildrenToScene(builder);
-    builder.pop();
   }
 }
 
@@ -699,6 +999,7 @@ class _LiveBackdropLayer extends ContainerLayer {
 class _ScenePaint extends SingleChildRenderObjectWidget {
   const _ScenePaint({
     required this.frame,
+    required this.registry,
     required this.shader,
     required this.radii,
     required this.material,
@@ -708,6 +1009,7 @@ class _ScenePaint extends SingleChildRenderObjectWidget {
     required super.child,
   });
   final ValueListenable<LiquidSceneFrame?> frame;
+  final LiquidSceneDemandRegistry? registry;
   final ui.FragmentShader shader;
   final BorderRadius radii;
   final LiquidMaterial material;
@@ -716,7 +1018,16 @@ class _ScenePaint extends SingleChildRenderObjectWidget {
 
   @override
   _RenderScenePaint createRenderObject(BuildContext context) =>
-      _RenderScenePaint(frame, shader, radii, material, dpr, taps, prefiltered);
+      _RenderScenePaint(
+        frame,
+        registry,
+        shader,
+        radii,
+        material,
+        dpr,
+        taps,
+        prefiltered,
+      );
 
   @override
   void updateRenderObject(
@@ -724,6 +1035,7 @@ class _ScenePaint extends SingleChildRenderObjectWidget {
     _RenderScenePaint renderObject,
   ) => renderObject.update(
     frame,
+    registry,
     shader,
     radii,
     material,
@@ -736,6 +1048,7 @@ class _ScenePaint extends SingleChildRenderObjectWidget {
 class _RenderScenePaint extends RenderProxyBox {
   _RenderScenePaint(
     this._frames,
+    this._registry,
     this._shader,
     this._radii,
     this._material,
@@ -748,6 +1061,7 @@ class _RenderScenePaint extends RenderProxyBox {
   }
 
   ValueListenable<LiquidSceneFrame?> _frames;
+  LiquidSceneDemandRegistry? _registry;
   LiquidSceneFrame? _frame;
   ui.Image? _image;
   ui.Image? _blurred;
@@ -764,6 +1078,7 @@ class _RenderScenePaint extends RenderProxyBox {
 
   void update(
     ValueListenable<LiquidSceneFrame?> frame,
+    LiquidSceneDemandRegistry? registry,
     ui.FragmentShader shader,
     BorderRadius radii,
     LiquidMaterial material,
@@ -772,6 +1087,7 @@ class _RenderScenePaint extends RenderProxyBox {
     bool prefiltered,
   ) {
     if (frame == _frames &&
+        identical(registry, _registry) &&
         shader == _shader &&
         radii == _radii &&
         material == _material &&
@@ -779,6 +1095,11 @@ class _RenderScenePaint extends RenderProxyBox {
         taps == _taps &&
         prefiltered == _prefiltered) {
       return;
+    }
+    if (!identical(registry, _registry)) {
+      if (attached) _registry?.detach(this);
+      _registry = registry;
+      if (attached) _registry?.attach(this);
     }
     if (frame != _frames) {
       if (attached) _frames.removeListener(_frameChanged);
@@ -841,6 +1162,7 @@ class _RenderScenePaint extends RenderProxyBox {
         !boundary.hasSize ||
         boundary.size != frame.logicalSize ||
         boundary.owner != owner) {
+      _registry?.report(this, null);
       return null;
     }
     // Explicit mapping supports translation and positive axis-aligned scale.
@@ -856,9 +1178,26 @@ class _RenderScenePaint extends RenderProxyBox {
         m[3].abs() > eps ||
         m[7].abs() > eps ||
         (m[15] - 1).abs() > eps) {
+      _registry?.report(this, null);
       return null;
     }
     final rect = MatrixUtils.transformRect(transform, Offset.zero & size);
+    final demand = SceneCaptureDemand(
+      localSize: size,
+      sceneRect: rect,
+      material: _material,
+      devicePixelRatio: _dpr,
+    );
+    final eligible = demand.localReach != null;
+    _registry?.report(this, eligible ? demand : null);
+    if (frame.isRegional) {
+      final mapped = eligible ? frame.regionForDemand(demand) : null;
+      if (mapped == null) {
+        _registry?.requestCoverageRecapture();
+        return null;
+      }
+      return mapped;
+    }
     final sx = image.width / frame.logicalSize.width;
     final sy = image.height / frame.logicalSize.height;
     final region = Rect.fromLTRB(
@@ -987,6 +1326,7 @@ class _RenderScenePaint extends RenderProxyBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
+    _registry?.attach(this);
     _frame?.geometryChanges?.addListener(markNeedsPaint);
     _frames.addListener(_frameChanged);
     _frameChanged();
@@ -994,6 +1334,7 @@ class _RenderScenePaint extends RenderProxyBox {
 
   @override
   void detach() {
+    _registry?.detach(this);
     _frames.removeListener(_frameChanged);
     _frame?.geometryChanges?.removeListener(markNeedsPaint);
     super.detach();
@@ -1001,6 +1342,7 @@ class _RenderScenePaint extends RenderProxyBox {
 
   @override
   void dispose() {
+    _registry?.detach(this);
     _blurred?.dispose();
     _image?.dispose();
     super.dispose();
@@ -1092,6 +1434,16 @@ void _bind(
   }
 }
 
+final class _ExplicitBindCache {
+  Object? _boundStatic;
+  Rect? _boundRegion;
+
+  void invalidate() {
+    _boundStatic = null;
+    _boundRegion = null;
+  }
+}
+
 class _ExplicitPainter extends CustomPainter {
   const _ExplicitPainter(
     this.shader,
@@ -1103,6 +1455,7 @@ class _ExplicitPainter extends CustomPainter {
     this.dpr,
     this.taps,
     this.resolveBlurred,
+    this.cache,
   );
   final ui.FragmentShader shader;
   final Paint paintObject;
@@ -1113,6 +1466,7 @@ class _ExplicitPainter extends CustomPainter {
   final double dpr;
   final double taps;
   final ui.Image? Function(ui.Image, Rect, Size, double)? resolveBlurred;
+  final _ExplicitBindCache cache;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1123,23 +1477,41 @@ class _ExplicitPainter extends CustomPainter {
     if (LiquidDiagnostics.enabled) {
       LiquidDiagnostics.count(LiquidDiagnosticCounter.explicitPaint);
     }
-    final blurred = resolveBlurred?.call(
-      image,
-      region,
-      size,
-      material.blurSigma,
-    );
-    _bind(
-      shader,
-      material,
-      radii,
-      dpr,
-      taps,
-      image: image,
-      blurredImage: resolveBlurred == null ? null : (blurred ?? image),
-      region: region,
-      size: size,
-    );
+    final prefiltered = resolveBlurred != null;
+    final resolved = prefiltered
+        ? resolveBlurred!(image, region, size, material.blurSigma)
+        : null;
+    final blurred = prefiltered ? (resolved ?? image) : null;
+    final binding = (shader, image, blurred, size, radii, material, dpr, taps);
+    final fullBind = cache._boundStatic != binding;
+    if (fullBind || cache._boundRegion != region) {
+      if (fullBind) {
+        _bind(
+          shader,
+          material,
+          radii,
+          dpr,
+          taps,
+          image: image,
+          blurredImage: blurred,
+          region: region,
+          size: size,
+        );
+        cache._boundStatic = binding;
+        paintObject.shader = shader;
+      } else {
+        // Same per-surface shader, retained image and static uniforms.
+        // Match the full binder's arithmetic and float ABI exactly.
+        final w = image.width.toDouble();
+        final h = image.height.toDouble();
+        shader
+          ..setFloat(4, region.left / w)
+          ..setFloat(5, region.top / h)
+          ..setFloat(6, region.width / w)
+          ..setFloat(7, region.height / h);
+      }
+      cache._boundRegion = region;
+    }
     if (LiquidDiagnostics.enabled) {
       LiquidDiagnostics.count(LiquidDiagnosticCounter.explicitBind);
       LiquidDiagnostics.finish(
@@ -1151,7 +1523,6 @@ class _ExplicitPainter extends CustomPainter {
     // drawRect can quantize fragment-local coordinates on Windows at fractional
     // placements, even when its geometry extends beyond the clip. Clipped
     // drawPaint preserves the nominal shader mapping without a DPR bias.
-    paintObject.shader = shader;
     canvas.drawPaint(paintObject);
   }
 
@@ -1168,26 +1539,31 @@ class _ExplicitPainter extends CustomPainter {
 }
 
 class _FallbackImagePainter extends CustomPainter {
-  const _FallbackImagePainter(this.image, this.region, this.sigma);
+  const _FallbackImagePainter(
+    this.image,
+    this.region,
+    this.sigma,
+    this.imageFilter,
+    this.paintObject,
+  );
   final ui.Image image;
   final Rect region;
   final double sigma;
+  final ui.ImageFilter imageFilter;
+  final Paint paintObject;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawImageRect(
-      image,
-      region,
-      Offset.zero & size,
-      Paint()
-        ..imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)
-        ..filterQuality = FilterQuality.low,
-    );
+    paintObject
+      ..imageFilter = imageFilter
+      ..filterQuality = FilterQuality.low;
+    canvas.drawImageRect(image, region, Offset.zero & size, paintObject);
   }
 
   @override
   bool shouldRepaint(_FallbackImagePainter oldDelegate) =>
       image != oldDelegate.image ||
       region != oldDelegate.region ||
-      sigma != oldDelegate.sigma;
+      sigma != oldDelegate.sigma ||
+      imageFilter != oldDelegate.imageFilter;
 }

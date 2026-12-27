@@ -1,0 +1,7517 @@
+{
+  "schema": 1,
+  "date": "2026-12-27",
+  "phaseAlignmentPixels": 16,
+  "macOS_Metal_M5": {
+    "passed": true,
+    "summary": {
+      "pixelCases": 32,
+      "sizeMismatches": 0,
+      "pixel_source_copy_max": 0,
+      "pixel_source_direct_max": 2,
+      "pixel_optical_direct_body_max": 1,
+      "pixel_optical_direct_outside_max": 0,
+      "pixel_optical_copy_outside_max": 0,
+      "region_captures": 15,
+      "region_source_copy_max": 1,
+      "region_source_direct_max": 1,
+      "region_optical_inside_max": 1,
+      "region_optical_outside_max": 0,
+      "prefilter_frost": [
+        {
+          "label": "dpr-1_0-interior-prefilter-frost",
+          "quality": "reference",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        {
+          "label": "dpr-1_25-interior-prefilter-frost",
+          "quality": "reference",
+          "inside": {
+            "n": 32264,
+            "changed": 6,
+            "mae": 0.00018596578229605754,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        {
+          "label": "dpr-2_0-interior-prefilter-frost",
+          "quality": "reference",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      ],
+      "negative_controls": [
+        {
+          "label": "dpr-1_0-retained-reference",
+          "n": "21120",
+          "changed": "5959",
+          "mae": "0.5475378787878787",
+          "p95": "3",
+          "max": "10",
+          "on": "490880",
+          "ochanged": "0",
+          "omae": "0.0",
+          "op95": "0",
+          "omax": "0"
+        }
+      ]
+    },
+    "pixelCases": [
+      {
+        "bucket": null,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          48.0,
+          16.0,
+          192.0,
+          144.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          144.0,
+          128.0
+        ],
+        "copyActual": [
+          144.0,
+          128.0
+        ],
+        "source_copy": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          192.0,
+          160.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          160.0,
+          160.0
+        ],
+        "copyActual": [
+          160.0,
+          160.0
+        ],
+        "source_copy": {
+          "n": 102400,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 102400,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          192.0,
+          192.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          192.0,
+          192.0
+        ],
+        "copyActual": [
+          192.0,
+          192.0
+        ],
+        "source_copy": {
+          "n": 147456,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 147456,
+          "changed": 1,
+          "mae": 6.781684027777777e-06,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          48.0,
+          16.0,
+          192.0,
+          144.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          144.0,
+          128.0
+        ],
+        "copyActual": [
+          144.0,
+          128.0
+        ],
+        "source_copy": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          208.0,
+          128.0,
+          320.0,
+          224.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          112.0,
+          96.0
+        ],
+        "copyActual": [
+          112.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 19024,
+            "changed": 7,
+            "mae": 0.00036795626576955427,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 19024,
+            "changed": 7,
+            "mae": 0.00036795626576955427,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          192.0,
+          128.0,
+          320.0,
+          224.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          128.0,
+          96.0
+        ],
+        "copyActual": [
+          128.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 19024,
+            "changed": 2,
+            "mae": 0.00010513036164844407,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 19024,
+            "changed": 2,
+            "mae": 0.00010513036164844407,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          192.0,
+          128.0,
+          320.0,
+          224.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          128.0,
+          96.0
+        ],
+        "copyActual": [
+          128.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 19024,
+            "changed": 2,
+            "mae": 0.00010513036164844407,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 19024,
+            "changed": 2,
+            "mae": 0.00010513036164844407,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          208.0,
+          128.0,
+          320.0,
+          224.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          112.0,
+          96.0
+        ],
+        "copyActual": [
+          112.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 19024,
+            "changed": 7,
+            "mae": 0.00036795626576955427,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 19024,
+            "changed": 7,
+            "mae": 0.00036795626576955427,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          64.0,
+          32.0,
+          240.0,
+          176.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          176.0,
+          144.0
+        ],
+        "copyActual": [
+          176.0,
+          144.0
+        ],
+        "source_copy": {
+          "n": 101376,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 101376,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          64.0,
+          32.0,
+          256.0,
+          192.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          192.0,
+          160.0
+        ],
+        "copyActual": [
+          192.0,
+          160.0
+        ],
+        "source_copy": {
+          "n": 122880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 122880,
+          "changed": 1,
+          "mae": 8.138020833333333e-06,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          64.0,
+          0.0,
+          256.0,
+          192.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          192.0,
+          192.0
+        ],
+        "copyActual": [
+          192.0,
+          192.0
+        ],
+        "source_copy": {
+          "n": 147456,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 147456,
+          "changed": 6,
+          "mae": 4.0690104166666664e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          256.0,
+          256.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          256.0,
+          256.0
+        ],
+        "copyActual": [
+          256.0,
+          256.0
+        ],
+        "source_copy": {
+          "n": 262144,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 262144,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          256.0,
+          176.0,
+          400.0,
+          280.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          144.0,
+          104.0
+        ],
+        "copyActual": [
+          144.0,
+          104.0
+        ],
+        "source_copy": {
+          "n": 59904,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 59904,
+          "changed": 12,
+          "mae": 0.00020032051282051281,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 29376,
+            "changed": 17,
+            "mae": 0.0005787037037037037,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 29376,
+            "changed": 16,
+            "mae": 0.0005446623093681918,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          256.0,
+          160.0,
+          400.0,
+          280.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          144.0,
+          120.0
+        ],
+        "copyActual": [
+          144.0,
+          120.0
+        ],
+        "source_copy": {
+          "n": 69120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 69120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 29376,
+            "changed": 16,
+            "mae": 0.0005446623093681918,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 29376,
+            "changed": 16,
+            "mae": 0.0005446623093681918,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          256.0,
+          128.0,
+          400.0,
+          280.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          144.0,
+          152.0
+        ],
+        "copyActual": [
+          144.0,
+          152.0
+        ],
+        "source_copy": {
+          "n": 87552,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 87552,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 29376,
+            "changed": 16,
+            "mae": 0.0005446623093681918,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 29376,
+            "changed": 16,
+            "mae": 0.0005446623093681918,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          256.0,
+          0.0,
+          400.0,
+          280.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          144.0,
+          280.0
+        ],
+        "copyActual": [
+          144.0,
+          280.0
+        ],
+        "source_copy": {
+          "n": 161280,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 161280,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 29376,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 29376,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          112.0,
+          64.0,
+          384.0,
+          272.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          272.0,
+          208.0
+        ],
+        "copyActual": [
+          272.0,
+          208.0
+        ],
+        "source_copy": {
+          "n": 226304,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 226304,
+          "changed": 1,
+          "mae": 4.41883484162896e-06,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          96.0,
+          64.0,
+          384.0,
+          288.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          288.0,
+          224.0
+        ],
+        "copyActual": [
+          288.0,
+          224.0
+        ],
+        "source_copy": {
+          "n": 258048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 258048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          64.0,
+          64.0,
+          384.0,
+          320.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          320.0,
+          256.0
+        ],
+        "copyActual": [
+          320.0,
+          256.0
+        ],
+        "source_copy": {
+          "n": 327680,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 327680,
+          "changed": 1,
+          "mae": 3.0517578125e-06,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          112.0,
+          64.0,
+          384.0,
+          272.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          272.0,
+          208.0
+        ],
+        "copyActual": [
+          272.0,
+          208.0
+        ],
+        "source_copy": {
+          "n": 226304,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 226304,
+          "changed": 1,
+          "mae": 4.41883484162896e-06,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          432.0,
+          288.0,
+          640.0,
+          448.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          208.0,
+          160.0
+        ],
+        "copyActual": [
+          208.0,
+          160.0
+        ],
+        "source_copy": {
+          "n": 133120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 133120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 3,
+            "mae": 4.036164029706167e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 3,
+            "mae": 4.036164029706167e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          416.0,
+          288.0,
+          640.0,
+          448.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          224.0,
+          160.0
+        ],
+        "copyActual": [
+          224.0,
+          160.0
+        ],
+        "source_copy": {
+          "n": 143360,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 143360,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          384.0,
+          256.0,
+          640.0,
+          448.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          256.0,
+          192.0
+        ],
+        "copyActual": [
+          256.0,
+          192.0
+        ],
+        "source_copy": {
+          "n": 196608,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 196608,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          256.0,
+          256.0,
+          640.0,
+          448.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          384.0,
+          192.0
+        ],
+        "copyActual": [
+          384.0,
+          192.0
+        ],
+        "source_copy": {
+          "n": 294912,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 294912,
+          "changed": 1,
+          "mae": 3.3908420138888887e-06,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 3,
+            "mae": 4.036164029706167e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 3,
+            "mae": 4.036164029706167e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          32.0,
+          16.0,
+          144.0,
+          112.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          112.0,
+          96.0
+        ],
+        "copyActual": [
+          112.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 43008,
+          "changed": 2,
+          "mae": 4.650297619047619e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 3,
+            "mae": 3.942388561816653e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 3,
+            "mae": 3.942388561816653e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          160.0,
+          128.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          128.0,
+          128.0
+        ],
+        "copyActual": [
+          128.0,
+          128.0
+        ],
+        "source_copy": {
+          "n": 65536,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 65536,
+          "changed": 2,
+          "mae": 3.0517578125e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 3,
+            "mae": 3.942388561816653e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 3,
+            "mae": 3.942388561816653e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          192.0,
+          128.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          192.0,
+          128.0
+        ],
+        "copyActual": [
+          192.0,
+          128.0
+        ],
+        "source_copy": {
+          "n": 98304,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 98304,
+          "changed": 18,
+          "mae": 0.00020345052083333334,
+          "p95": 0,
+          "max": 2
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 2,
+            "mae": 2.6282590412111016e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 2,
+            "mae": 2.6282590412111016e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          32.0,
+          16.0,
+          144.0,
+          112.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          112.0,
+          96.0
+        ],
+        "copyActual": [
+          112.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 43008,
+          "changed": 2,
+          "mae": 4.650297619047619e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 3,
+            "mae": 3.942388561816653e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 3,
+            "mae": 3.942388561816653e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          160.0,
+          96.0,
+          240.0,
+          168.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          80.0,
+          72.0
+        ],
+        "copyActual": [
+          80.0,
+          72.0
+        ],
+        "source_copy": {
+          "n": 23040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 23040,
+          "changed": 21,
+          "mae": 0.0009114583333333333,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          160.0,
+          96.0,
+          240.0,
+          168.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          80.0,
+          72.0
+        ],
+        "copyActual": [
+          80.0,
+          72.0
+        ],
+        "source_copy": {
+          "n": 23040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 23040,
+          "changed": 21,
+          "mae": 0.0009114583333333333,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          128.0,
+          64.0,
+          240.0,
+          168.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          112.0,
+          104.0
+        ],
+        "copyActual": [
+          112.0,
+          104.0
+        ],
+        "source_copy": {
+          "n": 46592,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 46592,
+          "changed": 15,
+          "mae": 0.0003219436813186813,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 5,
+            "mae": 6.726940049510279e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          160.0,
+          96.0,
+          240.0,
+          168.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          80.0,
+          72.0
+        ],
+        "copyActual": [
+          80.0,
+          72.0
+        ],
+        "source_copy": {
+          "n": 23040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 23040,
+          "changed": 21,
+          "mae": 0.0009114583333333333,
+          "p95": 0,
+          "max": 1
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 4,
+            "mae": 5.381552039608223e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      }
+    ],
+    "regionCaptures": [
+      {
+        "label": "dpr-1_0-original",
+        "ratio": 1.0,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          272.0,
+          224.0
+        ],
+        "directActual": [
+          240.0,
+          224.0
+        ],
+        "copyActual": [
+          240.0,
+          224.0
+        ],
+        "fullSize": [
+          400.0,
+          320.0
+        ],
+        "capturePixels": 53760,
+        "fullPixels": 128000,
+        "source_direct": {
+          "n": 215040,
+          "changed": 5,
+          "mae": 2.3251488095238094e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "source_copy": {
+          "n": 215040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-fresh",
+        "ratio": 1.0,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          272.0,
+          224.0
+        ],
+        "directActual": [
+          240.0,
+          224.0
+        ],
+        "copyActual": [
+          240.0,
+          224.0
+        ],
+        "fullSize": [
+          400.0,
+          320.0
+        ],
+        "capturePixels": 53760,
+        "fullPixels": 128000,
+        "source_direct": {
+          "n": 215040,
+          "changed": 15,
+          "mae": 6.975446428571428e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "source_copy": {
+          "n": 215040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-top-left-clear",
+        "ratio": 1.0,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          128.0,
+          96.0
+        ],
+        "directActual": [
+          128.0,
+          96.0
+        ],
+        "copyActual": [
+          128.0,
+          96.0
+        ],
+        "fullSize": [
+          400.0,
+          320.0
+        ],
+        "capturePixels": 12288,
+        "fullPixels": 128000,
+        "source_direct": {
+          "n": 49152,
+          "changed": 28,
+          "mae": 0.0005696614583333334,
+          "p95": 0,
+          "max": 1
+        },
+        "source_copy": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-bottom-right-frost",
+        "ratio": 1.0,
+        "plannedCrop": [
+          256.0,
+          192.0,
+          400.0,
+          320.0
+        ],
+        "directActual": [
+          144.0,
+          128.0
+        ],
+        "copyActual": [
+          144.0,
+          128.0
+        ],
+        "fullSize": [
+          400.0,
+          320.0
+        ],
+        "capturePixels": 18432,
+        "fullPixels": 128000,
+        "source_direct": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-interior-prefilter-frost",
+        "ratio": 1.0,
+        "plannedCrop": [
+          96.0,
+          64.0,
+          272.0,
+          208.0
+        ],
+        "directActual": [
+          176.0,
+          144.0
+        ],
+        "copyActual": [
+          176.0,
+          144.0
+        ],
+        "fullSize": [
+          400.0,
+          320.0
+        ],
+        "capturePixels": 25344,
+        "fullPixels": 128000,
+        "source_direct": {
+          "n": 101376,
+          "changed": 2,
+          "mae": 1.9728535353535355e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "source_copy": {
+          "n": 101376,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-original",
+        "ratio": 1.25,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          336.0,
+          272.0
+        ],
+        "directActual": [
+          304.0,
+          272.0
+        ],
+        "copyActual": [
+          304.0,
+          272.0
+        ],
+        "fullSize": [
+          500.0,
+          400.0
+        ],
+        "capturePixels": 82688,
+        "fullPixels": 200000,
+        "source_direct": {
+          "n": 330752,
+          "changed": 2,
+          "mae": 6.046826625386997e-06,
+          "p95": 0,
+          "max": 1
+        },
+        "source_copy": {
+          "n": 330752,
+          "changed": 4,
+          "mae": 1.2093653250773995e-05,
+          "p95": 0,
+          "max": 1
+        }
+      },
+      {
+        "label": "dpr-1_25-fresh",
+        "ratio": 1.25,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          336.0,
+          272.0
+        ],
+        "directActual": [
+          304.0,
+          272.0
+        ],
+        "copyActual": [
+          304.0,
+          272.0
+        ],
+        "fullSize": [
+          500.0,
+          400.0
+        ],
+        "capturePixels": 82688,
+        "fullPixels": 200000,
+        "source_direct": {
+          "n": 330752,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 330752,
+          "changed": 10,
+          "mae": 3.0234133126934985e-05,
+          "p95": 0,
+          "max": 1
+        }
+      },
+      {
+        "label": "dpr-1_25-top-left-clear",
+        "ratio": 1.25,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          160.0,
+          128.0
+        ],
+        "directActual": [
+          160.0,
+          128.0
+        ],
+        "copyActual": [
+          160.0,
+          128.0
+        ],
+        "fullSize": [
+          500.0,
+          400.0
+        ],
+        "capturePixels": 20480,
+        "fullPixels": 200000,
+        "source_direct": {
+          "n": 81920,
+          "changed": 9,
+          "mae": 0.00010986328125,
+          "p95": 0,
+          "max": 1
+        },
+        "source_copy": {
+          "n": 81920,
+          "changed": 3,
+          "mae": 3.662109375e-05,
+          "p95": 0,
+          "max": 1
+        }
+      },
+      {
+        "label": "dpr-1_25-bottom-right-frost",
+        "ratio": 1.25,
+        "plannedCrop": [
+          320.0,
+          256.0,
+          500.0,
+          400.0
+        ],
+        "directActual": [
+          180.0,
+          144.0
+        ],
+        "copyActual": [
+          180.0,
+          144.0
+        ],
+        "fullSize": [
+          500.0,
+          400.0
+        ],
+        "capturePixels": 25920,
+        "fullPixels": 200000,
+        "source_direct": {
+          "n": 103680,
+          "changed": 44,
+          "mae": 0.0004243827160493827,
+          "p95": 0,
+          "max": 1
+        },
+        "source_copy": {
+          "n": 103680,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-interior-prefilter-frost",
+        "ratio": 1.25,
+        "plannedCrop": [
+          112.0,
+          80.0,
+          336.0,
+          272.0
+        ],
+        "directActual": [
+          224.0,
+          192.0
+        ],
+        "copyActual": [
+          224.0,
+          192.0
+        ],
+        "fullSize": [
+          500.0,
+          400.0
+        ],
+        "capturePixels": 43008,
+        "fullPixels": 200000,
+        "source_direct": {
+          "n": 172032,
+          "changed": 23,
+          "mae": 0.00013369605654761906,
+          "p95": 0,
+          "max": 1
+        },
+        "source_copy": {
+          "n": 172032,
+          "changed": 7,
+          "mae": 4.0690104166666664e-05,
+          "p95": 0,
+          "max": 1
+        }
+      },
+      {
+        "label": "dpr-2_0-original",
+        "ratio": 2.0,
+        "plannedCrop": [
+          80.0,
+          32.0,
+          528.0,
+          416.0
+        ],
+        "directActual": [
+          448.0,
+          384.0
+        ],
+        "copyActual": [
+          448.0,
+          384.0
+        ],
+        "fullSize": [
+          800.0,
+          640.0
+        ],
+        "capturePixels": 172032,
+        "fullPixels": 512000,
+        "source_direct": {
+          "n": 688128,
+          "changed": 1,
+          "mae": 1.4532180059523809e-06,
+          "p95": 0,
+          "max": 1
+        },
+        "source_copy": {
+          "n": 688128,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-fresh",
+        "ratio": 2.0,
+        "plannedCrop": [
+          80.0,
+          32.0,
+          528.0,
+          416.0
+        ],
+        "directActual": [
+          448.0,
+          384.0
+        ],
+        "copyActual": [
+          448.0,
+          384.0
+        ],
+        "fullSize": [
+          800.0,
+          640.0
+        ],
+        "capturePixels": 172032,
+        "fullPixels": 512000,
+        "source_direct": {
+          "n": 688128,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 688128,
+          "changed": 8,
+          "mae": 1.1625744047619047e-05,
+          "p95": 0,
+          "max": 1
+        }
+      },
+      {
+        "label": "dpr-2_0-top-left-clear",
+        "ratio": 2.0,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          240.0,
+          192.0
+        ],
+        "directActual": [
+          240.0,
+          192.0
+        ],
+        "copyActual": [
+          240.0,
+          192.0
+        ],
+        "fullSize": [
+          800.0,
+          640.0
+        ],
+        "capturePixels": 46080,
+        "fullPixels": 512000,
+        "source_direct": {
+          "n": 184320,
+          "changed": 8,
+          "mae": 4.340277777777778e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "source_copy": {
+          "n": 184320,
+          "changed": 8,
+          "mae": 4.340277777777778e-05,
+          "p95": 0,
+          "max": 1
+        }
+      },
+      {
+        "label": "dpr-2_0-bottom-right-frost",
+        "ratio": 2.0,
+        "plannedCrop": [
+          512.0,
+          416.0,
+          800.0,
+          640.0
+        ],
+        "directActual": [
+          288.0,
+          224.0
+        ],
+        "copyActual": [
+          288.0,
+          224.0
+        ],
+        "fullSize": [
+          800.0,
+          640.0
+        ],
+        "capturePixels": 64512,
+        "fullPixels": 512000,
+        "source_direct": {
+          "n": 258048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 258048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-interior-prefilter-frost",
+        "ratio": 2.0,
+        "plannedCrop": [
+          192.0,
+          128.0,
+          528.0,
+          416.0
+        ],
+        "directActual": [
+          336.0,
+          288.0
+        ],
+        "copyActual": [
+          336.0,
+          288.0
+        ],
+        "fullSize": [
+          800.0,
+          640.0
+        ],
+        "capturePixels": 96768,
+        "fullPixels": 512000,
+        "source_direct": {
+          "n": 387072,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 387072,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      }
+    ],
+    "regionOptical": [
+      {
+        "label": "dpr-1_0-initial",
+        "quality": "efficient",
+        "inside": {
+          "n": 21120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-retained-efficient",
+        "quality": "efficient",
+        "inside": {
+          "n": 21120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-retained-balanced",
+        "quality": "balanced",
+        "inside": {
+          "n": 21120,
+          "changed": 1,
+          "mae": 4.734848484848485e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-retained-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 21120,
+          "changed": 1,
+          "mae": 4.734848484848485e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-fresh-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 21120,
+          "changed": 1,
+          "mae": 4.734848484848485e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-top-left-clear",
+        "quality": "reference",
+        "inside": {
+          "n": 19952,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 492048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-bottom-right-frost",
+        "quality": "balanced",
+        "inside": {
+          "n": 19952,
+          "changed": 3,
+          "mae": 0.0001503608660785886,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 492048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-interior-prefilter-frost",
+        "quality": "reference",
+        "inside": {
+          "n": 21120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-initial",
+        "quality": "efficient",
+        "inside": {
+          "n": 32264,
+          "changed": 1,
+          "mae": 3.099429704934292e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-retained-efficient",
+        "quality": "efficient",
+        "inside": {
+          "n": 32264,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-retained-balanced",
+        "quality": "balanced",
+        "inside": {
+          "n": 32264,
+          "changed": 1,
+          "mae": 3.099429704934292e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-retained-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 32264,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-fresh-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 32264,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-top-left-clear",
+        "quality": "reference",
+        "inside": {
+          "n": 30816,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 769184,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-bottom-right-frost",
+        "quality": "balanced",
+        "inside": {
+          "n": 30816,
+          "changed": 7,
+          "mae": 0.00022715472481827623,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 769184,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-interior-prefilter-frost",
+        "quality": "reference",
+        "inside": {
+          "n": 32264,
+          "changed": 6,
+          "mae": 0.00018596578229605754,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-initial",
+        "quality": "efficient",
+        "inside": {
+          "n": 79808,
+          "changed": 1,
+          "mae": 1.2530072173215718e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-retained-efficient",
+        "quality": "efficient",
+        "inside": {
+          "n": 79808,
+          "changed": 4,
+          "mae": 5.012028869286287e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-retained-balanced",
+        "quality": "balanced",
+        "inside": {
+          "n": 79808,
+          "changed": 2,
+          "mae": 2.5060144346431435e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-retained-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 79808,
+          "changed": 2,
+          "mae": 2.5060144346431435e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-fresh-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 79808,
+          "changed": 3,
+          "mae": 3.759021651964715e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-top-left-clear",
+        "quality": "reference",
+        "inside": {
+          "n": 77520,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 1970480,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-bottom-right-frost",
+        "quality": "balanced",
+        "inside": {
+          "n": 77520,
+          "changed": 2,
+          "mae": 2.5799793601651186e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1970480,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-interior-prefilter-frost",
+        "quality": "reference",
+        "inside": {
+          "n": 79808,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      }
+    ],
+    "sceneRegionalNative": {
+      "passed": true,
+      "tests": 6,
+      "comparisons": 18,
+      "insideMax": 1,
+      "outsideMax": 0,
+      "publicInsideMax": 0,
+      "publicOutsideMax": 0,
+      "cases": [
+        {
+          "path": "bucket32",
+          "dpr": 1.0,
+          "case": "clear",
+          "inside": {
+            "n": 21120,
+            "changed": 1,
+            "mae": 4.734848484848485e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            160,
+            160
+          ],
+          "full": [
+            400,
+            320
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.0,
+          "case": "frost",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            224,
+            192
+          ],
+          "full": [
+            400,
+            320
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.0,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            192,
+            160
+          ],
+          "full": [
+            400,
+            320
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.0,
+          "case": "crossed",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.0,
+          "case": "fresh",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "deltaFromOld": 43.85838068181818
+        },
+        {
+          "path": "public_bucket64",
+          "dpr": 1.0,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            256,
+            192
+          ],
+          "full": [
+            400,
+            320
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.25,
+          "case": "clear",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            192,
+            160
+          ],
+          "full": [
+            500,
+            400
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.25,
+          "case": "frost",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            256,
+            224
+          ],
+          "full": [
+            500,
+            400
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.25,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            256,
+            224
+          ],
+          "full": [
+            500,
+            400
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.25,
+          "case": "crossed",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.25,
+          "case": "fresh",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "deltaFromOld": 43.65500247954376
+        },
+        {
+          "path": "public_bucket64",
+          "dpr": 1.25,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            320,
+            256
+          ],
+          "full": [
+            500,
+            400
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 2.0,
+          "case": "clear",
+          "inside": {
+            "n": 79808,
+            "changed": 1,
+            "mae": 1.2530072173215718e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            320,
+            256
+          ],
+          "full": [
+            800,
+            640
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 2.0,
+          "case": "frost",
+          "inside": {
+            "n": 79808,
+            "changed": 1,
+            "mae": 1.2530072173215718e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            416,
+            352
+          ],
+          "full": [
+            800,
+            640
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 2.0,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            352,
+            288
+          ],
+          "full": [
+            800,
+            640
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 2.0,
+          "case": "crossed",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        {
+          "path": "bucket32",
+          "dpr": 2.0,
+          "case": "fresh",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "deltaFromOld": 43.30409232157177
+        },
+        {
+          "path": "public_bucket64",
+          "dpr": 2.0,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            384,
+            320
+          ],
+          "full": [
+            800,
+            640
+          ]
+        }
+      ]
+    }
+  },
+  "android_Vulkan_MaliG57": {
+    "passed": true,
+    "summary": {
+      "pixelCases": 32,
+      "sizeMismatches": 0,
+      "pixel_source_copy_max": 0,
+      "pixel_source_direct_max": 0,
+      "pixel_optical_direct_body_max": 1,
+      "pixel_optical_direct_outside_max": 0,
+      "pixel_optical_copy_outside_max": 0,
+      "region_captures": 15,
+      "region_source_copy_max": 0,
+      "region_source_direct_max": 0,
+      "region_optical_inside_max": 1,
+      "region_optical_outside_max": 0,
+      "prefilter_frost": [
+        {
+          "label": "dpr-1_0-interior-prefilter-frost",
+          "quality": "reference",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        {
+          "label": "dpr-1_25-interior-prefilter-frost",
+          "quality": "reference",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        {
+          "label": "dpr-2_0-interior-prefilter-frost",
+          "quality": "reference",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      ],
+      "negative_controls": [
+        {
+          "label": "dpr-1_0-retained-reference",
+          "n": "21120",
+          "changed": "5970",
+          "mae": "0.5196969696969697",
+          "p95": "3",
+          "max": "10",
+          "on": "490880",
+          "ochanged": "0",
+          "omae": "0.0",
+          "op95": "0",
+          "omax": "0"
+        }
+      ]
+    },
+    "pixelCases": [
+      {
+        "bucket": null,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          48.0,
+          16.0,
+          192.0,
+          144.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          144.0,
+          128.0
+        ],
+        "copyActual": [
+          144.0,
+          128.0
+        ],
+        "source_copy": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 20160,
+            "changed": 1,
+            "mae": 4.96031746031746e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 20160,
+            "changed": 1,
+            "mae": 4.96031746031746e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          192.0,
+          160.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          160.0,
+          160.0
+        ],
+        "copyActual": [
+          160.0,
+          160.0
+        ],
+        "source_copy": {
+          "n": 102400,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 102400,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          192.0,
+          192.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          192.0,
+          192.0
+        ],
+        "copyActual": [
+          192.0,
+          192.0
+        ],
+        "source_copy": {
+          "n": 147456,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 147456,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 20160,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          48.0,
+          16.0,
+          192.0,
+          144.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          144.0,
+          128.0
+        ],
+        "copyActual": [
+          144.0,
+          128.0
+        ],
+        "source_copy": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 20160,
+            "changed": 1,
+            "mae": 4.96031746031746e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 20160,
+            "changed": 1,
+            "mae": 4.96031746031746e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 266560,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          208.0,
+          128.0,
+          320.0,
+          224.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          112.0,
+          96.0
+        ],
+        "copyActual": [
+          112.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 19024,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 19024,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          192.0,
+          128.0,
+          320.0,
+          224.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          128.0,
+          96.0
+        ],
+        "copyActual": [
+          128.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 19024,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 19024,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          192.0,
+          128.0,
+          320.0,
+          224.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          128.0,
+          96.0
+        ],
+        "copyActual": [
+          128.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 19024,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 19024,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 1.0,
+        "captureRatio": 1.0,
+        "plannedCrop": [
+          208.0,
+          128.0,
+          320.0,
+          224.0
+        ],
+        "grid": [
+          320.0,
+          224.0
+        ],
+        "directActual": [
+          112.0,
+          96.0
+        ],
+        "copyActual": [
+          112.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 19024,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 19024,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 267696,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          64.0,
+          32.0,
+          240.0,
+          176.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          176.0,
+          144.0
+        ],
+        "copyActual": [
+          176.0,
+          144.0
+        ],
+        "source_copy": {
+          "n": 101376,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 101376,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          64.0,
+          32.0,
+          256.0,
+          192.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          192.0,
+          160.0
+        ],
+        "copyActual": [
+          192.0,
+          160.0
+        ],
+        "source_copy": {
+          "n": 122880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 122880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          64.0,
+          0.0,
+          256.0,
+          192.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          192.0,
+          192.0
+        ],
+        "copyActual": [
+          192.0,
+          192.0
+        ],
+        "source_copy": {
+          "n": 147456,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 147456,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 30784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          256.0,
+          256.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          256.0,
+          256.0
+        ],
+        "copyActual": [
+          256.0,
+          256.0
+        ],
+        "source_copy": {
+          "n": 262144,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 262144,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 30784,
+            "changed": 1,
+            "mae": 3.2484407484407486e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 30784,
+            "changed": 1,
+            "mae": 3.2484407484407486e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 417216,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          256.0,
+          176.0,
+          400.0,
+          280.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          144.0,
+          104.0
+        ],
+        "copyActual": [
+          144.0,
+          104.0
+        ],
+        "source_copy": {
+          "n": 59904,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 59904,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 29376,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 29376,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          256.0,
+          160.0,
+          400.0,
+          280.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          144.0,
+          120.0
+        ],
+        "copyActual": [
+          144.0,
+          120.0
+        ],
+        "source_copy": {
+          "n": 69120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 69120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 29376,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 29376,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          256.0,
+          128.0,
+          400.0,
+          280.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          144.0,
+          152.0
+        ],
+        "copyActual": [
+          144.0,
+          152.0
+        ],
+        "source_copy": {
+          "n": 87552,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 87552,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 29376,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 29376,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 1.25,
+        "captureRatio": 1.25,
+        "plannedCrop": [
+          256.0,
+          0.0,
+          400.0,
+          280.0
+        ],
+        "grid": [
+          400.0,
+          280.0
+        ],
+        "directActual": [
+          144.0,
+          280.0
+        ],
+        "copyActual": [
+          144.0,
+          280.0
+        ],
+        "source_copy": {
+          "n": 161280,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 161280,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 29376,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 29376,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 418624,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          112.0,
+          64.0,
+          384.0,
+          272.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          272.0,
+          208.0
+        ],
+        "copyActual": [
+          272.0,
+          208.0
+        ],
+        "source_copy": {
+          "n": 226304,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 226304,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 1,
+            "mae": 1.3141295206055508e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 1,
+            "mae": 1.3141295206055508e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          96.0,
+          64.0,
+          384.0,
+          288.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          288.0,
+          224.0
+        ],
+        "copyActual": [
+          288.0,
+          224.0
+        ],
+        "source_copy": {
+          "n": 258048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 258048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 2,
+            "mae": 2.6282590412111016e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 2,
+            "mae": 2.6282590412111016e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          64.0,
+          64.0,
+          384.0,
+          320.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          320.0,
+          256.0
+        ],
+        "copyActual": [
+          320.0,
+          256.0
+        ],
+        "source_copy": {
+          "n": 327680,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 327680,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 1,
+            "mae": 1.3141295206055508e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 1,
+            "mae": 1.3141295206055508e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          112.0,
+          64.0,
+          384.0,
+          272.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          272.0,
+          208.0
+        ],
+        "copyActual": [
+          272.0,
+          208.0
+        ],
+        "source_copy": {
+          "n": 226304,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 226304,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 1,
+            "mae": 1.3141295206055508e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 1,
+            "mae": 1.3141295206055508e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          432.0,
+          288.0,
+          640.0,
+          448.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          208.0,
+          160.0
+        ],
+        "copyActual": [
+          208.0,
+          160.0
+        ],
+        "source_copy": {
+          "n": 133120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 133120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          416.0,
+          288.0,
+          640.0,
+          448.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          224.0,
+          160.0
+        ],
+        "copyActual": [
+          224.0,
+          160.0
+        ],
+        "source_copy": {
+          "n": 143360,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 143360,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          384.0,
+          256.0,
+          640.0,
+          448.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          256.0,
+          192.0
+        ],
+        "copyActual": [
+          256.0,
+          192.0
+        ],
+        "source_copy": {
+          "n": 196608,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 196608,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 1,
+            "mae": 1.3453880099020557e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 1,
+            "mae": 1.3453880099020557e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 2.0,
+        "captureRatio": 2.0,
+        "plannedCrop": [
+          256.0,
+          256.0,
+          640.0,
+          448.0
+        ],
+        "grid": [
+          640.0,
+          448.0
+        ],
+        "directActual": [
+          384.0,
+          192.0
+        ],
+        "copyActual": [
+          384.0,
+          192.0
+        ],
+        "source_copy": {
+          "n": 294912,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 294912,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 2,
+            "mae": 2.6907760198041115e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 2,
+            "mae": 2.6907760198041115e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          32.0,
+          16.0,
+          144.0,
+          112.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          112.0,
+          96.0
+        ],
+        "copyActual": [
+          112.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          160.0,
+          128.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          128.0,
+          128.0
+        ],
+        "copyActual": [
+          128.0,
+          128.0
+        ],
+        "source_copy": {
+          "n": 65536,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 65536,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 1,
+            "mae": 1.3141295206055508e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 1,
+            "mae": 1.3141295206055508e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          192.0,
+          128.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          192.0,
+          128.0
+        ],
+        "copyActual": [
+          192.0,
+          128.0
+        ],
+        "source_copy": {
+          "n": 98304,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 98304,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 1,
+            "mae": 1.3141295206055508e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 1,
+            "mae": 1.3141295206055508e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          32.0,
+          16.0,
+          144.0,
+          112.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          112.0,
+          96.0
+        ],
+        "copyActual": [
+          112.0,
+          96.0
+        ],
+        "source_copy": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 43008,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 76096,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1070784,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": null,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          160.0,
+          96.0,
+          240.0,
+          168.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          80.0,
+          72.0
+        ],
+        "copyActual": [
+          80.0,
+          72.0
+        ],
+        "source_copy": {
+          "n": 23040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 23040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 32,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          160.0,
+          96.0,
+          240.0,
+          168.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          80.0,
+          72.0
+        ],
+        "copyActual": [
+          80.0,
+          72.0
+        ],
+        "source_copy": {
+          "n": 23040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 23040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 64,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          128.0,
+          64.0,
+          240.0,
+          168.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          112.0,
+          104.0
+        ],
+        "copyActual": [
+          112.0,
+          104.0
+        ],
+        "source_copy": {
+          "n": 46592,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 46592,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 3,
+            "mae": 4.036164029706167e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 3,
+            "mae": 4.036164029706167e-05,
+            "p95": 0,
+            "max": 1
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "bucket": 256,
+        "displayDpr": 2.0,
+        "captureRatio": 0.75,
+        "plannedCrop": [
+          160.0,
+          96.0,
+          240.0,
+          168.0
+        ],
+        "grid": [
+          240.0,
+          168.0
+        ],
+        "directActual": [
+          80.0,
+          72.0
+        ],
+        "copyActual": [
+          80.0,
+          72.0
+        ],
+        "source_copy": {
+          "n": 23040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_direct": {
+          "n": 23040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "optical_direct": {
+          "body": {
+            "n": 74328,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "optical_copy": {
+          "body": {
+            "n": 74328,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1072552,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        }
+      }
+    ],
+    "regionCaptures": [
+      {
+        "label": "dpr-1_0-original",
+        "ratio": 1.0,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          272.0,
+          224.0
+        ],
+        "directActual": [
+          240.0,
+          224.0
+        ],
+        "copyActual": [
+          240.0,
+          224.0
+        ],
+        "fullSize": [
+          400.0,
+          320.0
+        ],
+        "capturePixels": 53760,
+        "fullPixels": 128000,
+        "source_direct": {
+          "n": 215040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 215040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-fresh",
+        "ratio": 1.0,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          272.0,
+          224.0
+        ],
+        "directActual": [
+          240.0,
+          224.0
+        ],
+        "copyActual": [
+          240.0,
+          224.0
+        ],
+        "fullSize": [
+          400.0,
+          320.0
+        ],
+        "capturePixels": 53760,
+        "fullPixels": 128000,
+        "source_direct": {
+          "n": 215040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 215040,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-top-left-clear",
+        "ratio": 1.0,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          128.0,
+          96.0
+        ],
+        "directActual": [
+          128.0,
+          96.0
+        ],
+        "copyActual": [
+          128.0,
+          96.0
+        ],
+        "fullSize": [
+          400.0,
+          320.0
+        ],
+        "capturePixels": 12288,
+        "fullPixels": 128000,
+        "source_direct": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 49152,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-bottom-right-frost",
+        "ratio": 1.0,
+        "plannedCrop": [
+          256.0,
+          192.0,
+          400.0,
+          320.0
+        ],
+        "directActual": [
+          144.0,
+          128.0
+        ],
+        "copyActual": [
+          144.0,
+          128.0
+        ],
+        "fullSize": [
+          400.0,
+          320.0
+        ],
+        "capturePixels": 18432,
+        "fullPixels": 128000,
+        "source_direct": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 73728,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-interior-prefilter-frost",
+        "ratio": 1.0,
+        "plannedCrop": [
+          96.0,
+          64.0,
+          272.0,
+          208.0
+        ],
+        "directActual": [
+          176.0,
+          144.0
+        ],
+        "copyActual": [
+          176.0,
+          144.0
+        ],
+        "fullSize": [
+          400.0,
+          320.0
+        ],
+        "capturePixels": 25344,
+        "fullPixels": 128000,
+        "source_direct": {
+          "n": 101376,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 101376,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-original",
+        "ratio": 1.25,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          336.0,
+          272.0
+        ],
+        "directActual": [
+          304.0,
+          272.0
+        ],
+        "copyActual": [
+          304.0,
+          272.0
+        ],
+        "fullSize": [
+          500.0,
+          400.0
+        ],
+        "capturePixels": 82688,
+        "fullPixels": 200000,
+        "source_direct": {
+          "n": 330752,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 330752,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-fresh",
+        "ratio": 1.25,
+        "plannedCrop": [
+          32.0,
+          0.0,
+          336.0,
+          272.0
+        ],
+        "directActual": [
+          304.0,
+          272.0
+        ],
+        "copyActual": [
+          304.0,
+          272.0
+        ],
+        "fullSize": [
+          500.0,
+          400.0
+        ],
+        "capturePixels": 82688,
+        "fullPixels": 200000,
+        "source_direct": {
+          "n": 330752,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 330752,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-top-left-clear",
+        "ratio": 1.25,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          160.0,
+          128.0
+        ],
+        "directActual": [
+          160.0,
+          128.0
+        ],
+        "copyActual": [
+          160.0,
+          128.0
+        ],
+        "fullSize": [
+          500.0,
+          400.0
+        ],
+        "capturePixels": 20480,
+        "fullPixels": 200000,
+        "source_direct": {
+          "n": 81920,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 81920,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-bottom-right-frost",
+        "ratio": 1.25,
+        "plannedCrop": [
+          320.0,
+          256.0,
+          500.0,
+          400.0
+        ],
+        "directActual": [
+          180.0,
+          144.0
+        ],
+        "copyActual": [
+          180.0,
+          144.0
+        ],
+        "fullSize": [
+          500.0,
+          400.0
+        ],
+        "capturePixels": 25920,
+        "fullPixels": 200000,
+        "source_direct": {
+          "n": 103680,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 103680,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-interior-prefilter-frost",
+        "ratio": 1.25,
+        "plannedCrop": [
+          112.0,
+          80.0,
+          336.0,
+          272.0
+        ],
+        "directActual": [
+          224.0,
+          192.0
+        ],
+        "copyActual": [
+          224.0,
+          192.0
+        ],
+        "fullSize": [
+          500.0,
+          400.0
+        ],
+        "capturePixels": 43008,
+        "fullPixels": 200000,
+        "source_direct": {
+          "n": 172032,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 172032,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-original",
+        "ratio": 2.0,
+        "plannedCrop": [
+          80.0,
+          32.0,
+          528.0,
+          416.0
+        ],
+        "directActual": [
+          448.0,
+          384.0
+        ],
+        "copyActual": [
+          448.0,
+          384.0
+        ],
+        "fullSize": [
+          800.0,
+          640.0
+        ],
+        "capturePixels": 172032,
+        "fullPixels": 512000,
+        "source_direct": {
+          "n": 688128,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 688128,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-fresh",
+        "ratio": 2.0,
+        "plannedCrop": [
+          80.0,
+          32.0,
+          528.0,
+          416.0
+        ],
+        "directActual": [
+          448.0,
+          384.0
+        ],
+        "copyActual": [
+          448.0,
+          384.0
+        ],
+        "fullSize": [
+          800.0,
+          640.0
+        ],
+        "capturePixels": 172032,
+        "fullPixels": 512000,
+        "source_direct": {
+          "n": 688128,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 688128,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-top-left-clear",
+        "ratio": 2.0,
+        "plannedCrop": [
+          0.0,
+          0.0,
+          240.0,
+          192.0
+        ],
+        "directActual": [
+          240.0,
+          192.0
+        ],
+        "copyActual": [
+          240.0,
+          192.0
+        ],
+        "fullSize": [
+          800.0,
+          640.0
+        ],
+        "capturePixels": 46080,
+        "fullPixels": 512000,
+        "source_direct": {
+          "n": 184320,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 184320,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-bottom-right-frost",
+        "ratio": 2.0,
+        "plannedCrop": [
+          512.0,
+          416.0,
+          800.0,
+          640.0
+        ],
+        "directActual": [
+          288.0,
+          224.0
+        ],
+        "copyActual": [
+          288.0,
+          224.0
+        ],
+        "fullSize": [
+          800.0,
+          640.0
+        ],
+        "capturePixels": 64512,
+        "fullPixels": 512000,
+        "source_direct": {
+          "n": 258048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 258048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-interior-prefilter-frost",
+        "ratio": 2.0,
+        "plannedCrop": [
+          192.0,
+          128.0,
+          528.0,
+          416.0
+        ],
+        "directActual": [
+          336.0,
+          288.0
+        ],
+        "copyActual": [
+          336.0,
+          288.0
+        ],
+        "fullSize": [
+          800.0,
+          640.0
+        ],
+        "capturePixels": 96768,
+        "fullPixels": 512000,
+        "source_direct": {
+          "n": 387072,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "source_copy": {
+          "n": 387072,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      }
+    ],
+    "regionOptical": [
+      {
+        "label": "dpr-1_0-initial",
+        "quality": "efficient",
+        "inside": {
+          "n": 21120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-retained-efficient",
+        "quality": "efficient",
+        "inside": {
+          "n": 21120,
+          "changed": 1,
+          "mae": 4.734848484848485e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-retained-balanced",
+        "quality": "balanced",
+        "inside": {
+          "n": 21120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-retained-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 21120,
+          "changed": 2,
+          "mae": 9.46969696969697e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-fresh-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 21120,
+          "changed": 2,
+          "mae": 9.46969696969697e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-top-left-clear",
+        "quality": "reference",
+        "inside": {
+          "n": 19952,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 492048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-bottom-right-frost",
+        "quality": "balanced",
+        "inside": {
+          "n": 19952,
+          "changed": 1,
+          "mae": 5.012028869286287e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 492048,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_0-interior-prefilter-frost",
+        "quality": "reference",
+        "inside": {
+          "n": 21120,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 490880,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-initial",
+        "quality": "efficient",
+        "inside": {
+          "n": 32264,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-retained-efficient",
+        "quality": "efficient",
+        "inside": {
+          "n": 32264,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-retained-balanced",
+        "quality": "balanced",
+        "inside": {
+          "n": 32264,
+          "changed": 1,
+          "mae": 3.099429704934292e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-retained-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 32264,
+          "changed": 3,
+          "mae": 9.298289114802877e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-fresh-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 32264,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-top-left-clear",
+        "quality": "reference",
+        "inside": {
+          "n": 30816,
+          "changed": 1,
+          "mae": 3.245067497403946e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 769184,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-bottom-right-frost",
+        "quality": "balanced",
+        "inside": {
+          "n": 30816,
+          "changed": 1,
+          "mae": 3.245067497403946e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 769184,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-1_25-interior-prefilter-frost",
+        "quality": "reference",
+        "inside": {
+          "n": 32264,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 767736,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-initial",
+        "quality": "efficient",
+        "inside": {
+          "n": 79808,
+          "changed": 1,
+          "mae": 1.2530072173215718e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-retained-efficient",
+        "quality": "efficient",
+        "inside": {
+          "n": 79808,
+          "changed": 4,
+          "mae": 5.012028869286287e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-retained-balanced",
+        "quality": "balanced",
+        "inside": {
+          "n": 79808,
+          "changed": 1,
+          "mae": 1.2530072173215718e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-retained-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 79808,
+          "changed": 1,
+          "mae": 1.2530072173215718e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-fresh-reference",
+        "quality": "reference",
+        "inside": {
+          "n": 79808,
+          "changed": 4,
+          "mae": 5.012028869286287e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-top-left-clear",
+        "quality": "reference",
+        "inside": {
+          "n": 77520,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 1970480,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-bottom-right-frost",
+        "quality": "balanced",
+        "inside": {
+          "n": 77520,
+          "changed": 2,
+          "mae": 2.5799793601651186e-05,
+          "p95": 0,
+          "max": 1
+        },
+        "outside": {
+          "n": 1970480,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      },
+      {
+        "label": "dpr-2_0-interior-prefilter-frost",
+        "quality": "reference",
+        "inside": {
+          "n": 79808,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "outside": {
+          "n": 1968192,
+          "changed": 0,
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0
+        }
+      }
+    ],
+    "sceneRegionalNative": {
+      "passed": true,
+      "tests": 6,
+      "comparisons": 18,
+      "insideMax": 0,
+      "outsideMax": 0,
+      "publicInsideMax": 0,
+      "publicOutsideMax": 0,
+      "cases": [
+        {
+          "path": "bucket32",
+          "dpr": 1.0,
+          "case": "clear",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            160,
+            160
+          ],
+          "full": [
+            400,
+            320
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.0,
+          "case": "frost",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            224,
+            192
+          ],
+          "full": [
+            400,
+            320
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.0,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            192,
+            160
+          ],
+          "full": [
+            400,
+            320
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.0,
+          "case": "crossed",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.0,
+          "case": "fresh",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "deltaFromOld": 43.841145833333336
+        },
+        {
+          "path": "public_bucket64",
+          "dpr": 1.0,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 21120,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 490880,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            256,
+            192
+          ],
+          "full": [
+            400,
+            320
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.25,
+          "case": "clear",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            192,
+            160
+          ],
+          "full": [
+            500,
+            400
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.25,
+          "case": "frost",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            256,
+            224
+          ],
+          "full": [
+            500,
+            400
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.25,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            256,
+            224
+          ],
+          "full": [
+            500,
+            400
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.25,
+          "case": "crossed",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        {
+          "path": "bucket32",
+          "dpr": 1.25,
+          "case": "fresh",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "deltaFromOld": 43.57413835854203
+        },
+        {
+          "path": "public_bucket64",
+          "dpr": 1.25,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 32264,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 767736,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            320,
+            256
+          ],
+          "full": [
+            500,
+            400
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 2.0,
+          "case": "clear",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            320,
+            256
+          ],
+          "full": [
+            800,
+            640
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 2.0,
+          "case": "frost",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            416,
+            352
+          ],
+          "full": [
+            800,
+            640
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 2.0,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            352,
+            288
+          ],
+          "full": [
+            800,
+            640
+          ]
+        },
+        {
+          "path": "bucket32",
+          "dpr": 2.0,
+          "case": "crossed",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        {
+          "path": "bucket32",
+          "dpr": 2.0,
+          "case": "fresh",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "deltaFromOld": 43.2637078989575
+        },
+        {
+          "path": "public_bucket64",
+          "dpr": 2.0,
+          "case": "prefilter-frost",
+          "inside": {
+            "n": 79808,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "outside": {
+            "n": 1968192,
+            "changed": 0,
+            "mae": 0.0,
+            "p95": 0,
+            "max": 0
+          },
+          "crop": [
+            384,
+            320
+          ],
+          "full": [
+            800,
+            640
+          ]
+        }
+      ]
+    }
+  }
+}

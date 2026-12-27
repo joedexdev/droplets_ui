@@ -1,6 +1,7 @@
-// Full-source allocation planning is used by LiquidScene. The regional
-// planner below remains experimental: there is no complete pre-capture
-// demand registry, and cropping changes viewport-dependent optical profiles.
+// Full-source allocation planning is used by default in LiquidScene. The
+// regional planner below backs opt-in fail-closed regional capture
+// (`LiquidScene.regionalCapture`), using 16-px 4-edge phase alignment and
+// 64-px default bucketing with automatic fallback to full-source capture.
 // These planners own geometry only, never pixels, render objects or async work.
 // Research anchors (independent implementation):
 // g1455 9b0f6282, lib/src/proxy/proxy_atlas.dart:62-79,237-294
@@ -23,22 +24,32 @@ final class SceneFullCapturePlan {
     required this.logicalSize,
     required this.requestedRatio,
     required this.maxPixels,
+    required this.maxBytes,
+    required this._pixelBudget,
     required this.ratio,
     required this.pixelSize,
   });
 
   static const maxDimension = 8192;
+  static const int rgbaBytesPerPixel = 4;
   final Size logicalSize;
   final double requestedRatio;
   final int maxPixels;
+
+  /// Optional RGBA byte ceiling applied together with [maxPixels].
+  final int? maxBytes;
+  final int _pixelBudget;
   final double ratio;
   final Size pixelSize;
 
   int get pixelCount => pixelSize.width.toInt() * pixelSize.height.toInt();
-  int get estimatedRgbaBytes => pixelCount * 4;
+  int get estimatedRgbaBytes => pixelCount * rgbaBytesPerPixel;
 
-  bool matches(Size size, double requested, int budget) =>
-      size == logicalSize && requested == requestedRatio && budget == maxPixels;
+  bool matches(Size size, double requested, int budget, {int? maxBytes}) =>
+      size == logicalSize &&
+      requested == requestedRatio &&
+      budget == maxPixels &&
+      maxBytes == this.maxBytes;
 
   bool acceptsImageSize(Size size) => size == pixelSize;
 
@@ -68,15 +79,21 @@ final class SceneFullCapturePlan {
     Size size,
     double requested, {
     required int maxPixels,
+    int? maxBytes,
   }) {
     if (!size.isFinite ||
         size.isEmpty ||
         !requested.isFinite ||
         requested <= 0 ||
-        maxPixels <= 0) {
+        maxPixels <= 0 ||
+        (maxBytes != null && maxBytes <= 0)) {
       return null;
     }
-    final budget = math.min(maxPixels, maxDimension * maxDimension);
+    final bytePixels = maxBytes == null
+        ? maxPixels
+        : math.min(maxPixels, maxBytes ~/ rgbaBytesPerPixel);
+    if (bytePixels <= 0) return null;
+    final budget = math.min(bytePixels, maxDimension * maxDimension);
     final area = size.width * size.height;
     // Preserve the established ratio for ordinary scene sizes. Separate
     // square roots avoid overflow/underflow in exceptional aspect ratios.
@@ -140,6 +157,8 @@ final class SceneFullCapturePlan {
       logicalSize: size,
       requestedRatio: requested,
       maxPixels: maxPixels,
+      maxBytes: maxBytes,
+      pixelBudget: bytePixels,
       ratio: ratio,
       pixelSize: pixels,
     );
@@ -152,6 +171,8 @@ final class SceneFullCapturePlan {
     'logicalSize': [logicalSize.width, logicalSize.height],
     'plannedPixelSize': [pixelSize.width, pixelSize.height],
     'maxPixels': maxPixels,
+    'maxBytes': maxBytes,
+    'effectivePixelBudget': _pixelBudget,
     'softwareDimensionLimit': maxDimension,
     'estimatedRgbaBytes': estimatedRgbaBytes,
     'regionalCaptureEnabled': false,
@@ -176,14 +197,23 @@ final class SceneCaptureGrid {
     Size size,
     double ratio, {
     required int maxPixels,
+    int? maxBytes,
   }) {
     if (!size.isFinite ||
         size.isEmpty ||
         !ratio.isFinite ||
         ratio <= 0 ||
-        maxPixels <= 0) {
+        maxPixels <= 0 ||
+        (maxBytes != null && maxBytes <= 0)) {
       return null;
     }
+    final bytePixels = maxBytes == null
+        ? maxPixels
+        : math.min(
+            maxPixels,
+            maxBytes ~/ SceneFullCapturePlan.rgbaBytesPerPixel,
+          );
+    if (bytePixels <= 0) return null;
     final w = size.width * ratio, h = size.height * ratio;
     // Bound exact integer arithmetic on web as well as native. This is an
     // experimental planner limit, not a claim about a device texture limit.
@@ -195,7 +225,7 @@ final class SceneCaptureGrid {
         h > 16384 ||
         w != w.floorToDouble() ||
         h != h.floorToDouble() ||
-        w * h > maxPixels) {
+        w * h > bytePixels) {
       return null;
     }
     return SceneCaptureGrid._(size, ratio, Size(w, h));
@@ -324,6 +354,14 @@ bool _contains(Rect outer, Rect inner) =>
 final class SceneRegionalCapturePlan {
   const SceneRegionalCapturePlan._(this.grid, this.pixelCrop);
 
+  /// Physical-pixel alignment applied to all four interior edges of every
+  /// regional capture crop (clamped at true grid boundaries). Aligns to
+  /// multiples of 16 px to preserve Impeller's 8×8 Bayer ordered gradient
+  /// dithering (`gl_FragCoord.xy`), Impeller `GaussianBlurFilterContents`
+  /// downsample `divisible_padding` parity (up to 1/16 scale), and Apple
+  /// Silicon Metal's 16-px `MTLTextureCompressionTypeLossy` macroblocks.
+  static const int phaseAlignmentPixels = 16;
+
   final SceneCaptureGrid grid;
   final Rect pixelCrop;
 
@@ -343,9 +381,11 @@ final class SceneRegionalCapturePlan {
     SceneCaptureGrid grid,
     Iterable<SceneCaptureDemand> demands, {
     int travelPixels = 0,
+    int? bucketPixels,
     double maxAreaFraction = .75,
   }) {
-    if (travelPixels < 0 ||
+    if ((bucketPixels != null && !const {32, 64, 256}.contains(bucketPixels)) ||
+        travelPixels < 0 ||
         travelPixels > 16384 ||
         !maxAreaFraction.isFinite ||
         maxAreaFraction <= 0 ||
@@ -360,13 +400,36 @@ final class SceneRegionalCapturePlan {
     }
     if (union == null) return null;
     final crop = union.inflate(travelPixels.toDouble()).intersect(grid.pixels);
-    final area = crop.width * crop.height;
-    if (crop.isEmpty ||
+    const align = phaseAlignmentPixels;
+    final aligned = Rect.fromLTRB(
+      (crop.left / align).floor() * align.toDouble(),
+      (crop.top / align).floor() * align.toDouble(),
+      (crop.right / align).ceil() * align.toDouble(),
+      (crop.bottom / align).ceil() * align.toDouble(),
+    ).intersect(grid.pixels);
+    final area = aligned.width * aligned.height;
+    if (aligned.isEmpty ||
         area >=
             grid.pixelSize.width * grid.pixelSize.height * maxAreaFraction) {
       return null;
     }
-    return SceneRegionalCapturePlan._(grid, crop);
+    // Snap allocation only. The lens and its sample origin stay on the
+    // original grid. Fall back to the 16-px-aligned tight plan if padding
+    // costs too much.
+    if (bucketPixels != null) {
+      final b = bucketPixels.toDouble();
+      final padded = Rect.fromLTRB(
+        (aligned.left / b).floor() * b,
+        (aligned.top / b).floor() * b,
+        (aligned.right / b).ceil() * b,
+        (aligned.bottom / b).ceil() * b,
+      ).intersect(grid.pixels);
+      if (padded.width * padded.height <
+          grid.pixelSize.width * grid.pixelSize.height * maxAreaFraction) {
+        return SceneRegionalCapturePlan._(grid, padded);
+      }
+    }
+    return SceneRegionalCapturePlan._(grid, aligned);
   }
 
   bool covers(Iterable<SceneCaptureDemand> demands) {

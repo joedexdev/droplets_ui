@@ -19,6 +19,7 @@ echo "=== 1. Shader generation checks ==="
 "$DART" tool/generate_cohesion_shader.dart --check
 "$DART" tool/generate_merged_shader.dart --check
 "$DART" tool/frost_optimization/check_arithmetic_generator.dart
+"$DART" tool/frost_optimization/backdrop_buckets.dart --check
 "$DART" tool/benchmark_search.dart --check
 
 echo "=== 2. Registry, generated Gallery recipes and notice checks ==="

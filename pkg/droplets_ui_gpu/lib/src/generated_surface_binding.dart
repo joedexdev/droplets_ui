@@ -12,56 +12,105 @@ Float32List packSurface(
   ui.Image? image,
   Rect? region,
   Size? size,
+  Rect? viewportClamp,
 }) {
   final o = material.optics;
   final tint = material.tint;
   final source = region ?? const Rect.fromLTWH(0, 0, 1, 1);
   final w = image?.width.toDouble() ?? 1;
   final h = image?.height.toDouble() ?? 1;
-  final values = <double>[
-    w,
-    h,
-    size?.width ?? 0,
-    size?.height ?? 0,
-    source.left / w,
-    source.top / h,
-    source.width / w,
-    source.height / h,
-    radii.topLeft.x,
-    radii.topRight.x,
-    radii.bottomRight.x,
-    radii.bottomLeft.x,
-    o.refraction,
-    o.dispersion,
-    o.magnify,
-    o.thickness,
-    material.blurSigma,
-    o.saturation,
-    o.light,
-    dpr,
-    tint.r,
-    tint.g,
-    tint.b,
-    tint.a,
-    o.bendCurve,
-    o.bendDepth,
-    o.frostMix,
-    0,
-    taps,
-    0,
-    o.bendMode.index.toDouble(),
-    o.bezelDepth,
-    o.bezelZoom,
-    o.bezelShine,
-    o.clearBlur,
-    o.clearBlurEdge,
-    o.frostEdge,
-    image != null ? o.reflection : 0,
-    0,
-    0,
-    o.reflectionReach,
-    0,
-  ];
-  if (values.length != 42) throw StateError('Production float ABI changed');
-  return Float32List.fromList([...values, 0, 0]);
+  final press = o.pressLight;
+  final values = Float32List(press == null ? 52 : 64)
+    ..[0] = w
+    ..[1] = h
+    ..[2] = size?.width ?? 0
+    ..[3] = size?.height ?? 0
+    ..[4] = source.left / w
+    ..[5] = source.top / h
+    ..[6] = source.width / w
+    ..[7] = source.height / h
+    ..[8] = radii.topLeft.x
+    ..[9] = radii.topRight.x
+    ..[10] = radii.bottomRight.x
+    ..[11] = radii.bottomLeft.x
+    ..[12] = o.refraction
+    ..[13] = o.dispersion
+    ..[14] = o.magnify
+    ..[15] = o.thickness
+    ..[16] = material.blurSigma
+    ..[17] = o.saturation
+    ..[18] = o.light
+    ..[19] = dpr
+    ..[20] = tint.r
+    ..[21] = tint.g
+    ..[22] = tint.b
+    ..[23] = tint.a
+    ..[24] = o.bendCurve
+    ..[25] = o.bendDepth
+    ..[26] = o.frostMix
+    ..[27] = 0
+    ..[28] = taps
+    ..[29] = 0
+    ..[30] = o.bendMode.index.toDouble()
+    ..[31] = o.bezelDepth
+    ..[32] = o.bezelZoom
+    ..[33] = o.bezelShine
+    ..[34] = o.clearBlur
+    ..[35] = o.clearBlurEdge
+    ..[36] = o.frostEdge
+    ..[37] = image != null ? o.reflection : 0
+    ..[38] = 0
+    ..[39] = 0
+    ..[40] = o.reflectionReach
+    ..[41] = 0;
+  if (press != null) {
+    final direction = press.normalizedDirection;
+    values
+      ..[42] = direction.dx
+      ..[43] = direction.dy
+      ..[44] = press.directionalMix
+      ..[45] = press.glow.center.dx
+      ..[46] = press.glow.center.dy
+      ..[47] = press.glow.radius
+      ..[48] = press.glow.amount
+      ..[49] = press.white.center.dx
+      ..[50] = press.white.center.dy
+      ..[51] = press.white.radius
+      ..[52] = press.white.amount;
+  }
+  final vpBase = press == null ? 44 : 56;
+  if (viewportClamp == null || image == null) {
+    values
+      ..[vpBase] = 0
+      ..[vpBase + 1] = 0
+      ..[vpBase + 2] = 1
+      ..[vpBase + 3] = 1
+      ..[vpBase + 4] = 0
+      ..[vpBase + 5] = 0
+      ..[vpBase + 6] = 1
+      ..[vpBase + 7] = 1;
+  } else {
+    final halfTexelX = 0.5 / w;
+    final halfTexelY = 0.5 / h;
+    final clampMinX = (viewportClamp.left / w + halfTexelX).clamp(0.0, 1.0);
+    final clampMinY = (viewportClamp.top / h + halfTexelY).clamp(0.0, 1.0);
+    final clampMaxX = (viewportClamp.right / w - halfTexelX).clamp(
+      clampMinX,
+      1.0,
+    );
+    final clampMaxY = (viewportClamp.bottom / h - halfTexelY).clamp(
+      clampMinY,
+      1.0,
+    );
+    values
+      ..[vpBase] = clampMinX
+      ..[vpBase + 1] = clampMinY
+      ..[vpBase + 2] = clampMaxX
+      ..[vpBase + 3] = clampMaxY
+      ..[vpBase + 4] = viewportClamp.left / w
+      ..[vpBase + 5] = viewportClamp.top / h
+      ..[vpBase + 6] = viewportClamp.width > 0 ? w / viewportClamp.width : 1.0
+      ..[vpBase + 7] = viewportClamp.height > 0 ? h / viewportClamp.height : 1.0;
+  }
+  return values;
 }

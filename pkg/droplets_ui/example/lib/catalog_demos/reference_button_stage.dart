@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 /// Paint it once as a real shared scene source, not as an illustration behind
 /// a frosted fallback. The button samples this source on all supported
 /// explicit runtime-effect backends, including Windows.
-class ReferenceButtonStage extends StatelessWidget {
+class ReferenceButtonStage extends StatefulWidget {
   const ReferenceButtonStage({
     super.key,
     required this.child,
@@ -28,17 +28,45 @@ class ReferenceButtonStage extends StatelessWidget {
   final bool isolatedPopupRoutes;
 
   @override
+  State<ReferenceButtonStage> createState() => _ReferenceButtonStageState();
+}
+
+class _ReferenceButtonStageState extends State<ReferenceButtonStage> {
+  _ReferenceLines? _lines;
+  Widget? _background;
+
+  @override
   Widget build(BuildContext context) {
     final dark = LiquidTheme.brightnessOf(context) == Brightness.dark;
+    final lines = _lines;
+    if (lines == null ||
+        _background == null ||
+        dark != lines.dark ||
+        widget.ruler != lines.ruler ||
+        widget.grid != lines.grid ||
+        widget.rows != lines.rows ||
+        widget.columns != lines.columns) {
+      _lines = _ReferenceLines(
+        dark,
+        widget.ruler,
+        widget.grid,
+        widget.rows,
+        widget.columns,
+      );
+      _background = CustomPaint(
+        painter: _lines,
+        child: const SizedBox.expand(),
+      );
+    }
     return SizedBox(
       width: 576,
-      height: height,
+      height: widget.height,
       child: LiquidTheme(
         data: LiquidTheme.of(context).copyWith(
           buttonMaterial: LiquidMaterial(
             tint: dark ? const Color(0x99000000) : const Color(0x99FFFFFF),
           ),
-          buttonStyle: ruler
+          buttonStyle: widget.ruler
               ? null
               : const LiquidButtonStyle(
                   textStyle: WidgetStatePropertyAll(
@@ -57,21 +85,18 @@ class ReferenceButtonStage extends StatelessWidget {
         ),
         child: LiquidScene(
           maxPixels: 1200000,
-          background: CustomPaint(
-            painter: _ReferenceLines(dark, ruler, grid, rows, columns),
-            child: const SizedBox.expand(),
-          ),
-          child: isolatedPopupRoutes
+          background: _background!,
+          child: widget.isolatedPopupRoutes
               ? Navigator(
                   pages: [
                     ReferencePage(
                       key: const ValueKey('reference-preview'),
-                      child: Center(child: child),
+                      child: Center(child: widget.child),
                     ),
                   ],
                   onDidRemovePage: (_) {},
                 )
-              : Center(child: child),
+              : Center(child: widget.child),
         ),
       ),
     );

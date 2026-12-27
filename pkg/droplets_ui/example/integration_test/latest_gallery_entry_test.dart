@@ -65,21 +65,26 @@ void main() {
             )
             .first;
         final pos = tester.state<ScrollableState>(scroll).position;
-        if (target.evaluate().isEmpty) {
-          await tester.scrollUntilVisible(
-            target,
-            200,
-            scrollable: scroll,
-            maxScrolls: 35,
-          );
-        }
-        await tester.ensureVisible(target);
-        await tester.pumpAndSettle();
-        pos.jumpTo(
-          (pos.pixels + tester.getTopLeft(target).dy - desiredY).clamp(
+        // A physical drag can start inside a selectable code block or
+        // over the floating chrome. Advance the article itself and let
+        // each lazy section lay out before locating the next one.
+        for (var i = 0; i < 60 && target.evaluate().isEmpty; i++) {
+          final next = (pos.pixels + pos.viewportDimension * .4).clamp(
             pos.minScrollExtent,
             pos.maxScrollExtent,
-          ),
+          );
+          if (next <= pos.pixels) break;
+          pos.jumpTo(next);
+          await tester.pumpAndSettle();
+        }
+        expect(target, findsOneWidget, reason: container);
+        await Scrollable.ensureVisible(tester.element(target), alignment: .4);
+        await tester.pumpAndSettle();
+        final safeTop =
+            tester.view.viewPadding.top / tester.view.devicePixelRatio;
+        pos.jumpTo(
+          (pos.pixels + tester.getTopLeft(target).dy - desiredY - safeTop)
+              .clamp(pos.minScrollExtent, pos.maxScrollExtent),
         );
         await tester.pumpAndSettle();
       }
@@ -106,13 +111,15 @@ void main() {
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
       final open = find.byKey(const ValueKey('catalog-open-range_demo'));
-      await tester.ensureVisible(open);
-      await tester.pump();
+      await Scrollable.ensureVisible(tester.element(open), alignment: .4);
+      await tester.pumpAndSettle();
+      expect(open.hitTestable(), findsOneWidget);
       await tester.tap(open);
       await tester.pumpAndSettle();
-      final src = find.text('Source');
-      await tester.ensureVisible(src);
-      await tester.pump();
+      final src = find.text('Source').first;
+      await Scrollable.ensureVisible(tester.element(src), alignment: .4);
+      await tester.pumpAndSettle();
+      expect(src.hitTestable(), findsOneWidget);
       await tester.tap(src);
       await tester.pumpAndSettle();
       final code = find.byKey(const ValueKey('catalog-demo-source'));

@@ -125,6 +125,11 @@ final class ProductionGpuCandidate {
     if (material.isSolid) {
       throw UnsupportedError('Solid material needs no GPU optics');
     }
+    if (material.optics.pressLight != null) {
+      throw UnsupportedError(
+        'The monolithic experiment uses the base 42-slot ABI',
+      );
+    }
     if (!LiquidImageSource(source, rect: region).isValid ||
         !size.isFinite ||
         size.isEmpty ||

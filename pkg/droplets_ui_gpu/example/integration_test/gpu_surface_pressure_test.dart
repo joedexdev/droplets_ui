@@ -15,7 +15,13 @@ const _shape = RoundedRectangleBorder(
 const _material = LiquidMaterial(
   tint: Color(0x3DC2E5FF),
   blurSigma: 7,
-  optics: LiquidOptics(magnify: .12, saturation: 1.5, thickness: 38.4),
+  // Spatially varying frost exercises the quality-dependent sampling path.
+  optics: LiquidOptics(
+    frostEdge: 1.5,
+    magnify: .12,
+    saturation: 1.5,
+    thickness: 38.4,
+  ),
 );
 
 Future<ui.Image> _source(int revision) async {
@@ -84,6 +90,15 @@ class _CounterState extends State<_Counter> {
 Future<Uint8List> _rgba(ui.Image image) async {
   final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
   return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+}
+
+Future<Uint8List> _rgbaGpu(ui.Image image) async {
+  final resolved = await LiquidGpuRenderer.resolveForReadback(image);
+  try {
+    return await _rgba(resolved);
+  } finally {
+    resolved.dispose();
+  }
 }
 
 void main() {
@@ -236,8 +251,8 @@ void main() {
             final actual = mountedImage(i)!.clone();
             try {
               expect(
-                (await tester.runAsync(() => _rgba(actual)))!,
-                (await tester.runAsync(() => _rgba(expected)))!,
+                (await tester.runAsync(() => _rgbaGpu(actual)))!,
+                (await tester.runAsync(() => _rgbaGpu(expected)))!,
                 reason:
                     'phase $phase, surface $i, DPR $dpr, quality ${quality.quality}',
               );
@@ -270,7 +285,7 @@ void main() {
         for (var i = 0; i < 2; i++) {
           final image = mountedImage(i)!.clone();
           retained.add(image);
-          initialBytes.add((await tester.runAsync(() => _rgba(image)))!);
+          initialBytes.add((await tester.runAsync(() => _rgbaGpu(image)))!);
         }
         // Real asynchronous GPU work under 72 consecutive geometry/source
         // changes, including a DPR switch and deterministic policy pressure.
@@ -338,23 +353,23 @@ void main() {
           }
           final recovered = await compareCurrent();
           try {
-            final a = (await tester.runAsync(() => _rgba(efficient[0])))!;
-            final b = (await tester.runAsync(() => _rgba(recovered[0])))!;
+            final a = (await tester.runAsync(() => _rgbaGpu(efficient[0])))!;
+            final b = (await tester.runAsync(() => _rgbaGpu(recovered[0])))!;
             expect(
               a,
               isNot(equals(b)),
               reason: 'adaptive frost actually changes rendered pixels',
             );
             expect(
-              (await tester.runAsync(() => _rgba(efficient[1])))!,
-              (await tester.runAsync(() => _rgba(recovered[1])))!,
+              (await tester.runAsync(() => _rgbaGpu(efficient[1])))!,
+              (await tester.runAsync(() => _rgbaGpu(recovered[1])))!,
             );
             expect(find.text('A: 0'), findsOneWidget);
             expect(find.text('B: 1'), findsOneWidget);
             for (var i = 0; i < 2; i++) {
               final image = retained[i];
               expect(
-                (await tester.runAsync(() => _rgba(image)))!,
+                (await tester.runAsync(() => _rgbaGpu(image)))!,
                 initialBytes[i],
               );
             }

@@ -26,6 +26,8 @@ class _LiquidGalleryState extends State<LiquidGallery>
     with SingleTickerProviderStateMixin {
   late final AnimationController _motion;
   final _sceneController = LiquidSceneController();
+  final _policy = LiquidQualityController(shedEffectsFirst: true);
+  late final _WallpaperPainter _wallpaper;
   late final Widget _background;
   final _search = TextEditingController();
   String _section = 'Explore';
@@ -40,7 +42,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
   double _magnify = 0;
   double _reflection = 0;
   LiquidBendMode _bendMode = .edge;
-  LiquidQuality _quality = .high;
+  LiquidQuality _quality = .auto;
   LiquidRenderMode _renderer = .auto;
 
   @override
@@ -50,13 +52,13 @@ class _LiquidGalleryState extends State<LiquidGallery>
       vsync: this,
       duration: const Duration(seconds: 8),
     );
-    _background = CustomPaint(painter: _WallpaperPainter(_motion));
-    _motion.addListener(_invalidateBackground);
+    _wallpaper = _WallpaperPainter(_motion);
+    _background = CustomPaint(painter: _wallpaper);
   }
 
-  void _invalidateBackground() {
-    if (_renderer == .explicit) _sceneController.invalidate();
-  }
+  bool get _shared =>
+      _renderer == .explicit ||
+      (_renderer == .auto && !LiquidCapabilities.supportsBackdrop);
 
   void _setRenderer(LiquidRenderMode value) {
     setState(() => _renderer = value);
@@ -76,17 +78,34 @@ class _LiquidGalleryState extends State<LiquidGallery>
   @override
   void dispose() {
     _motion.dispose();
+    _policy.dispose();
     _sceneController.dispose();
     _search.dispose();
     super.dispose();
   }
 
-  Widget _stageWithBackground(List<Widget> children) {
+  Widget _fitStage(Widget Function(double ratio) buildStage) => LayoutBuilder(
+    builder: (context, constraints) {
+      // FittedBox lays out the full 720px stage even on narrow phones.
+      // Match the shared texture to its final on-screen pixel footprint.
+      final scale = math.min(1.0, constraints.maxWidth / _stage.width);
+      final dpr = MediaQuery.devicePixelRatioOf(context);
+      return Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: buildStage(scale > 0 ? scale * dpr : dpr),
+        ),
+      );
+    },
+  );
+
+  Widget _stageWithBackground(double ratio, List<Widget> children) {
     final foreground = Stack(fit: StackFit.expand, children: children);
-    if (_renderer == .explicit) {
-      return LiquidScene(
+    if (_shared) {
+      return LiquidScene.painted(
         controller: _sceneController,
-        background: _background,
+        painter: _wallpaper,
+        pixelRatio: ratio,
         child: foreground,
       );
     }
@@ -118,7 +137,13 @@ class _LiquidGalleryState extends State<LiquidGallery>
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LiquidAdaptiveQuality(
+    controller: _policy,
+    followDisplayRefreshRate: true,
+    child: _buildPage(context),
+  );
+
+  Widget _buildPage(BuildContext context) {
     final optics = LiquidOptics(
       bendMode: _bendMode,
       refraction: _bend,
@@ -185,204 +210,195 @@ class _LiquidGalleryState extends State<LiquidGallery>
                     label: const Text('Browse component catalog'),
                   ),
                   const SizedBox(height: 20),
-                  Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: SizedBox(
-                        width: _stage.width,
-                        height: _stage.height,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(30),
-                          child: _stageWithBackground([
-                            _panel(
-                              const Rect.fromLTWH(30, 28, 360, 170),
-                              material,
-                              const Padding(
-                                padding: EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'NOW EXPLORING',
-                                      style: TextStyle(
-                                        letterSpacing: 2,
-                                        fontSize: 11,
-                                        color: CatalogAppearance.white70,
-                                      ),
+                  _fitStage(
+                    (ratio) => SizedBox(
+                      width: _stage.width,
+                      height: _stage.height,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(30),
+                        child: _stageWithBackground(ratio, [
+                          _panel(
+                            const Rect.fromLTWH(30, 28, 360, 170),
+                            material,
+                            const Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'NOW EXPLORING',
+                                    style: TextStyle(
+                                      letterSpacing: 2,
+                                      fontSize: 11,
+                                      color: CatalogAppearance.white70,
                                     ),
-                                    SizedBox(height: 6),
-                                    Text(
-                                      'Coastal escape',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 30,
-                                        fontWeight: FontWeight.w600,
-                                        color: CatalogAppearance.white,
-                                      ),
-                                    ),
-                                    Spacer(),
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          CatalogIcons.wb_sunny_outlined,
-                                          color: CatalogAppearance.white,
-                                        ),
-                                        SizedBox(width: 8),
-                                        Flexible(
-                                          child: Text(
-                                            '23°  ·  Clear skies',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              color: CatalogAppearance.white,
-                                              fontSize: 17,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            _panel(
-                              const Rect.fromLTWH(410, 36, 275, 156),
-                              material.copyWith(tint: const Color(0x4048DAD1)),
-                              Padding(
-                                padding: const EdgeInsets.all(20),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Ambient mode',
-                                      style: TextStyle(
-                                        color: CatalogAppearance.white,
-                                        fontSize: 19,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        const Expanded(
-                                          child: Text(
-                                            'Immersive glass',
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              color: CatalogAppearance.white70,
-                                            ),
-                                          ),
-                                        ),
-                                        LiquidSwitch(
-                                          value: _enabled,
-                                          onChanged: (v) =>
-                                              setState(() => _enabled = v),
-                                          semanticLabel: 'Immersive glass',
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            // Explicit mode shares the background; live mode samples in paint order.
-                            _panel(
-                              Rect.fromLTWH(
-                                50 + 245 * _position,
-                                220,
-                                270,
-                                118,
-                              ),
-                              material.copyWith(blurSigma: 0),
-                              const Center(
-                                child: Text(
-                                  'Traveling lens',
-                                  style: TextStyle(
-                                    color: CatalogAppearance.white,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
                                   ),
+                                  SizedBox(height: 6),
+                                  Text(
+                                    'Coastal escape',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 30,
+                                      fontWeight: FontWeight.w600,
+                                      color: CatalogAppearance.white,
+                                    ),
+                                  ),
+                                  Spacer(),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        CatalogIcons.wb_sunny_outlined,
+                                        color: CatalogAppearance.white,
+                                      ),
+                                      SizedBox(width: 8),
+                                      Flexible(
+                                        child: Text(
+                                          '23°  ·  Clear skies',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: CatalogAppearance.white,
+                                            fontSize: 17,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          _panel(
+                            const Rect.fromLTWH(410, 36, 275, 156),
+                            material.copyWith(tint: const Color(0x4048DAD1)),
+                            Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Ambient mode',
+                                    style: TextStyle(
+                                      color: CatalogAppearance.white,
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      const Expanded(
+                                        child: Text(
+                                          'Immersive glass',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: CatalogAppearance.white70,
+                                          ),
+                                        ),
+                                      ),
+                                      LiquidSwitch(
+                                        value: _enabled,
+                                        onChanged: (v) =>
+                                            setState(() => _enabled = v),
+                                        semanticLabel: 'Immersive glass',
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // Explicit mode shares the background; live mode samples in paint order.
+                          _panel(
+                            Rect.fromLTWH(50 + 245 * _position, 220, 270, 118),
+                            material.copyWith(blurSigma: 0),
+                            const Center(
+                              child: Text(
+                                'Traveling lens',
+                                style: TextStyle(
+                                  color: CatalogAppearance.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
-                            _panel(
-                              const Rect.fromLTWH(390, 244, 265, 120),
-                              material.copyWith(tint: const Color(0x354B7DFF)),
-                              Padding(
-                                padding: const EdgeInsets.all(16),
+                          ),
+                          _panel(
+                            const Rect.fromLTWH(390, 244, 265, 120),
+                            material.copyWith(tint: const Color(0x354B7DFF)),
+                            Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Icon(
+                                    CatalogIcons.music_note,
+                                    color: CatalogAppearance.white,
+                                    size: 30,
+                                  ),
+                                  LiquidButton.icon(
+                                    onPressed: () =>
+                                        setState(() => _enabled = !_enabled),
+                                    icon: Icon(
+                                      _enabled
+                                          ? CatalogIcons.pause
+                                          : CatalogIcons.play_arrow,
+                                    ),
+                                    label: Text(_enabled ? 'Pause' : 'Play'),
+                                    material: const LiquidMaterial(
+                                      tint: Color(0x35FFFFFF),
+                                    ),
+                                    style: const LiquidButtonStyle(
+                                      foregroundColor: WidgetStatePropertyAll(
+                                        CatalogAppearance.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (_many)
+                            Positioned(
+                              left: 26,
+                              top: 365,
+                              right: 26,
+                              height: 38,
+                              child: LiquidGroup.disjoint(
                                 child: Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Icon(
-                                      CatalogIcons.music_note,
-                                      color: CatalogAppearance.white,
-                                      size: 30,
-                                    ),
-                                    LiquidButton.icon(
-                                      onPressed: () =>
-                                          setState(() => _enabled = !_enabled),
-                                      icon: Icon(
-                                        _enabled
-                                            ? CatalogIcons.pause
-                                            : CatalogIcons.play_arrow,
-                                      ),
-                                      label: Text(_enabled ? 'Pause' : 'Play'),
-                                      material: const LiquidMaterial(
-                                        tint: Color(0x35FFFFFF),
-                                      ),
-                                      style: const LiquidButtonStyle(
-                                        foregroundColor: WidgetStatePropertyAll(
-                                          CatalogAppearance.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            if (_many)
-                              Positioned(
-                                left: 26,
-                                top: 365,
-                                right: 26,
-                                height: 38,
-                                child: LiquidGroup.disjoint(
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      for (var i = 0; i < 8; i++)
-                                        SizedBox(
-                                          width: 72,
-                                          height: 38,
-                                          child: LiquidSurface(
-                                            renderer: _renderer,
-                                            quality: _quality,
-                                            material: material.copyWith(
-                                              blurSigma: 0,
-                                            ),
-                                            child: Center(
-                                              child: Text(
-                                                '${i + 1}',
-                                                style: const TextStyle(
-                                                  color:
-                                                      CatalogAppearance.white,
-                                                ),
+                                    for (var i = 0; i < 8; i++)
+                                      SizedBox(
+                                        width: 72,
+                                        height: 38,
+                                        child: LiquidSurface(
+                                          renderer: _renderer,
+                                          quality: _quality,
+                                          material: material.copyWith(
+                                            blurSigma: 0,
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              '${i + 1}',
+                                              style: const TextStyle(
+                                                color: CatalogAppearance.white,
                                               ),
                                             ),
                                           ),
                                         ),
-                                    ],
-                                  ),
+                                      ),
+                                  ],
                                 ),
                               ),
-                          ]),
-                        ),
+                            ),
+                        ]),
                       ),
                     ),
                   ),
@@ -413,10 +429,12 @@ class _LiquidGalleryState extends State<LiquidGallery>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _renderer == .explicit
-                        ? 'One bounded, asynchronous background capture. Overlapping surfaces read the same source; moving backgrounds can lag.'
-                        : 'Shader filter: ${LiquidCapabilities.supportsBackdrop ? 'available' : 'unavailable — fallback active'}. '
-                              'Flutter GPU remains in the separate native benchmark.',
+                    _shared
+                        ? 'All lenses share the painted wallpaper and reuse matching frost in the same frame.'
+                        : _renderer == .fallback ||
+                              !LiquidCapabilities.supportsBackdrop
+                        ? 'Blur fallback is active.'
+                        : 'Live lenses sample the layers behind them in paint order.',
                     style: const TextStyle(color: Color(0xFFBBC8D7)),
                   ),
                   const SizedBox(height: 20),

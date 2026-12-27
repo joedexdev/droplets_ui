@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -58,12 +59,15 @@ class _LiquidSlidingSegmentedControlState<T extends Object>
   Map<T, Rect> _rects = {};
   bool _measurementPending = false;
   bool _keyboard = false;
+  bool _keyboardResetQueued = false;
   bool _dragging = false;
   int? _pointer;
   Timer? _hold;
   T? _pressedValue;
   T? _previewValue;
   Offset? _dragPosition;
+  Widget? _foreground;
+  bool _foregroundDirty = true;
 
   // Upstream md visual pill is 32px high. Keep the native radio's at
   // least 48px hit region and grow both for large text.
@@ -84,6 +88,13 @@ class _LiquidSlidingSegmentedControlState<T extends Object>
   void didUpdateWidget(LiquidSlidingSegmentedControl<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     _keys.removeWhere((value, _) => !widget.children.containsKey(value));
+    if (!identical(oldWidget.children, widget.children) ||
+        oldWidget.groupValue != widget.groupValue ||
+        oldWidget.padding != widget.padding ||
+        !setEquals(oldWidget.disabledChildren, widget.disabledChildren) ||
+        (oldWidget.onValueChanged == null) != (widget.onValueChanged == null)) {
+      _foregroundDirty = true;
+    }
     if (_pressedValue != null && !_enabled(_pressedValue!)) _clearGesture();
     if (_previewValue != null && !_enabled(_previewValue!)) _clearGesture();
   }
@@ -209,7 +220,13 @@ class _LiquidSlidingSegmentedControlState<T extends Object>
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyDownEvent || event is KeyRepeatEvent) {
       _keyboard = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _keyboard = false);
+      if (!_keyboardResetQueued) {
+        _keyboardResetQueued = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _keyboardResetQueued = false;
+          _keyboard = false;
+        });
+      }
     }
     return KeyEventResult.ignored;
   }
@@ -220,9 +237,50 @@ class _LiquidSlidingSegmentedControlState<T extends Object>
     super.dispose();
   }
 
+  Widget _buildForeground() => LiquidLayoutObserver(
+    key: _layoutKey,
+    onLayout: _scheduleMeasure,
+    child: Padding(
+      padding: widget.padding,
+      child: RadioGroup<T>(
+        groupValue: widget.groupValue,
+        onChanged: (value) {
+          if (value != null && _enabled(value)) {
+            widget.onValueChanged!(value);
+          }
+        },
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: _onKey,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              for (final entry in widget.children.entries)
+                Flexible(
+                  key: ValueKey(entry.key),
+                  child: _Segment<T>(
+                    key: _keys.putIfAbsent(entry.key, GlobalKey.new),
+                    value: entry.key,
+                    enabled: _enabled(entry.key),
+                    selected: entry.key == widget.groupValue,
+                    child: entry.value,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    _scheduleMeasure();
+    if (_foregroundDirty || _foreground == null) {
+      _foreground = _buildForeground();
+      _foregroundDirty = false;
+    }
     final dark = LiquidTheme.brightnessOf(context) == Brightness.dark;
     final ink = dark ? const Color(0xfff4f4f5) : const Color(0xff0b0b0c);
     final surfaceColor = dark
@@ -278,43 +336,7 @@ class _LiquidSlidingSegmentedControlState<T extends Object>
             dragging: _dragging,
             apart: preview != null && _pressedValue != widget.groupValue,
             snap: _keyboard && !_dragging,
-            child: LiquidLayoutObserver(
-              key: _layoutKey,
-              onLayout: _scheduleMeasure,
-              child: Padding(
-                padding: widget.padding,
-                child: RadioGroup<T>(
-                  groupValue: widget.groupValue,
-                  onChanged: (value) {
-                    if (value != null && _enabled(value)) {
-                      widget.onValueChanged!(value);
-                    }
-                  },
-                  child: Focus(
-                    canRequestFocus: false,
-                    skipTraversal: true,
-                    onKeyEvent: _onKey,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 4,
-                      children: [
-                        for (final entry in widget.children.entries)
-                          Flexible(
-                            key: ValueKey(entry.key),
-                            child: _Segment<T>(
-                              key: _keys.putIfAbsent(entry.key, GlobalKey.new),
-                              value: entry.key,
-                              enabled: _enabled(entry.key),
-                              selected: entry.key == widget.groupValue,
-                              child: entry.value,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            child: _foreground!,
           ),
         ),
       ),

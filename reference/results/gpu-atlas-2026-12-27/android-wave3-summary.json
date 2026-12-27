@@ -1,0 +1,1079 @@
+{
+  "schema": 1,
+  "quality": "reference",
+  "displayRefreshHz": 60.000003814697266,
+  "reports": 16,
+  "groups": [
+    {
+      "case": "direct",
+      "mode": "baseline",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "direct-baseline.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 36725.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 10341.0,
+          "cycleUs": 48638.0,
+          "buildUs": 144.0,
+          "rasterUs": 5333.0,
+          "totalUs": 13321.0,
+          "rssBytes": 230039552.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 68029.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 25567.0,
+          "cycleUs": 82878.0,
+          "buildUs": 546.0,
+          "rasterUs": 32857.0,
+          "totalUs": 34641.0,
+          "rssBytes": 230563840.0
+        },
+        "committedPhasesPerSecond": 21.581
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": null,
+        "rgbP95": null,
+        "alphaMax": null,
+        "productionGates": 0,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "source",
+          "file": "direct-baseline-source-gate.json",
+          "passed": true,
+          "rgbMae": null,
+          "rgbP95": null,
+          "alphaMax": null
+        }
+      ]
+    },
+    {
+      "case": "direct",
+      "mode": "explicit",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "direct-explicit.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 204419.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 12635.0,
+          "cycleUs": 216587.0,
+          "buildUs": 1126.0,
+          "rasterUs": 2003.0,
+          "totalUs": 13213.0,
+          "rssBytes": 227647488.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 238811.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 25137.0,
+          "cycleUs": 251462.0,
+          "buildUs": 5405.0,
+          "rasterUs": 14606.0,
+          "totalUs": 53101.0,
+          "rssBytes": 228696064.0
+        },
+        "committedPhasesPerSecond": 4.786
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": null,
+        "rgbP95": null,
+        "alphaMax": null,
+        "productionGates": 0,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "source",
+          "file": "direct-explicit-source-gate.json",
+          "passed": true,
+          "rgbMae": null,
+          "rgbP95": null,
+          "alphaMax": null
+        }
+      ]
+    },
+    {
+      "case": "direct",
+      "mode": "gpu",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "direct-gpu.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 111789.0,
+          "gpuRenderUs": 2834.0,
+          "compositionUiUs": 11359.0,
+          "cycleUs": 117260.0,
+          "buildUs": 151.0,
+          "rasterUs": 904.0,
+          "totalUs": 1891.0,
+          "rssBytes": 293085184.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 151209.0,
+          "gpuRenderUs": 8531.0,
+          "compositionUiUs": 16473.0,
+          "cycleUs": 166675.0,
+          "buildUs": 312.0,
+          "rasterUs": 1975.0,
+          "totalUs": 8315.0,
+          "rssBytes": 305143808.0
+        },
+        "committedPhasesPerSecond": 8.066
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": 0.018509144901127084,
+        "rgbP95": 0,
+        "alphaMax": 0,
+        "productionGates": 1,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "production",
+          "file": "direct-gpu-gate.json",
+          "passed": true,
+          "rgbMae": 0.018509144901127084,
+          "rgbP95": 0,
+          "alphaMax": 0
+        },
+        {
+          "kind": "source",
+          "file": "direct-gpu-source-gate.json",
+          "passed": true,
+          "rgbMae": null,
+          "rgbP95": null,
+          "alphaMax": null
+        }
+      ]
+    },
+    {
+      "case": "direct",
+      "mode": "atlas",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "direct-atlas.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 145240.0,
+          "gpuRenderUs": 3322.0,
+          "compositionUiUs": 11889.0,
+          "cycleUs": 165153.0,
+          "buildUs": 198.0,
+          "rasterUs": 1770.0,
+          "totalUs": 3856.0,
+          "rssBytes": 287846400.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 161586.0,
+          "gpuRenderUs": 7250.0,
+          "compositionUiUs": 18908.0,
+          "cycleUs": 181558.0,
+          "buildUs": 512.0,
+          "rasterUs": 108042.0,
+          "totalUs": 121828.0,
+          "rssBytes": 291123200.0
+        },
+        "committedPhasesPerSecond": 6.535
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": 0.018509144901127084,
+        "rgbP95": 0,
+        "alphaMax": 0,
+        "productionGates": 1,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "production",
+          "file": "direct-atlas-gate.json",
+          "passed": true,
+          "rgbMae": 0.018509144901127084,
+          "rgbP95": 0,
+          "alphaMax": 0
+        },
+        {
+          "kind": "source",
+          "file": "direct-atlas-source-gate.json",
+          "passed": true,
+          "rgbMae": null,
+          "rgbP95": null,
+          "alphaMax": null
+        }
+      ]
+    },
+    {
+      "case": "multi",
+      "mode": "baseline",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "multi-baseline.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 17580.0,
+          "captureUs": 63422.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 5958.0,
+          "cycleUs": 96623.0,
+          "buildUs": 156.0,
+          "rasterUs": 23465.0,
+          "totalUs": 30067.0,
+          "rssBytes": 251650048.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 48402.0,
+          "captureUs": 121748.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 39346.0,
+          "cycleUs": 166057.0,
+          "buildUs": 387.0,
+          "rasterUs": 49929.0,
+          "totalUs": 65247.0,
+          "rssBytes": 252305408.0
+        },
+        "committedPhasesPerSecond": 10.363
+      },
+      "gate": {
+        "status": "absent",
+        "passed": null,
+        "rgbMae": null,
+        "rgbP95": null,
+        "alphaMax": null,
+        "productionGates": 0,
+        "sourceGates": 0,
+        "failedGates": []
+      },
+      "gateRecords": []
+    },
+    {
+      "case": "multi",
+      "mode": "explicit",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "multi-explicit.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 19502.0,
+          "captureUs": 231174.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 11668.0,
+          "cycleUs": 265462.0,
+          "buildUs": 353.0,
+          "rasterUs": 4255.0,
+          "totalUs": 179928.0,
+          "rssBytes": 238735360.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 44795.0,
+          "captureUs": 282802.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 21644.0,
+          "cycleUs": 319815.0,
+          "buildUs": 3504.0,
+          "rasterUs": 197963.0,
+          "totalUs": 264658.0,
+          "rssBytes": 239783936.0
+        },
+        "committedPhasesPerSecond": 3.919
+      },
+      "gate": {
+        "status": "absent",
+        "passed": null,
+        "rgbMae": null,
+        "rgbP95": null,
+        "alphaMax": null,
+        "productionGates": 0,
+        "sourceGates": 0,
+        "failedGates": []
+      },
+      "gateRecords": []
+    },
+    {
+      "case": "multi",
+      "mode": "gpu",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "multi-gpu.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 18710.0,
+          "captureUs": 170107.0,
+          "gpuRenderUs": 3698.0,
+          "compositionUiUs": 11564.0,
+          "cycleUs": 207824.0,
+          "buildUs": 196.0,
+          "rasterUs": 12039.0,
+          "totalUs": 113910.0,
+          "rssBytes": 281993216.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 61437.0,
+          "captureUs": 209955.0,
+          "gpuRenderUs": 9626.0,
+          "compositionUiUs": 18445.0,
+          "cycleUs": 301828.0,
+          "buildUs": 765.0,
+          "rasterUs": 147142.0,
+          "totalUs": 207170.0,
+          "rssBytes": 338354176.0
+        },
+        "committedPhasesPerSecond": 4.665
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": 0.018509144901127084,
+        "rgbP95": 0,
+        "alphaMax": 0,
+        "productionGates": 1,
+        "sourceGates": 0,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "production",
+          "file": "multi-gpu-gate.json",
+          "passed": true,
+          "rgbMae": 0.018509144901127084,
+          "rgbP95": 0,
+          "alphaMax": 0
+        }
+      ]
+    },
+    {
+      "case": "multi",
+      "mode": "atlas",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "multi-atlas.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 18288.0,
+          "captureUs": 174133.0,
+          "gpuRenderUs": 1699.0,
+          "compositionUiUs": 10995.0,
+          "cycleUs": 215212.0,
+          "buildUs": 200.0,
+          "rasterUs": 36825.0,
+          "totalUs": 103703.0,
+          "rssBytes": 277921792.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 52525.0,
+          "captureUs": 215074.0,
+          "gpuRenderUs": 6708.0,
+          "compositionUiUs": 18330.0,
+          "cycleUs": 280923.0,
+          "buildUs": 447.0,
+          "rasterUs": 164215.0,
+          "totalUs": 178662.0,
+          "rssBytes": 333496320.0
+        },
+        "committedPhasesPerSecond": 4.772
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": 0.018509144901127084,
+        "rgbP95": 0,
+        "alphaMax": 0,
+        "productionGates": 1,
+        "sourceGates": 0,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "production",
+          "file": "multi-atlas-gate.json",
+          "passed": true,
+          "rgbMae": 0.018509144901127084,
+          "rgbP95": 0,
+          "alphaMax": 0
+        }
+      ]
+    },
+    {
+      "case": "pipelined",
+      "mode": "baseline",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "pipelined-baseline.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 41583.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 6903.0,
+          "cycleUs": 49374.0,
+          "buildUs": 185.0,
+          "rasterUs": 2163.0,
+          "totalUs": 3950.0,
+          "rssBytes": 234389504.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 62528.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 19126.0,
+          "cycleUs": 67490.0,
+          "buildUs": 550.0,
+          "rasterUs": 25635.0,
+          "totalUs": 28323.0,
+          "rssBytes": 235569152.0
+        },
+        "committedPhasesPerSecond": 21.909
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": null,
+        "rgbP95": null,
+        "alphaMax": null,
+        "productionGates": 0,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "source",
+          "file": "pipelined-baseline-source-gate.json",
+          "passed": true,
+          "rgbMae": null,
+          "rgbP95": null,
+          "alphaMax": null
+        }
+      ]
+    },
+    {
+      "case": "pipelined",
+      "mode": "explicit",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "pipelined-explicit.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 207855.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 12087.0,
+          "cycleUs": 216134.0,
+          "buildUs": 771.0,
+          "rasterUs": 1734.0,
+          "totalUs": 9423.0,
+          "rssBytes": 232275968.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 229220.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 21780.0,
+          "cycleUs": 244937.0,
+          "buildUs": 7821.0,
+          "rasterUs": 3521.0,
+          "totalUs": 34515.0,
+          "rssBytes": 233193472.0
+        },
+        "committedPhasesPerSecond": 4.785
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": null,
+        "rgbP95": null,
+        "alphaMax": null,
+        "productionGates": 0,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "source",
+          "file": "pipelined-explicit-source-gate.json",
+          "passed": true,
+          "rgbMae": null,
+          "rgbP95": null,
+          "alphaMax": null
+        }
+      ]
+    },
+    {
+      "case": "pipelined",
+      "mode": "gpu",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "pipelined-gpu.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 149009.0,
+          "gpuRenderUs": 4176.0,
+          "compositionUiUs": 11781.0,
+          "cycleUs": 166347.0,
+          "buildUs": 255.0,
+          "rasterUs": 1438.0,
+          "totalUs": 3045.0,
+          "rssBytes": 301645824.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 165146.0,
+          "gpuRenderUs": 8345.0,
+          "compositionUiUs": 18119.0,
+          "cycleUs": 183376.0,
+          "buildUs": 706.0,
+          "rasterUs": 3647.0,
+          "totalUs": 11438.0,
+          "rssBytes": 304136192.0
+        },
+        "committedPhasesPerSecond": 6.235
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": 0.018509144901127084,
+        "rgbP95": 0,
+        "alphaMax": 0,
+        "productionGates": 1,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "production",
+          "file": "pipelined-gpu-gate.json",
+          "passed": true,
+          "rgbMae": 0.018509144901127084,
+          "rgbP95": 0,
+          "alphaMax": 0
+        },
+        {
+          "kind": "source",
+          "file": "pipelined-gpu-source-gate.json",
+          "passed": true,
+          "rgbMae": null,
+          "rgbP95": null,
+          "alphaMax": null
+        }
+      ]
+    },
+    {
+      "case": "pipelined",
+      "mode": "atlas",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "pipelined-atlas.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 142946.0,
+          "gpuRenderUs": 2499.0,
+          "compositionUiUs": 8298.0,
+          "cycleUs": 150701.0,
+          "buildUs": 233.0,
+          "rasterUs": 1743.0,
+          "totalUs": 3410.0,
+          "rssBytes": 303120384.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 173406.0,
+          "gpuRenderUs": 14849.0,
+          "compositionUiUs": 16708.0,
+          "cycleUs": 183118.0,
+          "buildUs": 1233.0,
+          "rasterUs": 66399.0,
+          "totalUs": 81464.0,
+          "rssBytes": 306921472.0
+        },
+        "committedPhasesPerSecond": 6.578
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": 0.018509144901127084,
+        "rgbP95": 0,
+        "alphaMax": 0,
+        "productionGates": 1,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "production",
+          "file": "pipelined-atlas-gate.json",
+          "passed": true,
+          "rgbMae": 0.018509144901127084,
+          "rgbP95": 0,
+          "alphaMax": 0
+        },
+        {
+          "kind": "source",
+          "file": "pipelined-atlas-source-gate.json",
+          "passed": true,
+          "rgbMae": null,
+          "rgbP95": null,
+          "alphaMax": null
+        }
+      ]
+    },
+    {
+      "case": "zeroCopy",
+      "mode": "baseline",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "zeroCopy-baseline.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 0.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 34378.0,
+          "cycleUs": 34382.0,
+          "buildUs": 170.0,
+          "rasterUs": 35921.0,
+          "totalUs": 69452.0,
+          "rssBytes": 224604160.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 0.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 65366.0,
+          "cycleUs": 65369.0,
+          "buildUs": 765.0,
+          "rasterUs": 63816.0,
+          "totalUs": 94312.0,
+          "rssBytes": 225914880.0
+        },
+        "committedPhasesPerSecond": 26.894
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": null,
+        "rgbP95": null,
+        "alphaMax": null,
+        "productionGates": 0,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "source",
+          "file": "zeroCopy-baseline-source-gate.json",
+          "passed": true,
+          "rgbMae": 0.0,
+          "rgbP95": 0,
+          "alphaMax": 0
+        }
+      ]
+    },
+    {
+      "case": "zeroCopy",
+      "mode": "explicit",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "zeroCopy-explicit.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 0.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 43779.0,
+          "cycleUs": 43782.0,
+          "buildUs": 239.0,
+          "rasterUs": 42616.0,
+          "totalUs": 80319.0,
+          "rssBytes": 225415168.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 0.0,
+          "gpuRenderUs": 0.0,
+          "compositionUiUs": 73463.0,
+          "cycleUs": 73466.0,
+          "buildUs": 758.0,
+          "rasterUs": 67693.0,
+          "totalUs": 106947.0,
+          "rssBytes": 226463744.0
+        },
+        "committedPhasesPerSecond": 23.2
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": null,
+        "rgbP95": null,
+        "alphaMax": null,
+        "productionGates": 0,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "source",
+          "file": "zeroCopy-explicit-source-gate.json",
+          "passed": true,
+          "rgbMae": 0.004758873456790123,
+          "rgbP95": 0,
+          "alphaMax": 0
+        }
+      ]
+    },
+    {
+      "case": "zeroCopy",
+      "mode": "gpu",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "zeroCopy-gpu.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 0.0,
+          "gpuRenderUs": 554.0,
+          "compositionUiUs": 56375.0,
+          "cycleUs": 56899.0,
+          "buildUs": 225.0,
+          "rasterUs": 47717.0,
+          "totalUs": 120360.0,
+          "rssBytes": 298401792.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 0.0,
+          "gpuRenderUs": 4474.0,
+          "compositionUiUs": 148032.0,
+          "cycleUs": 149284.0,
+          "buildUs": 1167.0,
+          "rasterUs": 124612.0,
+          "totalUs": 254178.0,
+          "rssBytes": 343150592.0
+        },
+        "committedPhasesPerSecond": 14.14
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": 0.017959306486469005,
+        "rgbP95": 0,
+        "alphaMax": 0,
+        "productionGates": 1,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "production",
+          "file": "zeroCopy-gpu-gate.json",
+          "passed": true,
+          "rgbMae": 0.017959306486469005,
+          "rgbP95": 0,
+          "alphaMax": 0
+        },
+        {
+          "kind": "source",
+          "file": "zeroCopy-gpu-source-gate.json",
+          "passed": true,
+          "rgbMae": 0.0038271604938271606,
+          "rgbP95": 0,
+          "alphaMax": 0
+        }
+      ]
+    },
+    {
+      "case": "zeroCopy",
+      "mode": "atlas",
+      "quality": "reference",
+      "displayRefreshHz": 60.000003814697266,
+      "trials": 1,
+      "files": [
+        "zeroCopy-atlas.json"
+      ],
+      "metrics": {
+        "medianOfP50": {
+          "scrollStageUs": 0.0,
+          "captureUs": 0.0,
+          "gpuRenderUs": 291.0,
+          "compositionUiUs": 51756.0,
+          "cycleUs": 52383.0,
+          "buildUs": 214.0,
+          "rasterUs": 47655.0,
+          "totalUs": 103281.0,
+          "rssBytes": 291639296.0
+        },
+        "medianOfP95": {
+          "scrollStageUs": 0.0,
+          "captureUs": 0.0,
+          "gpuRenderUs": 2702.0,
+          "compositionUiUs": 155392.0,
+          "cycleUs": 155669.0,
+          "buildUs": 1472.0,
+          "rasterUs": 181155.0,
+          "totalUs": 278433.0,
+          "rssBytes": 334499840.0
+        },
+        "committedPhasesPerSecond": 13.864
+      },
+      "gate": {
+        "status": "pass",
+        "passed": true,
+        "rgbMae": 0.017959306486469005,
+        "rgbP95": 0,
+        "alphaMax": 0,
+        "productionGates": 1,
+        "sourceGates": 1,
+        "failedGates": []
+      },
+      "gateRecords": [
+        {
+          "kind": "production",
+          "file": "zeroCopy-atlas-gate.json",
+          "passed": true,
+          "rgbMae": 0.017959306486469005,
+          "rgbP95": 0,
+          "alphaMax": 0
+        },
+        {
+          "kind": "source",
+          "file": "zeroCopy-atlas-source-gate.json",
+          "passed": true,
+          "rgbMae": 0.0038271604938271606,
+          "rgbP95": 0,
+          "alphaMax": 0
+        }
+      ]
+    }
+  ],
+  "speedups": {
+    "gpuToAtlas": [
+      {
+        "case": "direct",
+        "gpuGpuRenderUsP95": 8531.0,
+        "atlasGpuRenderUsP95": 7250.0,
+        "speedup": 1.177
+      },
+      {
+        "case": "multi",
+        "gpuGpuRenderUsP95": 9626.0,
+        "atlasGpuRenderUsP95": 6708.0,
+        "speedup": 1.435
+      },
+      {
+        "case": "pipelined",
+        "gpuGpuRenderUsP95": 8345.0,
+        "atlasGpuRenderUsP95": 14849.0,
+        "speedup": 0.562
+      },
+      {
+        "case": "zeroCopy",
+        "gpuGpuRenderUsP95": 4474.0,
+        "atlasGpuRenderUsP95": 2702.0,
+        "speedup": 1.656
+      }
+    ],
+    "explicitToAtlas": [
+      {
+        "case": "direct",
+        "explicitCycleP95": 251462.0,
+        "atlasCycleP95": 181558.0,
+        "cycleP95Ratio": 1.385,
+        "explicitRasterP95": 14606.0,
+        "atlasRasterP95": 108042.0,
+        "rasterP95Ratio": 0.135
+      },
+      {
+        "case": "multi",
+        "explicitCycleP95": 319815.0,
+        "atlasCycleP95": 280923.0,
+        "cycleP95Ratio": 1.138,
+        "explicitRasterP95": 197963.0,
+        "atlasRasterP95": 164215.0,
+        "rasterP95Ratio": 1.206
+      },
+      {
+        "case": "pipelined",
+        "explicitCycleP95": 244937.0,
+        "atlasCycleP95": 183118.0,
+        "cycleP95Ratio": 1.338,
+        "explicitRasterP95": 3521.0,
+        "atlasRasterP95": 66399.0,
+        "rasterP95Ratio": 0.053
+      },
+      {
+        "case": "zeroCopy",
+        "explicitCycleP95": 73466.0,
+        "atlasCycleP95": 155669.0,
+        "cycleP95Ratio": 0.472,
+        "explicitRasterP95": 67693.0,
+        "atlasRasterP95": 181155.0,
+        "rasterP95Ratio": 0.374
+      }
+    ],
+    "multiToDirectPhaseRate": [
+      {
+        "mode": "baseline",
+        "multiCommittedPhasesPerSecond": 10.363,
+        "directCommittedPhasesPerSecond": 21.581,
+        "speedup": 2.083
+      },
+      {
+        "mode": "explicit",
+        "multiCommittedPhasesPerSecond": 3.919,
+        "directCommittedPhasesPerSecond": 4.786,
+        "speedup": 1.221
+      },
+      {
+        "mode": "gpu",
+        "multiCommittedPhasesPerSecond": 4.665,
+        "directCommittedPhasesPerSecond": 8.066,
+        "speedup": 1.729
+      },
+      {
+        "mode": "atlas",
+        "multiCommittedPhasesPerSecond": 4.772,
+        "directCommittedPhasesPerSecond": 6.535,
+        "speedup": 1.369
+      }
+    ],
+    "multiToPipelinedPhaseRate": [
+      {
+        "mode": "baseline",
+        "multiCommittedPhasesPerSecond": 10.363,
+        "pipelinedCommittedPhasesPerSecond": 21.909,
+        "speedup": 2.114
+      },
+      {
+        "mode": "explicit",
+        "multiCommittedPhasesPerSecond": 3.919,
+        "pipelinedCommittedPhasesPerSecond": 4.785,
+        "speedup": 1.221
+      },
+      {
+        "mode": "gpu",
+        "multiCommittedPhasesPerSecond": 4.665,
+        "pipelinedCommittedPhasesPerSecond": 6.235,
+        "speedup": 1.337
+      },
+      {
+        "mode": "atlas",
+        "multiCommittedPhasesPerSecond": 4.772,
+        "pipelinedCommittedPhasesPerSecond": 6.578,
+        "speedup": 1.378
+      }
+    ],
+    "multiToZeroCopyPhaseRate": [
+      {
+        "mode": "baseline",
+        "multiCommittedPhasesPerSecond": 10.363,
+        "zeroCopyCommittedPhasesPerSecond": 26.894,
+        "speedup": 2.595
+      },
+      {
+        "mode": "explicit",
+        "multiCommittedPhasesPerSecond": 3.919,
+        "zeroCopyCommittedPhasesPerSecond": 23.2,
+        "speedup": 5.92
+      },
+      {
+        "mode": "gpu",
+        "multiCommittedPhasesPerSecond": 4.665,
+        "zeroCopyCommittedPhasesPerSecond": 14.14,
+        "speedup": 3.031
+      },
+      {
+        "mode": "atlas",
+        "multiCommittedPhasesPerSecond": 4.772,
+        "zeroCopyCommittedPhasesPerSecond": 13.864,
+        "speedup": 2.905
+      }
+    ],
+    "definitions": {
+      "gpuToAtlas": "median p95 gpuRenderUs (gpu) / median p95 gpuRenderUs (atlas); > 1 means atlas is faster",
+      "explicitToAtlas": "median p95 cycleUs or rasterUs (explicit) / same atlas median; > 1 means atlas is faster",
+      "multiToDirectPhaseRate": "median committedPhasesPerSecond (direct) / same multi; > 1 means direct has a higher committed phase rate",
+      "multiToPipelinedPhaseRate": "median committedPhasesPerSecond (pipelined) / same multi; > 1 means pipelined has a higher committed phase rate",
+      "multiToZeroCopyPhaseRate": "median committedPhasesPerSecond (zeroCopy) / same multi; > 1 means zeroCopy has a higher committed phase rate"
+    }
+  },
+  "limitations": [
+    "cycle stages are wall-clock samples from committed phases; percentiles are per stage and must not be added together",
+    "gpuRenderUs is application wall time including import, render or reuse, and export, not hardware GPU time",
+    "cycle budget exceedance compares committed phase wall time with display periods plus jitter; it is not presented FPS, vsync drops or display latency",
+    "raster build/raster/total timings are separate engine frame callbacks; there may be multiple callbacks per committed phase and they are not comparable with cycle budgets",
+    "the analyzer checks report structure and source revision freshness only, not pixels, artifact hashes, matched cohorts or sustained-device evidence",
+    "reported group medians are medians across trials of each trial's nearest-rank p50/p95 values; committedPhasesPerSecond is the median of each trial's committed phase rate",
+    "speedup ratios divide group medians (or committed phase rates) and are descriptive only, not significance tests, rankings, matched-cohort proof or hardware GPU measurements",
+    "optional optical gate siblings cover only the two sampled preflight phases and are not all-frame or upstream fidelity proof"
+  ]
+}

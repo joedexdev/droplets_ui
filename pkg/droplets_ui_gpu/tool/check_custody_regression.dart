@@ -7,11 +7,15 @@ Future<void> main() async {
   final root = candidate.parent.parent;
   final temp = Directory.systemTemp.createTempSync('liquid-gpu-custody-');
   try {
-    const paths = [
-      'pkg/droplets_ui/shaders/surface.frag',
+    final paths = [
+      for (final shader in Directory(
+        '${root.path}/pkg/droplets_ui/shaders',
+      ).listSync().whereType<File>())
+        'pkg/droplets_ui/shaders/${shader.uri.pathSegments.last}',
       'pkg/droplets_ui/lib/src/foundation/liquid_surface.dart',
       'pkg/droplets_ui_gpu/tool/prepare.dart',
       'pkg/droplets_ui_gpu/shaders/production.frag',
+      'pkg/droplets_ui_gpu/shaders/blur_prefilter.frag',
       'pkg/droplets_ui_gpu/shaders/surface.vert',
       'pkg/droplets_ui_gpu/shaders/production.shaderbundle',
       'pkg/droplets_ui_gpu/shaders/production.bundle.json',
@@ -43,11 +47,38 @@ Future<void> main() async {
     await check('--check', pass: false);
     bundle.writeAsBytesSync(original);
     await check('--check', pass: true);
+    final materialBinder = File(
+      '${temp.path}/pkg/droplets_ui/lib/src/foundation/liquid_surface.dart',
+    );
+    final binderText = materialBinder.readAsStringSync();
+    materialBinder.writeAsStringSync(
+      binderText.replaceFirst(
+        '..setFloat(45, press.glow.center.dx)',
+        '..setFloat(44, press.glow.center.dx)',
+      ),
+    );
+    await check('--source-only', pass: false);
+    materialBinder.writeAsStringSync(binderText);
+    final pressShader = File(
+      '${temp.path}/pkg/droplets_ui/shaders/surface_edge_frost_press.frag',
+    );
+    final pressText = pressShader.readAsStringSync();
+    pressShader.writeAsStringSync('$pressText\n// Variant changed\n');
+    await check('--check', pass: false);
+    pressShader.writeAsStringSync(pressText);
     final vertex = File('${copy.path}/shaders/surface.vert');
     final vertexSource = vertex.readAsStringSync();
     vertex.writeAsStringSync('$vertexSource\n// Changed vertex\n');
     await check('--check', pass: false);
     vertex.writeAsStringSync(vertexSource);
+    final blurPrefilter = File('${copy.path}/shaders/blur_prefilter.frag');
+    final blurPrefilterSource = blurPrefilter.readAsStringSync();
+    blurPrefilter.writeAsStringSync(
+      '$blurPrefilterSource\n// Changed blur prefilter\n',
+    );
+    await check('--check', pass: false);
+    blurPrefilter.writeAsStringSync(blurPrefilterSource);
+    await check('--check', pass: true);
     final shader = File('${temp.path}/pkg/droplets_ui/shaders/surface.frag');
     shader.writeAsStringSync(
       '${shader.readAsStringSync()}\n// Changed production source\n',
@@ -55,7 +86,7 @@ Future<void> main() async {
     await check('--source-only', pass: true);
     await check('--check', pass: false);
     stdout.writeln(
-      'GPU custody regression passed: altered bundle, vertex and source-only regeneration rejected.',
+      'GPU custody regression passed: altered bundle, vertex, blur prefilter and source-only regeneration rejected.',
     );
   } finally {
     temp.deleteSync(recursive: true);

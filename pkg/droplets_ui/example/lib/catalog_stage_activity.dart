@@ -79,12 +79,14 @@ class _CatalogStageActivityState extends State<CatalogStageActivity> {
   ScrollPosition? _position;
   bool _scheduled = false;
   bool _visible = false;
+  bool _ancestorEnabled = true;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Depend on viewport size changes as well as scroll position.
     MediaQuery.maybeSizeOf(context);
+    _ancestorEnabled = TickerMode.valuesOf(context).enabled;
     final position = Scrollable.maybeOf(context)?.position;
     if (!identical(position, _position)) {
       _position?.removeListener(_schedule);
@@ -132,5 +134,5 @@ class _CatalogStageActivityState extends State<CatalogStageActivity> {
 
   @override
   Widget build(BuildContext context) =>
-      TickerMode(enabled: _visible, child: widget.child);
+      TickerMode(enabled: _visible && _ancestorEnabled, child: widget.child);
 }

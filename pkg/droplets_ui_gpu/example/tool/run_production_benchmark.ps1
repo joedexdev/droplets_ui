@@ -31,10 +31,10 @@ if (!$Cases.Count -or !$Modes.Count -or
   throw 'Provide unique, nonempty cases and modes.'
 }
 foreach ($name in $Cases) {
-  if (@('small','large','multi','retained','overlap','overlapRetained') -cnotcontains $name) { throw "Unknown case: $name" }
+  if (@('small','large','multi','direct','pipelined','retained','overlap','overlapRetained','stationary') -cnotcontains $name) { throw "Unknown case: $name" }
 }
 foreach ($name in $Modes) {
-  if (@('baseline','explicit','gpu','widget') -cnotcontains $name) { throw "Unknown mode: $name" }
+  if (@('baseline','explicit','gpu','atlas','widget') -cnotcontains $name) { throw "Unknown mode: $name" }
 }
 if ($Quality -ceq 'auto' -and ($Modes.Count -ne 1 -or $Modes[0] -cne 'widget')) {
   throw 'Auto quality is only supported in the diagnostic widget cohort.'
@@ -191,7 +191,7 @@ $bundleCaptured = $false
 $status = 'failed'
 $failure = $null
 $custodyFailure = $null
-$completeCohort = @('baseline','explicit','gpu' | Where-Object { $Modes -ccontains $_ }).Count -eq 3
+$transportsToCompare = @($Modes | Where-Object { $_ -cin @('gpu','atlas') -and $Modes -ccontains 'baseline' -and $Modes -ccontains 'explicit' })
 Push-Location $example
 try {
   $env:PATH = "$sdk/bin;$sdk/bin/cache/dart-sdk/bin;$env:PATH"
@@ -285,7 +285,7 @@ try {
     FlutterRoot = $sdk
     PubCache = $cache
     Experimental = $true
-    CompleteOpticalCohortRequested = $completeCohort
+    CompleteOpticalCohortRequested = ($transportsToCompare.Count -gt 0)
     RankingAuthorized = $false
   }) "$out/run-config.json"
   for ($caseIndex = 0; $caseIndex -lt $Cases.Count; $caseIndex++) {
@@ -389,7 +389,7 @@ try {
               $expectedPhase++
             }
             $entry.Status = 'completed'
-            if ($mode -ceq 'gpu' -and ($null -eq $report.gpuSetupUs -or
+            if ($mode -cin @('gpu','atlas') -and ($null -eq $report.gpuSetupUs -or
                 $report.summary.gpuRenderUs.count -ne @($report.cycles).Count -or
                 $report.summary.gpuRenderUs.max -le 0)) {
               throw 'GPU trial lacks real GPU render samples.'
@@ -434,16 +434,16 @@ try {
           Write-Json $results "$out/index.json"
         }
       }
-      if ($completeCohort) {
+      foreach ($transport in $transportsToCompare) {
         $caseName = $Cases[$caseIndex]
-        $gatePath = "$out/$caseName-pixel-gate-$trial.json"
-        $cohortArtifacts = @($results | Where-Object { $_.Case -ceq $caseName -and $_.Trial -eq $trial -and $_.Mode -cin @('baseline','explicit','gpu') } | ForEach-Object { $_.Artifacts })
+        $gatePath = if ($transport -ceq 'gpu') { "$out/$caseName-pixel-gate-$trial.json" } else { "$out/$caseName-$transport-pixel-gate-$trial.json" }
+        $cohortArtifacts = @($results | Where-Object { $_.Case -ceq $caseName -and $_.Trial -eq $trial -and $_.Mode -cin @('baseline','explicit',$transport) } | ForEach-Object { $_.Artifacts })
         Assert-SameManifest @($cohortArtifacts | Sort-Object Path) @(Get-HashManifest @($cohortArtifacts.Path)) 'Pre-comparison trial evidence'
-        & $dart tool/compare_production_benchmark.dart "$out/$caseName-baseline-$trial.json" "$out/$caseName-explicit-$trial.json" "$out/$caseName-gpu-$trial.json" |
+        & $dart tool/compare_production_benchmark.dart "$out/$caseName-baseline-$trial.json" "$out/$caseName-explicit-$trial.json" "$out/$caseName-$transport-$trial.json" |
           Tee-Object -FilePath $gatePath
         if ($LASTEXITCODE -ne 0) { throw "Matched pixel equivalence failed for $caseName trial $trial." }
         $gate = Get-Content -LiteralPath $gatePath -Raw | ConvertFrom-Json
-        if ($gate.passed -ne $true -or $gate.case -cne $caseName -or $gate.quality -cne $Quality -or
+        if ($gate.passed -ne $true -or $gate.transport -cne $transport -or $gate.case -cne $caseName -or $gate.quality -cne $Quality -or
             @($gate.phases).Count -ne 2 -or $gate.phases[0].phase -ne 30 -or $gate.phases[1].phase -ne 91 -or
             @($gate.phases | Where-Object { $_.passed -ne $true }).Count -ne 0) {
           throw 'Invalid matched optical gate output.'
@@ -483,8 +483,8 @@ try {
     }
     Pop-Location
   }
-  $matched = $status -ceq 'completed' -and $completeCohort -and
-    $pixelGates.Count -eq ($Cases.Count * $Repetitions)
+  $matched = $status -ceq 'completed' -and ($transportsToCompare.Count -gt 0) -and
+    $pixelGates.Count -eq ($Cases.Count * $Repetitions * $transportsToCompare.Count)
   $sustained = $matched -and $Repetitions -ge 3 -and $Seconds -ge 30 -and $Warmup -ge 5
   # Preserve all logs and partial trial artifacts, including failed reports.
   # The copied Profile payload has its own complete manifest.

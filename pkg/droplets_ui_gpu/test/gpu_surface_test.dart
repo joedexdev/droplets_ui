@@ -157,79 +157,89 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('unsupported press, geometry, contrast and solid use no GPU', (
-    tester,
-  ) async {
-    final recorder = ui.PictureRecorder();
-    Canvas(recorder).drawColor(const Color(0xFF224466), BlendMode.src);
-    final picture = recorder.endRecording();
-    final source = (await tester.runAsync(() => picture.toImage(64, 64)))!;
-    picture.dispose();
-    try {
-      const region = Rect.fromLTWH(0, 0, 64, 64);
-      const material = LiquidMaterial.clear;
-      bool supports({
-        LiquidMaterial m = material,
-        Size size = const Size(64, 64),
-        ShapeBorder shape = const StadiumBorder(),
-      }) => LiquidGpuRenderer.supportsRequest(
-        source: source,
-        region: region,
-        size: size,
-        dpr: 1,
-        shape: shape,
-        material: m,
-      );
-      expect(supports(), isTrue);
-      expect(supports(size: const Size(63.5, 64)), isFalse);
-      expect(supports(size: const Size(2001, 2000)), isFalse);
-      expect(supports(size: const Size(4294967296, 4294967296)), isFalse);
-      expect(supports(shape: const CircleBorder()), isFalse);
-      expect(
-        supports(m: const LiquidMaterial.solid(Color(0xFF000000))),
-        isFalse,
-      );
-      final press = material.copyWith(
-        optics: material.optics.copyWith(
-          pressLight: const LiquidPressLight(directionalMix: .5),
-        ),
-      );
-      expect(supports(m: press), isFalse);
-      for (final (m, shape, contrast) in [
-        (press, const StadiumBorder(), false),
-        (material, const CircleBorder(), false),
-        (material, const StadiumBorder(), true),
-        (
-          const LiquidMaterial.solid(Color(0xFF112233)),
-          const StadiumBorder(),
-          false,
-        ),
-      ]) {
-        await tester.pumpWidget(
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: MediaQuery(
-              data: MediaQueryData(devicePixelRatio: 1, highContrast: contrast),
-              child: Center(
-                child: LiquidGpuSurface(
-                  size: const Size(64, 64),
-                  source: LiquidImageSource(source),
-                  material: m,
-                  shape: shape,
-                  child: const Text('fallback'),
-                  onGpuError: (error, stack) =>
-                      fail('Unsupported request attempted GPU: $error'),
+  testWidgets(
+    'rejects unsupported geometry, contrast, solid and non-edge press',
+    (tester) async {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawColor(const Color(0xFF224466), BlendMode.src);
+      final picture = recorder.endRecording();
+      final source = (await tester.runAsync(() => picture.toImage(64, 64)))!;
+      picture.dispose();
+      try {
+        const region = Rect.fromLTWH(0, 0, 64, 64);
+        const material = LiquidMaterial.clear;
+        bool supports({
+          LiquidMaterial m = material,
+          Size size = const Size(64, 64),
+          ShapeBorder shape = const StadiumBorder(),
+        }) => LiquidGpuRenderer.supportsRequest(
+          source: source,
+          region: region,
+          size: size,
+          dpr: 1,
+          shape: shape,
+          material: m,
+        );
+        expect(supports(), isTrue);
+        expect(supports(size: const Size(63.5, 64)), isFalse);
+        expect(supports(size: const Size(4097, 1)), isFalse);
+        expect(supports(size: const Size(2001, 2000)), isFalse);
+        expect(supports(size: const Size(4294967296, 4294967296)), isFalse);
+        expect(supports(shape: const CircleBorder()), isFalse);
+        expect(
+          supports(m: const LiquidMaterial.solid(Color(0xFF000000))),
+          isFalse,
+        );
+        final press = material.copyWith(
+          optics: material.optics.copyWith(
+            pressLight: const LiquidPressLight(directionalMix: .5),
+          ),
+        );
+        expect(supports(m: press), isTrue);
+        expect(
+          supports(
+            m: press.copyWith(optics: press.optics.copyWith(bendMode: .radial)),
+          ),
+          isFalse,
+        );
+        for (final (m, shape, contrast) in [
+          (material, const CircleBorder(), false),
+          (material, const StadiumBorder(), true),
+          (
+            const LiquidMaterial.solid(Color(0xFF112233)),
+            const StadiumBorder(),
+            false,
+          ),
+        ]) {
+          await tester.pumpWidget(
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: MediaQuery(
+                data: MediaQueryData(
+                  devicePixelRatio: 1,
+                  highContrast: contrast,
+                ),
+                child: Center(
+                  child: LiquidGpuSurface(
+                    size: const Size(64, 64),
+                    source: LiquidImageSource(source),
+                    material: m,
+                    shape: shape,
+                    child: const Text('fallback'),
+                    onGpuError: (error, stack) =>
+                        fail('Unsupported request attempted GPU: $error'),
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-        expect(find.byType(LiquidSurface), findsOneWidget);
-        expect(find.byType(RawImage), findsNothing);
+          );
+          expect(find.byType(LiquidSurface), findsOneWidget);
+          expect(find.byType(RawImage), findsNothing);
+        }
+        await tester.pumpWidget(const SizedBox());
+      } finally {
+        source.dispose();
       }
-      await tester.pumpWidget(const SizedBox());
-    } finally {
-      source.dispose();
-    }
-  });
+    },
+  );
 }

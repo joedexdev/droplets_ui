@@ -20,19 +20,27 @@ LiquidGpuSurface(
 )
 ```
 
-The host supplies an immutable compatible GPU-backed image (for example
-from asynchronous `RepaintBoundary.toImage`), with a rectangle in image
-pixels. Logical output size is constrained by the parent; no compositor
-capture is performed. Supported geometry is positive integral physical
-extent up to 4M pixels and circular rounded/stadium corners. Fractional
-physical extents, custom shapes, high contrast, solid materials, missing
-or invalid source, and the newer press-light profile use portable fallback.
-With a valid explicit source it uses the portable explicit renderer;
-missing/invalid sources use portable frosted fallback rather than silently
-selecting a live optical filter or an enclosing scene.
-The press-light shader extends the ABI to 53 floats; it is deliberately
-not approximated by the 42-slot GPU adapter. Theme and adaptive quality
-resolution follow the public portable APIs.
+The host supplies an immutable GPU-backed image and a region in source pixels.
+An asynchronous `RepaintBoundary.toImage` capture is one suitable source.
+The renderer supports rounded and stadium lenses with circular corners and
+integral physical extents up to four million pixels. It selects the same
+explicit optical profile as the portable package, including edge press
+lighting, tint, reflection and eligible prefiltered frost. Theme and adaptive
+quality resolution follow the portable APIs. Solid materials, high contrast
+and unsupported geometry use the widget's portable path.
+
+Eligible frost runs through a single-shader two-pass separable GPU Gaussian
+prefilter (`shaders/blur_prefilter.frag`) with zero-wait back-to-back
+`CommandBuffer` submission (one `RenderPass` per `CommandBuffer` for Flutter
+3.50.4 Metal/Vulkan safety) and a completion-gated `hostVisible` `DeviceBuffer`
+uniform ring. Output surfaces are pooled, fully covered passes use
+`LoadAction.dontCare`, and program switches call `clearBindings()`.
+`viewportClamp` (per-lens in `renderBatch` or a named parameter on
+`render`/`renderAtlas`) enables the GPU-only `pClamp`/`pViewport` uniform
+extension with a neutral default. On GLES, call
+`LiquidGpuRenderer.resolveForReadback(image)` before `ui.Image.toByteData()` so
+readback executes on the raster EGL context; zero-copy Canvas rendering remains
+available on all backends.
 
 The widget retains its own source handle and coalesces changes into the
 latest generation, with at most one submitted draw per widget. The
@@ -52,30 +60,87 @@ This is a per-widget bound, not a global device memory budget. If source
 content changes faster than GPU completion the portable path can remain
 visible; no stale result is accepted merely to increase throughput.
 
-For an application coordinating multiple surfaces atomically, the expert
-API `LiquidGpuRenderer.load/setSource/render/close` and `LiquidGpuFrame`
-allows one serialized renderer to stage outputs before committing them
-together. Caller owns every returned image and supplies the exact shape,
-region and geometry. Never close an in-flight renderer; await its bounded
-submission first. Do not treat callback latency as a hardware fence.
-The renderer's `supportsRequest` only checks eligibility; `load` probes
-the actual GPU context and pipeline, and texture import can still fail.
+## Rendering a group
 
-## Shader custody and preparation
+`renderAtlas` draws up to 64 independently positioned lenses with one style,
+one immutable source and one command submission. The returned tiles are in
+input order. Each tile's rectangle uses physical pixels in the output image.
+Place a `LiquidGpuFrame(image: atlas.image, tile: atlas.tiles[i], ...)` at the
+corresponding pixel-aligned widget position at its requested logical size.
+The fidelity tests cover 1:1 device-pixel presentation. Rescaling a tile with
+bilinear filtering can sample across its atlas boundary. Use a standalone
+frame for a lens that needs arbitrary rescaling. Hold the image while its
+tiles are mounted and dispose it after replacing them. Tiles are packed into a
+single-row strip when that is optimal, otherwise into multi-row shelves
+(`lib/src/atlas_layout.dart`); the chosen layout stays within 4096 pixels per
+side and four million pixels total, including unused padding. The GPU's maximum
+texture dimension also applies.
 
-The optical code and 42 uniform values are mechanically derived from
-the actual generated portable `surface.frag` and non-press `_bind`.
-The same validated generator and native transport as
-`experiments/production_gpu_candidate` are reused; only the transport,
-asset namespace and widget lifecycle are different. The copied compiled
-bundle has SHA-256
-`75049E374CE56FB83DCD92FDE3CE38420B8A470C23C867CF5EF412CDF641CB80`;
-the generated fragment has SHA-256
-`A7D63C11D348E66D13E7F4FEF56E03694A9A677149E4474F56E633737A3E2728`.
-Both matched the retained experiment files at the time of copying.
-The earlier experiment's nine-profile native equivalence is prior evidence.
-The separate package has now independently passed its own Windows native
-suite; see the acceptance record below.
+```dart
+final renderer = await LiquidGpuRenderer.load();
+renderer.setSource(capturedImage);
+final atlas = await renderer.renderAtlas(
+  lenses: [
+    (region: leftSourcePixels, size: leftLogicalSize),
+    (region: rightSourcePixels, size: rightLogicalSize),
+  ],
+  dpr: devicePixelRatio,
+  shape: const StadiumBorder(),
+  material: LiquidMaterial.frosted,
+  quality: LiquidQuality.reference,
+  retain: true,
+);
+```
+
+`renderBatch` is the heterogeneous form: it accepts `LiquidGpuLensRequest`
+entries with mixed shapes, materials, press states and qualities, renders them
+in one pass, and returns tiles in request order. Requests are sorted by
+`(program.name, blurId)` for submission while preserving request-order tiles:
+
+```dart
+final atlas = await renderer.renderBatch(
+  lenses: [
+    (
+      region: leftSourcePixels,
+      size: leftLogicalSize,
+      shape: const StadiumBorder(),
+      material: LiquidMaterial.frosted,
+      quality: LiquidQuality.reference,
+      direction: TextDirection.ltr,
+      viewportClamp: null,
+    ),
+  ],
+  dpr: devicePixelRatio,
+  retain: true,
+);
+```
+
+For multiple live `LiquidGpuSurface` widgets sharing one source, an opt-in
+`LiquidGpuAtlasScope(source: source, child: ...)` shares the renderer, source,
+blur cache and a coalesced `renderBatch` across descendants. Eligible members
+join one atlas batch per frame and stay on portable fallback until that batch
+is published. A scope batch failure calls `onGpuError` and keeps members on the
+portable path until the scope is re-enabled or remounted.
+
+Retention keeps the last completed atlas. Repeating its immutable inputs
+returns an independently owned image handle. Replacing the source pixels,
+changing any lens or style, disabling retention, or closing the renderer
+releases the cache. A clone of the same source image can reuse it. The
+foreground stays in Flutter and each lens samples the original background,
+including where two lenses overlap. Await active renders before calling
+`setSource` or `close`. A context, import or submission failure is observable
+to callers of this expert API.
+
+## Shader generation
+
+The optional package compiles the portable explicit shader profiles into
+one native bundle. The generator checks the ordered uniform slots and
+packs 42 floats for ordinary optics or 53 for press lighting. Both GPU
+projects derive their bindings from the same portable writes. The package
+also derives the specialised fragment sources, checks their hashes and
+records the compiled bundle identity in `shaders/production.bundle.json`.
+Generated GPU shaders explicitly sample level zero on images with mipmaps,
+preserving bilinear refraction when a decoded image is used as input.
 
 From this package directory:
 
@@ -95,43 +160,15 @@ hashes of the normalized fragment, vertex and binding plus the exact binary
 bundle against `shaders/production.bundle.json`. This detects stale or
 accidentally changed assets, not compiler authenticity. Failed compilation
 invalidates the custody record; source-only changes cannot pass until the
-bundle is regenerated with the pinned compiler. The initial record describes
-the retained experiment binary, not a new compilation. The regression
+bundle is regenerated with the pinned compiler. The current record covers the regenerated bundle and its explicit shader inputs. The regression
 uses isolated temporary copies, no Flutter or shader compiler. The package is non-published pending
-acceptance. The validated full GPU shader is not a specialized GPU variant;
-compare it with the actual current specialized portable runtime.
+acceptance. Current native measurements are in the [atlas performance report](../../docs/scene-performance.md).
 
-## Native acceptance and benchmark
+## Native evidence
 
-Use the [isolated native readiness procedure](../../docs/optional-gpu-native-readiness.md)
-to create a fresh D: stage from reviewed inputs and run the exact pinned
-SDK commands. The Windows preparation helper now requires explicit
-`-StageRoot`, `-FlutterRoot` and `-PubCache`; it must not be run on the
-live or archived package. The detached benchmark has its own fresh,
-unprepared native stage and explicit marker/SDK/cache contract; follow
-the [benchmark procedure](example/tool/PRODUCTION_BENCHMARK.md).
-No sustained performance or production-default claim follows from
-staging or source custody alone.
-
-The runner preparation generates only the example's Windows runner, if
-absent, and enables GPU using the pinned SDK's
-`DartProject::set_enable_flutter_gpu(true)`. All benchmark modes run the
-same enabled runner and compiled AOT profile bundle; GPU trials fail if
-actual GPU setup or rendering fails. The integration suite includes the
-nine-profile comparison and a widget lifecycle/rapid-source-generation
-test. The latter checks actual output pixels, immediate stale-frame
-rejection, child state preservation, disable fallback and disposal during
-pending work. Pure widget tests cover geometry, solid, press, contrast and
-disabled fallback without requesting GPU.
-
-For more detail see [benchmark methodology](example/tool/PRODUCTION_BENCHMARK.md).
-On 2026-12-08, the pinned Windows SDK passed the package analyzer, all seven
-unit/widget tests, source/binary custody regression, and both actual native
-integration tests. All nine optical profiles matched the portable renderer
-(maximum interior RGB MAE 0.000191, p95 zero, exterior maximum zero).
-The native widget published the latest generation only, preserved foreground
-state, retained a previous output byte-exactly and handled disable/disposal.
-Raw optical evidence is in `reference/results/convergence/optional-gpu/`
-at repository root. Detached Profile performance, unsupported real hardware,
-and other operating systems remain acceptance gates. No speed claim follows
-from the native debug comparisons.
+See the [benchmark instructions](example/tool/PRODUCTION_BENCHMARK.md),
+[macOS trials](../../reference/results/gpu-atlas-2026-12-27/mac-wave3-summary.json),
+[Android emulator trials](../../reference/results/gpu-atlas-2026-12-27/android-wave3-summary.json)
+and [optical comparisons](../../reference/results/gpu-atlas-2026-12-27/optical-results.json).
+The measurements cover the development renderer. Emulator timings cannot
+predict phone performance. An unchanged atlas can avoid a draw entirely.

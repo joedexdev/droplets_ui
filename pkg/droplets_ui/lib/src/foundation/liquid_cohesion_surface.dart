@@ -291,7 +291,16 @@ class _LiquidCohesionSurfaceState extends State<LiquidCohesionSurface> {
 
   @override
   Widget build(BuildContext context) {
-    final quality = LiquidAdaptiveQuality.resolve(context, widget.quality);
+    final tier = LiquidAdaptiveQuality.resolve(context, widget.quality);
+    final reduction = LiquidAdaptiveQuality.effectReduction(
+      context,
+      widget.quality,
+    );
+    final quality = reduction >= 3 && widget.material.blurSigma > .01
+        ? (tier == LiquidQuality.high
+              ? LiquidQuality.balanced
+              : LiquidQuality.efficient)
+        : tier;
     final output = widget.outputSize;
     final region =
         widget.source.rect ??
@@ -344,7 +353,7 @@ class _LiquidCohesionSurfaceState extends State<LiquidCohesionSurface> {
         shadow: s,
         quality: quality,
         dpr: dpr,
-        cursorDirection: widget.cursorDirection,
+        cursorDirection: reduction >= 2 ? null : widget.cursorDirection,
         cursorMix: widget.cursorMix,
         rim: widget._rim,
       );

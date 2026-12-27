@@ -174,16 +174,21 @@ uniform sampler2D uInput;''',
   // the existing surface/press ABIs and avoids a new runtime branch.
   for (final press in ['', '_press']) {
     var tinted = files['pkg/droplets_ui/shaders/surface_edge_clear$press.frag']!;
-    tinted = _replaceUnique(
-      tinted,
-      '    if (light > 0.0) {\n      float ny',
-      '    glass = mix(sampleAt(p), vec4(tint.rgb * tint.a, tint.a), 1.0 - edge * 0.2);\n    if (light > 0.0) {\n      float ny',
+    final deadStart = _require(tinted, '\n    vec2 bend =');
+    final deadEnd = _require(tinted, '    if (light > 0.0) {\n      float ny', deadStart);
+    tinted = tinted.replaceRange(
+      deadStart,
+      deadEnd,
+      '\n    vec4 glass = inInterior ? vec4(tint.rgb * tint.a, tint.a) : mix(sampleAt(p), vec4(tint.rgb * tint.a, tint.a), 1.0 - edge * 0.2);\n',
     );
     tinted = _replaceUnique(
       tinted,
       '    glass = vec4(glass.rgb * (1.0 - tint.a) + tint.rgb * tint.a,\n                 glass.a * (1.0 - tint.a) + tint.a);',
       '',
     );
+    tinted = _removeBlock(tinted, 'vec4 lensSplit(');
+    tinted = _removeBlock(tinted, 'vec4 lensSample(');
+    tinted = _removeBlock(tinted, 'vec4 lensSampleRadius(');
     tinted = tinted.replaceAll(RegExp(r'^[ \t]+$', multiLine: true), '');
     files['pkg/droplets_ui/shaders/surface_edge_tinted$press.frag'] = tinted;
     files['pkg/droplets_ui/shaders/surface_edge_tinted${press}_live.frag'] =
@@ -208,6 +213,13 @@ uniform sampler2D uInput;''',
   ]) {
     files[path.replaceFirst('.frag', '_prefiltered.frag')] =
         _prefilteredSurface(files[path]!, mode);
+  }
+  // Hoist explicit UV affine mapping once per fragment after live derivation.
+  for (final path in files.keys.toList()) {
+    if (path.startsWith('pkg/droplets_ui/shaders/surface') &&
+        !path.endsWith('_live.frag')) {
+      files[path] = _hoistExplicitUv(files[path]!);
+    }
   }
   return files;
 }
@@ -339,11 +351,13 @@ String _liveSurface(String source) {
   // actually sample the source. Geometry and optical equations stay shared.
   const samplingFunctions = [
     'sampleAt',
+    'lensSampleRadius',
     'lensSample',
     'lensFrost',
     'lensSplit',
     'lensRadialFrost',
     'lensBezel',
+    'lensAround',
     'shadeLensProfile',
     'shadeLens',
   ];
@@ -670,4 +684,52 @@ vec4 sampleBlurredAt(vec2 p) {
     );
   }
   return output.replaceFirst('frost,', 'prefiltered frost,');
+}
+
+String _hoistExplicitUv(String source) {
+  var output = _replaceUnique(
+    source,
+    '''vec4 sampleAt(vec2 p) {
+  vec2 uv = uSource.xy + p / lensSize() * uSource.zw;
+  // The pinned engine's runtime-effect input follows the same orientation
+  // for explicit images and backdrop filters, including Windows OpenGLES.
+  // A backend-specific inversion needs an asymmetric pixel regression first.
+  if (uOptions.y > 0.5) uv.y = 1.0 - uv.y;
+  return texture(uInput, clamp(uv, vec2(0.0), vec2(1.0)));
+}''',
+    '''vec2 gUvOrigin;
+vec2 gUvScale;
+vec4 sampleAt(vec2 p) {
+  vec2 uv = gUvOrigin + p * gUvScale;
+  return texture(uInput, clamp(uv, vec2(0.0), vec2(1.0)));
+}''',
+  );
+  if (output.contains('sampleBlurredAt(')) {
+    output = _replaceUnique(
+      output,
+      '''vec4 sampleBlurredAt(vec2 p) {
+  vec2 uv = uSource.xy + p / lensSize() * uSource.zw;
+  if (uOptions.y > 0.5) uv.y = 1.0 - uv.y;
+  return texture(uBlurred, clamp(uv, vec2(0.0), vec2(1.0)));
+}''',
+      '''vec4 sampleBlurredAt(vec2 p) {
+  vec2 uv = gUvOrigin + p * gUvScale;
+  return texture(uBlurred, clamp(uv, vec2(0.0), vec2(1.0)));
+}''',
+    );
+  }
+  return _replaceUnique(
+    output,
+    '  vec2 size = lensSize();',
+    '''  vec2 size = lensSize();
+  gUvOrigin = uSource.xy;
+  gUvScale = uSource.zw / size;
+  // The pinned engine's runtime-effect input follows the same orientation
+  // for explicit images and backdrop filters, including Windows OpenGLES.
+  // A backend-specific inversion needs an asymmetric pixel regression first.
+  if (uOptions.y > 0.5) {
+    gUvOrigin.y = 1.0 - gUvOrigin.y;
+    gUvScale.y = -gUvScale.y;
+  }''',
+  );
 }

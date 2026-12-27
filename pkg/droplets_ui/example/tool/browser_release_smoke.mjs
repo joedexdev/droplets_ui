@@ -133,6 +133,7 @@ async function until(label, f, maxMs = 15000) {
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.wasm': 'application/wasm',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
   '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf',
   '.css': 'text/css', '.map': 'application/json',
@@ -1512,7 +1513,7 @@ async function runDocs(v, labels) {
     labels.rangePreviewReturned = await requireRangePreview();
     await absentLabel('Copy source', { contains: true });
     await screenshot('docs-range-preview-return');
-    await click('Back', { roles: ['button'], contains: false });
+    await catalogBack();
     await requireLabel('1 live demonstration');
     // Search is retained on the actual catalog route after returning.
     await locate(searchLabel, { roles: ['textbox'], contains: true, scroll: -1 });
@@ -1640,7 +1641,12 @@ try {
       if (rel.startsWith('..') || isAbsolute(rel) || !existsSync(file) || !statSync(file).isFile()) {
         res.writeHead(404); res.end('Not found'); return;
       }
-      res.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+      res.writeHead(200, {
+        'Content-Type': mime[extname(file)] ?? 'application/octet-stream',
+        'Cache-Control': 'no-store',
+        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Embedder-Policy': 'credentialless',
+      });
       createReadStream(file).pipe(res);
     } catch { res.writeHead(400); res.end('Bad request'); }
   });

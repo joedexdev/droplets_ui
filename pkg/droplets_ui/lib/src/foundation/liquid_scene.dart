@@ -9,6 +9,7 @@ import 'liquid_auto_merge.dart';
 import 'liquid_diagnostics.dart';
 import 'liquid_prefilter.dart';
 import 'liquid_scene_capture_plan.dart';
+import 'liquid_scene_regional_capture.dart';
 
 /// Invalidates the explicitly captured background, not the glass foreground.
 /// Requests made during one capture are coalesced into one subsequent capture.
@@ -52,7 +53,8 @@ class LiquidSceneController extends ChangeNotifier {
 /// the background only, not other surfaces or their children. A moving
 /// background must advance its declared [contentGeneration] or call
 /// [LiquidSceneController.invalidate] when its pixels change.
-/// Capture is asynchronous; this is not a live compositor filter.
+/// The default constructor captures asynchronously. [LiquidScene.painted]
+/// records a decorative background directly for the current frame.
 /// Ordinary standalone surfaces do not require a scene.
 class LiquidScene extends StatefulWidget {
   const LiquidScene({
@@ -60,15 +62,44 @@ class LiquidScene extends StatefulWidget {
     required this.background,
     required this.child,
     this.buttonCohesion = true,
+    this.regionalCapture = false,
     this.controller,
     this.pixelRatio,
     this.maxPixels = 4000000,
     this.sourceId,
     this.contentGeneration,
-  }) : assert(pixelRatio == null || pixelRatio > 0),
+  }) : _painter = null,
+       assert(pixelRatio == null || pixelRatio > 0),
        assert(maxPixels > 0),
        assert((sourceId == null) == (contentGeneration == null)),
        assert(contentGeneration == null || contentGeneration >= 0);
+
+  /// Paint a decorative background once and share its pixels with all
+  /// lenses in the same frame. No widget capture or GPU readback is needed.
+  /// Matching frost profiles reuse the scene's prefilter on every backend.
+  ///
+  /// The painter must be self-contained. It paints into a fresh transparent
+  /// canvas at the resolution allowed by [maxPixels] and [pixelRatio]. Its
+  /// repaint notifications and [CustomPainter.shouldRepaint] control updates.
+  /// Use the ordinary constructor for interactive or semantic backgrounds,
+  /// or when painting needs access to previously drawn widgets.
+  LiquidScene.painted({
+    super.key,
+    required CustomPainter painter,
+    required this.child,
+    this.buttonCohesion = true,
+    this.controller,
+    this.pixelRatio,
+    this.maxPixels = 4000000,
+  }) : _painter = painter,
+       background = CustomPaint(painter: painter),
+       regionalCapture = false,
+       sourceId = null,
+       contentGeneration = null,
+       assert(pixelRatio == null || pixelRatio > 0),
+       assert(maxPixels > 0);
+
+  final CustomPainter? _painter;
 
   /// Reports a colored sibling control inside this scene so nearby clear glass
   /// surfaces can reflect its color along their bevel edges without extra
@@ -101,6 +132,20 @@ class LiquidScene extends StatefulWidget {
   /// margin. Unsupported arrangements continue to paint independently.
   final bool buttonCohesion;
 
+  /// Opt into fail-closed regional capture for the default async constructor.
+  ///
+  /// When `true`, captures and prefilter-blurs only the 16-pixel-aligned,
+  /// 64-pixel-bucketed union of active [LiquidSurface] optical reaches when
+  /// that crop covers at most 75% of the scene. Automatically falls back to
+  /// full-source capture if any legacy `LiquidSceneFrame.maybeOf` consumer,
+  /// sibling neighbor reflection, or unsupported bend/transform is present.
+  ///
+  /// Recommended for localized glass (bars, pills, floating cards) over
+  /// frequently updating backgrounds. Keep `false` (the default) for static
+  /// backgrounds with lenses moving widely across the scene. Always `false`
+  /// on [LiquidScene.painted].
+  final bool regionalCapture;
+
   final Widget background;
   final Widget child;
   final LiquidSceneController? controller;
@@ -132,6 +177,113 @@ class _SceneNeighborStore {
   int version = 0;
 }
 
+class _ScenePrefilterCache {
+  _ScenePrefilterCache(this.maxBytes, this.maxEntries);
+
+  final int maxBytes;
+  final int maxEntries;
+
+  /// Insertion order is recency order (least recently used first).
+  final entries = <PrefilterKey, ({ui.Image image, int bytes})>{};
+  int bytes = 0;
+  ({PrefilterKey key, ui.Image image})? oversized;
+
+  void dispose() {
+    for (final entry in entries.values) {
+      entry.image.dispose();
+    }
+    entries.clear();
+    bytes = 0;
+    oversized?.image.dispose();
+    oversized = null;
+  }
+}
+
+/// Internal test and benchmark override for fail-closed regional capture.
+/// Full-source capture remains the default on [LiquidScene].
+class LiquidSceneRegionalConfig extends InheritedWidget {
+  const LiquidSceneRegionalConfig({
+    super.key,
+    required this.enabled,
+    this.bucketPixels = 32,
+    required super.child,
+  });
+
+  final bool enabled;
+  final int? bucketPixels;
+
+  static LiquidSceneRegionalConfig? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<LiquidSceneRegionalConfig>();
+
+  @override
+  bool updateShouldNotify(LiquidSceneRegionalConfig oldWidget) =>
+      enabled != oldWidget.enabled || bucketPixels != oldWidget.bucketPixels;
+}
+
+/// Internal demand registry owned by [LiquidScene]. Every attached
+/// `_RenderScenePaint` must report a valid [SceneCaptureDemand] before
+/// regional capture is permitted; unknown demands or legacy
+/// [LiquidSceneFrame.maybeOf] callers fail closed to full-source capture.
+final class LiquidSceneDemandRegistry {
+  LiquidSceneDemandRegistry({
+    required this._getBoundary,
+    required this._onCoverageRecapture,
+    required this._onLegacyCaller,
+    required this._onDemandReported,
+  });
+
+  final RenderRepaintBoundary? Function() _getBoundary;
+  final VoidCallback _onCoverageRecapture;
+  final VoidCallback _onLegacyCaller;
+  final VoidCallback _onDemandReported;
+  final Map<Object, SceneCaptureDemand?> _surfaceDemands = {};
+  final Set<Element> _legacyElements = {};
+
+  RenderRepaintBoundary? get boundary => _getBoundary();
+
+  void attach(Object token) {
+    _surfaceDemands[token] = null;
+  }
+
+  void report(Object token, SceneCaptureDemand? demand) {
+    final prev = _surfaceDemands[token];
+    _surfaceDemands[token] = demand;
+    if (prev == null && demand != null) {
+      _onDemandReported();
+    }
+  }
+
+  void detach(Object token) {
+    _surfaceDemands.remove(token);
+  }
+
+  void registerLegacy(BuildContext context) {
+    if (context is Element) {
+      final added = _legacyElements.add(context);
+      if (added) _onLegacyCaller();
+    }
+  }
+
+  void requestCoverageRecapture() => _onCoverageRecapture();
+
+  bool get hasLegacyCallers {
+    _legacyElements.removeWhere((element) => !element.mounted);
+    return _legacyElements.isNotEmpty;
+  }
+
+  bool get hasAnySurface => _surfaceDemands.isNotEmpty;
+
+  List<SceneCaptureDemand>? collectCompleteDemands() {
+    if (_surfaceDemands.isEmpty) return null;
+    final out = <SceneCaptureDemand>[];
+    for (final demand in _surfaceDemands.values) {
+      if (demand == null) return null;
+      out.add(demand);
+    }
+    return out;
+  }
+}
+
 /// Internal immutable capture descriptor. Consumers retain their own handles.
 class LiquidSceneFrame {
   const LiquidSceneFrame(
@@ -142,7 +294,10 @@ class LiquidSceneFrame {
     this._invalidateGeometry, {
     this.diagnosticCaptureGeneration,
     this.diagnosticCapturedPaintEpoch,
+    this.prefilterCacheBytes = defaultPrefilterCacheBytes,
   }) : _capturePlan = null,
+       _regionalPlan = null,
+       _regionalBucketPixels = null,
        _planReused = null,
        _contentRevisionAtCapture = null,
        _contentRevisionAtPublication = null,
@@ -162,6 +317,8 @@ class LiquidSceneFrame {
     required this.diagnosticCaptureGeneration,
     required this.diagnosticCapturedPaintEpoch,
     required SceneFullCapturePlan plan,
+    this._regionalPlan,
+    this._regionalBucketPixels,
     required bool reused,
     required this._contentRevisionAtCapture,
     required this._contentRevisionAtPublication,
@@ -172,7 +329,8 @@ class LiquidSceneFrame {
     required this.captureGeneration,
     this._neighborStore,
   }) : _capturePlan = plan,
-       _planReused = reused;
+       _planReused = reused,
+       prefilterCacheBytes = defaultPrefilterCacheBytes;
   final ui.Image image;
   final Size logicalSize;
   final RenderRepaintBoundary boundary;
@@ -237,6 +395,8 @@ class LiquidSceneFrame {
   final int? diagnosticCaptureGeneration;
   final int? diagnosticCapturedPaintEpoch;
   final SceneFullCapturePlan? _capturePlan;
+  final SceneRegionalCapturePlan? _regionalPlan;
+  final int? _regionalBucketPixels;
   final bool? _planReused;
   final int? _contentRevisionAtCapture;
   final int? _contentRevisionAtPublication;
@@ -246,34 +406,80 @@ class LiquidSceneFrame {
   final DateTime? publishedAt;
   final int? captureGeneration;
   int? get contentRevisionAtCapture => _contentRevisionAtCapture;
+  bool get isRegional => _regionalPlan != null;
+  Rect? get regionalPixelCrop => _regionalPlan?.pixelCrop;
 
-  static final _prefilterCaches = Expando<Map<int, ui.Image>>('scenePrefilter');
-  static const _maxPrefilterEntries = 4;
+  static const int defaultPrefilterCacheBytes = 8 * 1024 * 1024;
+  static const _maxPrefilterEntries = 8;
+  final int prefilterCacheBytes;
+  static final _prefilterCaches = Expando<_ScenePrefilterCache>(
+    'scenePrefilter',
+  );
 
   /// Lazily creates and caches a separable hardware-filtered Gaussian blur of
   /// this scene capture for [sigmaLogical] logical pixels. Disposed
   /// deterministically when the scene replaces or disposes this frame.
+  ///
+  /// The regular cache is bounded by both entry count and RGBA bytes. A single
+  /// entry larger than [prefilterCacheBytes] is kept in a dedicated slot so it
+  /// can be reused without evicting the smaller working set on every request.
   ui.Image? prefilteredForSigma(double sigmaLogical) {
     if (!sigmaLogical.isFinite || sigmaLogical <= 0.01 || logicalSize.isEmpty) {
       return null;
     }
-    final sx = image.width / logicalSize.width;
-    final sy = image.height / logicalSize.height;
+    final regional = _regionalPlan;
+    final sx = regional != null
+        ? regional.grid.ratio
+        : image.width / logicalSize.width;
+    final sy = regional != null
+        ? regional.grid.ratio
+        : image.height / logicalSize.height;
     final sigmaX = sigmaLogical * sx;
     final sigmaY = sigmaLogical * sy;
     final key = prefilterSigmaKey(sigmaX, sigmaY);
     var cache = _prefilterCaches[this];
-    final existing = cache?[key];
-    if (existing != null) return existing;
+    final existing = cache?.entries.remove(key);
+    if (existing != null) {
+      // Refresh recency so the least recently used entry stays first.
+      cache!.entries[key] = existing;
+      return existing.image;
+    }
+    if (cache?.oversized?.key == key) return cache!.oversized!.image;
+
+    final extent = prefilteredBlurExtent(
+      image.width,
+      image.height,
+      sigmaX,
+      sigmaY,
+    );
+    if (extent == null) return null;
+    cache ??= _ScenePrefilterCache(prefilterCacheBytes, _maxPrefilterEntries);
+    _prefilterCaches[this] = cache;
+
+    if (extent.bytes > cache.maxBytes) {
+      final built = createPrefilteredBlurImage(image, sigmaX, sigmaY);
+      if (built == null) return null;
+      // Replacing only the oversized slot preserves the regular working set
+      // instead of thrashing it with an entry that can never fit the budget.
+      cache.oversized?.image.dispose();
+      cache.oversized = (key: key, image: built);
+      return built;
+    }
+
+    // Evict before allocating so the live cache plus the new target stays
+    // close to the byte budget even under pressure.
+    while (cache.entries.isNotEmpty &&
+        (cache.entries.length >= cache.maxEntries ||
+            cache.bytes + extent.bytes > cache.maxBytes)) {
+      final oldestKey = cache.entries.keys.first;
+      final oldest = cache.entries.remove(oldestKey)!;
+      cache.bytes -= oldest.bytes;
+      oldest.image.dispose();
+    }
     final built = createPrefilteredBlurImage(image, sigmaX, sigmaY);
     if (built == null) return null;
-    cache ??= <int, ui.Image>{};
-    _prefilterCaches[this] = cache;
-    if (cache.length >= _maxPrefilterEntries) {
-      final oldestKey = cache.keys.first;
-      cache.remove(oldestKey)?.dispose();
-    }
-    cache[key] = built;
+    cache.entries[key] = (image: built, bytes: extent.bytes);
+    cache.bytes += extent.bytes;
     return built;
   }
 
@@ -287,16 +493,41 @@ class LiquidSceneFrame {
     }
     final cache = _prefilterCaches[this];
     if (cache == null) return;
-    for (final blurred in cache.values) {
-      blurred.dispose();
-    }
-    cache.clear();
+    cache.dispose();
     _prefilterCaches[this] = null;
   }
 
   /// Internal scoped backdrop mapping. The actual capture plan establishes
   /// the scale; a rounded image width/height is not evidence of that scale.
   Rect? pixelRegionFor(Rect logical) {
+    final regional = _regionalPlan;
+    if (regional != null) {
+      if (regional.grid.logicalSize != logicalSize ||
+          !regional.matchesImageSize(
+            Size(image.width.toDouble(), image.height.toDouble()),
+          ) ||
+          !logical.isFinite ||
+          logical.isEmpty) {
+        return null;
+      }
+      final ratio = regional.grid.ratio;
+      final crop = regional.pixelCrop;
+      final mapped = Rect.fromLTRB(
+        logical.left * ratio - crop.left,
+        logical.top * ratio - crop.top,
+        logical.right * ratio - crop.left,
+        logical.bottom * ratio - crop.top,
+      );
+      if (!mapped.isFinite ||
+          mapped.isEmpty ||
+          mapped.left < 0 ||
+          mapped.top < 0 ||
+          mapped.right > image.width ||
+          mapped.bottom > image.height) {
+        return null;
+      }
+      return mapped;
+    }
     final plan = _capturePlan;
     if (plan == null ||
         plan.logicalSize != logicalSize ||
@@ -305,7 +536,47 @@ class LiquidSceneFrame {
         )) {
       return null;
     }
+    // Painted backgrounds fill the whole texture, including the fractional
+    // row or column rounded up by the allocation plan.
+    if (captureGeneration == null) {
+      if (plan.pixelRegionFor(logical) == null) return null;
+      final x = image.width / logicalSize.width;
+      final y = image.height / logicalSize.height;
+      return Rect.fromLTRB(
+        logical.left * x,
+        logical.top * y,
+        logical.right * x,
+        logical.bottom * y,
+      );
+    }
     return plan.pixelRegionFor(logical);
+  }
+
+  /// Returns the mapped region inside this regional frame if the crop covers
+  /// [demand]'s complete optical sampling reach; returns null otherwise.
+  Rect? regionForDemand(SceneCaptureDemand demand) =>
+      _regionalPlan?.regionFor(demand);
+
+  Map<String, Object?>? _capturePlanSnapshot() {
+    final regional = _regionalPlan;
+    if (regional == null) return _capturePlan?.diagnosticSnapshot();
+    final crop = regional.pixelCrop;
+    final grid = regional.grid;
+    final cropPixels = regional.pixelCount;
+    final fullPixels = (grid.pixelSize.width * grid.pixelSize.height).toInt();
+    return {
+      'kind': 'regional',
+      'regionalCaptureEnabled': true,
+      'requestedRatio': _capturePlan?.requestedRatio ?? grid.ratio,
+      'captureRatio': grid.ratio,
+      'logicalSize': [logicalSize.width, logicalSize.height],
+      'plannedPixelSize': [crop.width, crop.height],
+      'pixelCrop': [crop.left, crop.top, crop.right, crop.bottom],
+      'fullGridPixelSize': [grid.pixelSize.width, grid.pixelSize.height],
+      'areaFraction': fullPixels == 0 ? null : cropPixels / fullPixels,
+      'estimatedRgbaBytes': cropPixels * SceneFullCapturePlan.rgbaBytesPerPixel,
+      'bucketPixels': _regionalBucketPixels,
+    };
   }
 
   /// Fixed-cardinality snapshot. No image, render object or sample history
@@ -326,7 +597,7 @@ class LiquidSceneFrame {
           ? null
           : [region.left, region.top, region.width, region.height],
       'sourceAgeFrames': null,
-      'capturePlan': _capturePlan?.diagnosticSnapshot(),
+      'capturePlan': _capturePlanSnapshot(),
       'capturePlanReused': _planReused,
       'declaredContentRevisionAtCapture': _contentRevisionAtCapture,
       'declaredContentRevisionAtPublication': _contentRevisionAtPublication,
@@ -379,8 +650,23 @@ class LiquidSceneFrame {
   /// caller-supplied controller.
   void invalidateGeometry() => _invalidateGeometry();
 
-  static ValueListenable<LiquidSceneFrame?>? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_SceneScope>()?.frames;
+  static ValueListenable<LiquidSceneFrame?>? maybeOf(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<_SceneScope>();
+    scope?.registry?.registerLegacy(context);
+    return scope?.frames;
+  }
+
+  /// Internal subscription for `_LiquidSurfaceState` so it reports demands
+  /// without marking itself as a legacy caller that disables regional capture.
+  static ({
+    ValueListenable<LiquidSceneFrame?>? frames,
+    LiquidSceneDemandRegistry? registry,
+  })?
+  subscribeSurface(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<_SceneScope>();
+    if (scope == null) return null;
+    return (frames: scope.frames, registry: scope.registry);
+  }
 
   static ValueListenable<LiquidSceneDeclaration>? declarationOf(
     BuildContext context,
@@ -402,6 +688,7 @@ class _SceneScope extends InheritedWidget {
   const _SceneScope({
     required this.frames,
     required this.declaration,
+    this.registry,
     this.reportNeighbor,
     this.removeNeighbor,
     required super.child,
@@ -410,6 +697,7 @@ class _SceneScope extends InheritedWidget {
   // Successive same-configuration captures notify render objects directly.
   final ValueListenable<LiquidSceneFrame?>? frames;
   final ValueListenable<LiquidSceneDeclaration> declaration;
+  final LiquidSceneDemandRegistry? registry;
   final void Function(
     Object key,
     RenderBox box,
@@ -420,7 +708,9 @@ class _SceneScope extends InheritedWidget {
   final void Function(Object key)? removeNeighbor;
   @override
   bool updateShouldNotify(_SceneScope oldWidget) =>
-      frames != oldWidget.frames || declaration != oldWidget.declaration;
+      frames != oldWidget.frames ||
+      declaration != oldWidget.declaration ||
+      registry != oldWidget.registry;
 }
 
 /// A sliver may lay out a cache-extent child without ever painting it.
@@ -486,7 +776,62 @@ class _LiquidSceneState extends State<LiquidScene> {
   );
   final _geometryChanges = _SceneGeometrySignal();
   final _neighborStore = _SceneNeighborStore();
+  late final _demandRegistry = LiquidSceneDemandRegistry(
+    getBoundary: () {
+      final ro = _background.currentContext?.findRenderObject();
+      return ro is RenderRepaintBoundary ? ro : null;
+    },
+    onCoverageRecapture: () {
+      if (mounted && widget._painter == null) _invalidate(declared: false);
+    },
+    onLegacyCaller: () {
+      if (mounted &&
+          widget._painter == null &&
+          (_frames.value?.isRegional ?? false)) {
+        _invalidate(declared: false);
+      }
+    },
+    onDemandReported: _maybeUpgradeToRegional,
+  );
+  static const _defaultRegionalBucketPixels = 64;
   bool _neighborRepaintScheduled = false;
+  bool _regionalEnabled = false;
+  int? _regionalBucketPixels = _defaultRegionalBucketPixels;
+  int _consecutiveRegionalMisses = 0;
+
+  void _maybeUpgradeToRegional() {
+    if (!mounted ||
+        widget._painter != null ||
+        !_regionalEnabled ||
+        _consecutiveRegionalMisses >= 2 ||
+        _dirty ||
+        _capturing ||
+        _scheduled ||
+        _neighborStore.entries.isNotEmpty ||
+        _demandRegistry.hasLegacyCallers) {
+      return;
+    }
+    final current = _frames.value;
+    if (current == null || current.isRegional) return;
+    final size = _layoutSize;
+    final fullPlan = _capturePlan;
+    if (size == null || fullPlan == null) return;
+    final demands = _demandRegistry.collectCompleteDemands();
+    if (demands == null) return;
+    final grid = SceneCaptureGrid.tryCreate(
+      size,
+      fullPlan.ratio,
+      maxPixels: widget.maxPixels,
+    );
+    if (grid == null) return;
+    final plan = SceneRegionalCapturePlan.tryCreate(
+      grid,
+      demands,
+      bucketPixels: _regionalBucketPixels,
+    );
+    if (plan == null) return;
+    _invalidate(declared: false);
+  }
 
   // Reports arrive together after layout/paint. Publish each entry and cache
   // version immediately, but wake dependent renderers only once before the
@@ -537,6 +882,7 @@ class _LiquidSceneState extends State<LiquidScene> {
     _neighborStore.version++;
     _scheduleNeighborRepaint();
     if (wasEmpty && mounted) {
+      if (_frames.value?.isRegional ?? false) _invalidate(declared: false);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() {});
       });
@@ -567,6 +913,7 @@ class _LiquidSceneState extends State<LiquidScene> {
   void initState() {
     super.initState();
     _readOwnerGeneration();
+    widget._painter?.addListener(_requestPaint);
     widget.controller?.addListener(_controllerInvalidated);
     widget.controller?._geometryChanges.addListener(_notifyGeometry);
     _invalidate();
@@ -585,7 +932,21 @@ class _LiquidSceneState extends State<LiquidScene> {
     if (_ownerGeneration != null) _highestOwnerGeneration = _ownerGeneration;
   }
 
+  // Rebuild just the image when an animation ticks. Foreground render
+  // objects already subscribe to the published frame for paint changes.
+  ValueNotifier<int>? _paintTicks;
+
+  void _requestPaint() {
+    if (_dirty) return;
+    _dirty = true;
+    _paintTicks?.value++;
+  }
+
   void _controllerInvalidated() {
+    if (widget._painter != null) {
+      _requestPaint();
+      return;
+    }
     // A notification without an owner-supplied revision cannot establish
     // which numbered content is captured next.
     _ownerGeneration = null;
@@ -599,7 +960,15 @@ class _LiquidSceneState extends State<LiquidScene> {
   @override
   void didUpdateWidget(LiquidScene oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final sourceChanged = oldWidget.sourceId != widget.sourceId;
+    final previous = oldWidget._painter;
+    final painter = widget._painter;
+    if (!identical(previous, painter)) {
+      previous?.removeListener(_requestPaint);
+      painter?.addListener(_requestPaint);
+    }
+    final sourceChanged =
+        oldWidget.sourceId != widget.sourceId ||
+        (previous == null) != (painter == null);
     final generationChanged =
         oldWidget.contentGeneration != widget.contentGeneration;
     if (sourceChanged) _highestOwnerGeneration = null;
@@ -617,6 +986,12 @@ class _LiquidSceneState extends State<LiquidScene> {
       _configuration++;
       _clearFrame();
       _invalidate();
+    } else if (painter != null && previous != null) {
+      if (painter != previous &&
+          (painter.runtimeType != previous.runtimeType ||
+              painter.shouldRepaint(previous))) {
+        _dirty = true;
+      }
     } else if (generationChanged || oldWidget.background != widget.background) {
       _invalidate();
     }
@@ -645,6 +1020,7 @@ class _LiquidSceneState extends State<LiquidScene> {
       LiquidDiagnostics.count(LiquidDiagnosticCounter.captureInvalidation);
     }
     _dirty = true;
+    if (widget._painter != null) return;
     if (_scheduled || _capturing || !mounted) {
       if (LiquidDiagnostics.enabled && mounted && (_scheduled || _capturing)) {
         LiquidDiagnostics.count(LiquidDiagnosticCounter.captureCoalesced);
@@ -657,7 +1033,7 @@ class _LiquidSceneState extends State<LiquidScene> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scheduled = false;
-      if (mounted && _dirty) _capture();
+      if (mounted && _dirty && widget._painter == null) _capture();
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }
@@ -701,6 +1077,42 @@ class _LiquidSceneState extends State<LiquidScene> {
     final contentRevision = _contentRevision;
     final sourceId = widget.sourceId;
     final ownerGeneration = _ownerGeneration;
+    SceneRegionalCapturePlan? regionalPlan;
+    // ignore: invalid_use_of_protected_member
+    final rawLayer = boundary.layer;
+    if (_regionalEnabled &&
+        rawLayer is OffsetLayer &&
+        _consecutiveRegionalMisses < 2 &&
+        !_demandRegistry.hasLegacyCallers &&
+        _neighborStore.entries.isEmpty) {
+      final demands = _demandRegistry.collectCompleteDemands();
+      if (demands != null) {
+        final grid = SceneCaptureGrid.tryCreate(
+          size,
+          plan.ratio,
+          maxPixels: widget.maxPixels,
+        );
+        if (grid != null) {
+          regionalPlan = SceneRegionalCapturePlan.tryCreate(
+            grid,
+            demands,
+            bucketPixels: _regionalBucketPixels,
+          );
+        }
+        // Coverage-only recapture already satisfied by the published crop.
+        final existing = _frames.value;
+        if (regionalPlan != null &&
+            existing != null &&
+            existing._regionalPlan != null &&
+            existing._contentRevisionAtCapture == contentRevision &&
+            _frameConfiguration == configuration &&
+            existing._regionalPlan.grid.matches(regionalPlan.grid) &&
+            existing._regionalPlan.covers(demands)) {
+          _dirty = false;
+          return;
+        }
+      }
+    }
     _dirty = false;
     _capturing = true;
     final watch = Stopwatch()..start();
@@ -722,7 +1134,12 @@ class _LiquidSceneState extends State<LiquidScene> {
       late final ui.Image captured;
       final captureRequestedAt = DateTime.now().toUtc();
       try {
-        captured = await boundary.toImage(pixelRatio: plan.ratio);
+        captured = regionalPlan != null
+            ? await captureOffsetLayerRegion(
+                rawLayer as OffsetLayer,
+                regionalPlan,
+              )
+            : await boundary.toImage(pixelRatio: plan.ratio);
         next = captured;
       } finally {
         if (LiquidDiagnostics.enabled) {
@@ -763,13 +1180,31 @@ class _LiquidSceneState extends State<LiquidScene> {
       if (sourceId != null && contentRevision != _contentRevision) {
         return;
       }
-      if (!plan.acceptsImageSize(
-        Size(captured.width.toDouble(), captured.height.toDouble()),
-      )) {
+      final imageSize = Size(
+        captured.width.toDouble(),
+        captured.height.toDouble(),
+      );
+      if (regionalPlan != null) {
+        if (!regionalPlan.matchesImageSize(imageSize)) {
+          throw StateError(
+            'LiquidScene regional capture differs from its crop plan',
+          );
+        }
+        final currentDemands = _demandRegistry.collectCompleteDemands();
+        if (currentDemands == null ||
+            _demandRegistry.hasLegacyCallers ||
+            _neighborStore.entries.isNotEmpty ||
+            !regionalPlan.covers(currentDemands)) {
+          _consecutiveRegionalMisses++;
+          _dirty = true;
+          return;
+        }
+      } else if (!plan.acceptsImageSize(imageSize)) {
         throw StateError(
           'LiquidScene capture differs from its allocation plan',
         );
       }
+      _consecutiveRegionalMisses = 0;
       final old = _frames.value;
       final captureGeneration = ++boundary._captureGeneration;
       final published = LiquidSceneFrame._planned(
@@ -783,6 +1218,10 @@ class _LiquidSceneState extends State<LiquidScene> {
             : null,
         diagnosticCapturedPaintEpoch: capturedPaintEpoch,
         plan: plan,
+        regionalPlan: regionalPlan,
+        regionalBucketPixels: regionalPlan == null
+            ? null
+            : _regionalBucketPixels,
         reused: reused,
         contentRevisionAtCapture: contentRevision,
         contentRevisionAtPublication: _contentRevision,
@@ -850,8 +1289,87 @@ class _LiquidSceneState extends State<LiquidScene> {
     }
   }
 
+  // Built under the background boundary, before its foreground sibling.
+  // Every consumer clones the published handle synchronously. Only the last
+  // source notification before this build needs a picture.
+  Widget _paintSource(BuildContext context) {
+    final size = _layoutSize!;
+    if (size.isEmpty) return const SizedBox.shrink();
+    if (_dirty || _frames.value == null) {
+      final requested = _ratio!;
+      final previous = _capturePlan;
+      final reuse =
+          previous != null &&
+          previous.matches(size, requested, widget.maxPixels);
+      final plan = reuse
+          ? previous
+          : SceneFullCapturePlan.tryCreate(
+              size,
+              requested,
+              maxPixels: widget.maxPixels,
+            );
+      if (plan == null) return widget.background;
+      _capturePlan = plan;
+      final boundary = context
+          .findAncestorRenderObjectOfType<_RenderCaptureBoundary>()!;
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)
+        ..scale(
+          plan.pixelSize.width / size.width,
+          plan.pixelSize.height / size.height,
+        );
+      try {
+        widget._painter!.paint(canvas, size);
+      } catch (_) {
+        recorder.endRecording().dispose();
+        rethrow;
+      }
+      final picture = recorder.endRecording();
+      final ui.Image image;
+      try {
+        image = picture.toImageSync(
+          plan.pixelSize.width.toInt(),
+          plan.pixelSize.height.toInt(),
+        );
+      } finally {
+        picture.dispose();
+      }
+      final old = _frames.value;
+      _dirty = false;
+      _frameConfiguration = _configuration;
+      _frames.value = LiquidSceneFrame._planned(
+        image,
+        size,
+        boundary,
+        _geometryChanges,
+        _notifyGeometry,
+        diagnosticCaptureGeneration: null,
+        diagnosticCapturedPaintEpoch: null,
+        plan: plan,
+        reused: reuse,
+        contentRevisionAtCapture: null,
+        contentRevisionAtPublication: null,
+        declaredSourceId: null,
+        declaredSourceGeneration: null,
+        captureRequestedAt: null,
+        publishedAt: DateTime.now().toUtc(),
+        captureGeneration: null,
+        neighborStore: _neighborStore,
+      );
+      old?.disposePrefiltered();
+      old?.image.dispose();
+    }
+    return RawImage(
+      image: _frames.value!.image,
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.low,
+    );
+  }
+
   @override
   void dispose() {
+    widget._painter?.removeListener(_requestPaint);
+    _paintTicks?.dispose();
     widget.controller?.removeListener(_controllerInvalidated);
     widget.controller?._geometryChanges.removeListener(_notifyGeometry);
     _frames.value?.disposePrefiltered();
@@ -869,9 +1387,26 @@ class _LiquidSceneState extends State<LiquidScene> {
         widget.pixelRatio ??
         MediaQuery.maybeDevicePixelRatioOf(context) ??
         view.devicePixelRatio;
+    final regional = LiquidSceneRegionalConfig.maybeOf(context);
+    final nextRegionalEnabled =
+        widget._painter == null &&
+        (regional?.enabled ?? widget.regionalCapture);
+    final nextRegionalBucket = regional != null
+        ? regional.bucketPixels
+        : _defaultRegionalBucketPixels;
+    if (_regionalEnabled != nextRegionalEnabled ||
+        _regionalBucketPixels != nextRegionalBucket) {
+      _regionalEnabled = nextRegionalEnabled;
+      _regionalBucketPixels = nextRegionalBucket;
+      _consecutiveRegionalMisses = 0;
+      _configuration++;
+      _clearFrame();
+      _invalidate();
+    }
     if (_ratio != ratio || _viewId != view.viewId) {
       _ratio = ratio;
       _viewId = view.viewId;
+      _consecutiveRegionalMisses = 0;
       _configuration++;
       _clearFrame();
       _invalidate();
@@ -882,6 +1417,7 @@ class _LiquidSceneState extends State<LiquidScene> {
         assert(size.isFinite, 'LiquidScene needs bounded width and height.');
         if (_layoutSize != size) {
           _layoutSize = size;
+          _consecutiveRegionalMisses = 0;
           _configuration++;
           _clearFrame();
           _invalidate();
@@ -896,16 +1432,23 @@ class _LiquidSceneState extends State<LiquidScene> {
                   _invalidate(declared: false);
                 }
               },
-              child: widget.background,
+              child: widget._painter == null
+                  ? widget.background
+                  : ListenableBuilder(
+                      listenable: _paintTicks ??= ValueNotifier(0),
+                      builder: (context, _) => _paintSource(context),
+                    ),
             ),
             _SceneScope(
               declaration: _declaration,
+              registry: widget._painter == null ? _demandRegistry : null,
               reportNeighbor: _reportNeighbor,
               removeNeighbor: _removeNeighbor,
               // Never use a previous-size image with the new coordinate space.
               frames:
-                  _frames.value?.logicalSize == size &&
-                      _frameConfiguration == _configuration
+                  widget._painter != null ||
+                      _frames.value?.logicalSize == size &&
+                          _frameConfiguration == _configuration
                   ? _frames
                   : null,
               child: LiquidAutoMergeHost.sceneChild(

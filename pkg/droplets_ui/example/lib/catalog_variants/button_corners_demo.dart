@@ -15,11 +15,22 @@ class ButtonCornersDemo extends StatefulWidget {
 
 class _ButtonCornersDemoState extends State<ButtonCornersDemo> {
   String _last = 'Choose an action';
+  Color? _rulesInk;
+  bool? _rulesDark;
+  Widget? _rules;
 
   @override
   Widget build(BuildContext context) {
     final dark = CatalogAppearance.of(context).isDark;
     final ink = dark ? CatalogAppearance.white : CatalogAppearance.black;
+    if (_rules == null || _rulesInk != ink || _rulesDark != dark) {
+      _rulesInk = ink;
+      _rulesDark = dark;
+      _rules = CustomPaint(
+        painter: _Rules(ink, dark),
+        child: const SizedBox.expand(),
+      );
+    }
     final style = LiquidButtonStyle(
       minimumSize: const WidgetStatePropertyAll(Size(0, 64)),
       padding: const WidgetStatePropertyAll(
@@ -49,10 +60,7 @@ class _ButtonCornersDemoState extends State<ButtonCornersDemo> {
             width: double.infinity,
             height: 288, // The pinned h-72 ruled scene.
             child: LiquidScene(
-              background: CustomPaint(
-                painter: _Rules(ink, dark),
-                child: const SizedBox.expand(),
-              ),
+              background: _rules!,
               child: Center(
                 child: Wrap(
                   alignment: WrapAlignment.center,

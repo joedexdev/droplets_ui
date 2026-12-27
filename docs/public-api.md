@@ -116,7 +116,9 @@ data. It falls back to the language and then US English when unavailable.
 | `LiquidSurface` | Passive shaped optical background. Its child retains ordinary Flutter layout, input and semantics. |
 | `LiquidCohesionSurface.extendShadow` | Constructor option for a tight field. Allows the shadow to paint beyond the output while preserving sampling, layout and hit bounds. Off by default. Ancestor clips still apply. |
 | `LiquidImageSource` | Caller-owned image and optional pixel region. Retained renderers acquire/release their own image handles. |
-| `LiquidScene`, `LiquidSceneController` | Shared retained background for a local composition; call `invalidate` when its source changes. Leave space for the complete optical sampling envelope. |
+| `LiquidScene`, `LiquidSceneController` | Shared retained background for a local composition; call `invalidate` when its source changes. Leave space for the complete optical sampling envelope. Opt into `regionalCapture: true` for localized glass over frequently updating backgrounds (64-px bucket, 16-px aligned, fail-closed to full-source). |
+| `LiquidScene.painted` | Share one decorative painter with the background and lenses. The painter’s repaint listenable updates the image and `maxPixels` caps its resolution. |
+| `LiquidGroup.disjoint` | Share live input between non-overlapping lenses. Use an ordinary group when they can overlap. |
 | `LiquidPageOpticsHost` | Capture boundary for page Gather/Sweep effects. Choose the boundary deliberately when nesting hosts. |
 
 Source choice matters. An explicit/retained image can provide surroundings
@@ -200,9 +202,15 @@ overrides. Construct it directly or use `copyWith`/`lerp`; install it with
 and `none`. `LiquidSpringSpec` controls spring frequency and damping.
 
 Explicit `LiquidQuality` choices bypass `LiquidAdaptiveQuality`. Unscoped
-`auto` resolves to high quality; an opt-in `LiquidQualityController` can
-adjust it from Flutter build/raster timings. Those timings are not hardware
-GPU counters. Use [recorded workloads](performance.md) to assess cost.
+`auto` resolves to high quality. Use a single `LiquidQualityController`
+per adaptive view. Set `shedEffectsFirst: true` on the controller to reduce
+reflection, press lighting and multi-tap frost before dropping a tier.
+The `effectReduction` getter exposes the active stage from 0 to 3.
+Set `followDisplayRefreshRate: true` on the scope to retarget the frame
+budget across displays, or call `controller.updateRefreshRate(hz)` for a
+custom target. Dispose the controller with its owner. See the
+[portable scene guide](scene-performance.md) for examples,
+measurements and resource limits.
 
 Share scenes where appropriate, precache the actual material/profile, and
 avoid recapturing a static background for each member. The optional

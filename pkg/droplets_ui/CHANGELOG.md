@@ -1,3 +1,11 @@
+## Unreleased
+
+- Share live input across non-overlapping lenses with `LiquidGroup.disjoint`.
+- Paint a decorative scene once with `LiquidScene.painted`. Opt into
+  `regionalCapture` for localized glass over a changing widget background.
+- Bound blur reuse, support refresh-aware adaptive quality and reduce
+  unnecessary button and segmented-control animation work.
+
 ## 0.1.0-dev.2
 
 - Smooth the intrinsic label size when icon-button text changes (for example Play/Pause), eliminating the one-frame jump in the optical body and icon position. Existing press and hover springs, content reveal, reduced-motion behavior and public APIs remain intact.

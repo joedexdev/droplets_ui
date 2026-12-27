@@ -46,4 +46,32 @@ void main() {
     controller.dispose();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('ancestor TickerMode also pauses a visible retained stage', (
+    tester,
+  ) async {
+    var active = true;
+    Widget stage({required bool enabled}) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: TickerMode(
+        enabled: enabled,
+        child: CatalogStageActivity(
+          child: Builder(
+            builder: (context) {
+              active = TickerMode.valuesOf(context).enabled;
+              return const SizedBox(height: 60);
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(stage(enabled: false));
+    await tester.pumpAndSettle();
+    expect(active, isFalse);
+    await tester.pumpWidget(stage(enabled: true));
+    await tester.pumpAndSettle();
+    expect(active, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
 }

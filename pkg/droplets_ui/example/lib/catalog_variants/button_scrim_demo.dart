@@ -18,6 +18,10 @@ class ButtonScrimDemo extends StatefulWidget {
 
 class _ButtonScrimDemoState extends State<ButtonScrimDemo> {
   String _status = 'Choose a preview';
+  static const _background = CustomPaint(
+    painter: _Scene(),
+    child: SizedBox.expand(),
+  );
   static const _eyebrowStyle = TextStyle(
     fontFamily: 'Geist',
     height: 16 / 12,
@@ -93,10 +97,7 @@ class _ButtonScrimDemoState extends State<ButtonScrimDemo> {
             width: double.infinity,
             height: _sceneHeight(context, constraints.maxWidth),
             child: LiquidScene(
-              background: CustomPaint(
-                painter: _Scene(),
-                child: const SizedBox.expand(),
-              ),
+              background: _background,
               child: Align(
                 alignment: Alignment.bottomLeft,
                 child: Padding(
@@ -193,6 +194,8 @@ class _ButtonScrimDemoState extends State<ButtonScrimDemo> {
 }
 
 class _Scene extends CustomPainter {
+  const _Scene();
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint();

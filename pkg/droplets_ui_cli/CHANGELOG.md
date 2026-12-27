@@ -1,3 +1,7 @@
+## Unreleased
+
+- Refresh editable sources and shaders for the new scene and control APIs.
+
 ## 0.1.0-dev.3
 
 - Synchronize the source registry with runtime 0.1.0-dev.2, including the smooth icon-button label size transition. The installed executable remains `droplet`.

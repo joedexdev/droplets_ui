@@ -459,7 +459,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceSection(
         "Moving content",
-        "The reference renders moving scenes only when necessary. In Flutter supply an explicit source or a separately painted LiquidScene and update it when background pixels change.",
+        "On dev.2, share a LiquidScene and invalidate it when the background changes. In the GitHub preview, LiquidScene.painted lets a decorative painter update the background and all lenses together.",
       ),
     ],
     usage: "LiquidCard(\n  child: const Padding(\n    padding: EdgeInsets.all(24),\n    child: Text('Now playing'),\n  ),\n)",
@@ -1667,7 +1667,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "Render with the right source",
-        "Supply a LiquidImageSource when you own an image, or use LiquidScene to share a separately painted background. Live compositor input is capability-dependent; a retained scene is not a live framebuffer. Springs stop when settled, and intentionally moving previews can pause outside the visible viewport.",
+        "Use LiquidImageSource for an image you own. Share a LiquidScene for a widget background. The GitHub preview adds regionalCapture for small lenses over changing content. Keep full capture for a static background when lenses travel widely.",
         code: "LiquidScene(\n  background: const ColoredBox(color: Color(0xffececee)),\n  child: Center(\n    child: LiquidButton(\n      onPressed: onPlay,\n      child: const Text('Play'),\n    ),\n  ),\n)",
       ),
       CatalogReferenceSection(

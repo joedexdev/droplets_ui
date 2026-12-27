@@ -308,7 +308,7 @@ class LiquidBackdrop extends StatelessWidget {
                                 source.kind == LiquidBackdropKind.compositor
                                 ? LiquidRenderMode.backdrop
                                 : LiquidRenderMode.explicit,
-                            quality: result.selectedQuality,
+                            quality: request.quality,
                             material: material,
                             shape: shape,
                             child: const SizedBox.expand(),

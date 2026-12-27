@@ -139,8 +139,8 @@ float lensHeight(''',
       // Keep own-color top lighting mechanically identical to the single body.
       final own = File('pkg/droplets_ui/shaders/surface_edge_tinted.frag')
           .readAsStringSync();
-      final topStart = own.indexOf('    if (light > 0.0) {');
-      final topEnd = own.indexOf('\n\n    float up =', topStart);
+      final topStart = own.indexOf('    if (light > 0.0) {\n      float ny');
+      final topEnd = own.indexOf('\n    float up =', topStart);
       if (topStart < 0 || topEnd < 0) {
         throw StateError('Missing own-color top lighting');
       }
@@ -149,17 +149,36 @@ float lensHeight(''',
           .replaceAll('glass.rgb', 'look.rgb');
       model = seam(
         '    glass = vec4(glass.rgb * (1.0 - tint.a) + tint.rgb * tint.a,',
-        '''    float distances[5];
-    distances[0] = shapeDistance(p,uShape0,uRadii0);
-    distances[1] = shapeDistance(p,uShape1,uRadii1);
-    distances[2] = shapeDistance(p,uShape2,uRadii2);
-    distances[3] = shapeDistance(p,uShape3,uRadii3);
-    distances[4] = shapeDistance(p,uShape4,uRadii4);
+        '''    bool needMemberDistances = uMemberTint[0].a >= 0.0;
+    if (!needMemberDistances) {
+      for (int i=0; i<5; i++) {
+        if (float(i) >= uGroup.x) break;
+        if (uMemberGlow[i].w > 0.0 || uMemberWhite[i].w > 0.0) {
+          needMemberDistances = true;
+          break;
+        }
+      }
+    }
+    float distances[5];
+    distances[0] = 0.0;
+    distances[1] = 0.0;
+    distances[2] = 0.0;
+    distances[3] = 0.0;
+    distances[4] = 0.0;
+    if (needMemberDistances) {
+      distances[0] = shapeDistance(p,uShape0,uRadii0);
+      if (uGroup.x > 1.5) distances[1] = shapeDistance(p,uShape1,uRadii1);
+      if (uGroup.x > 2.5) distances[2] = shapeDistance(p,uShape2,uRadii2);
+      if (uGroup.x > 3.5) distances[3] = shapeDistance(p,uShape3,uRadii3);
+      if (uGroup.x > 4.5) distances[4] = shapeDistance(p,uShape4,uRadii4);
+    }
     if (uMemberTint[0].a >= 0.0) {
       float nearest = distances[0];
       for (int i=1; i<5; i++) {
         if (float(i) < uGroup.x) nearest = min(nearest, distances[i]);
       }
+      bool hasPage = false;
+      vec4 page = vec4(0.0);
       vec4 looks = vec4(0.0);
       vec4 tints = vec4(0.0);
       float weights = 0.0;
@@ -169,7 +188,15 @@ float lensHeight(''',
         vec4 member = uMemberTint[i];
         vec4 look;
         if (uMemberLook[i].x > 0.5) {
-          look = mix(sampleAt(p),vec4(member.rgb*member.a,member.a),1.0-edge*0.2);
+          if (inInterior) {
+            look = vec4(member.rgb*member.a,member.a);
+          } else {
+            if (!hasPage) {
+              page = sampleAt(p);
+              hasPage = true;
+            }
+            look = mix(page,vec4(member.rgb*member.a,member.a),1.0-edge*0.2);
+          }
 $ownTop
         } else {
           look = vec4(glass.rgb*(1.0-member.a)+member.rgb*member.a,
@@ -193,16 +220,19 @@ $ownTop
       model = seam(clampColor, '''    for (int i=0; i<5; i++) {
       if (float(i) >= uGroup.x) break;
       vec4 glow = uMemberGlow[i];
+      vec4 white = uMemberWhite[i];
+      if (glow.w <= 0.0 && white.w <= 0.0) continue;
       float spill = mix(0.07,1.0,1.0-smoothstep(0.0,max(uGroup.y,0.001),distances[i]-d));
       if (glow.w > 0.0 && glass.a > 0.0) {
         vec2 gd = (local-glow.xy)/max(glow.z,unit);
         float amount = spill*glow.w*exp(-dot(gd,gd));
         float luminance = max(dot(glass.rgb/glass.a,vec3(.2126,.7152,.0722)),.0001);
-        glass.rgb *= pow(luminance,1.0/(1.0+amount))/luminance;
+        glass.rgb *= pow(luminance,-amount/(1.0+amount));
       }
-      vec4 white = uMemberWhite[i];
-      float level = spill*white.w*max(1.0-length(local-white.xy)/max(white.z,.001),0.0);
-      glass.rgb = mix(glass.rgb,vec3(glass.a),min(level,1.0));
+      if (white.w > 0.0) {
+        float level = spill*white.w*max(1.0-length(local-white.xy)/max(white.z,.001),0.0);
+        glass.rgb = mix(glass.rgb,vec3(glass.a),min(level,1.0));
+      }
     }
 $clampColor''');
     }

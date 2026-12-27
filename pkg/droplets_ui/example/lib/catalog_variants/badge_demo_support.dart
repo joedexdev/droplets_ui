@@ -51,8 +51,12 @@ class _BadgeDemoBackdropState extends State<BadgeDemoBackdrop> {
   static const _pad = 32.0;
 
   void _prepare(double dpr) {
-    _image?.dispose();
+    final old = _image;
     _image = null;
+    if (old != null) {
+      // The previous frame's layer can still reference this handle.
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
     _dpr = dpr;
     final size = widget.badgeSize;
     final logicalW = size.width + _pad * 2;

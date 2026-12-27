@@ -1,0 +1,1729 @@
+{
+  "metric": "8-bit RGB inside rounded SDF by >2 physical pixels, exterior beyond 2 pixels",
+  "macOS_baseline_f072a81": [
+    {
+      "profile": "edge",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.24650054466230936,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 48748,
+      "runtimeChangedChannels": 49040
+    },
+    {
+      "profile": "edge-asymmetric-dpr2",
+      "dpr": 2.0,
+      "quality": "reference",
+      "mae": 0.26957997710061665,
+      "p95": 1,
+      "samples": 298698,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 208376,
+      "runtimeChangedChannels": 210202
+    },
+    {
+      "profile": "radial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.25704399406821554,
+      "p95": 1,
+      "samples": 72828,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 58960,
+      "runtimeChangedChannels": 59060
+    },
+    {
+      "profile": "bezel",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.24212962962962964,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64650,
+      "runtimeChangedChannels": 64753
+    },
+    {
+      "profile": "reflection",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.2538943355119826,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 35146,
+      "runtimeChangedChannels": 34991
+    },
+    {
+      "profile": "frost-efficient",
+      "dpr": 1.0,
+      "quality": "efficient",
+      "mae": 5.922263071895425,
+      "p95": 15,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 63929,
+      "runtimeChangedChannels": 64084
+    },
+    {
+      "profile": "frost-balanced",
+      "dpr": 1.0,
+      "quality": "balanced",
+      "mae": 5.396800108932462,
+      "p95": 14,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 63872,
+      "runtimeChangedChannels": 64084
+    },
+    {
+      "profile": "frost-reference",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 4.812568082788671,
+      "p95": 13,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 63936,
+      "runtimeChangedChannels": 64084
+    },
+    {
+      "profile": "frost-partial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 2.4386710239651417,
+      "p95": 6,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64796,
+      "runtimeChangedChannels": 65140
+    },
+    {
+      "profile": "frost-zero-mix",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.23628812636165578,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 63056,
+      "runtimeChangedChannels": 63068
+    },
+    {
+      "profile": "clear-blur",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.2590550108932462,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 49702,
+      "runtimeChangedChannels": 49948
+    }
+  ],
+  "mac": [
+    {
+      "profile": "edge",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.24560185185185185,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 48748,
+      "runtimeChangedChannels": 49040
+    },
+    {
+      "profile": "edge-asymmetric-dpr2",
+      "dpr": 2.0,
+      "quality": "reference",
+      "mae": 0.2584416367032923,
+      "p95": 1,
+      "samples": 298698,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 208361,
+      "runtimeChangedChannels": 210202
+    },
+    {
+      "profile": "radial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.2503020816169605,
+      "p95": 1,
+      "samples": 72828,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 58960,
+      "runtimeChangedChannels": 59060
+    },
+    {
+      "profile": "bezel",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.24212962962962964,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64650,
+      "runtimeChangedChannels": 64753
+    },
+    {
+      "profile": "reflection",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.2534313725490196,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 35147,
+      "runtimeChangedChannels": 34991
+    },
+    {
+      "profile": "tinted",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.21377995642701525,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 45151,
+      "runtimeChangedChannels": 45621
+    },
+    {
+      "profile": "prefilter-radial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.24594936013621135,
+      "p95": 1,
+      "samples": 72828,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64879,
+      "runtimeChangedChannels": 64851
+    },
+    {
+      "profile": "prefilter-bezel",
+      "dpr": 2.0,
+      "quality": "balanced",
+      "mae": 0.24680111684711648,
+      "p95": 1,
+      "samples": 298698,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 267388,
+      "runtimeChangedChannels": 266938
+    },
+    {
+      "profile": "edge-press-frost",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.24202069716775598,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 62607,
+      "runtimeChangedChannels": 62537
+    },
+    {
+      "profile": "edge-press-reflection",
+      "dpr": 2.0,
+      "quality": "reference",
+      "mae": 0.23635913196606606,
+      "p95": 1,
+      "samples": 298698,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 240051,
+      "runtimeChangedChannels": 239580
+    },
+    {
+      "profile": "frost-efficient",
+      "dpr": 1.0,
+      "quality": "efficient",
+      "mae": 0.24565631808278868,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64080,
+      "runtimeChangedChannels": 64084
+    },
+    {
+      "profile": "frost-balanced",
+      "dpr": 1.0,
+      "quality": "balanced",
+      "mae": 0.24565631808278868,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64080,
+      "runtimeChangedChannels": 64084
+    },
+    {
+      "profile": "frost-reference",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.24565631808278868,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64080,
+      "runtimeChangedChannels": 64084
+    },
+    {
+      "profile": "frost-partial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.24674564270152505,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 65078,
+      "runtimeChangedChannels": 65140
+    },
+    {
+      "profile": "frost-zero-mix",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.23293845315904138,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 63056,
+      "runtimeChangedChannels": 63068
+    },
+    {
+      "profile": "clear-blur",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.2584967320261438,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 49702,
+      "runtimeChangedChannels": 49948
+    }
+  ],
+  "ios": [
+    {
+      "profile": "edge",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 1.3616557734204793e-05,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 48913,
+      "runtimeChangedChannels": 48913
+    },
+    {
+      "profile": "edge-asymmetric-dpr2",
+      "dpr": 2.0,
+      "quality": "reference",
+      "mae": 4.0174356708113214e-05,
+      "p95": 0,
+      "samples": 298698,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 208836,
+      "runtimeChangedChannels": 208836
+    },
+    {
+      "profile": "radial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 8.238589553468446e-05,
+      "p95": 0,
+      "samples": 72828,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 59174,
+      "runtimeChangedChannels": 59174
+    },
+    {
+      "profile": "bezel",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 2.7233115468409585e-05,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64867,
+      "runtimeChangedChannels": 64867
+    },
+    {
+      "profile": "reflection",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.0,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 35232,
+      "runtimeChangedChannels": 35232
+    },
+    {
+      "profile": "tinted",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.2361111111111111,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 46848,
+      "runtimeChangedChannels": 46163
+    },
+    {
+      "profile": "prefilter-radial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 1.3730982589114076e-05,
+      "p95": 0,
+      "samples": 72828,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 65224,
+      "runtimeChangedChannels": 65224
+    },
+    {
+      "profile": "prefilter-bezel",
+      "dpr": 2.0,
+      "quality": "balanced",
+      "mae": 0.003632431419025236,
+      "p95": 0,
+      "samples": 298698,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 268124,
+      "runtimeChangedChannels": 268135
+    },
+    {
+      "profile": "edge-press-frost",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 2.7233115468409585e-05,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 62922,
+      "runtimeChangedChannels": 62922
+    },
+    {
+      "profile": "edge-press-reflection",
+      "dpr": 2.0,
+      "quality": "reference",
+      "mae": 6.695726118018869e-05,
+      "p95": 0,
+      "samples": 298698,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 240672,
+      "runtimeChangedChannels": 240672
+    },
+    {
+      "profile": "frost-efficient",
+      "dpr": 1.0,
+      "quality": "efficient",
+      "mae": 6.808278867102397e-05,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64367,
+      "runtimeChangedChannels": 64367
+    },
+    {
+      "profile": "frost-balanced",
+      "dpr": 1.0,
+      "quality": "balanced",
+      "mae": 6.808278867102397e-05,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64367,
+      "runtimeChangedChannels": 64367
+    },
+    {
+      "profile": "frost-reference",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 6.808278867102397e-05,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64367,
+      "runtimeChangedChannels": 64367
+    },
+    {
+      "profile": "frost-partial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 5.446623093681917e-05,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 65393,
+      "runtimeChangedChannels": 65393
+    },
+    {
+      "profile": "frost-zero-mix",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 5.446623093681917e-05,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 63320,
+      "runtimeChangedChannels": 63320
+    },
+    {
+      "profile": "clear-blur",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 1.3616557734204793e-05,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 49863,
+      "runtimeChangedChannels": 49863
+    }
+  ],
+  "android": [
+    {
+      "profile": "edge",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.007448257080610022,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 48896,
+      "runtimeChangedChannels": 48895
+    },
+    {
+      "profile": "edge-asymmetric-dpr2",
+      "dpr": 2.0,
+      "quality": "reference",
+      "mae": 0.009079404616033586,
+      "p95": 0,
+      "samples": 298698,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 208662,
+      "runtimeChangedChannels": 208767
+    },
+    {
+      "profile": "radial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.008595595100785412,
+      "p95": 0,
+      "samples": 72828,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 59110,
+      "runtimeChangedChannels": 59110
+    },
+    {
+      "profile": "bezel",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.00980392156862745,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64785,
+      "runtimeChangedChannels": 64789
+    },
+    {
+      "profile": "reflection",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.009068627450980393,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 35269,
+      "runtimeChangedChannels": 35275
+    },
+    {
+      "profile": "tinted",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.23756808278867103,
+      "p95": 1,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 46824,
+      "runtimeChangedChannels": 46136
+    },
+    {
+      "profile": "prefilter-radial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.00862305706596364,
+      "p95": 0,
+      "samples": 72828,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 65186,
+      "runtimeChangedChannels": 65185
+    },
+    {
+      "profile": "prefilter-bezel",
+      "dpr": 2.0,
+      "quality": "balanced",
+      "mae": 0.008215655946809152,
+      "p95": 0,
+      "samples": 298698,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 268179,
+      "runtimeChangedChannels": 268152
+    },
+    {
+      "profile": "edge-press-frost",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.006794662309368192,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 62912,
+      "runtimeChangedChannels": 62910
+    },
+    {
+      "profile": "edge-press-reflection",
+      "dpr": 2.0,
+      "quality": "reference",
+      "mae": 0.006655551761310756,
+      "p95": 0,
+      "samples": 298698,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 240511,
+      "runtimeChangedChannels": 240528
+    },
+    {
+      "profile": "frost-efficient",
+      "dpr": 1.0,
+      "quality": "efficient",
+      "mae": 0.007625272331154684,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64308,
+      "runtimeChangedChannels": 64310
+    },
+    {
+      "profile": "frost-balanced",
+      "dpr": 1.0,
+      "quality": "balanced",
+      "mae": 0.007625272331154684,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64308,
+      "runtimeChangedChannels": 64310
+    },
+    {
+      "profile": "frost-reference",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.007625272331154684,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 64308,
+      "runtimeChangedChannels": 64310
+    },
+    {
+      "profile": "frost-partial",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.008006535947712418,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 65316,
+      "runtimeChangedChannels": 65317
+    },
+    {
+      "profile": "frost-zero-mix",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.006862745098039216,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 63279,
+      "runtimeChangedChannels": 63275
+    },
+    {
+      "profile": "clear-blur",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.009191176470588236,
+      "p95": 0,
+      "samples": 73440,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 49813,
+      "runtimeChangedChannels": 49839
+    }
+  ],
+  "macBeforeExplicitLod": [
+    {
+      "profile": "edge-isolated-1x",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 1.9792078911075133,
+      "p95": 13,
+      "samples": 66708,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 32282,
+      "runtimeChangedChannels": 32170
+    },
+    {
+      "profile": "edge-isolated-2x",
+      "dpr": 2.0,
+      "quality": "reference",
+      "mae": 0.8546548193652187,
+      "p95": 2,
+      "samples": 273480,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 134140,
+      "runtimeChangedChannels": 133993
+    },
+    {
+      "profile": "frost-isolated-1x",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 2.6229204414429255,
+      "p95": 7,
+      "samples": 72852,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 58073,
+      "runtimeChangedChannels": 58572
+    }
+  ],
+  "upstreamMac": [
+    {
+      "profile": "edge-isolated-1x",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 0.008514720873058703,
+      "p95": 0,
+      "samples": 66708,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 32167,
+      "runtimeChangedChannels": 32170
+    },
+    {
+      "profile": "edge-isolated-2x",
+      "dpr": 2.0,
+      "quality": "reference",
+      "mae": 0.004746233728243381,
+      "p95": 0,
+      "samples": 273480,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 133991,
+      "runtimeChangedChannels": 133993
+    },
+    {
+      "profile": "frost-isolated-1x",
+      "dpr": 1.0,
+      "quality": "reference",
+      "mae": 2.6229204414429255,
+      "p95": 7,
+      "samples": 72852,
+      "outsideMax": 0,
+      "runtimeOutsideMax": 0,
+      "gpuChangedChannels": 58073,
+      "runtimeChangedChannels": 58572
+    }
+  ],
+  "upstreamCommit": "54339a38f2c8df4fd52243ece1e813cc4eeeaa86",
+  "nativeShaderBundleSha256": "41b632efcc5799737d65ce13e06b99b0d42a8707df5633e29e2f9371525a488c",
+  "wave3_macOS": {
+    "profiles": [
+      {
+        "profile": "edge",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.24560185185185185,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 48748,
+        "runtimeChangedChannels": 49040
+      },
+      {
+        "profile": "edge-asymmetric-dpr2",
+        "dpr": 2.0,
+        "quality": "reference",
+        "mae": 0.2584349409771743,
+        "p95": 1,
+        "samples": 298698,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 208361,
+        "runtimeChangedChannels": 210202
+      },
+      {
+        "profile": "radial",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.2503020816169605,
+        "p95": 1,
+        "samples": 72828,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 58960,
+        "runtimeChangedChannels": 59060
+      },
+      {
+        "profile": "bezel",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.24212962962962964,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64650,
+        "runtimeChangedChannels": 64753
+      },
+      {
+        "profile": "reflection",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.2534313725490196,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 35147,
+        "runtimeChangedChannels": 34991
+      },
+      {
+        "profile": "tinted",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.21377995642701525,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 45151,
+        "runtimeChangedChannels": 45621
+      },
+      {
+        "profile": "prefilter-radial",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.3168836161915747,
+        "p95": 1,
+        "samples": 72828,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64947,
+        "runtimeChangedChannels": 64851
+      },
+      {
+        "profile": "prefilter-bezel",
+        "dpr": 2.0,
+        "quality": "balanced",
+        "mae": 0.8199050546036465,
+        "p95": 2,
+        "samples": 298698,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 266615,
+        "runtimeChangedChannels": 266938
+      },
+      {
+        "profile": "edge-press-frost",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.3423066448801743,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 62607,
+        "runtimeChangedChannels": 62537
+      },
+      {
+        "profile": "edge-press-reflection",
+        "dpr": 2.0,
+        "quality": "reference",
+        "mae": 0.23635913196606606,
+        "p95": 1,
+        "samples": 298698,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 240051,
+        "runtimeChangedChannels": 239580
+      },
+      {
+        "profile": "frost-efficient",
+        "dpr": 1.0,
+        "quality": "efficient",
+        "mae": 0.37568082788671026,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64043,
+        "runtimeChangedChannels": 64084
+      },
+      {
+        "profile": "frost-balanced",
+        "dpr": 1.0,
+        "quality": "balanced",
+        "mae": 0.37568082788671026,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64043,
+        "runtimeChangedChannels": 64084
+      },
+      {
+        "profile": "frost-reference",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.37568082788671026,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64043,
+        "runtimeChangedChannels": 64084
+      },
+      {
+        "profile": "frost-partial",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.2781181917211329,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 65066,
+        "runtimeChangedChannels": 65140
+      },
+      {
+        "profile": "frost-zero-mix",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.2329248366013072,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 63056,
+        "runtimeChangedChannels": 63068
+      },
+      {
+        "profile": "clear-blur",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.2584831154684096,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 49702,
+        "runtimeChangedChannels": 49948
+      }
+    ],
+    "pinnedWebgl": [
+      {
+        "profile": "edge-isolated-1x",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.008514720873058703,
+        "p95": 0,
+        "samples": 66708,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 32167,
+        "runtimeChangedChannels": 32170
+      },
+      {
+        "profile": "edge-isolated-2x",
+        "dpr": 2.0,
+        "quality": "reference",
+        "mae": 0.0047498903027643705,
+        "p95": 0,
+        "samples": 273480,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 133991,
+        "runtimeChangedChannels": 133993
+      },
+      {
+        "profile": "frost-isolated-1x",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 2.5913495854609345,
+        "p95": 7,
+        "samples": 72852,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 58092,
+        "runtimeChangedChannels": 58572
+      }
+    ],
+    "renderBatch": [
+      {
+        "lens": 0,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 1,
+        "mae": 0.0001875,
+        "p95": 0,
+        "maxDelta": 2
+      },
+      {
+        "lens": 2,
+        "mae": 0.0002840909090909091,
+        "p95": 0,
+        "maxDelta": 1
+      },
+      {
+        "lens": 3,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 4,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 5,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 6,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      }
+    ],
+    "viewportClamp": [
+      {
+        "case": "clear/interior",
+        "mae": 2.604166666666667e-05,
+        "p95": 0,
+        "maxDelta": 1
+      },
+      {
+        "case": "clear/edge",
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "case": "frost/interior",
+        "mae": 0.00036458333333333335,
+        "p95": 0,
+        "maxDelta": 2
+      },
+      {
+        "case": "frost/edge",
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "case": "radial/interior",
+        "mae": 0.00013020833333333333,
+        "p95": 0,
+        "maxDelta": 1
+      },
+      {
+        "case": "radial/edge",
+        "mae": 9.615384615384615e-05,
+        "p95": 0,
+        "maxDelta": 1
+      }
+    ],
+    "fullBackingReuse": [
+      {
+        "case": "frost/interior-vp1",
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "case": "frost/interior-vp2",
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "case": "frost/edge",
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      }
+    ]
+  },
+  "wave3_iOS_simulator": {
+    "profiles": [
+      {
+        "profile": "edge",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 1.3616557734204793e-05,
+        "p95": 0,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 48913,
+        "runtimeChangedChannels": 48913
+      },
+      {
+        "profile": "edge-asymmetric-dpr2",
+        "dpr": 2.0,
+        "quality": "reference",
+        "mae": 3.6826493649103775e-05,
+        "p95": 0,
+        "samples": 298698,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 208836,
+        "runtimeChangedChannels": 208836
+      },
+      {
+        "profile": "radial",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 8.238589553468446e-05,
+        "p95": 0,
+        "samples": 72828,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 59174,
+        "runtimeChangedChannels": 59174
+      },
+      {
+        "profile": "bezel",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 2.7233115468409585e-05,
+        "p95": 0,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64867,
+        "runtimeChangedChannels": 64867
+      },
+      {
+        "profile": "reflection",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.0,
+        "p95": 0,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 35232,
+        "runtimeChangedChannels": 35232
+      },
+      {
+        "profile": "tinted",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.2361111111111111,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 46848,
+        "runtimeChangedChannels": 46163
+      },
+      {
+        "profile": "prefilter-radial",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.2462789037183501,
+        "p95": 1,
+        "samples": 72828,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 65277,
+        "runtimeChangedChannels": 65224
+      },
+      {
+        "profile": "prefilter-bezel",
+        "dpr": 2.0,
+        "quality": "balanced",
+        "mae": 0.769683760855446,
+        "p95": 2,
+        "samples": 298698,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 267455,
+        "runtimeChangedChannels": 268135
+      },
+      {
+        "profile": "edge-press-frost",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.23909313725490197,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 62900,
+        "runtimeChangedChannels": 62922
+      },
+      {
+        "profile": "edge-press-reflection",
+        "dpr": 2.0,
+        "quality": "reference",
+        "mae": 6.695726118018869e-05,
+        "p95": 0,
+        "samples": 298698,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 240672,
+        "runtimeChangedChannels": 240672
+      },
+      {
+        "profile": "frost-efficient",
+        "dpr": 1.0,
+        "quality": "efficient",
+        "mae": 0.32111928104575166,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64341,
+        "runtimeChangedChannels": 64367
+      },
+      {
+        "profile": "frost-balanced",
+        "dpr": 1.0,
+        "quality": "balanced",
+        "mae": 0.32111928104575166,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64341,
+        "runtimeChangedChannels": 64367
+      },
+      {
+        "profile": "frost-reference",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.32111928104575166,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64341,
+        "runtimeChangedChannels": 64367
+      },
+      {
+        "profile": "frost-partial",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.1611247276688453,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 65383,
+        "runtimeChangedChannels": 65393
+      },
+      {
+        "profile": "frost-zero-mix",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 4.0849673202614376e-05,
+        "p95": 0,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 63320,
+        "runtimeChangedChannels": 63320
+      },
+      {
+        "profile": "clear-blur",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 1.3616557734204793e-05,
+        "p95": 0,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 49863,
+        "runtimeChangedChannels": 49863
+      }
+    ],
+    "renderBatch": [
+      {
+        "lens": 0,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 1,
+        "mae": 0.0001875,
+        "p95": 0,
+        "maxDelta": 2
+      },
+      {
+        "lens": 2,
+        "mae": 0.0002840909090909091,
+        "p95": 0,
+        "maxDelta": 1
+      },
+      {
+        "lens": 3,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 4,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 5,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 6,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      }
+    ],
+    "viewportClamp": [
+      {
+        "case": "clear/interior",
+        "mae": 2.604166666666667e-05,
+        "p95": 0,
+        "maxDelta": 1
+      },
+      {
+        "case": "clear/edge",
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "case": "frost/interior",
+        "mae": 0.00036458333333333335,
+        "p95": 0,
+        "maxDelta": 2
+      },
+      {
+        "case": "frost/edge",
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "case": "radial/interior",
+        "mae": 0.00015625,
+        "p95": 0,
+        "maxDelta": 1
+      },
+      {
+        "case": "radial/edge",
+        "mae": 9.615384615384615e-05,
+        "p95": 0,
+        "maxDelta": 1
+      }
+    ],
+    "fullBackingReuse": [
+      {
+        "case": "frost/interior-vp1",
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "case": "frost/interior-vp2",
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "case": "frost/edge",
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      }
+    ]
+  },
+  "wave3_android_emulator": {
+    "profiles": [
+      {
+        "profile": "edge",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.007461873638344226,
+        "p95": 0,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 48896,
+        "runtimeChangedChannels": 48895
+      },
+      {
+        "profile": "edge-asymmetric-dpr2",
+        "dpr": 2.0,
+        "quality": "reference",
+        "mae": 0.009002403765676369,
+        "p95": 0,
+        "samples": 298698,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 208630,
+        "runtimeChangedChannels": 208732
+      },
+      {
+        "profile": "radial",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.008595595100785412,
+        "p95": 0,
+        "samples": 72828,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 59110,
+        "runtimeChangedChannels": 59110
+      },
+      {
+        "profile": "bezel",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.009817538126361656,
+        "p95": 0,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64785,
+        "runtimeChangedChannels": 64789
+      },
+      {
+        "profile": "reflection",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.009082244008714596,
+        "p95": 0,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 35269,
+        "runtimeChangedChannels": 35275
+      },
+      {
+        "profile": "tinted",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.23755446623093682,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 46824,
+        "runtimeChangedChannels": 46136
+      },
+      {
+        "profile": "prefilter-radial",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.24515296314604273,
+        "p95": 1,
+        "samples": 72828,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 65231,
+        "runtimeChangedChannels": 65185
+      },
+      {
+        "profile": "prefilter-bezel",
+        "dpr": 2.0,
+        "quality": "balanced",
+        "mae": 0.7554084727718298,
+        "p95": 2,
+        "samples": 298698,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 267276,
+        "runtimeChangedChannels": 268152
+      },
+      {
+        "profile": "edge-press-frost",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.23564814814814813,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 62891,
+        "runtimeChangedChannels": 62910
+      },
+      {
+        "profile": "edge-press-reflection",
+        "dpr": 2.0,
+        "quality": "reference",
+        "mae": 0.006622073130720661,
+        "p95": 0,
+        "samples": 298698,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 240500,
+        "runtimeChangedChannels": 240519
+      },
+      {
+        "profile": "frost-efficient",
+        "dpr": 1.0,
+        "quality": "efficient",
+        "mae": 0.32175925925925924,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64302,
+        "runtimeChangedChannels": 64310
+      },
+      {
+        "profile": "frost-balanced",
+        "dpr": 1.0,
+        "quality": "balanced",
+        "mae": 0.32175925925925924,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64302,
+        "runtimeChangedChannels": 64310
+      },
+      {
+        "profile": "frost-reference",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.32175925925925924,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 64302,
+        "runtimeChangedChannels": 64310
+      },
+      {
+        "profile": "frost-partial",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.1614106753812636,
+        "p95": 1,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 65308,
+        "runtimeChangedChannels": 65317
+      },
+      {
+        "profile": "frost-zero-mix",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.006862745098039216,
+        "p95": 0,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 63279,
+        "runtimeChangedChannels": 63275
+      },
+      {
+        "profile": "clear-blur",
+        "dpr": 1.0,
+        "quality": "reference",
+        "mae": 0.009191176470588236,
+        "p95": 0,
+        "samples": 73440,
+        "outsideMax": 0,
+        "runtimeOutsideMax": 0,
+        "gpuChangedChannels": 49813,
+        "runtimeChangedChannels": 49839
+      }
+    ],
+    "renderBatch": [
+      {
+        "lens": 0,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 1,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 2,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 3,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 4,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 5,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      },
+      {
+        "lens": 6,
+        "mae": 0.0,
+        "p95": 0,
+        "maxDelta": 0
+      }
+    ],
+    "viewportClamp": [
+      {
+        "case": "clear/interior",
+        "mae": 0.02471354166666667,
+        "p95": 0,
+        "maxDelta": 2
+      },
+      {
+        "case": "clear/edge",
+        "mae": 0.01360576923076923,
+        "p95": 0,
+        "maxDelta": 2
+      },
+      {
+        "case": "frost/interior",
+        "mae": 0.000234375,
+        "p95": 0,
+        "maxDelta": 1
+      },
+      {
+        "case": "frost/edge",
+        "mae": 0.00016826923076923076,
+        "p95": 0,
+        "maxDelta": 1
+      },
+      {
+        "case": "radial/interior",
+        "mae": 0.03236979166666667,
+        "p95": 0,
+        "maxDelta": 2
+      },
+      {
+        "case": "radial/edge",
+        "mae": 0.036298076923076926,
+        "p95": 0,
+        "maxDelta": 2
+      }
+    ],
+    "fullBackingReuse": [
+      {
+        "case": "frost/interior-vp1",
+        "mae": 9.765625e-05,
+        "p95": 0,
+        "maxDelta": 1
+      },
+      {
+        "case": "frost/interior-vp2",
+        "mae": 0.00298828125,
+        "p95": 0,
+        "maxDelta": 1
+      },
+      {
+        "case": "frost/edge",
+        "mae": 0.00016826923076923076,
+        "p95": 0,
+        "maxDelta": 1
+      }
+    ]
+  }
+}
