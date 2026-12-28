@@ -29,7 +29,7 @@ python3 -B pkg/droplets_ui/example/tool/sync_cli_commands.py --check
 python3 -B tool/check_notice_custody.py --require-tracked-locks
 
 echo "=== 3. Node & Python tool tests ==="
-node --test tool/gallery_motion_test.mjs tool/stage_error_test.mjs pkg/droplets_ui/example/tool/*_test.mjs
+node --test tool/gallery_motion_test.mjs tool/stage_error_test.mjs tool/benchmark_gallery_test.mjs pkg/droplets_ui/example/tool/*_test.mjs
 python3 -B -m unittest discover -s tool -p 'test_*.py'
 
 echo "=== 4. Flutter analyze (package, example, interop and pure Widgets consumers) ==="
