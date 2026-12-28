@@ -456,6 +456,8 @@ else if (process.env.REBUILD_FLUTTER === '1') {
   if (archived !== pin) throw Error('The retained source build has a different pin');
   buildFlutter(JSON.parse(fs.readFileSync(join(out,'names.json'))));
 }
+// Build immutable benchmark inputs without starting another capture session.
+if (process.env.BUILD_ONLY === '1') process.exit(0);
 const names = JSON.parse(fs.readFileSync(join(out,'names.json'))).filter(n => n.match(pattern));
 if (!names.length) throw Error('No demos matched');
 if (trace && names.some(n => !states.has(n) && !gestures[n] && !Object.hasOwn(NEW_SIX_RECIPES, n))) {

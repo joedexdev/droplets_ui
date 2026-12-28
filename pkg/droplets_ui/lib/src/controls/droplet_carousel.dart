@@ -471,6 +471,7 @@ class _DropletCarouselState extends State<DropletCarousel>
       scrollBehavior:
           widget.scrollBehavior ??
           ScrollConfiguration.of(context).copyWith(
+            scrollbars: false,
             dragDevices: {
               ...ScrollConfiguration.of(context).dragDevices,
               PointerDeviceKind.mouse,

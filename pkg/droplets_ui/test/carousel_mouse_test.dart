@@ -49,6 +49,28 @@ void main() {
     });
   }
 
+  testWidgets('default paging keeps PageView scrollbar suppression', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: ScrollConfiguration(
+          behavior: const _VisibleScrollbar(),
+          child: SizedBox(
+            width: 300,
+            height: 300,
+            child: DropletCarousel.builder(
+              itemCount: 3,
+              itemBuilder: (_, _) => const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('inherited-scrollbar')), findsNothing);
+  });
+
   testWidgets('an explicit ScrollBehavior controls mouse policy', (
     tester,
   ) async {
@@ -72,4 +94,15 @@ void main() {
       same(behavior),
     );
   });
+}
+
+class _VisibleScrollbar extends ScrollBehavior {
+  const _VisibleScrollbar();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => KeyedSubtree(key: const ValueKey('inherited-scrollbar'), child: child);
 }
