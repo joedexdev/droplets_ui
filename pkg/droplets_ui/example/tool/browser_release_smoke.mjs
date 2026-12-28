@@ -615,6 +615,10 @@ async function enterCatalogQuery(label) {
   report.interactions.push({viewport:activeViewport.name,step:activeStep,
     label,method:'focused empty editor before insertion',observed:editor});
   await page.send('Input.insertText', {text:'range'});
+  // Filtering replaces the preview slivers. Reacquire the native editor
+  // after that layout, then verify the entered value is still present.
+  await pause(200);
+  await click(label, {roles:['textbox'], contains:true});
 }
 // Actual mobile return AX evidence from catalog-button-1 exposed a
 // single native Back button as "Back Back" (merged semantics). Accept
