@@ -2601,6 +2601,10 @@ class _Tile extends StatelessWidget {
             ),
             child: Semantics(
               container: true,
+              button: true,
+              onTap: () =>
+                  Navigator.of(context)
+                      .push<void>(_articleRoute(_Detail(entry: entry))),
               label: 'Explore ${entry.title}',
               hint: entry.description,
               excludeSemantics: true,
