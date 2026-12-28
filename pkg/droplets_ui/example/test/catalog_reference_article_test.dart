@@ -135,6 +135,27 @@ void main() {
       r'dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"',
     );
     expect(
+      installation.sections
+          .singleWhere((s) => s.title == 'Get the GitHub checkout')
+          .code,
+      contains(
+        'git clone --branch feature/droplet-0.2 '
+        'https://github.com/joedexdev/droplets_ui.git',
+      ),
+    );
+    expect(
+      installation.sections
+          .singleWhere((s) => s.title == 'Set up a scene and quality')
+          .code,
+      allOf(contains('DropletScene'), contains('DropletThemeData')),
+    );
+    expect(
+      installation.sections
+          .singleWhere((s) => s.title == 'Run an editable workflow')
+          .code,
+      contains('droplet add settings-card --example'),
+    );
+    expect(
       installation.sections.last.code,
       contains('flutter run -d macos -t lib/main.dart'),
     );
@@ -145,6 +166,68 @@ void main() {
       catalogReferenceDependency,
       contains('path: /absolute/path/to/droplets_ui/pkg/droplets_ui'),
     );
+
+    final introduction = catalogReferenceGuides['Introduction']!;
+    expect(
+      introduction.sections.map((s) => s.title),
+      containsAll([
+        'How it works',
+        'Render a scene',
+        'Materials and backdrops',
+        'Quality and motion',
+      ]),
+    );
+    expect(
+      introduction.sections
+          .singleWhere((s) => s.title == 'Render a scene')
+          .code,
+      contains('DropletScene'),
+    );
+    final screen = catalogReferenceGuides['Building a screen']!;
+    expect(
+      screen.sections.map((s) => s.title),
+      containsAll([
+        'Choose surfaces and panels',
+        'Give clear glass a backdrop',
+        'Set up a shared scene',
+        'Pick quality',
+        'Sections and composition',
+        'Anchors and popup motion',
+        'New motion and transitions',
+        'Editable workflows and shared state',
+      ]),
+    );
+    final cli = catalogReferenceGuides['Source CLI']!;
+    expect(
+      cli.sections.map((s) => s.title),
+      containsAll(['Add motion and blocks', 'Preview, compare and update']),
+    );
+    // Current docs describe 0.2 directly; migration history belongs in the
+    // repository migration guide, not in the Gallery reference.
+    final displayed = <String>[
+      for (final article in catalogReferenceContent.values) ...[
+        article.description,
+        article.apiName,
+        ...article.useFor,
+        ...article.notFor,
+        ...article.accessibility,
+        ...article.limitations,
+        ?article.usage,
+        for (final note in article.notes)
+          '${note.title}\n${note.body}\n${note.code ?? ''}',
+        for (final property in article.properties)
+          '${property.name} ${property.type} ${property.description}',
+      ],
+      for (final guide in catalogReferenceGuides.values) ...[
+        guide.description,
+        for (final section in guide.sections)
+          '${section.title}\n${section.body}\n${section.code ?? ''}',
+      ],
+    ].join('\n');
+    expect(RegExp(r'\b0\.1\b').hasMatch(displayed), isFalse);
+    for (final word in ['migration', 'migrate', 'deprecated', 'legacy']) {
+      expect(displayed.toLowerCase(), isNot(contains(word)));
+    }
   });
 
   for (final size in [const Size(1200, 900), const Size(393, 852)]) {

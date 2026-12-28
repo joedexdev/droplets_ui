@@ -236,12 +236,12 @@ class _DropletActionButtonState extends State<DropletActionButton>
 
   // The droplet melts in while held, as GlassLayer's `apart` does (`!pressed`);
   // reduced motion switches only with the action state, never on a press.
-  double get _target =>
-      _joined || (!_reduced && _pointer != null) ? 0 : 1;
+  double get _target => _joined || (!_reduced && _pointer != null) ? 0 : 1;
   bool get _enabled => widget.onPressed != null && _controller.canStart;
   bool get _greeting => !_reduced && _successTime < _swellHold;
   double get _aimGoal =>
-      !_reduced && ((_hovered && _enabled) || _pointer != null) &&
+      !_reduced &&
+          ((_hovered && _enabled) || _pointer != null) &&
           _lightPoint != null
       ? 1.0
       : 0.0;
@@ -373,7 +373,8 @@ class _DropletActionButtonState extends State<DropletActionButton>
   void _updateAim(Offset globalPosition) {
     final ro = _hostKey.currentContext?.findRenderObject();
     if (ro is RenderBox && ro.attached && ro.hasSize) {
-      final next = ro.globalToLocal(globalPosition) - ro.size.center(Offset.zero);
+      final next =
+          ro.globalToLocal(globalPosition) - ro.size.center(Offset.zero);
       if (next != _lightPoint) {
         _lightPoint = next;
         _wake();
@@ -508,8 +509,9 @@ class _DropletActionButtonState extends State<DropletActionButton>
     _successTime = math.min(2.0, _successTime + dt);
     // PULSE_BEND: in at 30/s, out at 5/s; bendFrom evens at 4/s and backs at 12/s.
     final bendTarget = greeting ? 1.0 : 0.0;
-    _bend = (_bend + (bendTarget - _bend) * math.min(1, dt * (greeting ? 30 : 5)))
-        .clamp(0.0, 1.0);
+    _bend =
+        (_bend + (bendTarget - _bend) * math.min(1, dt * (greeting ? 30 : 5)))
+            .clamp(0.0, 1.0);
     if (!greeting && _bend < .004) _bend = 0;
     final bendFromGoal = hov ? 1.0 : 0.0;
     _bendFrom =
@@ -530,8 +532,7 @@ class _DropletActionButtonState extends State<DropletActionButton>
     if ((aimGoal - _hoverAimMix).abs() <= .002) {
       _hoverAimMix = aimGoal;
     } else {
-      _hoverAimMix +=
-          (aimGoal - _hoverAimMix) * math.min(1.0, dt * 6.0);
+      _hoverAimMix += (aimGoal - _hoverAimMix) * math.min(1.0, dt * 6.0);
     }
     if (_tintElapsed < 1.0 && _fromTint != null && _toTint != null) {
       _tintElapsed = math.min(1.0, _tintElapsed + dt / 0.30);
@@ -742,8 +743,7 @@ class _DropletActionButtonState extends State<DropletActionButton>
     };
     final phaseIcon = switch (phase) {
       DropletActionPhase.idle || DropletActionPhase.failed =>
-        widget.icon ??
-            _ActionArrow(size: glyphSize, color: foreground),
+        widget.icon ?? _ActionArrow(size: glyphSize, color: foreground),
       DropletActionPhase.running => _ActionSpinner(
         size: glyphSize,
         color: foreground,
@@ -903,9 +903,11 @@ class _DropletActionButtonState extends State<DropletActionButton>
                               // The reference canvas pads the union and paints
                               // the shared exterior shadow around every shape.
                               if (showShadows)
-                                for (var i = 0;
-                                    i < shape.geometry.shapes.length;
-                                    i++)
+                                for (
+                                  var i = 0;
+                                  i < shape.geometry.shapes.length;
+                                  i++
+                                )
                                   Positioned.fromRect(
                                     key: ValueKey(
                                       i == 0
@@ -937,8 +939,11 @@ class _DropletActionButtonState extends State<DropletActionButton>
                                                 .width,
                                             size.height,
                                           ),
-                                          bodySize:
-                                              shape.geometry.shapes[i].bounds.size,
+                                          bodySize: shape
+                                              .geometry
+                                              .shapes[i]
+                                              .bounds
+                                              .size,
                                           press: _press.x,
                                           enabled: true,
                                           child: const SizedBox.expand(),
@@ -1106,8 +1111,8 @@ class _DropletActionButtonState extends State<DropletActionButton>
                               size.center(Offset.zero) +
                               Offset(
                                 (rtl ? -1 : 1) *
-                                    (size.width / 2 - size.height / 2) *
-                                    sx +
+                                        (size.width / 2 - size.height / 2) *
+                                        sx +
                                     (rtl ? 1 : -1) *
                                         _mergedShift *
                                         shiftCurve *
@@ -1209,21 +1214,22 @@ final class _ActionGeometry {
     final bodyW = math.max(1.0, halfW * 2);
     final bodyH = math.max(1.0, halfH * 2);
     final dropRadius = math.max(.25, halfH);
-    final dropSlope = (hx - hy) * (1 - _smoothStep(0, .15, t)) +
+    final dropSlope =
+        (hx - hy) * (1 - _smoothStep(0, .15, t)) +
         (hx * .5) * _smoothStep(0, .15, t);
-    var dropX =
-        ((w / 2 - h / 2) * pScale + grow * dropSlope) * sx;
+    var dropX = ((w / 2 - h / 2) * pScale + grow * dropSlope) * sx;
     if (!dropX.isFinite) dropX = 0;
     final dropCenter = Offset(rtl ? -dropX : dropX, 0);
     final hasDrop = t > .001;
     final bridge =
-        h * .34 * sy * _smoothStep(0, .15, t) * (1 - _smoothStep(.8, 1, t)) *
+        h *
+        .34 *
+        sy *
+        _smoothStep(0, .15, t) *
+        (1 - _smoothStep(.8, 1, t)) *
         math.max(s, .5);
     final dip =
-        math.sqrt(
-          halfH * halfH +
-              math.pow((pull * pScale * sx) / 2, 2),
-        ) -
+        math.sqrt(halfH * halfH + math.pow((pull * pScale * sx) / 2, 2)) -
         halfH;
     var softness = math.max(
       0.0,
@@ -1293,7 +1299,10 @@ final class _ActionGeometry {
     double distance(double x, double y) {
       double capsule(Rect r) {
         final radius = r.height / 2;
-        final dx = math.max(0.0, (x - r.center.dx).abs() - r.width / 2 + radius);
+        final dx = math.max(
+          0.0,
+          (x - r.center.dx).abs() - r.width / 2 + radius,
+        );
         final dy = y - r.center.dy;
         return math.sqrt(dx * dx + dy * dy) - radius;
       }
@@ -1560,11 +1569,7 @@ class _ActionSpinnerPainter extends CustomPainter {
 }
 
 class _ActionCheckPainter extends CustomPainter {
-  const _ActionCheckPainter(
-    this.progress,
-    this.color, {
-    this.strokeWidth = 2,
-  });
+  const _ActionCheckPainter(this.progress, this.color, {this.strokeWidth = 2});
   final double progress;
   final Color color;
   final double strokeWidth;
@@ -1647,9 +1652,12 @@ class _ActionIconSwapState extends State<_ActionIconSwap>
           final opacity = Curves.easeOut.transform(t.clamp(0.0, 1.0));
           return Opacity(opacity: opacity, child: child);
         }
-        final phase = const Cubic(.23, 1, .32, 1)
-            .transform(t.clamp(0.0, 1.0))
-            .clamp(0.0, 1.0);
+        final phase = const Cubic(
+          .23,
+          1,
+          .32,
+          1,
+        ).transform(t.clamp(0.0, 1.0)).clamp(0.0, 1.0);
         final sigma = 3 * (1 - phase);
         Widget painted = Opacity(opacity: phase, child: child);
         if (sigma > .01) {

@@ -55,7 +55,7 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
         onPressed: () => _choose(label == 'Archive' ? 'Archived' : 'Reported'),
         semanticLabel: label,
         reveal: showWord ? null : label,
-        style: _itemStyle(const Color(0xFF171717)),
+        style: _itemStyle(DropletPalette.of(context).onSurface),
         child: showWord
             ? Row(
                 mainAxisSize: MainAxisSize.min,
@@ -83,19 +83,23 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
             final bodies = <Widget>[
               DropletButtonGroup(
                 semanticLabel: 'Back action',
-                material: const DropletMaterial.tinted(Color(0xff171717)),
+                material: DropletMaterial.frostedFor(
+                  DropletTheme.brightnessOf(context),
+                ),
                 children: [
                   DropletButtonGroupItem(
                     onPressed: () => _choose('Back'),
                     reveal: 'Back',
-                    style: _itemStyle(Color(0xffffffff)),
+                    style: _itemStyle(DropletPalette.of(context).onSurface),
                     child: const ReferenceIcon(CatalogIcons.arrow_back),
                   ),
                 ],
               ),
               DropletButtonGroup(
                 semanticLabel: 'Message actions',
-                material: const DropletMaterial.tinted(Color(0xffffffff)),
+                material: DropletMaterial.frostedFor(
+                  DropletTheme.brightnessOf(context),
+                ),
                 children: [
                   _messageItem(
                     'Archive',
@@ -107,7 +111,9 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
               ),
               DropletButtonGroup(
                 semanticLabel: 'Snooze action',
-                material: .clear,
+                material: DropletMaterial.frostedFor(
+                  DropletTheme.brightnessOf(context),
+                ),
                 children: [
                   DropletButtonGroupItem(
                     onPressed: () => _choose('Snoozed'),
@@ -136,12 +142,17 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
                   // to the real menu route in this preview's Navigator.
                   groupBuilder: (context, open, material) => DropletButtonGroup(
                     semanticLabel: 'More action group',
-                    material: const DropletMaterial.tinted(Color(0xffffffff)),
+                    material: DropletMaterial.frostedFor(
+                      DropletTheme.brightnessOf(context),
+                    ),
                     children: [
                       DropletButtonGroupItem(
                         focusNode: _moreFocus,
                         semanticLabel: 'More message actions',
-                        style: _itemStyle(const Color(0xFF171717), more: true),
+                        style: _itemStyle(
+                          DropletPalette.of(context).onSurface,
+                          more: true,
+                        ),
                         onPressed: open == null
                             ? null
                             : () {

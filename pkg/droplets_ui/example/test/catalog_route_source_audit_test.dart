@@ -45,8 +45,8 @@ void main() {
         entries.map((r) => r.family).toSet(),
         catalogReferenceContent.keys.toSet(),
       );
-      expect(entries.length, 86);
-      expect(entries.map((r) => r.source).toSet().length, 65);
+      expect(entries.length, 92);
+      expect(entries.map((r) => r.source).toSet().length, 71);
       final manifest = await tester.runAsync(
         () => AssetManifest.loadFromAssetBundle(rootBundle),
       );

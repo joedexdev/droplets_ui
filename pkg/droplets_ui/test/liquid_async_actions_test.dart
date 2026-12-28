@@ -249,7 +249,12 @@ void main() {
       expect(tester.getRect(native), hitRect);
       completion.complete();
       await tester.pumpAndSettle();
-      expect(tester.getSize(body).width, closeTo(hitRect.width, .01));
+      // The optical frame keeps 4px of antialias room on every side of the
+      // host; the native hit target and the painted contour stay 240x48.
+      final frame = tester.getRect(body);
+      expect(frame.width, closeTo(hitRect.width + 8, .01));
+      expect(frame.height, closeTo(hitRect.height + 8, .01));
+      expect(frame.center, hitRect.center);
       expect(
         tester.widget<CustomPaint>(body).painter!.shouldRepaint(original),
         isTrue,

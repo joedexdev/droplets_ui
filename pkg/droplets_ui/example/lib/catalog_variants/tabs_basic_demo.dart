@@ -46,7 +46,7 @@ class _TabsBasicDemoState extends State<TabsBasicDemo> {
               ),
             ),
             const Padding(
-              padding: EdgeInsets.only(left: 6, bottom: 16),
+              padding: EdgeInsets.only(left: 6, bottom: 8),
               child: Text(
                 'km',
                 style: TextStyle(
@@ -75,16 +75,22 @@ class _TabsBasicDemoState extends State<TabsBasicDemo> {
         DropletSlidingSegmentedControl<String>(
           backgroundColor: DropletTheme.brightnessOf(context) == Brightness.dark
               ? const Color(0xff27282a)
-              : const Color(0xffdedee0),
+              : const Color(0xfff5f5f6),
           semanticLabel: 'Distance period',
           groupValue: _selected,
+          thumbColor: DropletTheme.brightnessOf(context) == Brightness.dark
+              ? const Color(0xff404144)
+              : const Color(0xffe3e3e4),
           material: .clear,
           children: {
             for (final period in _distance.keys)
-              period: Text(
-                period,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, letterSpacing: 0),
+              period: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(
+                  period,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 14, letterSpacing: 0),
+                ),
               ),
           },
           onValueChanged: (value) {

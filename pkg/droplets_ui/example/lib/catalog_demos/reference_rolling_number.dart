@@ -41,7 +41,7 @@ class _ReferenceRollingNumberState extends State<ReferenceRollingNumber>
   double? _value;
   late _Glyphs _glyphs;
   bool _hasLayout = false;
-  double _height = 92, _stride = 76;
+  double _height = 76, _stride = 76;
 
   double get _progress => const _NumberCurve().transform(_clock.value);
 
@@ -79,7 +79,7 @@ class _ReferenceRollingNumberState extends State<ReferenceRollingNumber>
       _hasLayout = true;
     }
     final scale = scaler.scale(style.fontSize!) / style.fontSize!;
-    _height = 92 * scale;
+    _height = 76 * scale;
     _stride = 76 * scale;
     final text = widget.text;
     final decimal = text.indexOf('.');

@@ -29,7 +29,7 @@ void main() {
     final color = ValueNotifier(const Color(0xff30a030));
     addTearDown(color.dispose);
     final bands = _Bands(color);
-    const frost = DropletMaterial.frosted;
+    final frost = DropletMaterial.frosted.copyWith(blurSigma: 12);
     await tester.runAsync(
       () => DropletSurface.precache(frost, explicitSource: true),
     );
@@ -40,7 +40,7 @@ void main() {
       if (image.width == 64 && image.height == 32) blurs.add(image);
     };
     addTearDown(() => ui.Image.onCreate = previous);
-    const lens = SizedBox.square(
+    final lens = SizedBox.square(
       dimension: 32,
       child: DropletSurface(material: frost, child: SizedBox.expand()),
     );
@@ -55,7 +55,7 @@ void main() {
             painter: painter,
             pixelRatio: 1,
             maxPixels: budget,
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [lens, lens],
             ),

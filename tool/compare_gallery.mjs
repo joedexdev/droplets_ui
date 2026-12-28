@@ -17,7 +17,9 @@ const out = resolve(directory);
 const example = resolve('pkg/droplets_ui/example');
 const react = join(out, 'react');
 const flutter = join(out, 'flutter');
-const pin = JSON.parse(fs.readFileSync('reference/upstream_manifest.json')).sources[0].commit;
+const reference = process.env.REFERENCE_REPO || '.research/original';
+const pin = process.env.REFERENCE_SHA || JSON.parse(fs.readFileSync('reference/upstream_manifest.json')).sources[0].commit;
+if (!/^[a-f0-9]{40}$/.test(pin)) throw Error('Expected a full reference commit SHA');
 const command = (cwd, file, args) => execFileSync(file, args, {cwd, stdio: 'inherit'});
 const write = (path, data) => fs.writeFileSync(path, data, {flag: 'wx'});
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -43,7 +45,7 @@ function build() {
   fs.mkdirSync(out, {recursive: true});
   fs.mkdirSync(react);
   const archive = join(out, 'upstream.tar');
-  command('.research/original', 'git', ['archive', '-o', archive, pin]);
+  command(reference, 'git', ['archive', '-o', archive, pin]);
   command(react, 'tar', ['xf', archive]);
   const names = fs.readdirSync(join(react, 'src/docs/demos'))
     .filter(n => n.endsWith('.tsx')).sort().map(n => n.slice(0, -4));
@@ -74,19 +76,28 @@ createRoot(document.querySelector('#root')).render(<Demo/>)
   command(react, pnpm, ['install', '--frozen-lockfile', '--ignore-scripts']);
   command(react, pnpm, ['exec', 'vite', 'build', '--config', 'audit.config.ts']);
 
-  buildFlutter(names);
-  write(join(out, 'names.json'), JSON.stringify(names));
+  const missing = names.filter(name => demoPaths(name).length !== 1);
+  if (missing.length && process.env.ALLOW_MISSING !== '1') {
+    throw Error('Unmatched upstream demos: ' + missing.join(', '));
+  }
+  write(join(out, 'coverage.json'), JSON.stringify({pin, total: names.length, missing}, null, 2));
+  buildFlutter(names.filter(name => !missing.includes(name)));
+  write(join(out, 'names.json'), JSON.stringify(names.filter(name => !missing.includes(name))));
+}
+
+function demoPaths(name) {
+    let id = name.replace(/^glass-/, '').replace('range-slider', 'slider');
+    if (['slider', 'switch', 'checkbox'].includes(id)) id += '-basic';
+    const file = id.replaceAll('-', '_') + '_demo.dart';
+    return ['catalog_variants', 'catalog_remaining_variants']
+      .map(dir => dir + '/' + file).filter(p => fs.existsSync(join(example, 'lib', p)));
 }
 
 function buildFlutter(names) {
   const identity = flutterIdentity();
   const imports = [], entries = [];
   for (const name of names) {
-    let id = name.replace(/^glass-/, '').replace('range-slider', 'slider');
-    if (['slider', 'switch', 'checkbox'].includes(id)) id += '-basic';
-    const file = id.replaceAll('-', '_') + '_demo.dart';
-    const paths = ['catalog_variants', 'catalog_remaining_variants']
-      .map(dir => dir + '/' + file).filter(p => fs.existsSync(join(example, 'lib', p)));
+    const paths = demoPaths(name);
     if (paths.length !== 1) throw Error('No unique Flutter demo for ' + name);
     const source = fs.readFileSync(join(example, 'lib', paths[0]), 'utf8');
     const type = source.match(/class (\w+Demo) extends/)[1];
@@ -266,14 +277,20 @@ if (!names.length) throw Error('No demos matched');
 if (trace && names.some(n => !states.has(n) && !gestures[n])) {
   throw Error('Select only demos with a motion recipe');
 }
-const suffix = (hover ? '-hover' : '') +
+// Coarse virtual steps let static audits cover all demos on software GPUs.
+// Keep this output separate. Skipping frames changes spring trajectories.
+const survey = process.env.SURVEY === '1';
+if (survey && (trace || hover || process.env.STATES === '1' || process.env.MOTION === '1')) {
+  throw Error('SURVEY is only for static comparisons');
+}
+const suffix = (survey ? '-survey' : '') + (hover ? '-hover' : '') +
   (width === 680 && dpr === 1 ? '' : '-' + width + '-' + dpr + 'x');
 const images = join(out, trace ? theme + '-motion' : theme + suffix);
 fs.mkdirSync(images, {recursive:true});
 const captured = new Set();
 const timelines = new Map();
 fs.writeFileSync(join(images,'capture.json'),JSON.stringify({
-  pin,theme,viewport:{width,height:520},dpr,hover,warmupMs:2400,clockStepMs:16,
+  pin,demos:names,theme,viewport:{width,height:520},dpr,hover,warmupMs:2400,clockStepMs:survey ? 400 : 16,
   traceIntervalMs:trace,traceEndMs:traceEnd,densePhaseOnsetMs:128,
   flutterMainSha256:sha(fs.readFileSync(join(flutter,'main.dart.js'))),
   sourceIndexSha256:sha(fs.readFileSync(join(react,'dist/index.html'))),
@@ -282,11 +299,35 @@ fs.writeFileSync(join(images,'capture.json'),JSON.stringify({
   flutterBuild:fs.existsSync(join(out,'flutter-build.json'))
       ? JSON.parse(fs.readFileSync(join(out,'flutter-build.json'))) : null,
 },null,2));
+// Reuse only the React half of a static capture of exactly the same build.
+// A new demo still gets a fresh reference capture.
+const referenceImages = process.env.REFERENCE_IMAGES;
+let cachedNames = new Set();
+if (referenceImages) {
+  if (trace || hover || process.env.MOTION === '1' || process.env.STATES === '1') {
+    throw Error('REFERENCE_IMAGES is only for static comparisons');
+  }
+  const prior = JSON.parse(fs.readFileSync(join(referenceImages,'capture.json')));
+  const current = JSON.parse(fs.readFileSync(join(images,'capture.json')));
+  for (const key of ['pin','theme','dpr','viewport','hover','warmupMs','clockStepMs',
+                     'traceIntervalMs','sourceIndexSha256','motionDriverSha256']) {
+    if (JSON.stringify(prior[key]) !== JSON.stringify(current[key])) {
+      throw Error('Incompatible reference capture: ' + key);
+    }
+  }
+  cachedNames = new Set(prior.demos);
+}
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM,
   args:['--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 try {
   for (const name of names) {
     for (const [key, root] of [['r',join(react,'dist')],['f',flutter]]) {
+      if (key === 'r' && cachedNames.has(name)) {
+        const file = name + '-r.png';
+        fs.copyFileSync(join(referenceImages,file),join(images,file));
+        console.log('reused reference', name);
+        continue;
+      }
       const server = await serve(root);
       try {
         console.log(key, name);
@@ -313,7 +354,14 @@ try {
             await freezeAnimations(page);
             // Both renderers finish their entrance on the same clock before
             // frame zero. CSS and JS run together, including animated scenes.
-            await advanceClock(page,2400);
+            if (survey) {
+              for (let step = 0; step < 6; step++) {
+                await page.clock.fastForward(400);
+                await page.evaluate(() => window.syncMotion());
+              }
+            } else {
+              await advanceClock(page,2400);
+            }
           }
           if (trace) {
             const frames = await traceMotion(page, name, gestures[name], shot, trace, traceEnd);

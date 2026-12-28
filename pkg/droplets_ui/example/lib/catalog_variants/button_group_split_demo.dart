@@ -1,4 +1,3 @@
-import '../catalog_appearance.dart';
 import '../catalog_icons.dart';
 
 import 'package:droplets_ui/droplets_ui.dart';
@@ -83,12 +82,9 @@ class _ButtonGroupSplitDemoState extends State<ButtonGroupSplitDemo> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = CatalogAppearance.of(context).isDark;
-    final branchInk = dark ? const Color(0xFF171717) : CatalogAppearance.white;
-    final separator = CatalogAppearance.white.withValues(alpha: .24);
-    // Upstream has two naturally wrapping rows and no fixed height or max
-    // width. Its backdrop is entirely flat, so one constant source supplies
-    // all leaf bodies without requiring a fixed-size captured scene.
+    final face = DropletMaterial.frostedFor(DropletTheme.brightnessOf(context));
+    final branchInk = DropletPalette.of(context).onSurface;
+    final separator = branchInk.withValues(alpha: .16);
     return ReferenceActionSource(
       builder: (context, source) => Stack(
         children: [
@@ -104,21 +100,17 @@ class _ButtonGroupSplitDemoState extends State<ButtonGroupSplitDemo> {
                   DropletButtonGroup(
                     semanticLabel: 'Follow options',
                     source: source,
-                    material: const DropletMaterial.tinted(Color(0xF22563EB)),
+                    material: face,
                     children: [
                       DropletButtonGroupItem(
-                        style: _style(40, CatalogAppearance.white),
+                        style: _style(40, branchInk),
                         onPressed: () =>
                             setState(() => _following = !_following),
                         child: Text(_following ? 'Following' : 'Follow'),
                       ),
                       DropletButtonGroupSeparator(color: separator),
                       DropletButtonGroupItem(
-                        style: _style(
-                          40,
-                          CatalogAppearance.white,
-                          square: true,
-                        ),
+                        style: _style(40, branchInk, square: true),
                         semanticLabel: _notify
                             ? 'Mute notifications'
                             : 'Enable notifications',
@@ -135,9 +127,7 @@ class _ButtonGroupSplitDemoState extends State<ButtonGroupSplitDemo> {
                   DropletButtonGroup(
                     semanticLabel: 'Sample branch',
                     source: source,
-                    material: DropletMaterial.tinted(
-                      dark ? const Color(0xF2FFFFFF) : const Color(0xF2171717),
-                    ),
+                    material: face,
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -196,11 +186,11 @@ class _ButtonGroupSplitDemoState extends State<ButtonGroupSplitDemo> {
                       semanticLabel:
                           'Local editor, ${(height + (height == 28 ? 4 : 8)).round()} pixel body',
                       padding: EdgeInsets.all(height == 28 ? 2 : 4),
-                      material: const DropletMaterial.tinted(Color(0xF2059669)),
+                      material: face,
                       children: [
                         for (final action in ['Cut', 'Copy', 'Paste'])
                           DropletButtonGroupItem(
-                            style: _style(height, CatalogAppearance.white),
+                            style: _style(height, branchInk),
                             onPressed:
                                 (action == 'Paste'
                                     ? _buffer.isEmpty

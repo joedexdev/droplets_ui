@@ -33,14 +33,12 @@ class ReferenceButtonStage extends StatefulWidget {
 
 class _ReferenceButtonStageState extends State<ReferenceButtonStage> {
   _ReferenceLines? _lines;
-  Widget? _background;
 
   @override
   Widget build(BuildContext context) {
     final dark = DropletTheme.brightnessOf(context) == Brightness.dark;
     final lines = _lines;
     if (lines == null ||
-        _background == null ||
         dark != lines.dark ||
         widget.ruler != lines.ruler ||
         widget.grid != lines.grid ||
@@ -52,10 +50,6 @@ class _ReferenceButtonStageState extends State<ReferenceButtonStage> {
         widget.grid,
         widget.rows,
         widget.columns,
-      );
-      _background = CustomPaint(
-        painter: _lines,
-        child: const SizedBox.expand(),
       );
     }
     return SizedBox(
@@ -83,9 +77,9 @@ class _ReferenceButtonStageState extends State<ReferenceButtonStage> {
                   iconSize: WidgetStatePropertyAll(18),
                 ),
         ),
-        child: DropletScene(
+        child: DropletScene.painted(
           maxPixels: 1200000,
-          background: _background!,
+          painter: _lines!,
           child: widget.isolatedPopupRoutes
               ? Navigator(
                   pages: [

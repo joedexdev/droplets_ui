@@ -18,10 +18,8 @@ class CardBasicDemo extends StatefulWidget {
 
 class _CardBasicDemoState extends State<CardBasicDemo>
     with SingleTickerProviderStateMixin {
-  final _scene = DropletSceneController();
   late final AnimationController _clock;
   late final DateTime _today;
-
   @override
   void initState() {
     super.initState();
@@ -30,7 +28,7 @@ class _CardBasicDemoState extends State<CardBasicDemo>
     _clock = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 240),
-    )..addListener(_scene.invalidate);
+    );
   }
 
   @override
@@ -38,8 +36,8 @@ class _CardBasicDemoState extends State<CardBasicDemo>
     super.didChangeDependencies();
     final active =
         TickerMode.valuesOf(context).enabled &&
-        !(MediaQuery.maybeOf(context)?.disableAnimations ?? false) &&
-        !(MediaQuery.maybeOf(context)?.accessibleNavigation ?? false);
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false) &&
+        !(MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
     if (active && !_clock.isAnimating) {
       _clock.repeat();
     } else if (!active && _clock.isAnimating) {
@@ -50,7 +48,6 @@ class _CardBasicDemoState extends State<CardBasicDemo>
   @override
   void dispose() {
     _clock.dispose();
-    _scene.dispose();
     super.dispose();
   }
 
@@ -66,7 +63,7 @@ class _CardBasicDemoState extends State<CardBasicDemo>
     ).format(_today);
     return LayoutBuilder(
       builder: (context, constraints) {
-        // The pinned data-bleed demo is w-full, with no max-width. Capture
+        // The pinned data-bleed demo is w-full, with no max-width. Share
         // the same full-width rows that the viewer sees, including the fade.
         final width = constraints.hasBoundedWidth
             ? constraints.maxWidth
@@ -77,13 +74,9 @@ class _CardBasicDemoState extends State<CardBasicDemo>
         return SizedBox(
           width: width,
           height: height,
-          child: DropletScene(
-            controller: _scene,
+          child: DropletScene.painted(
             maxPixels: 1200000,
-            background: CustomPaint(
-              painter: _Bands(_clock, stage),
-              child: const SizedBox.expand(),
-            ),
+            painter: _Bands(_clock, stage),
             child: Center(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -92,6 +85,10 @@ class _CardBasicDemoState extends State<CardBasicDemo>
                     width: 176.0.clamp(0.0, width),
                     height: height - 112,
                     child: DropletCard(
+                      material: DropletMaterial.frostedFor(
+                        DropletTheme.brightnessOf(context),
+                      ),
+                      shadows: false,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
@@ -173,6 +170,10 @@ class _CardBasicDemoState extends State<CardBasicDemo>
                       width: 256,
                       height: height - 112,
                       child: DropletCard(
+                        material: DropletMaterial.frostedFor(
+                          DropletTheme.brightnessOf(context),
+                        ),
+                        shadows: false,
                         child: Padding(
                           padding: const EdgeInsets.all(20),
                           child: Column(

@@ -1,14 +1,16 @@
 {
   "lib/catalog_demos/animated_counter_demo.dart": [
     "animated-counter",
-    "button"
+    "action-target",
+    "tabs"
   ],
   "lib/catalog_demos/animated_lens_demo.dart": [
     "animated-lens"
   ],
   "lib/catalog_demos/animated_reveal_demo.dart": [
     "animated-reveal",
-    "button"
+    "button",
+    "switch"
   ],
   "lib/catalog_demos/animated_swap_demo.dart": [
     "animated-swap",
@@ -110,6 +112,7 @@
     "sweep",
     "dialog",
     "action-button",
+    "glyph",
     "input",
     "tabs",
     "button"
@@ -199,6 +202,12 @@
   "lib/catalog_variants/card_widgets_demo.dart": [
     "card"
   ],
+  "lib/catalog_variants/carousel_basic_demo.dart": [
+    "gallery-carousel"
+  ],
+  "lib/catalog_variants/carousel_vertical_demo.dart": [
+    "gallery-carousel"
+  ],
   "lib/catalog_variants/checkbox_basic_demo.dart": [
     "checkbox"
   ],
@@ -207,6 +216,12 @@
   ],
   "lib/catalog_variants/select_basic_demo.dart": [
     "select"
+  ],
+  "lib/catalog_variants/select_search_demo.dart": [
+    "select",
+    "popover",
+    "button",
+    "input"
   ],
   "lib/catalog_variants/slide_to_confirm_compact_demo.dart": [
     "slide-to-confirm"
@@ -227,6 +242,14 @@
   "lib/catalog_variants/switch_colors_demo.dart": [
     "switch"
   ],
+  "lib/catalog_variants/tab_bar_basic_demo.dart": [
+    "tabs",
+    "action-target"
+  ],
+  "lib/catalog_variants/tab_bar_lens_demo.dart": [
+    "tabs",
+    "action-target"
+  ],
   "lib/catalog_variants/tabs_basic_demo.dart": [
     "tabs"
   ],
@@ -235,5 +258,9 @@
   ],
   "lib/catalog_variants/tabs_icons_demo.dart": [
     "tabs"
+  ],
+  "lib/catalog_variants/tabs_vertical_demo.dart": [
+    "tabs",
+    "action-target"
   ]
 }

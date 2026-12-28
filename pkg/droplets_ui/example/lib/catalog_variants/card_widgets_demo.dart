@@ -61,6 +61,10 @@ class CardWidgetsDemo extends StatelessWidget {
           ),
         );
         Widget card(Widget child, {bool music = false}) => DropletCard(
+          material: DropletMaterial.frostedFor(
+            DropletTheme.brightnessOf(context),
+          ),
+          shadows: false,
           child: Padding(
             padding: EdgeInsets.all(
               music ? (compact ? 14 : 20) : (compact ? 12 : 16),

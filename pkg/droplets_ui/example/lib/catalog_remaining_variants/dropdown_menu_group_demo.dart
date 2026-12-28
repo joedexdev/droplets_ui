@@ -63,6 +63,7 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
   @override
   Widget build(BuildContext context) {
     final colors = DropletPalette.of(context);
+    final face = DropletMaterial.frostedFor(DropletTheme.brightnessOf(context));
     return SizedBox(
       width: 576,
       child: Stack(
@@ -86,44 +87,40 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
                     children: [
                       DropletButtonGroup(
                         semanticLabel: 'Back action',
-                        material: const DropletMaterial.tinted(
-                          Color(0xff171717),
-                        ),
+                        material: face,
                         children: [
                           DropletButtonGroupItem(
                             semanticLabel: 'Back',
                             style: _itemStyle(true, wideIcon: true),
                             onPressed: () => _choose('Back'),
-                            child: const ReferenceIcon(
+                            child: ReferenceIcon(
                               CatalogIcons.arrow_back,
-                              color: Color(0xffffffff),
+                              color: colors.onSurface,
                             ),
                           ),
                         ],
                       ),
                       DropletButtonGroup(
                         semanticLabel: 'Message actions',
-                        material: const DropletMaterial.tinted(
-                          Color(0xffffffff),
-                        ),
+                        material: face,
                         children: [
                           _item(
                             'Archive',
                             CatalogIcons.archive_outlined,
                             compact,
-                            ink: Color(0xff000000),
+                            ink: colors.onSurface,
                           ),
                           _item(
                             'Report',
                             CatalogIcons.flag_outlined,
                             compact,
-                            ink: Color(0xff000000),
+                            ink: colors.onSurface,
                           ),
                         ],
                       ),
                       DropletButtonGroup(
                         semanticLabel: 'Snooze action',
-                        material: .clear,
+                        material: face,
                         children: [
                           _item('Snooze', CatalogIcons.schedule, compact),
                         ],
@@ -137,9 +134,7 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
                         groupBuilder: (context, open, material) =>
                             DropletButtonGroup(
                               semanticLabel: 'More action group',
-                              material: const DropletMaterial.tinted(
-                                Color(0xffffffff),
-                              ),
+                              material: face,
                               children: [
                                 DropletButtonGroupItem(
                                   focusNode: _moreFocus,
@@ -147,7 +142,7 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
                                   style: _itemStyle(
                                     true,
                                     wideIcon: true,
-                                    ink: Color(0xff000000),
+                                    ink: colors.onSurface,
                                   ),
                                   onPressed: open == null
                                       ? null

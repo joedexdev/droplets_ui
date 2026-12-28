@@ -20,7 +20,9 @@ The local entry is `lib/ui/droplet/action_target.dart`. Use the package import p
 Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
 
 - [badge_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/badge_basic_demo.dart) — `droplet add badge action-target`.
+- [tab_bar_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/tab_bar_basic_demo.dart) — `droplet add tabs action-target`.
 - [slide_to_confirm_mirror_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/slide_to_confirm_mirror_demo.dart) — `droplet add slide-to-confirm action-target`.
-- [badge_dock_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/badge_dock_demo.dart) — `droplet add badge action-target tooltip`.
+- [tab_bar_lens_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/tab_bar_lens_demo.dart) — `droplet add tabs action-target`.
+- [More recipes](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui_cli/gallery_commands.json).
 
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

@@ -21,6 +21,6 @@ The local entry is `lib/ui/droplet/sweep.dart`. Use the package import printed f
 Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
 
 - [sweep_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/sweep_basic_demo.dart) — `droplet add sweep action-button button`.
-- [sweep_options_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/sweep_options_demo.dart) — `droplet add sweep dialog action-button input tabs button`.
+- [sweep_options_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/sweep_options_demo.dart) — `droplet add sweep dialog action-button glyph input tabs button`.
 
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

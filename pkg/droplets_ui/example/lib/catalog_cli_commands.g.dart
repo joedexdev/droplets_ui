@@ -4,10 +4,15 @@
 const catalogCliItemsBySource = <String, List<String>>{
   'lib/catalog_demos/animated_counter_demo.dart': [
     'animated-counter',
-    'button',
+    'action-target',
+    'tabs',
   ],
   'lib/catalog_demos/animated_lens_demo.dart': ['animated-lens'],
-  'lib/catalog_demos/animated_reveal_demo.dart': ['animated-reveal', 'button'],
+  'lib/catalog_demos/animated_reveal_demo.dart': [
+    'animated-reveal',
+    'button',
+    'switch',
+  ],
   'lib/catalog_demos/animated_swap_demo.dart': ['animated-swap', 'button'],
   'lib/catalog_demos/checkout_confirmation_demo.dart': [
     'checkout-confirmation',
@@ -78,6 +83,7 @@ const catalogCliItemsBySource = <String, List<String>>{
     'sweep',
     'dialog',
     'action-button',
+    'glyph',
     'input',
     'tabs',
     'button',
@@ -122,9 +128,17 @@ const catalogCliItemsBySource = <String, List<String>>{
   'lib/catalog_variants/button_tinted_demo.dart': ['button'],
   'lib/catalog_variants/card_basic_demo.dart': ['card'],
   'lib/catalog_variants/card_widgets_demo.dart': ['card'],
+  'lib/catalog_variants/carousel_basic_demo.dart': ['gallery-carousel'],
+  'lib/catalog_variants/carousel_vertical_demo.dart': ['gallery-carousel'],
   'lib/catalog_variants/checkbox_basic_demo.dart': ['checkbox'],
   'lib/catalog_variants/checkbox_colors_demo.dart': ['checkbox'],
   'lib/catalog_variants/select_basic_demo.dart': ['select'],
+  'lib/catalog_variants/select_search_demo.dart': [
+    'select',
+    'popover',
+    'button',
+    'input',
+  ],
   'lib/catalog_variants/slide_to_confirm_compact_demo.dart': [
     'slide-to-confirm',
   ],
@@ -136,7 +150,10 @@ const catalogCliItemsBySource = <String, List<String>>{
   'lib/catalog_variants/slider_colors_demo.dart': ['slider'],
   'lib/catalog_variants/switch_basic_demo.dart': ['switch'],
   'lib/catalog_variants/switch_colors_demo.dart': ['switch'],
+  'lib/catalog_variants/tab_bar_basic_demo.dart': ['tabs', 'action-target'],
+  'lib/catalog_variants/tab_bar_lens_demo.dart': ['tabs', 'action-target'],
   'lib/catalog_variants/tabs_basic_demo.dart': ['tabs'],
   'lib/catalog_variants/tabs_custom_demo.dart': ['tabs'],
   'lib/catalog_variants/tabs_icons_demo.dart': ['tabs'],
+  'lib/catalog_variants/tabs_vertical_demo.dart': ['tabs', 'action-target'],
 };

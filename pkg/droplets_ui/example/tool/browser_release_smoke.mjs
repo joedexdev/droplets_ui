@@ -879,6 +879,9 @@ function catalogManifest() {
     if (!title) throw new Error('Catalog entry title not found');
     const variants = [];
     const [heroBlock, ...children] = block.split(/^      _Entry\(\r?\n/m);
+    // This inventory has no pages for Flutter-only blocks. Their demos
+    // are covered by the generated route audit and the newer source audit.
+    if (!Object.values(titles).includes(title)) continue;
     const heroAsset = heroBlock.match(/sourcePath:\s*'([^']+)'/)?.[1] ??
       ({Button:'lib/catalog_demos/press_demo.dart', 'Range slider':'lib/catalog_demos/range_demo.dart'})[title];
     if (!heroAsset) throw new Error('Unmapped hero source ' + title);
@@ -887,6 +890,12 @@ function catalogManifest() {
     for (const child of children) {
       const childTitle = child.match(/^\s*'([^']+)',/)?.[1];
       const asset = child.match(/sourcePath:\s*'([^']+)'/)?.[1];
+      // These routes postdate the frozen 54339a38 inventory. Still check
+      // the published source asset without claiming an old reference pair.
+      if (/^lib\/catalog_variants\/(tabs_vertical|tab_bar_basic|tab_bar_lens|select_search)_demo\.dart$/.test(asset)) {
+        verifiedAsset(asset);
+        continue;
+      }
       const mapping = inventory.variants.find(row => row.flutter === asset);
       if (!childTitle || !mapping) throw new Error('Unmapped catalog entry ' + childTitle + ': ' + asset);
       const demo = mapping.reference.split('/').at(-1).replace(/\.tsx$/, '');

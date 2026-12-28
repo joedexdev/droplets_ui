@@ -24,6 +24,7 @@ Gallery examples below use the package import. The command beside each example l
 
 - [input_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/input_basic_demo.dart) — `droplet add input button`.
 - [dialog_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/dialog_basic_demo.dart) — `droplet add dialog glyph input button`.
-- [sweep_options_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/sweep_options_demo.dart) — `droplet add sweep dialog action-button input tabs button`.
+- [select_search_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/select_search_demo.dart) — `droplet add select popover button input`.
+- [sweep_options_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/sweep_options_demo.dart) — `droplet add sweep dialog action-button glyph input tabs button`.
 
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

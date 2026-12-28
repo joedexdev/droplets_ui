@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart'
+    show DropletSceneFrame;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/catalog_demos/press_demo.dart';
@@ -29,15 +31,13 @@ void main() {
   ) async {
     await tester.pumpWidget(_host(const PressDemo()));
     await tester.pump();
-    final before = _sceneBackgrounds(tester);
-    expect(before, hasLength(1));
-
+    final context = tester.element(find.byType(DropletButton).first);
+    final before = DropletSceneFrame.maybeOf(context)!.value!.image;
     await tester.tap(find.widgetWithText(DropletButton, 'Play'));
     await tester.pump();
     expect(find.text('Pause'), findsOneWidget);
-    final after = _sceneBackgrounds(tester);
-    expect(after, hasLength(1));
-    expect(identical(before.single, after.single), isTrue);
+    final after = DropletSceneFrame.maybeOf(context)!.value!.image;
+    expect(identical(before, after), isTrue);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

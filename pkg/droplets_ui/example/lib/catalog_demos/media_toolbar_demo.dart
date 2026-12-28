@@ -14,20 +14,29 @@ class _MediaDemoState extends State<MediaToolbarDemo> {
   Duration position = const Duration(seconds: 57);
   double rate = 1;
 
+  bool playing = false;
+  bool visible = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    visible = TickerMode.valuesOf(context).enabled;
+    _syncClock();
+  }
+
   void toggle() {
-    setState(() {
-      if (clock != null) {
-        clock!.cancel();
-        clock = null;
-      } else {
-        clock = Timer.periodic(const Duration(milliseconds: 500), (_) {
-          if (TickerMode.valuesOf(context).enabled) {
-            setState(
-              () => position += Duration(milliseconds: (500 * rate).round()),
-            );
-          }
-        });
-      }
+    setState(() => playing = !playing);
+    _syncClock();
+  }
+
+  void _syncClock() {
+    if (!playing || !visible) {
+      clock?.cancel();
+      clock = null;
+      return;
+    }
+    clock ??= Timer.periodic(const Duration(milliseconds: 500), (_) {
+      setState(() => position += Duration(milliseconds: (500 * rate).round()));
     });
   }
 
@@ -39,7 +48,7 @@ class _MediaDemoState extends State<MediaToolbarDemo> {
 
   @override
   Widget build(BuildContext context) => DropletMediaToolbar(
-    playing: clock != null,
+    playing: playing,
     position: position,
     onPlayPause: toggle,
     onSeek: (next) => setState(() => position = next),

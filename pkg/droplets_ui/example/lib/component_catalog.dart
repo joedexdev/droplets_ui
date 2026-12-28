@@ -58,6 +58,12 @@ import 'catalog_variants/action_button_basic_demo.dart';
 import 'catalog_variants/action_button_reset_demo.dart';
 import 'catalog_variants/tabs_basic_demo.dart';
 import 'catalog_variants/tabs_custom_demo.dart';
+import 'catalog_variants/tabs_vertical_demo.dart';
+import 'catalog_variants/tab_bar_basic_demo.dart';
+import 'catalog_variants/tab_bar_lens_demo.dart';
+import 'catalog_variants/select_search_demo.dart';
+import 'catalog_variants/carousel_basic_demo.dart';
+import 'catalog_variants/carousel_vertical_demo.dart';
 import 'catalog_variants/tabs_icons_demo.dart';
 import 'catalog_variants/switch_basic_demo.dart';
 import 'catalog_variants/switch_colors_demo.dart';
@@ -290,6 +296,33 @@ const _catalogEntries = [
         TabsIconsDemo(),
         sourcePath: 'lib/catalog_variants/tabs_icons_demo.dart',
       ),
+      _Entry(
+        'Tabs · Vertical',
+        'Switch views from a compact side rail.',
+        'Select a row to move the lens vertically.',
+        'Keep the labels short when the rail shares space with content.',
+        'tabs_vertical_demo',
+        TabsVerticalDemo(),
+        sourcePath: 'lib/catalog_variants/tabs_vertical_demo.dart',
+      ),
+      _Entry(
+        'Tab Bar · Navigation',
+        'Navigate with a floating row of icons.',
+        'Select a destination to change the active icon.',
+        'Keep the selected destination in sync with the current page.',
+        'tab_bar_basic_demo',
+        TabBarBasicDemo(),
+        sourcePath: 'lib/catalog_variants/tab_bar_basic_demo.dart',
+      ),
+      _Entry(
+        'Tab Bar · Lens',
+        'Follow the selection with a glass lens.',
+        'Select a destination and watch the lens move.',
+        'Use distinct icons and give each destination a spoken label.',
+        'tab_bar_lens_demo',
+        TabBarLensDemo(),
+        sourcePath: 'lib/catalog_variants/tab_bar_lens_demo.dart',
+      ),
     ],
   ),
   _Entry(
@@ -353,7 +386,7 @@ const _catalogEntries = [
   _Entry(
     'Badge',
     'Moving text beneath a small glass lens.',
-    'Hover over the badge or its card; change the local read state.',
+    'Hover over the badge, then tap the card to change its read state.',
     'Native glyph warp, atlas reuse and pause checks pass; exact rim and low-tint optics remain open.',
     'badge_demo',
     BadgeBasicDemo(),
@@ -362,7 +395,7 @@ const _catalogEntries = [
       _Entry(
         'Badge · Corner',
         'An update badge attached to a card.',
-        'Mark the update as read or unread to change the badge visibility.',
+        'Tap the card to mark the update as read or unread.',
         'Passive moving label; no independent action.',
         'badge_basic_demo',
         BadgeBasicDemo(),
@@ -499,6 +532,15 @@ const _catalogEntries = [
         'select_basic_demo',
         SelectBasicDemo(),
         sourcePath: 'lib/catalog_variants/select_basic_demo.dart',
+      ),
+      _Entry(
+        'Select · Search cities',
+        'Filter a grouped list of cities.',
+        'Type a city or country, then tap a result or submit the first match.',
+        'The list filters locally. An empty search shows all cities.',
+        'select_search_demo',
+        SelectSearchDemo(),
+        sourcePath: 'lib/catalog_variants/select_search_demo.dart',
       ),
     ],
   ),
@@ -932,6 +974,26 @@ const _catalogEntries = [
     'Autoplay starts off. Keep captions useful without motion.',
     'gallery_carousel_demo',
     GalleryCarouselDemo(),
+    variants: [
+      _Entry(
+        'Carousel · Horizontal',
+        'Browse a row of slides.',
+        'Swipe left or right to change slides.',
+        'The first and last slides mark the limits of the list.',
+        'carousel_basic_demo',
+        CarouselBasicDemo(),
+        sourcePath: 'lib/catalog_variants/carousel_basic_demo.dart',
+      ),
+      _Entry(
+        'Carousel · Vertical',
+        'Browse slides along the vertical axis.',
+        'Swipe up or down inside the preview.',
+        'A vertical carousel shares its drag axis with the page.',
+        'carousel_vertical_demo',
+        CarouselVerticalDemo(),
+        sourcePath: 'lib/catalog_variants/carousel_vertical_demo.dart',
+      ),
+    ],
   ),
 ];
 
@@ -1066,8 +1128,144 @@ class ComponentCatalog extends StatefulWidget {
   State<ComponentCatalog> createState() => _ComponentCatalogState();
 }
 
+/// The introduction is a working example. The same library is reachable
+/// by ordinary scrolling, keyboard navigation and the component index.
+class _CatalogIntroduction extends StatelessWidget {
+  const _CatalogIntroduction({required this.onExplore});
+  final Future<void> Function() onExplore;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      final colors = CatalogAppearance.of(context);
+      final compact = bounds.maxWidth < 540;
+      final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+      final size = (bounds.maxWidth * (compact ? .121 : .086)).clamp(
+        34.0,
+        86.0,
+      );
+      final pad = compact ? 34.0 : 54.0;
+      return RepaintBoundary(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: pad),
+          child: Column(
+            children: [
+              Text(
+                'Droplets UI  /  Flutter 0.2 preview',
+                style: TextStyle(
+                  fontFamily: 'Geist Mono',
+                  fontSize: 12,
+                  height: 1.4,
+                  color: colors.secondaryInk,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Semantics(
+                header: true,
+                child: Text(
+                  'Glass that feels alive.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Geist',
+                    fontSize: size,
+                    fontWeight: FontWeight.w500,
+                    color: colors.foreground,
+                    letterSpacing: -size * .045,
+                    height: 1.04,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'Drag, press and explore real Flutter widgets.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Geist',
+                  fontSize: compact ? 16 : 19,
+                  height: 1.4,
+                  letterSpacing: -.25,
+                  color: colors.secondaryInk,
+                ),
+              ),
+              const SizedBox(height: 32),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 384),
+                child: DropletSlideToConfirm(
+                  key: const ValueKey('catalog-explore'),
+                  height: compact ? 76 : 92,
+                  hint: false,
+                  shimmer: false,
+                  fill: false,
+                  resetAfter: const Duration(milliseconds: 550),
+                  onConfirm: onExplore,
+                  semanticLabel: 'Slide to explore',
+                  child: Text(
+                    scale > 1.3 || bounds.maxWidth < 325
+                        ? 'Explore'
+                        : 'Slide to explore',
+                    maxLines: 1,
+                    overflow: TextOverflow.fade,
+                    style: TextStyle(
+                      fontFamily: 'Geist',
+                      fontSize: compact ? 16 : 19,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: -.4,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _DropletMark extends CustomPainter {
+  const _DropletMark(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 32, size.height / 36);
+    final outline = Path()
+      ..moveTo(17, 1)
+      ..cubicTo(12, 9, 3, 14, 3, 23)
+      ..cubicTo(3, 39, 29, 39, 29, 23)
+      ..cubicTo(29, 15, 21, 9, 17, 1)
+      ..close();
+    final cut = Path()
+      ..moveTo(8, 20)
+      ..quadraticBezierTo(9, 29, 19, 29)
+      ..cubicTo(14, 33, 6, 29, 8, 20)
+      ..close();
+    canvas.drawPath(
+      Path.combine(PathOperation.difference, outline, cut),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DropletMark oldDelegate) => oldDelegate.color != color;
+}
+
 class _ComponentCatalogState extends State<ComponentCatalog> {
   final _search = TextEditingController();
+  final _browser = GlobalKey();
+
+  Future<void> _explore() async {
+    final target = _browser.currentContext;
+    if (target == null) return;
+    await Scrollable.ensureVisible(
+      target,
+      alignment: .035,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 500),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   String _query = '';
   String? _section;
 
@@ -1094,7 +1292,29 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
       header: CatalogChromeHeader(
         toolbarHeight: 64,
         title: _HeaderTitle(
-          title: const Text('Component catalog'),
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomPaint(
+                size: const Size(26, 30),
+                painter: _DropletMark(theme.foreground),
+              ),
+              const SizedBox(width: 8),
+              const Flexible(
+                child: Text(
+                  'Component catalog',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Geist',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -.45,
+                  ),
+                ),
+              ),
+            ],
+          ),
           section: 'Components',
           onComponents: null,
         ),
@@ -1145,7 +1365,11 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
         builder: (context, constraints) {
           final showIndex = constraints.maxWidth >= 1100;
           final width = constraints.maxWidth - (showIndex ? 232 : 0);
-          final inset = width > 1160 ? (width - 1120) / 2 : 20.0;
+          final inset = width > 1160
+              ? (width - 1120) / 2
+              : width > 800
+              ? 36.0
+              : 18.0;
           final two =
               width - inset * 2 >= 680 &&
               MediaQuery.textScalerOf(context).scale(16) <= 24;
@@ -1156,32 +1380,18 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
             key: const ValueKey('catalog-scroll'),
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(inset, 20, inset, 24),
+                padding: EdgeInsets.symmetric(horizontal: inset),
+                sliver: SliverToBoxAdapter(
+                  child: _CatalogIntroduction(onExplore: _explore),
+                ),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(inset, 0, inset, 16),
                 sliver: SliverToBoxAdapter(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    key: _browser,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        'DROPLETS UI  /  0.2 SOURCE PREVIEW',
-                        style: CatalogType.labelSmall.copyWith(
-                          letterSpacing: 1.6,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Glass that feels alive.',
-                        style: CatalogType.headlineLarge.copyWith(
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: -1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'These examples use the 0.2 checkout. The 0.1 packages on pub.dev still use the Liquid names.',
-                        style: CatalogType.bodyLarge,
-                      ),
-                      const SizedBox(height: 16),
                       DropletTextField(
                         key: const ValueKey('catalog-search'),
                         controller: _search,
@@ -1205,48 +1415,70 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
                         ),
                         material: DropletMaterial.solid(theme.surface),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(9),
+                          borderRadius: BorderRadius.circular(24),
                           side: BorderSide(color: theme.boundary),
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        '${entries.length} live ${entries.length == 1 ? 'demonstration' : 'demonstrations'}',
-                        key: const ValueKey('catalog-count'),
-                      ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 14),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        runSpacing: 8,
                         children: [
-                          for (final group in [
-                            'All',
-                            'Components',
-                            'Motion',
-                            'Blocks',
-                          ])
-                            DropletActionTarget(
-                              key: ValueKey('catalog-filter-$group'),
-                              selected: (_section ?? 'All') == group,
-                              onPressed: () => setState(
-                                () => _section = group == 'All' ? null : group,
-                              ),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  color: (_section ?? 'All') == group
-                                      ? theme.boundary
-                                      : const Color(0x00000000),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  child: Text(group),
-                                ),
-                              ),
+                          Text(
+                            '${entries.length} live ${entries.length == 1 ? 'demonstration' : 'demonstrations'}',
+                            key: const ValueKey('catalog-count'),
+                            style: TextStyle(
+                              fontFamily: 'Geist Mono',
+                              fontSize: 12,
+                              color: theme.secondaryInk,
                             ),
+                          ),
+                          Wrap(
+                            spacing: 2,
+                            runSpacing: 6,
+                            children: [
+                              for (final group in [
+                                'All',
+                                'Components',
+                                'Motion',
+                                'Blocks',
+                              ])
+                                DropletActionTarget(
+                                  key: ValueKey('catalog-filter-$group'),
+                                  selected: (_section ?? 'All') == group,
+                                  onPressed: () => setState(
+                                    () => _section = group == 'All'
+                                        ? null
+                                        : group,
+                                  ),
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(25),
+                                      color: (_section ?? 'All') == group
+                                          ? theme.foreground
+                                          : const Color(0x00000000),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      child: Text(
+                                        group,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                          color: (_section ?? 'All') == group
+                                              ? theme.background
+                                              : theme.secondaryInk,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ],
                       ),
                     ],
@@ -1470,17 +1702,10 @@ class _CatalogIndexState extends State<_CatalogIndex> {
                 ),
               ),
             ),
-          if (compact)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: _row(context, entry.title, () => widget.onSelect(entry)),
-            )
-          else
-            CatalogIndexLink(
-              title: Text(entry.title),
-              trailing: const Icon(CatalogIcons.chevron_right, size: 16),
-              onTap: () => widget.onSelect(entry),
-            ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: _row(context, entry.title, () => widget.onSelect(entry)),
+          ),
         ],
       ],
     );
@@ -1725,7 +1950,14 @@ class _HeaderTitle extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.surface,
                 border: Border.all(color: colors.boundary),
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x08000000),
+                    offset: Offset(0, 2),
+                    blurRadius: 4,
+                  ),
+                ],
               ),
               child: Padding(
                 padding: const EdgeInsets.all(3),
@@ -2347,8 +2579,9 @@ class _Tile extends StatelessWidget {
     final theme = CatalogAppearance.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: _stageColor(context),
-        borderRadius: BorderRadius.circular(28),
+        color: theme.surface,
+        border: Border.all(color: theme.boundary),
+        borderRadius: BorderRadius.circular(18),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -2362,7 +2595,7 @@ class _Tile extends StatelessWidget {
                     .push<void>(_articleRoute(_Detail(entry: entry))),
             style: catalogActionStyle(
               foregroundColor: theme.foreground,
-              padding: const EdgeInsets.fromLTRB(28, 16, 28, 24),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 19),
               shape: const RoundedRectangleBorder(),
               alignment: AlignmentDirectional.centerStart,
             ),
@@ -2446,10 +2679,10 @@ class _Stage extends StatelessWidget {
     final height = detail
         ? 340.0
         : lead
-        ? (desktop ? 520.0 : 360.0)
+        ? (desktop ? 370.0 : 308.0)
         : wide
-        ? (desktop ? 460.0 : 320.0)
-        : (desktop ? 420.0 : 280.0);
+        ? (desktop ? 370.0 : 320.0)
+        : (desktop ? 336.0 : 280.0);
     return LayoutBuilder(
       builder: (context, constraints) => ColoredBox(
         color: _stageColor(context),
@@ -2465,9 +2698,9 @@ class _Stage extends StatelessWidget {
                       )
                     : EdgeInsets.fromLTRB(
                         bleed ? 0 : (desktop ? 24 : 20),
-                        desktop ? 96 : 64,
+                        desktop ? 28 : 16,
                         bleed ? 0 : (desktop ? 24 : 20),
-                        desktop ? 24 : 8,
+                        desktop ? 28 : 16,
                       ),
                 child: Center(child: CatalogStageActivity(child: demo)),
               ),

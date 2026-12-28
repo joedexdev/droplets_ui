@@ -21,6 +21,12 @@ import 'package:droplets_ui_example/catalog_variants/action_button_basic_demo.da
 import 'package:droplets_ui_example/catalog_variants/action_button_reset_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/tabs_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/tabs_custom_demo.dart';
+import 'package:droplets_ui_example/catalog_variants/tabs_vertical_demo.dart';
+import 'package:droplets_ui_example/catalog_variants/tab_bar_basic_demo.dart';
+import 'package:droplets_ui_example/catalog_variants/tab_bar_lens_demo.dart';
+import 'package:droplets_ui_example/catalog_variants/select_search_demo.dart';
+import 'package:droplets_ui_example/catalog_variants/carousel_basic_demo.dart';
+import 'package:droplets_ui_example/catalog_variants/carousel_vertical_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/tabs_icons_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/slide_to_confirm_compact_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/slide_to_confirm_mirror_demo.dart';
@@ -83,6 +89,12 @@ const _variants = <(String, Widget)>[
   ),
   ('lib/catalog_variants/tabs_basic_demo.dart', TabsBasicDemo()),
   ('lib/catalog_variants/tabs_custom_demo.dart', TabsCustomDemo()),
+  ('lib/catalog_variants/tabs_vertical_demo.dart', TabsVerticalDemo()),
+  ('lib/catalog_variants/tab_bar_basic_demo.dart', TabBarBasicDemo()),
+  ('lib/catalog_variants/tab_bar_lens_demo.dart', TabBarLensDemo()),
+  ('lib/catalog_variants/select_search_demo.dart', SelectSearchDemo()),
+  ('lib/catalog_variants/carousel_basic_demo.dart', CarouselBasicDemo()),
+  ('lib/catalog_variants/carousel_vertical_demo.dart', CarouselVerticalDemo()),
   ('lib/catalog_variants/tabs_icons_demo.dart', TabsIconsDemo()),
   (
     'lib/catalog_variants/slide_to_confirm_compact_demo.dart',
@@ -156,40 +168,38 @@ const _variants = <(String, Widget)>[
 ];
 
 void main() {
-  testWidgets(
-    'all 54 pinned variant previews and source assets at narrow width',
-    (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(393, 852);
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      expect(_variants.length, 54);
-      for (final (source, demo) in _variants) {
-        final text = await tester.runAsync(() => rootBundle.loadString(source));
-        expect(text, contains('class ${demo.runtimeType}'), reason: source);
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => MediaQuery(
-                  data: MediaQuery.of(context)
-                      .copyWith(disableAnimations: true),
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(48),
-                      child: demo,
-                    ),
+  testWidgets('all 60 variant previews and source assets at narrow width', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    expect(_variants.length, 60);
+    for (final (source, demo) in _variants) {
+      final text = await tester.runAsync(() => rootBundle.loadString(source));
+      expect(text, contains('class ${demo.runtimeType}'), reason: source);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(48),
+                    child: demo,
                   ),
                 ),
               ),
             ),
           ),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: source);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
-      }
-    },
-  );
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: source);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    }
+  });
 }

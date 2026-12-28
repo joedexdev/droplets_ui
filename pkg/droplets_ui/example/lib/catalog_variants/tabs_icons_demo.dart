@@ -64,8 +64,11 @@ class _TabsIconsDemoState extends State<TabsIconsDemo> {
           DropletSlidingSegmentedControl<String>(
             backgroundColor: dark
                 ? const Color(0xff27282a)
-                : const Color(0xffdedee0),
+                : const Color(0xfff5f5f6),
             semanticLabel: 'Layout',
+            thumbColor: DropletTheme.brightnessOf(context) == Brightness.dark
+                ? const Color(0xff404144)
+                : const Color(0xffe3e3e4),
             material: .clear,
             groupValue: _layout,
             onValueChanged: (value) {

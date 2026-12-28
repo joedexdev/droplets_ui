@@ -1,8 +1,11 @@
 # Development preview status
 
-[Live interactive documentation and Gallery](https://droplets.makerr.site).
+## Gallery fidelity review · 2026-12-28
 
-[droplets_ui **0.1.0-dev.2**](https://pub.dev/packages/droplets_ui) and [droplets_ui_cli **0.1.0-dev.3**](https://pub.dev/packages/droplets_ui_cli) are published development prereleases (not RC1). The public package manifests now use default pub.dev metadata; all other experimental/fixture packages retain publication guards. The original private history is preserved separately.
+The [fidelity review](fidelity-2026-12-28.md) records the latest reference revision, visual evidence, remaining optical gaps and reproduction commands. All 59 reference examples now have previews. The Gallery has 60 variants across 92 route placements. All 71 demo source files match their CLI-installed versions at the tested frame. The guides compile 48 examples and check 457 property names.
+
+The runtime suite passed 548 tests before the final action-button follow-up. Final repository checks and hosted build verification are recorded below when complete.
+
 
 ## Droplet 0.2 source preview
 

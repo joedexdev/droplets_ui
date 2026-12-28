@@ -55,6 +55,8 @@ class ControlRow extends StatelessWidget {
           ],
         ),
       ),
+      // Balance the checkbox hit padding so the visible row stays centered.
+      if (gap == 0) const SizedBox(width: 12),
     ],
   );
 }

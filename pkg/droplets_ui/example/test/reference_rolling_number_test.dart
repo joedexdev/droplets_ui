@@ -102,7 +102,7 @@ void main() {
       value.value = r'$12';
       await tester.pump();
       expect(find.bySemanticsLabel(r'$12'), findsOneWidget);
-      expect(tester.getSize(find.byType(ReferenceRollingNumber)).height, 184);
+      expect(tester.getSize(find.byType(ReferenceRollingNumber)).height, 152);
       expect(tester.binding.hasScheduledFrame, isFalse);
       expect(tester.takeException(), isNull);
       semantics.dispose();
