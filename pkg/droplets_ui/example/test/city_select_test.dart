@@ -26,8 +26,12 @@ void main() {
       expect(field, findsNothing);
       await tester.tap(find.text('Kyoto'));
       await tester.pumpAndSettle();
-      expect(find.text('Ankara'), findsOneWidget);
-      await tester.tap(find.text('Ankara'));
+      expect(field, findsOneWidget);
+      expect(find.text('Search cities'), findsOneWidget);
+      expect(find.text('No city found'), findsNothing);
+      await tester.enterText(field, 'Ankara');
+      await tester.pump();
+      await tester.tap(find.text('Ankara').last);
       await tester.pumpAndSettle();
       expect(field, findsNothing);
       expect(find.text('Ankara'), findsOneWidget);

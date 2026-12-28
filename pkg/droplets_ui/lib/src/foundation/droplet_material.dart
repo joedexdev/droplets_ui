@@ -372,21 +372,51 @@ final class DropletMaterial {
   /// in `faceOf`, not the 1.5 light-page rim factor; `engine.ts:4192,4345`).
   ///
   /// Without a shader tone stage the dark tone curve is encoded as a 63.9%
-  /// grey tint (#282828): over black it lands at 26 (upstream 27 after its
-  /// top dim), over mid grey 67 (79) and over white 109 (92), while keeping
-  /// white text at least 4.5:1 over white, pale yellow and saturated bright
-  /// backdrops. Saturation 2.6 gives an effective chroma scale of
-  /// `(1 - 163 / 255) * 2.6 = 0.94`, inside upstream's dark range
-  /// (0.81–1.3). The tint alpha stays below 0.70 on purpose so button paths
-  /// that treat opaque tints specially keep their existing behavior.
+  /// grey tint (#282828). `surface_edge_frost.frag` applies its `top` dim
+  /// (`dimRG ≈ 0.905`, `dimB ≈ 0.932` at body centre for `light = 1.0`) before
+  /// the alpha tint blend, so at body centre it lands at 26 / 67 / 109 over
+  /// black / mid grey / white (flat pre-dim `Color.alphaBlend`: 25.6 / 71.8 /
+  /// 117.6; upstream `HYBRID.dark` before kit dim: 30 / 88 / 101), while
+  /// keeping white text at least 4.5:1 over white, pale yellow and saturated
+  /// bright backdrops. Saturation 2.6 gives an effective chroma scale of
+  /// `(1 - 163 / 255) * 2.6 = 0.94` pre-dim (`0.85` post-dim at body centre),
+  /// inside upstream's dark range (0.81–1.3). The tint alpha stays below 0.70
+  /// on purpose so button paths that treat opaque tints specially keep their
+  /// existing behavior.
   static const hybridDark = DropletMaterial(
     tint: Color(0xA3282828),
     blurSigma: 10,
     optics: DropletOptics(saturation: 2.6, light: 1.0),
   );
 
-  /// Dark surfaces use the same fixed studio light for both finishes.
-  static const frostedDark = hybridDark;
+  /// Dark-page frosted glass, calibrated separately from [hybridDark] to
+  /// upstream `FROSTED.dark` (`glass-surface.tsx:87`: `lift: 30 / 255`,
+  /// `gain: 0.83`, `curve: 0.405`, `saturation: 1.3`, `gamma: 0.8`).
+  ///
+  /// Upstream's `FROSTED.dark` is brighter than `HYBRID.dark` (`gain: 0.62`,
+  /// `curve: 0.34`): at body centre it reaches 30 / 110 / 138 over black /
+  /// mid grey / white (white contrast 3.44:1 over white, 3.38:1 over
+  /// `#FFE082`). Because this edge-frost shader has no gamma/lift/gain/curve
+  /// stage and applies its `top` dim (`dimRG ≈ 0.905`, `dimB ≈ 0.932` at body
+  /// centre) before blending [tint], a flat grey tint cannot match both the
+  /// black point and the curved midtones or saturated channel peaks.
+  ///
+  /// `0x94464646` (58.0% `#464646`) keeps `0.35 < alpha < 0.70` and matches
+  /// upstream's white-text contrast floor over `#FFFFFF` (3.47:1 at body
+  /// centre vs upstream 3.44:1; 3.09:1 at the bottom edge where `top` dim
+  /// fades). At body centre it lands at 41 / 48 / 89 / 137 over black /
+  /// `#121315` / mid grey / white (upstream 30 / 44 / 110 / 138), cutting
+  /// 10-point grey RMSE from 32.89 (when aliased to [hybridDark]) to 13.68 and
+  /// 15-colour saturated RMSE from 58.65 to 41.53. Saturation 2.3 gives an
+  /// effective chroma scale of `(1 - 148 / 255) * 0.905 * 2.3 = 0.87` at body
+  /// centre (inside upstream's 0.81–1.24 vivid-to-mild range). Callers that
+  /// require 4.5:1 white text over arbitrary bright backdrops should use
+  /// [hybridDark] / [hybridFor].
+  static const frostedDark = DropletMaterial(
+    tint: Color(0x94464646),
+    blurSigma: 10,
+    optics: DropletOptics(saturation: 2.3, light: 1.0),
+  );
 
   /// Frosted glass for the brightness of its background.
   static DropletMaterial frostedFor(Brightness brightness) =>

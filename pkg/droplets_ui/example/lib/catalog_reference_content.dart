@@ -981,7 +981,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
     notes: [
       CatalogReferenceSection(
         "Radial glass and materials",
-        "DropletCard uses a stationary radial profile unless material or the inherited theme overrides it. The reference material frosts and tints the backdrop radially, adds a hairline rim on dark pages and draws soft exterior shadows; it does not swell under the pointer. Override material with clear, frosted, hybrid (hybridFor(brightness)), tinted(color) or solid(color). Content padding and sizing are your responsibility; shape defaults to a 28 px rounded rectangle.",
+        "DropletCard defaults to the brightness-aware frosted face. Its shadow scales from the small control profile to the panel profile as the card grows. DropletCard.liquidMaterial(brightness) selects the radial liquid face with a dark-page rim and two exterior shadows. A card does not swell under the pointer. Override material with clear, frosted, hybrid (hybridFor(brightness)), tinted(color) or solid(color). Content padding and sizing are your responsibility; shape defaults to a 28 px rounded rectangle.",
       ),
       CatalogReferenceSection(
         "Static and moving backdrops",
@@ -1003,7 +1003,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       CatalogReferenceProperty(
         "material",
         "DropletMaterial?",
-        "Override the brightness-dependent radial reference material.",
+        "Override the brightness-dependent frosted material. Use DropletCard.liquidMaterial(brightness) for radial glass.",
       ),
       CatalogReferenceProperty(
         "source",

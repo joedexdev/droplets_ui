@@ -325,12 +325,54 @@ class CarouselDemoVerticalSlide extends StatelessWidget {
 
 // ── Controls ────────────────────────────────────────────────────────────────
 
-DropletButtonStyle _discStyle(double diameter, Color ink) => DropletButtonStyle(
-  minimumSize: WidgetStatePropertyAll(Size.square(diameter)),
-  padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-  foregroundColor: WidgetStatePropertyAll(ink),
-  iconColor: WidgetStatePropertyAll(ink),
-);
+DropletButtonStyle _discStyle(
+  BuildContext context,
+  double diameter,
+  Color ink,
+) {
+  final dark = _isDark(context);
+  return DropletButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size.square(diameter)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+    foregroundColor: WidgetStatePropertyAll(ink),
+    iconColor: WidgetStatePropertyAll(ink),
+    backgroundColor: WidgetStatePropertyAll(
+      dark ? const Color(0x1AFFFFFF) : const Color(0x99FFFFFF),
+    ),
+    side: WidgetStatePropertyAll(
+      BorderSide(
+        color: dark ? const Color(0x26FFFFFF) : const Color(0x1A000000),
+        width: 1,
+      ),
+    ),
+  );
+}
+
+/// Upstream GlassButton's own fallback rim and shadow (`shadow-sm`, dark
+/// shadow deeper), drawn behind the live button so the disc stays legible
+/// over the stage when no scene-backed optics are present.
+class _GlassDiscShell extends StatelessWidget {
+  const _GlassDiscShell({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      boxShadow: [
+        BoxShadow(
+          color: _isDark(context)
+              ? const Color(0x40000000)
+              : const Color(0x1A000000),
+          blurRadius: 5,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: child,
+  );
+}
 
 /// Play/pause disc backed by the real [DropletCarouselPlayPause] control.
 class CarouselDemoPlayButton extends StatelessWidget {
@@ -351,16 +393,20 @@ class CarouselDemoPlayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final diameter = small ? 32.0 : 48.0;
     final glyph = small ? 14.0 : 18.0;
-    return DropletCarouselPlayPause(
-      playing: playing,
-      onPressed: onPressed,
-      semanticLabel: playing ? 'Pause slide rotation' : 'Start slide rotation',
-      size: small ? DropletSize.small : DropletSize.medium,
-      style: _discStyle(diameter, ink),
-      child: SizedBox.square(
-        dimension: glyph,
-        child: CustomPaint(
-          painter: _CarouselGlyphPainter(playing: playing, color: ink),
+    return _GlassDiscShell(
+      child: DropletCarouselPlayPause(
+        playing: playing,
+        onPressed: onPressed,
+        semanticLabel: playing
+            ? 'Pause slide rotation'
+            : 'Start slide rotation',
+        size: small ? DropletSize.small : DropletSize.medium,
+        style: _discStyle(context, diameter, ink),
+        child: SizedBox.square(
+          dimension: glyph,
+          child: CustomPaint(
+            painter: _CarouselGlyphPainter(playing: playing, color: ink),
+          ),
         ),
       ),
     );
@@ -401,25 +447,27 @@ class CarouselDemoStepButton extends StatelessWidget {
         ),
       ),
     );
-    final style = _discStyle(diameter, ink);
+    final style = _discStyle(context, diameter, ink);
     final size = small ? DropletSize.small : DropletSize.medium;
-    return after
-        ? DropletCarouselNext(
-            controller: controller,
-            itemCount: itemCount,
-            loop: false,
-            size: size,
-            style: style,
-            child: child,
-          )
-        : DropletCarouselPrevious(
-            controller: controller,
-            itemCount: itemCount,
-            loop: false,
-            size: size,
-            style: style,
-            child: child,
-          );
+    return _GlassDiscShell(
+      child: after
+          ? DropletCarouselNext(
+              controller: controller,
+              itemCount: itemCount,
+              loop: false,
+              size: size,
+              style: style,
+              child: child,
+            )
+          : DropletCarouselPrevious(
+              controller: controller,
+              itemCount: itemCount,
+              loop: false,
+              size: size,
+              style: style,
+              child: child,
+            ),
+    );
   }
 }
 
@@ -476,16 +524,39 @@ class CarouselDemoIndicators extends StatelessWidget {
         ),
     ];
 
-    final pill = DropletSurface(
-      shape: const StadiumBorder(),
-      material: carouselDemoGlass(context),
-      padding: EdgeInsets.symmetric(
-        horizontal: vertical ? 0 : pillPadding,
-        vertical: vertical ? pillPadding : 0,
+    final dark = _isDark(context);
+    final radius = BorderRadius.circular(999);
+    // Rim and sheen sit in front so the live DropletSurface keeps sampling
+    // the page; a box-shadow behind this host is avoided because the live
+    // backdrop pass reads a transparent shadow layer and darkens the glass.
+    final pill = DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: dark
+              ? const [Color(0x1FFFFFFF), Color(0x00000000), Color(0x29FFFFFF)]
+              : const [Color(0x0A000000), Color(0x00FFFFFF), Color(0x40FFFFFF)],
+          stops: const [0, 0.4, 1],
+        ),
+        border: Border.all(
+          color: dark ? const Color(0x26FFFFFF) : const Color(0x1A000000),
+          width: 1,
+        ),
       ),
-      child: vertical
-          ? Column(mainAxisSize: MainAxisSize.min, children: cells)
-          : Row(mainAxisSize: MainAxisSize.min, children: cells),
+      child: DropletSurface(
+        shape: const StadiumBorder(),
+        material: carouselDemoGlass(context),
+        padding: EdgeInsets.symmetric(
+          horizontal: vertical ? 0 : pillPadding,
+          vertical: vertical ? pillPadding : 0,
+        ),
+        child: vertical
+            ? Column(mainAxisSize: MainAxisSize.min, children: cells)
+            : Row(mainAxisSize: MainAxisSize.min, children: cells),
+      ),
     );
     return Semantics(
       container: true,

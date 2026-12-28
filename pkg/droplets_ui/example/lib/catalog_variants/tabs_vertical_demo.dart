@@ -272,7 +272,7 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
   double? _lensY;
   bool _active = false, _apart = false, _dragging = false, _moved = false;
   bool _reduced = false, _snapNext = false, _suppressTap = false;
-  Timer? _holdTimer, _endTimer;
+  Timer? _holdTimer;
 
   double get _trackHeight =>
       2 * _pad +
@@ -300,16 +300,15 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     super.didUpdateWidget(oldWidget);
     final next = widget.values.indexOf(widget.selected);
     if (next >= 0 && next != _selectedIndex) {
+      // An owner-driven change (not one of our taps or keys, which already
+      // updated the local index) takes upstream GlassLens' sync(true) path:
+      // the lens travels there instead of jumping.
       _selectedIndex = next;
       _active = false;
       _apart = false;
       _dragging = false;
       _moved = false;
       _lensY = null;
-      _endTimer?.cancel();
-      _endTimer = null;
-      _snapNext = true;
-      _afterFrame(() => _snapNext = false);
     }
     if (oldWidget.values.length != widget.values.length) {
       for (final node in _focusNodes) {
@@ -337,8 +336,6 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     if (reduced && !_reduced) {
       _holdTimer?.cancel();
       _holdTimer = null;
-      _endTimer?.cancel();
-      _endTimer = null;
       _pointer = null;
       _pressIndex = null;
       _active = false;
@@ -353,7 +350,6 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
   @override
   void dispose() {
     _holdTimer?.cancel();
-    _endTimer?.cancel();
     for (final node in _focusNodes) {
       node.dispose();
     }
@@ -412,36 +408,20 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     );
   }
 
-  void _cancelTimers() {
+  void _cancelHold() {
     _holdTimer?.cancel();
     _holdTimer = null;
-    _endTimer?.cancel();
-    _endTimer = null;
-  }
-
-  void _scheduleEnd(double distance) {
-    _endTimer?.cancel();
-    _endTimer = null;
-    if (_reduced) return;
-    final threshold = 0.06 * widget.itemHeight;
-    final arrival = distance <= threshold
-        ? 0.0
-        : math.log(distance / threshold) / (0.75 * 14.0);
-    final seconds = math.max(arrival, distance <= 4 ? 0.18 : 0.0);
-    _endTimer = Timer(Duration(microseconds: (seconds * 1000000).round()), () {
-      _endTimer = null;
-      if (!mounted || _pointer != null || _dragging || _apart) return;
-      setState(() => _active = false);
-    });
   }
 
   void _applyActionSelection(int index) {
     if (index == _selectedIndex) return;
-    final old = _selectedIndex;
-    _cancelTimers();
+    _cancelHold();
     setState(() {
       _selectedIndex = index;
-      _active = !_reduced;
+      // A quick click sends the lens travelling as upstream GlassLens does:
+      // DropletAnimatedLens opens on travel (> 6% of the target) and closes on
+      // arrival, driven by the same slide spring (omega 14, zeta 0.75).
+      _active = false;
       _apart = false;
       _dragging = false;
       _moved = false;
@@ -451,9 +431,6 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     });
     _syncTabStops();
     widget.onChanged(widget.values[index]);
-    if (!_reduced) {
-      _scheduleEnd((_centerOf(index) - _centerOf(old)).abs());
-    }
   }
 
   void _handleTap(int index) {
@@ -463,7 +440,7 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
 
   void _selectByKeyboard(int index) {
     if (index == _selectedIndex) return;
-    _cancelTimers();
+    _cancelHold();
     setState(() {
       _selectedIndex = index;
       _active = false;
@@ -493,7 +470,7 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     _dragging = false;
     _apart = false;
     _lensY = null;
-    _cancelTimers();
+    _cancelHold();
     if (index == _selectedIndex || _active) {
       setState(() {
         _active = true;
@@ -557,12 +534,9 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     final lensY = _lensY;
     _pointer = null;
     _pressIndex = null;
-    _holdTimer?.cancel();
-    _holdTimer = null;
+    _cancelHold();
 
     if (cancelled) {
-      _endTimer?.cancel();
-      _endTimer = null;
       setState(() {
         _active = false;
         _apart = false;
@@ -573,7 +547,8 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
       return;
     }
     if (!wasActive) {
-      // A quick click on another option: the option's own action selects it.
+      // A quick click on another option: the native action selects it and the
+      // travelling lens opens on the way (upstream quick-click path).
       _moved = false;
       _dragging = false;
       _apart = false;
@@ -582,29 +557,18 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     }
 
     int? chosen;
-    double visualY;
     if (wasMoved && wasDragging) {
       chosen = _nearestIndex(lensY ?? _moveY);
-      visualY = (lensY ?? _moveY)
-          .clamp(_centerOf(0), _centerOf(widget.values.length - 1))
-          .toDouble();
     } else if (wasApart && pressIndex != null) {
       chosen = pressIndex;
-      visualY = _downY
-          .clamp(_centerOf(0), _centerOf(widget.values.length - 1))
-          .toDouble();
-    } else {
-      visualY = _centerOf(old);
     }
     _suppressTap = true;
     scheduleMicrotask(() => _suppressTap = false);
 
     if (chosen != null && chosen != old) {
-      _endTimer?.cancel();
-      _endTimer = null;
       setState(() {
         _selectedIndex = chosen!;
-        _active = true;
+        _active = false;
         _apart = false;
         _dragging = false;
         _moved = false;
@@ -612,16 +576,14 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
       });
       _syncTabStops();
       widget.onChanged(widget.values[chosen]);
-      _scheduleEnd((_centerOf(chosen) - visualY).abs());
     } else {
       setState(() {
-        _active = true;
+        _active = false;
         _apart = false;
         _dragging = false;
         _moved = false;
         _lensY = null;
       });
-      _scheduleEnd((_centerOf(old) - visualY).abs());
     }
   }
 
@@ -684,12 +646,12 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
                 onVerticalDragUpdate: (_) {},
                 onVerticalDragEnd: (_) {},
                 child: TabBarGlassSurface(
-                  material: dark
-                      ? DropletMaterial.hybridDark
-                      : DropletMaterial.hybrid,
+                  material: tabBarSurfaceMaterial(brightness),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),
                   ),
+                  shadows: tabBarShadow(brightness, floating: false),
+                  rim: tabBarRim(brightness),
                   child: SizedBox(
                     width: widget.trackWidth,
                     height: trackHeight,

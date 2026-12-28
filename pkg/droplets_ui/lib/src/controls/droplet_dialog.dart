@@ -41,7 +41,7 @@ class DropletDialog extends StatelessWidget {
   final DropletImageSource? source;
 
   static DropletMaterial referenceMaterial(Brightness brightness) =>
-      DropletCard.referenceMaterial(brightness).copyWith(
+      DropletCard.liquidMaterial(brightness).copyWith(
         tint: brightness == Brightness.dark
             ? const Color(0x99000000)
             : const Color(0x99FFFFFF),

@@ -20,10 +20,10 @@ The local entry is `lib/ui/droplet/tabs.dart`. Use the package import printed fo
 
 Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
 
-- [tabs_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/tabs_basic_demo.dart) — `droplet add tabs`.
-- [tabs_custom_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/tabs_custom_demo.dart) — `droplet add tabs`.
 - [tabs_icons_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/tabs_icons_demo.dart) — `droplet add tabs`.
 - [tab_bar_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/tab_bar_basic_demo.dart) — `droplet add tabs action-target`.
+- [tabs_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/tabs_basic_demo.dart) — `droplet add tabs animated-counter`.
+- [tab_bar_lens_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/tab_bar_lens_demo.dart) — `droplet add tabs action-target`.
 - [More recipes](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui_cli/gallery_commands.json).
 
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

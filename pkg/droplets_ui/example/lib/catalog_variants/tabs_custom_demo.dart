@@ -6,8 +6,6 @@ import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import '../catalog_demos/reference_rolling_number.dart';
-
 /// Pinned example: glass-tabs-custom. Native RawRadio options own selection
 /// and keyboard focus. A public DropletAnimatedLens travels behind ordinary text.
 class TabsCustomDemo extends StatefulWidget {
@@ -79,8 +77,9 @@ class _TabsCustomDemoState extends State<TabsCustomDemo> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ReferenceRollingNumber(
-            text: _plan == 'Yearly' ? r'$96' : r'$12',
+          DropletAnimatedCounter(
+            value: _plan == 'Yearly' ? 96 : 12,
+            formatter: (value) => '\$${value.toInt()}',
             style: TextStyle(
               fontFamily: 'Geist',
               fontSize: 60,

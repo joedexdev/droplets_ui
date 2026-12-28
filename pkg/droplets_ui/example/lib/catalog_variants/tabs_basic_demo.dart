@@ -1,8 +1,6 @@
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import '../catalog_demos/reference_rolling_number.dart';
-
 /// Pinned example: glass-tabs-basic. Controlled selection and a real traveling
 /// lens. The number and foreground labels are crisp, not refracted.
 class TabsBasicDemo extends StatefulWidget {
@@ -14,10 +12,10 @@ class TabsBasicDemo extends StatefulWidget {
 
 class _TabsBasicDemoState extends State<TabsBasicDemo> {
   static const _distance = {
-    'Day': '8.4',
-    'Week': '52.1',
-    'Month': '214',
-    'Year': '2,480',
+    'Day': 8.4,
+    'Week': 52.1,
+    'Month': 214,
+    'Year': 2480,
   };
   String _selected = 'Week';
 
@@ -31,8 +29,9 @@ class _TabsBasicDemoState extends State<TabsBasicDemo> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            ReferenceRollingNumber(
-              text: _distance[_selected]!,
+            DropletAnimatedCounter(
+              value: _distance[_selected]!,
+              formatter: (value) => value == 2480 ? '2,480' : value.toString(),
               style: TextStyle(
                 fontFamily: 'Geist',
                 fontSize: 60,
@@ -46,7 +45,7 @@ class _TabsBasicDemoState extends State<TabsBasicDemo> {
               ),
             ),
             const Padding(
-              padding: EdgeInsets.only(left: 6, bottom: 8),
+              padding: EdgeInsets.only(left: 6, bottom: 12),
               child: Text(
                 'km',
                 style: TextStyle(

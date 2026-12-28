@@ -2612,7 +2612,7 @@ class _MixedPageState extends State<_MixedPage> {
             itemExtent: 90,
             itemCount: 48,
             itemBuilder: (context, i) => DropletCard(
-              material: DropletCard.referenceMaterial(Brightness.light),
+              material: DropletCard.liquidMaterial(Brightness.light),
               quality: DropletQuality.reference,
               margin: const EdgeInsets.only(bottom: 8),
               child: Padding(

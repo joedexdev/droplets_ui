@@ -53,19 +53,34 @@ class TabBarStageBackdrop extends CustomPainter {
       brightness != oldDelegate.brightness;
 }
 
+/// Hairline and top/bottom sheen drawn over a tab surface. Upstream's
+/// `ring-1 ring-black/10 ring-inset` plus the frosted/hybrid face's shine.
+@immutable
+class TabBarRim {
+  const TabBarRim({this.hairline, this.top = 0, this.bottom = 0});
+  final Color? hairline;
+  final double top, bottom;
+}
+
 /// A passive glass surface behind a bar's foreground content. The surface
 /// paints only its own shape, so an optical lens may lift past the bar edge.
+/// [shadows] use the same rounded contour behind the glass (upstream
+/// `FROSTED.shadow`: floating 8/24/0.12, panel 7.4/6.3/0.032 here).
 class TabBarGlassSurface extends StatelessWidget {
   const TabBarGlassSurface({
     super.key,
     required this.material,
     required this.shape,
     required this.child,
+    this.shadows = const [],
+    this.rim,
   });
 
   final DropletMaterial material;
   final ShapeBorder shape;
   final Widget child;
+  final List<BoxShadow> shadows;
+  final TabBarRim? rim;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -74,17 +89,117 @@ class TabBarGlassSurface extends StatelessWidget {
       Positioned.fill(
         child: IgnorePointer(
           child: ExcludeSemantics(
-            child: DropletSurface(
-              material: material,
-              shape: shape,
-              child: const SizedBox.expand(),
+            child: CustomPaint(
+              painter: shadows.isEmpty
+                  ? null
+                  : _TabShadowPainter(shape, shadows),
+              child: DropletSurface(
+                material: material,
+                shape: shape,
+                child: const SizedBox.expand(),
+              ),
             ),
           ),
         ),
       ),
+      if (rim != null)
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: CustomPaint(
+                painter: _TabRimPainter(shape, rim!),
+                size: Size.infinite,
+              ),
+            ),
+          ),
+        ),
       child,
     ],
   );
+}
+
+class _TabShadowPainter extends CustomPainter {
+  const _TabShadowPainter(this.shape, this.shadows);
+  final ShapeBorder shape;
+  final List<BoxShadow> shadows;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    for (final shadow in shadows) {
+      final path = shape.getOuterPath(
+        box.shift(shadow.offset).inflate(shadow.spreadRadius),
+      );
+      // Flutter's BoxShadow radius-to-sigma conversion (blurRadius * 0.57735
+      // + 0.5; 0.57735 is Flutter's 1/sqrt(3) approximation, not sqrt(2/pi)).
+      final sigma = math.max(0.0, shadow.blurRadius * 0.57735 + 0.5);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = shadow.color
+          ..maskFilter = sigma > 0
+              ? MaskFilter.blur(BlurStyle.normal, sigma)
+              : null,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TabShadowPainter oldDelegate) =>
+      oldDelegate.shape != shape || oldDelegate.shadows != shadows;
+}
+
+class _TabRimPainter extends CustomPainter {
+  const _TabRimPainter(this.shape, this.rim);
+  final ShapeBorder shape;
+  final TabBarRim rim;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final outer = shape.getOuterPath(rect);
+    canvas.save();
+    canvas.clipPath(outer);
+    if (rim.hairline != null) {
+      // A 2 px stroke on the contour, clipped inside, leaves the 1 px inset ring.
+      canvas.drawPath(
+        outer,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = rim.hairline!,
+      );
+    }
+    if (rim.top > 0 || rim.bottom > 0) {
+      final inset = shape.getOuterPath(rect.deflate(1.0));
+      final shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color.fromRGBO(255, 255, 255, rim.top),
+          const Color.fromRGBO(255, 255, 255, 0),
+          const Color.fromRGBO(255, 255, 255, 0),
+          Color.fromRGBO(255, 255, 255, rim.bottom),
+        ],
+        stops: const [0.0, 0.09, 0.91, 1.0],
+      ).createShader(rect);
+      canvas.drawPath(
+        inset,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..shader = shader,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_TabRimPainter oldDelegate) =>
+      oldDelegate.shape != shape ||
+      oldDelegate.rim.hairline != rim.hairline ||
+      oldDelegate.rim.top != rim.top ||
+      oldDelegate.rim.bottom != rim.bottom;
 }
 
 /// Hugeicons outlines pinned by the upstream demos. Three are already in the
@@ -278,15 +393,71 @@ _TabBarWeight _weigh(double w, double h) {
   );
 }
 
-DropletMaterial _barMaterial(Brightness brightness) =>
-    DropletMaterial.hybridFor(brightness);
+/// Upstream's light `hybrid` face (glass-surface.tsx FROSTED.light/HYBRID)
+/// composites to about #F3F3F5 over the #ECECEE stage: a 50.2% white lift
+/// over a 10 px blur, saturation 1.2, and the hybrid rim at shine 1.5. The
+/// package's `DropletMaterial.hybrid` shares that tint and blur but its edge
+/// shader maps `light: 1.5` into a broad bevel across the whole 62 px bar
+/// (the bevel reaches the centre), landing near #D8D8DE instead. Keep the
+/// frosted body while scaling `light` down so the body stays flat and the
+/// explicit rim/shadow below supply upstream's 1 px shine and hairline.
+const _lightTabSurface = DropletMaterial(
+  tint: Color(0x61FFFFFF),
+  blurSigma: 10,
+  optics: DropletOptics(saturation: 1.8, light: 0.12),
+);
+
+/// Light frosted lens: frosted body with a restrained light so a lifted lens
+/// reads milky rather than as the package's stronger convex bevel.
+const _lightFrostedLens = DropletMaterial(
+  tint: Color(0x80FFFFFF),
+  blurSigma: 10,
+  optics: DropletOptics(saturation: 1.8, light: 0.38),
+);
+
+DropletMaterial tabBarSurfaceMaterial(Brightness brightness) =>
+    brightness == Brightness.dark
+    ? DropletMaterial.hybridDark
+    : _lightTabSurface;
+
+/// Upstream FROSTED.shadow: floating (a tab bar) is y 8, sigma 24,
+/// alpha 0.12 light / 0.18 dark. The vertical track is ~104 x 184, so
+/// panel = clamp((104 - 64) / 96) = 0.417 gives y 7.4, sigma 6.3, alpha
+/// 0.032. BoxShadow.blurRadius = (sigma - 0.5) / 0.57735.
+List<BoxShadow> tabBarShadow(Brightness brightness, {required bool floating}) {
+  if (floating) {
+    return [
+      BoxShadow(
+        color: brightness == Brightness.dark
+            ? const Color(0x2E000000)
+            : const Color(0x1F000000),
+        offset: const Offset(0, 8),
+        blurRadius: 40.8,
+      ),
+    ];
+  }
+  return const [
+    BoxShadow(
+      color: Color(0x08000000),
+      offset: Offset(0, 7.4),
+      blurRadius: 10.0,
+    ),
+  ];
+}
+
+/// Light surfaces carry upstream's inset ring-black/10 and the face's thin
+/// white top/bottom shine. Dark `hybridDark` already draws its own rim in
+/// the shader; only the weaker bottom shine is topped up there.
+TabBarRim tabBarRim(Brightness brightness) => brightness == Brightness.dark
+    ? const TabBarRim(bottom: 0.18)
+    : const TabBarRim(hairline: Color(0x1A000000), top: 0.52, bottom: 0.38);
 
 DropletMaterial _lensMaterial(TabBarLensKind lens, Brightness brightness) {
   if (lens == TabBarLensKind.liquid) return DropletMaterial.clear;
   // Dark surfaces share the package's calibrated studio light.
   return brightness == Brightness.dark
       ? DropletMaterial.hybridDark
-      : DropletMaterial.frosted;
+      : _lightFrostedLens;
 }
 
 /// A floating glass tab bar matching the pinned GlassTabBar: icon over a
@@ -790,8 +961,10 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
                   scaleY: sy,
                   alignment: Alignment.center,
                   child: TabBarGlassSurface(
-                    material: _barMaterial(brightness),
+                    material: tabBarSurfaceMaterial(brightness),
                     shape: const StadiumBorder(),
+                    shadows: tabBarShadow(brightness, floating: true),
+                    rim: tabBarRim(brightness),
                     child: SizedBox(
                       width: width,
                       height: _barHeight,

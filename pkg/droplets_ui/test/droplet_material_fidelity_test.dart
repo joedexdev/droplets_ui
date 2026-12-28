@@ -152,15 +152,32 @@ void main() {
     expect(DropletMaterial.hybridFor(Brightness.light), hybrid);
     expect(DropletMaterial.hybridFor(Brightness.dark), dark);
 
+    const frostedDark = DropletMaterial.frostedDark;
+    expect(frostedDark, isNot(dark));
+    expect(frostedDark.tint, const Color(0x94464646));
+    expect(frostedDark.blurSigma, 10);
+    expect(frostedDark.optics.saturation, 2.3);
+    expect(frostedDark.optics.light, 1.0);
+    expect(frostedDark.optics.bendMode, DropletBendMode.edge);
+    expect(frostedDark.optics.reflection, 0);
+    expect(frostedDark.optics.pressLight, isNull);
+    expect(DropletMaterial.frostedFor(Brightness.light), frosted);
+    expect(DropletMaterial.frostedFor(Brightness.dark), frostedDark);
+
     // Preserve the control-side transparent/opaque tint thresholds.
     expect(frosted.tint.a, greaterThan(0.35));
-    expect(dark.tint.a, greaterThan(frosted.tint.a));
+    expect(frosted.tint.a, lessThan(0.70));
+    expect(frostedDark.tint.a, greaterThan(0.35));
+    expect(frostedDark.tint.a, lessThan(0.70));
+    expect(frostedDark.tint.a, greaterThan(frosted.tint.a));
+    expect(dark.tint.a, greaterThan(frostedDark.tint.a));
     expect(dark.tint.a, lessThan(0.70));
   });
 
   test('presets keep the prefiltered edge-frost programs', () {
     for (final material in [
       DropletMaterial.frosted,
+      DropletMaterial.frostedDark,
       DropletMaterial.hybrid,
       DropletMaterial.hybridDark,
     ]) {
@@ -239,46 +256,101 @@ void main() {
     expect(_contrast(_white, darkYellow), greaterThanOrEqualTo(4.5));
   });
 
+  testWidgets(
+    'rendered dark frosted preset matches its calibrated gray and saturated profile',
+    (tester) async {
+      const frostedDark = DropletMaterial.frostedDark;
+      const hybridDark = DropletMaterial.hybridDark;
+      const black = Color(0xFF000000);
+      const stage = Color(0xFF121315);
+      const mid = Color(0xFF808080);
+      const yellow = Color(0xFFFFE082);
+      const red = Color(0xFFFF0000);
+      const sky = Color(0xFF38BDF7);
+      const darkBlue = Color(0xFF0D1F4D);
+
+      // Neutral ramp at body centre: distinct from hybridDark and closer to
+      // upstream FROSTED.dark (30 / 44 / 110 / 138).
+      final fdBlack = await _centerPixel(tester, frostedDark, black);
+      final fdStage = await _centerPixel(tester, frostedDark, stage);
+      final fdMid = await _centerPixel(tester, frostedDark, mid);
+      final fdWhite = await _centerPixel(tester, frostedDark, _white);
+      final hdMid = await _centerPixel(tester, hybridDark, mid);
+      expect(fdBlack.r * 255, closeTo(41, 2));
+      expect(fdStage.r * 255, closeTo(48, 2));
+      expect(fdMid.r * 255, closeTo(89, 3));
+      expect(fdWhite.r * 255, closeTo(137, 4));
+      expect(fdMid.r * 255 - hdMid.r * 255, greaterThan(18));
+
+      // Preserves upstream FROSTED.dark's own white-text contrast (~3.44:1
+      // over white, ~3.38:1 over #FFE082).
+      expect(_contrast(_white, fdWhite), greaterThanOrEqualTo(3.4));
+      final fdYellow = await _centerPixel(tester, frostedDark, yellow);
+      expect(_contrast(_white, fdYellow), greaterThanOrEqualTo(4.0));
+
+      // Saturated backdrops (measured residual documented in
+      // docs/measurements/dark-frosted-2026-12-28.md).
+      final fdRed = await _centerPixel(tester, frostedDark, red);
+      expect(fdRed.r * 255, closeTo(137, 4));
+      expect(fdRed.g * 255, closeTo(41, 3));
+      expect(fdRed.b * 255, closeTo(41, 3));
+
+      final fdSky = await _centerPixel(tester, frostedDark, sky);
+      expect(fdSky.r * 255, closeTo(41, 3));
+      expect(fdSky.g * 255, closeTo(124, 4));
+      expect(fdSky.b * 255, closeTo(140, 4));
+
+      final fdDarkBlue = await _centerPixel(tester, frostedDark, darkBlue);
+      expect(fdDarkBlue.r * 255, closeTo(41, 3));
+      expect(fdDarkBlue.g * 255, closeTo(52, 3));
+      expect(fdDarkBlue.b * 255, closeTo(94, 4));
+    },
+  );
+
   testWidgets('fallback and high contrast paths use the new presets safely', (
     tester,
   ) async {
-    const dark = DropletMaterial.hybridDark;
-    await tester.pumpWidget(
-      _host(
-        const DropletSurface(
-          material: dark,
-          renderer: .fallback,
-          child: Text('Fallback'),
+    for (final dark in [
+      DropletMaterial.hybridDark,
+      DropletMaterial.frostedDark,
+    ]) {
+      await tester.pumpWidget(
+        _host(
+          DropletSurface(
+            material: dark,
+            renderer: .fallback,
+            child: const Text('Fallback'),
+          ),
         ),
-      ),
-    );
-    expect(find.text('Fallback'), findsOneWidget);
-    final filter = tester.widget<BackdropFilter>(find.byType(BackdropFilter));
-    expect(filter.filter, ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10));
+      );
+      expect(find.text('Fallback'), findsOneWidget);
+      final filter = tester.widget<BackdropFilter>(find.byType(BackdropFilter));
+      expect(filter.filter, ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10));
 
-    await tester.pumpWidget(
-      _host(
-        const DropletSurface(material: dark, child: Text('Opaque')),
-        highContrast: true,
-        brightness: Brightness.dark,
-      ),
-    );
-    expect(find.byType(BackdropFilter), findsNothing);
-    expect(find.text('Opaque'), findsOneWidget);
-    final box = tester.widget<DecoratedBox>(
-      find
-          .descendant(
-            of: find.byType(DropletSurface),
-            matching: find.byType(DecoratedBox),
-          )
-          .first,
-    );
-    final color = (box.decoration as ShapeDecoration).color!;
-    expect(color.a, 1);
-    expect(color.r, dark.tint.r);
-    expect(color.g, dark.tint.g);
-    expect(color.b, dark.tint.b);
-    expect(_contrast(_white, color), greaterThanOrEqualTo(4.5));
-    expect(tester.takeException(), isNull);
+      await tester.pumpWidget(
+        _host(
+          DropletSurface(material: dark, child: const Text('Opaque')),
+          highContrast: true,
+          brightness: Brightness.dark,
+        ),
+      );
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(find.text('Opaque'), findsOneWidget);
+      final box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(DropletSurface),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final color = (box.decoration as ShapeDecoration).color!;
+      expect(color.a, 1);
+      expect(color.r, dark.tint.r);
+      expect(color.g, dark.tint.g);
+      expect(color.b, dark.tint.b);
+      expect(_contrast(_white, color), greaterThanOrEqualTo(4.5));
+      expect(tester.takeException(), isNull);
+    }
   });
 }

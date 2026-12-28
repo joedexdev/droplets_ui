@@ -1481,7 +1481,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "hybridDark"
+            "constant": "DropletMaterial(tint: Color(0x94464646), blurSigma: 10, optics: DropletOptics(saturation: 2.3, light: 1.0))"
           },
           {
             "kind": "field",
@@ -8909,7 +8909,7 @@
           },
           {
             "kind": "method",
-            "name": "referenceMaterial",
+            "name": "liquidMaterial",
             "static": true,
             "typeParameters": [],
             "parameters": [
@@ -17084,7 +17084,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "hybridDark"
+            "constant": "DropletMaterial(tint: Color(0x94464646), blurSigma: 10, optics: DropletOptics(saturation: 2.3, light: 1.0))"
           },
           {
             "kind": "field",
@@ -39236,7 +39236,7 @@
           },
           {
             "kind": "method",
-            "name": "referenceMaterial",
+            "name": "liquidMaterial",
             "static": true,
             "typeParameters": [],
             "parameters": [
@@ -47411,7 +47411,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "hybridDark"
+            "constant": "DropletMaterial(tint: Color(0x94464646), blurSigma: 10, optics: DropletOptics(saturation: 2.3, light: 1.0))"
           },
           {
             "kind": "field",

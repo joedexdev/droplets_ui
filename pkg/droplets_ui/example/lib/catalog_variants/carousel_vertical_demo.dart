@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:droplets_ui/droplets_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'carousel_demo_support.dart';
@@ -31,11 +32,6 @@ class CarouselVerticalDemo extends StatelessWidget {
           0.0,
           math.min(math.min(height * 0.60, 308.0), width - 52.0),
         );
-        final room = math.max(
-          0.0,
-          ((height - slideHeight) / 2).floorToDouble(),
-        );
-        final fadeExtent = (room * 0.6).roundToDouble();
         final viewportFraction = ((slideHeight + carouselDemoSlideGap) / height)
             .clamp(0.01, 1.0);
         return SizedBox(
@@ -46,7 +42,6 @@ class CarouselVerticalDemo extends StatelessWidget {
             height: height,
             frameWidth: frameWidth,
             slideHeight: slideHeight,
-            fadeExtent: fadeExtent,
             viewportFraction: viewportFraction,
             small: small,
           ),
@@ -62,7 +57,6 @@ class _VerticalCarouselBody extends StatefulWidget {
     required this.height,
     required this.frameWidth,
     required this.slideHeight,
-    required this.fadeExtent,
     required this.viewportFraction,
     required this.small,
   });
@@ -71,7 +65,6 @@ class _VerticalCarouselBody extends StatefulWidget {
   final double height;
   final double frameWidth;
   final double slideHeight;
-  final double fadeExtent;
   final double viewportFraction;
   final bool small;
 
@@ -80,7 +73,7 @@ class _VerticalCarouselBody extends StatefulWidget {
 }
 
 class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   static const int _count = 7;
   // Upstream defaultPage is one-based. Flutter pages start at zero.
   static const int _initialPage = 1;
@@ -92,20 +85,44 @@ class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
   int _index = _initialPage;
   bool _playing = false;
   bool _hovering = false;
+  bool _visible = true;
+  final FocusNode _focusNode = FocusNode(debugLabel: 'Carousel');
   bool _reduced = false;
   bool _dependenciesReady = false;
   bool _wasAutoplay = false;
 
-  bool get _autoplayActive => _playing && !_hovering && !_reduced;
+  bool get _autoplayActive => _playing && !_hovering && !_reduced && _visible;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = PageController(
       initialPage: _initialPage,
       viewportFraction: widget.viewportFraction,
     );
     _progress = AnimationController(vsync: this, duration: _interval);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final visible = state == AppLifecycleState.resumed;
+    if (_visible == visible) return;
+    _visible = visible;
+    _syncAnimation();
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    int? delta;
+    if (key == LogicalKeyboardKey.arrowUp) delta = -1;
+    if (key == LogicalKeyboardKey.arrowDown) delta = 1;
+    if (delta == null) return KeyEventResult.ignored;
+    _selectPage((_index + delta + _count) % _count);
+    return KeyEventResult.handled;
   }
 
   @override
@@ -136,8 +153,10 @@ class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _progress.dispose();
     _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -146,7 +165,7 @@ class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
     if (active == _wasAutoplay) return;
     _wasAutoplay = active;
     if (active) {
-      _progress.forward(from: 0);
+      _progress.forward();
     } else {
       _progress.stop();
     }
@@ -239,108 +258,97 @@ class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
       child: MouseRegion(
         onEnter: (_) => _setHover(true),
         onExit: (_) => _setHover(false),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: control,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CarouselDemoPlayButton(
-                    playing: _playing && !_reduced,
-                    onPressed: _reduced ? null : _togglePlay,
-                    small: small,
-                    ink: ink,
+        child: Focus(
+          focusNode: _focusNode,
+          onKeyEvent: _onKey,
+          child: Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => _focusNode.requestFocus(),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: control,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CarouselDemoPlayButton(
+                        playing: _playing && !_reduced,
+                        onPressed: _reduced ? null : _togglePlay,
+                        small: small,
+                        ink: ink,
+                      ),
+                      const SizedBox(height: 8),
+                      CarouselDemoIndicators(
+                        vertical: true,
+                        small: small,
+                        count: _count,
+                        index: _index,
+                        progress: _progress,
+                        countdown: countdown,
+                        reducedMotion: _reduced,
+                        ink: ink,
+                        onSelected: _selectPage,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  CarouselDemoIndicators(
-                    vertical: true,
-                    small: small,
-                    count: _count,
-                    index: _index,
-                    progress: _progress,
-                    countdown: countdown,
-                    reducedMotion: _reduced,
-                    ink: ink,
-                    onSelected: _selectPage,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            SizedBox(
-              width: widget.frameWidth,
-              height: widget.height,
-              child: Semantics(
-                container: true,
-                label: 'Not just a fruit',
-                child: ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (bounds) {
-                    final extent = widget.height <= 0
-                        ? 0.0
-                        : (widget.fadeExtent / widget.height).clamp(0.0, 0.5);
-                    return LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: const [
-                        Color(0x00FFFFFF),
-                        Color(0xFFFFFFFF),
-                        Color(0xFFFFFFFF),
-                        Color(0x00FFFFFF),
-                      ],
-                      stops: [0.0, extent, 1.0 - extent, 1.0],
-                    ).createShader(bounds);
-                  },
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      carouselDemoSlideRadius,
-                    ),
-                    child: DropletCarousel.builder(
-                      controller: _controller,
-                      scrollDirection: Axis.vertical,
-                      itemCount: _count,
-                      autoplay: _autoplayActive,
-                      autoplayInterval: _interval,
-                      // Steps stop at the ends; rotation wraps like the pinned
-                      // carousel, whose autoplay steps past the last slide.
-                      loop: true,
-                      onPageChanged: _onPageChanged,
-                      itemBuilder: _buildSlide,
+                ),
+                const SizedBox(width: 16),
+                SizedBox(
+                  width: widget.frameWidth,
+                  height: widget.height,
+                  child: Semantics(
+                    container: true,
+                    label: 'Not just a fruit',
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        carouselDemoSlideRadius,
+                      ),
+                      child: DropletCarousel.builder(
+                        controller: _controller,
+                        scrollDirection: Axis.vertical,
+                        itemCount: _count,
+                        autoplay: _autoplayActive,
+                        autoplayInterval: _interval,
+                        // Steps stop at the ends; rotation wraps like the
+                        // pinned carousel, whose autoplay steps past the last slide.
+                        loop: true,
+                        onPageChanged: _onPageChanged,
+                        itemBuilder: _buildSlide,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            SizedBox(
-              width: control,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CarouselDemoStepButton(
-                    after: false,
-                    vertical: true,
-                    small: small,
-                    ink: ink,
-                    controller: _controller,
-                    itemCount: _count,
+                const SizedBox(width: 16),
+                SizedBox(
+                  width: control,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CarouselDemoStepButton(
+                        after: false,
+                        vertical: true,
+                        small: small,
+                        ink: ink,
+                        controller: _controller,
+                        itemCount: _count,
+                      ),
+                      const SizedBox(height: 8),
+                      CarouselDemoStepButton(
+                        after: true,
+                        vertical: true,
+                        small: small,
+                        ink: ink,
+                        controller: _controller,
+                        itemCount: _count,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  CarouselDemoStepButton(
-                    after: true,
-                    vertical: true,
-                    small: small,
-                    ink: ink,
-                    controller: _controller,
-                    itemCount: _count,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

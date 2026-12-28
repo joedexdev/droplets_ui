@@ -17,7 +17,7 @@ const _stageSize = Size(440, 300);
 const _body = Rect.fromLTWH(48, 44, 192, 176);
 const _pixelBudget = 1200000;
 const _radius = 28.0;
-final _reference = DropletCard.referenceMaterial(Brightness.dark);
+final _reference = DropletCard.liquidMaterial(Brightness.dark);
 const _radialAsset = 'packages/droplets_ui/shaders/surface_radial_frost.frag';
 
 class _Pixels {
@@ -139,7 +139,7 @@ void _expectSceneRadial(
   Brightness brightness = Brightness.dark,
 }) {
   final w = tester.widget<DropletSurface>(surface);
-  expect(w.material, DropletCard.referenceMaterial(brightness));
+  expect(w.material, DropletCard.liquidMaterial(brightness));
   expect(
     w.source,
     isNull,
@@ -256,7 +256,7 @@ void main() {
     (tester) async {
       await _prepare(tester);
       // The stock material must not regress to generic button edge optics.
-      final light = DropletCard.referenceMaterial(Brightness.light);
+      final light = DropletCard.liquidMaterial(Brightness.light);
       for (final material in [_reference, light]) {
         expect(material.optics.bendMode, DropletBendMode.radial);
         expect(material.optics.refraction, 1);
