@@ -14,5 +14,6 @@
     "mobile"
   ],
   "demoPairs": 71,
-  "nativeEditorFallbacks": 0
+  "nativeEditorFallbacks": 0,
+  "hostedBytesAndHeadersVerified": true
 }

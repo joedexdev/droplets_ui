@@ -7,7 +7,7 @@ The [fidelity review](fidelity-2026-12-28.md) records the latest reference revis
 Both final repository verification suites passed. Each ran 548 runtime tests, 101 Gallery tests, 25 CLI tests and eight consumer tests. The optional GPU suite passed 43 tests. The final light and dark capture scores and the outstanding browser accessibility issue are recorded in the review.
 
 
-The [live Gallery](https://droplets.makerr.site) runs release `888e0e94e5c7deea`, built from public Gallery revision `c02987c`. Both desktop and mobile walkthroughs passed in Wasm and forced JavaScript mode. Both repositories are pushed to `feature/droplet-0.2`. No package was published to pub.dev.
+The [live Gallery](https://droplets.makerr.site) runs release `888e0e94e5c7deea`, built from public Gallery revision `c02987c`. Both desktop and mobile walkthroughs passed in Wasm and forced JavaScript mode. Live HTTPS checks matched the release bytes and verified compression, content types, caching, cross-origin and security headers, and missing-file responses. Both repositories are pushed to `feature/droplet-0.2`. No package was published to pub.dev.
 
 ## Droplet 0.2 source preview
 
