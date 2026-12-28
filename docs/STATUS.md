@@ -8,6 +8,16 @@
 
 The runtime and CLI on this branch are being prepared together. See the [upgrade guide](migration-0.2.md) and [API guide](public-api.md). The Gallery has 31 component pages, including four motion demos and four editable workflows. The CLI registry contains 38 entries. The published packages still use the previous API.
 
+### Verification for the 0.2 preview
+
+Both repository verification suites passed with Flutter 3.50.4 and Dart 3.14.4. Each ran 513 runtime tests, 88 Gallery tests, 25 CLI tests, six Material and Cupertino consumer tests and two Widgets-only tests. The optional GPU suite passed 43 tests. The native macOS action fixture passed two tests.
+
+The package and CLI versions of all 65 demo sources rendered identical fixed frames in the Flutter test renderer. The harness exercised 44 distinct install commands across 86 route placements and loaded 37 shader programs per consumer. The button and date-reel fixture also matched at rest and during a held press. This comparison covers those fixtures and timestamps only.
+
+The compiled installer upgraded both a published dependency and editable source installed by the 0.1 CLI. It preserved local edits on conflict, retained shared files on removal and passed a fail-then-retry interaction with the installed settings example. Both package publication dry runs reported zero warnings and a version suggestion. No package was published.
+
+The Gallery compiles 35 snippets and checks 312 documented property names. The release build passed the desktop and mobile Wasm walkthroughs. The same JavaScript fallback passed both layouts when forced in a copy of the build. One desktop search check timed out before a clean rerun. Phone hardware was unavailable during this API pass. The earlier Android measurements below apply to the earlier rendering build.
+
 ## Earlier verification
 
 - Flutter 3.50.4 / Dart 3.14.4; native Widgets-only runtime, 77 Gallery placements, Shiki syntax and 28 registry entries (22 component families).
@@ -16,7 +26,7 @@ The runtime and CLI on this branch are being prepared together. See the [upgrade
 - Prior visual evidence: 216 static and 160 interaction pairs across sizes/themes, plus 12 corrective pairs; reveal/close timing, pressed dark Scrim/refraction and some optics still require review.
 - Optional GPU remains experimental. Historical performance experiments are preserved separately.
 
-## Source preview · 28 December 2026
+## Earlier rendering preview · 28 December 2026
 
 The [scene guide](scene-performance.md) explains when to share a live
 backdrop, retain a full image or capture a smaller region. The Gallery
