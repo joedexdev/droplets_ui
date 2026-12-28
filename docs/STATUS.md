@@ -4,7 +4,7 @@
 
 The [fidelity review](fidelity-2026-12-28.md) records the latest reference revision, visual evidence, remaining optical gaps and reproduction commands. All 59 reference examples now have previews. The Gallery has 60 variants across 92 route placements. All 71 demo source files match their CLI-installed versions at the tested frame. The guides compile 48 examples and check 457 property names.
 
-The runtime suite passed 548 tests before the final action-button follow-up. Final repository checks and hosted build verification are recorded below when complete.
+Both final repository verification suites passed. Each ran 548 runtime tests, 101 Gallery tests, 25 CLI tests and eight consumer tests. The optional GPU suite passed 43 tests. The final light and dark capture scores and the outstanding browser accessibility issue are recorded in the review.
 
 
 ## Droplet 0.2 source preview

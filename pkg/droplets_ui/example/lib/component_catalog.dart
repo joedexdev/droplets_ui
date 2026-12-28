@@ -2600,6 +2600,7 @@ class _Tile extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
             ),
             child: Semantics(
+              container: true,
               label: 'Explore ${entry.title}',
               hint: entry.description,
               excludeSemantics: true,

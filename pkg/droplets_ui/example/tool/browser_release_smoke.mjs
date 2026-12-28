@@ -615,10 +615,35 @@ async function enterCatalogQuery(label) {
   report.interactions.push({viewport:activeViewport.name,step:activeStep,
     label,method:'focused empty editor before insertion',observed:editor});
   await page.send('Input.insertText', {text:'range'});
-  // Filtering replaces the preview slivers. Reacquire the native editor
-  // after that layout, then verify the entered value is still present.
-  await pause(200);
-  await click(label, {roles:['textbox'], contains:true});
+}
+async function catalogQueryValue(label) {
+  const nodes = await axNames();
+  const named = nodes.find(n => n.role === 'textbox' && matchLabel(n,label,true));
+  if (!named) return null;
+  if (String(named.value ?? '').trim() === 'range') return named;
+  // Some Wasm engine frames expose the labelled semantics placeholder as
+  // disabled while the actual native input owns the entered text. Observe
+  // the real input through DOM and shadow roots, without writing app state.
+  const native = await evaluate(`(() => {
+    const found = [];
+    function visit(root) {
+      for (const element of root.querySelectorAll('*')) {
+        if (element.matches('input,textarea') && element.value === 'range') {
+          const r = element.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) found.push({
+            value: element.value, tag: element.tagName,
+            focused: element.getRootNode().activeElement === element,
+            width: r.width, height: r.height
+          });
+        }
+        if (element.shadowRoot) visit(element.shadowRoot);
+      }
+    }
+    visit(document);
+    return found.length === 1 ? found[0] : null;
+  })()`);
+  return native ? {name:label, role:'textbox', value:native.value,
+    observation:'native DOM editor', semantics:named, native} : null;
 }
 // Actual mobile return AX evidence from catalog-button-1 exposed a
 // single native Back button as "Back Back" (merged semantics). Accept
@@ -978,8 +1003,7 @@ async function runCatalog(v, labels) {
     const searchLabel='Find a component';
     await click(searchLabel,{roles:['textbox'],contains:true});
     await enterCatalogQuery(searchLabel);
-    const field=await until('catalog search input range',async()=>
-      (await axNames()).find(n=>n.role==='textbox'&&n.value==='range'&&matchLabel(n,searchLabel,true)));
+    const field=await until('catalog search input range',()=>catalogQueryValue(searchLabel));
     await requireLabel('1 live demonstration');
     await absentLabel('31 live demonstrations');
     await locate('Explore Range slider',{roles:['button'],scroll:1});
@@ -1465,11 +1489,7 @@ async function runDocs(v, labels) {
   await step('Docs trusted search and result count', async () => {
     await click(searchLabel, { roles: ['textbox'], contains: true });
     await enterCatalogQuery(searchLabel);
-    const field = await until('catalog search value range', async () => {
-      const nodes = await axNames();
-      return nodes.find(n => n.role === 'textbox' &&
-        sourceText(n.value) === 'range' && matchLabel(n, searchLabel, true));
-    });
+    const field = await until('catalog search value range', () => catalogQueryValue(searchLabel));
     report.interactions.push({
       viewport: v.name, step: activeStep, label: searchLabel,
       method: 'trusted CDP text input', text: 'range', observed: field,
