@@ -1471,7 +1471,17 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x60FFFFFF), blurSigma: 12)"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8))"
+          },
+          {
+            "kind": "field",
+            "name": "frostedDark",
+            "type": "DropletMaterial",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "hybridDark"
           },
           {
             "kind": "field",
@@ -1481,7 +1491,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x60FFFFFF), blurSigma: 12, optics: DropletOptics(light: 1.5))"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.5))"
           },
           {
             "kind": "field",
@@ -1491,7 +1501,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x99111318), blurSigma: 12, optics: DropletOptics(saturation: 1.35, light: 1.5))"
+            "constant": "DropletMaterial(tint: Color(0xA3282828), blurSigma: 10, optics: DropletOptics(saturation: 2.6, light: 1.0))"
           },
           {
             "kind": "field",
@@ -1574,6 +1584,20 @@
                 "type": "bool?",
                 "kind": "optionalNamed",
                 "default": "null"
+              }
+            ],
+            "returnType": "DropletMaterial"
+          },
+          {
+            "kind": "method",
+            "name": "frostedFor",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "brightness",
+                "type": "Brightness",
+                "kind": "requiredPositional"
               }
             ],
             "returnType": "DropletMaterial"
@@ -4762,13 +4786,19 @@
                 "name": "duration",
                 "type": "Duration",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 700)"
+                "default": "const Duration(milliseconds: 970)"
               },
               {
                 "name": "curve",
                 "type": "Curve",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "const Cubic(0.35, -0.02, 0.43, 1)"
+              },
+              {
+                "name": "follow",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
               },
               {
                 "name": "onEnd",
@@ -4791,6 +4821,14 @@
             "kind": "field",
             "name": "duration",
             "type": "Duration",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "follow",
+            "type": "bool",
             "final": true,
             "readable": true,
             "writable": false
@@ -5825,15 +5863,15 @@
               },
               {
                 "name": "duration",
-                "type": "Duration",
+                "type": "Duration?",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 320)"
+                "default": "null"
               },
               {
                 "name": "curve",
-                "type": "Curve",
+                "type": "Curve?",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "null"
               },
               {
                 "name": "onEnd",
@@ -5855,7 +5893,7 @@
           {
             "kind": "field",
             "name": "curve",
-            "type": "Curve",
+            "type": "Curve?",
             "final": true,
             "readable": true,
             "writable": false
@@ -5863,7 +5901,7 @@
           {
             "kind": "field",
             "name": "duration",
-            "type": "Duration",
+            "type": "Duration?",
             "final": true,
             "readable": true,
             "writable": false
@@ -17036,7 +17074,17 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x60FFFFFF), blurSigma: 12)"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8))"
+          },
+          {
+            "kind": "field",
+            "name": "frostedDark",
+            "type": "DropletMaterial",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "hybridDark"
           },
           {
             "kind": "field",
@@ -17046,7 +17094,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x60FFFFFF), blurSigma: 12, optics: DropletOptics(light: 1.5))"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.5))"
           },
           {
             "kind": "field",
@@ -17056,7 +17104,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x99111318), blurSigma: 12, optics: DropletOptics(saturation: 1.35, light: 1.5))"
+            "constant": "DropletMaterial(tint: Color(0xA3282828), blurSigma: 10, optics: DropletOptics(saturation: 2.6, light: 1.0))"
           },
           {
             "kind": "field",
@@ -17139,6 +17187,20 @@
                 "type": "bool?",
                 "kind": "optionalNamed",
                 "default": "null"
+              }
+            ],
+            "returnType": "DropletMaterial"
+          },
+          {
+            "kind": "method",
+            "name": "frostedFor",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "brightness",
+                "type": "Brightness",
+                "kind": "requiredPositional"
               }
             ],
             "returnType": "DropletMaterial"
@@ -35051,13 +35113,19 @@
                 "name": "duration",
                 "type": "Duration",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 700)"
+                "default": "const Duration(milliseconds: 970)"
               },
               {
                 "name": "curve",
                 "type": "Curve",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "const Cubic(0.35, -0.02, 0.43, 1)"
+              },
+              {
+                "name": "follow",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
               },
               {
                 "name": "onEnd",
@@ -35080,6 +35148,14 @@
             "kind": "field",
             "name": "duration",
             "type": "Duration",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "follow",
+            "type": "bool",
             "final": true,
             "readable": true,
             "writable": false
@@ -36114,15 +36190,15 @@
               },
               {
                 "name": "duration",
-                "type": "Duration",
+                "type": "Duration?",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 320)"
+                "default": "null"
               },
               {
                 "name": "curve",
-                "type": "Curve",
+                "type": "Curve?",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "null"
               },
               {
                 "name": "onEnd",
@@ -36144,7 +36220,7 @@
           {
             "kind": "field",
             "name": "curve",
-            "type": "Curve",
+            "type": "Curve?",
             "final": true,
             "readable": true,
             "writable": false
@@ -36152,7 +36228,7 @@
           {
             "kind": "field",
             "name": "duration",
-            "type": "Duration",
+            "type": "Duration?",
             "final": true,
             "readable": true,
             "writable": false
@@ -47325,7 +47401,17 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x60FFFFFF), blurSigma: 12)"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8))"
+          },
+          {
+            "kind": "field",
+            "name": "frostedDark",
+            "type": "DropletMaterial",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "hybridDark"
           },
           {
             "kind": "field",
@@ -47335,7 +47421,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x60FFFFFF), blurSigma: 12, optics: DropletOptics(light: 1.5))"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.5))"
           },
           {
             "kind": "field",
@@ -47345,7 +47431,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x99111318), blurSigma: 12, optics: DropletOptics(saturation: 1.35, light: 1.5))"
+            "constant": "DropletMaterial(tint: Color(0xA3282828), blurSigma: 10, optics: DropletOptics(saturation: 2.6, light: 1.0))"
           },
           {
             "kind": "field",
@@ -47428,6 +47514,20 @@
                 "type": "bool?",
                 "kind": "optionalNamed",
                 "default": "null"
+              }
+            ],
+            "returnType": "DropletMaterial"
+          },
+          {
+            "kind": "method",
+            "name": "frostedFor",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "brightness",
+                "type": "Brightness",
+                "kind": "requiredPositional"
               }
             ],
             "returnType": "DropletMaterial"

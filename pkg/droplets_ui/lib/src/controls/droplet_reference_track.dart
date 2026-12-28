@@ -407,6 +407,9 @@ class _ReferenceControlGlassState extends State<ReferenceControlGlass> {
     );
     final solidOverride =
         pc > 0 && widget.customMaterial && widget.material.isSolid;
+    // Upstream pressedLens: 0.12 * lerp(.55, 1, pc) * clear, with clear = pc
+    // for controls whose resting pill is fully frosted (slider and switch).
+    final shadowAlpha = .12 * (.55 + .45 * pc) * pc;
     final frost = widget.customMaterial && source != null
         ? 0.0
         : source == null
@@ -443,7 +446,7 @@ class _ReferenceControlGlassState extends State<ReferenceControlGlass> {
                       boxShadow: [
                         BoxShadow(
                           color: const Color(0xFF000000)
-                              .withValues(alpha: .12 * pc),
+                              .withValues(alpha: shadowAlpha),
                           blurRadius: widget.shadowSoftness,
                           offset: Offset(0, widget.shadowOffset),
                         ),

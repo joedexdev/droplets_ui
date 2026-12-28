@@ -747,6 +747,7 @@ class _DropletButtonState extends State<DropletButton>
   Duration _last = Duration.zero;
   DropletMotion _motion = DropletMotion.elastic;
   bool _reduced = false;
+  bool _tickerEnabled = true;
   bool _staticFrameScheduled = false;
   bool _animateLight = true;
   // A content replacement may paint animated glyphs outside the native
@@ -850,7 +851,12 @@ class _DropletButtonState extends State<DropletButton>
     final reduced =
         dropletSystemReducedMotion(context) ||
         (MediaQuery.maybeHighContrastOf(context) ?? false);
-    if (motion != _motion || reduced != _reduced) {
+    _tickerEnabled = TickerMode.valuesOf(context).enabled;
+    if (!_tickerEnabled) {
+      _motion = motion;
+      _reduced = reduced;
+      _snapRest();
+    } else if (motion != _motion || reduced != _reduced) {
       _motion = motion;
       _reduced = reduced;
       _wake();
@@ -858,6 +864,12 @@ class _DropletButtonState extends State<DropletButton>
   }
 
   void _wake() {
+    if (!_tickerEnabled) {
+      // Discard hidden pointer effects. A muted ticker would otherwise replay
+      // its entire press and lighting tail when this subtree becomes visible.
+      _snapRest();
+      return;
+    }
     if (!_motion.enabled || _reduced) {
       _snapRest();
       _bumpFrame();

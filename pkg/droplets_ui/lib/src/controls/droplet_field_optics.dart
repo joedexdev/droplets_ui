@@ -3,18 +3,15 @@ import 'package:flutter/widgets.dart';
 import '../foundation/droplet_material.dart';
 import '../foundation/droplet_merged_surface.dart';
 
-/// Shared clear profile for the pinned input and layered search controls.
-DropletMaterial fieldMaterial(Brightness brightness) => DropletMaterial(
-  tint: brightness == Brightness.dark
-      ? const Color(0xBD000000)
-      : const Color(0xBDFFFFFF),
-  blurSigma: 3.5,
-  optics: const DropletOptics(saturation: 2, light: .75, thickness: 20.16),
-);
+/// Shared input and search control face for the surrounding page.
+DropletMaterial fieldMaterial(Brightness brightness) =>
+    DropletMaterial.frostedFor(brightness);
 
+// Control shadows in the reference use y=7, sigma=2.2, alpha=.012.
+// The merged shader sums two lobes and takes a falloff radius, not sigma.
 const fieldShadow = DropletMergedShadow(
-  opacity: .11484,
-  softness: 34.0272,
-  offset: 8.008,
+  opacity: .006,
+  softness: 6.6,
+  offset: 7,
   flush: true,
 );

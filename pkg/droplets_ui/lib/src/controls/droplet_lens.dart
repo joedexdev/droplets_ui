@@ -549,13 +549,14 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
         dropletSystemReducedMotion(context) ||
         !TickerMode.valuesOf(context).enabled;
     final target = _target;
+    final moved = target?.center != _lastEffectiveTarget?.center;
     _lastEffectiveTarget = target;
     if (target == null || widget.snap || _reduced || !_motion.enabled) {
       _ticker.stop();
       _snapGeometry();
       return;
     }
-    _traveling.value = _isOpen(target);
+    _traveling.value = _isOpen(target, moved: moved);
     final changed =
         _x.x != target.center.dx ||
         _y.x != target.center.dy ||
@@ -571,11 +572,13 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
     }
   }
 
-  bool _isOpen(Rect target) =>
-      _pressed ||
-      _dragging ||
-      (widget.swellOnTravel &&
-          (Offset(_x.x, _y.x) - target.center).distance > target.width * .06);
+  bool _isOpen(Rect target, {bool moved = false}) {
+    if (_pressed || _dragging) return true;
+    // Close on the first arrival. A rebound across the edge of the landing
+    // band is still the same trip and should not reopen the lens.
+    if (!widget.swellOnTravel || (!moved && !_traveling.value)) return false;
+    return (Offset(_x.x, _y.x) - target.center).distance > target.width * .06;
+  }
 
   void _tick(Duration elapsed) {
     final target = _target;

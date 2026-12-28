@@ -33,8 +33,8 @@ void main() {
     expect(DropletMaterial.clear.blurSigma, 0);
     expect(DropletMaterial.clear.isSolid, isFalse);
     expect(DropletMaterial.clear.isTinted, isFalse);
-    expect(DropletMaterial.frosted.tint, const Color(0x60FFFFFF));
-    expect(DropletMaterial.frosted.blurSigma, 12);
+    expect(DropletMaterial.frosted.tint, const Color(0x80FFFFFF));
+    expect(DropletMaterial.frosted.blurSigma, 10);
     expect(DropletMaterial.frosted.isSolid, isFalse);
     expect(DropletMaterial.frosted.isTinted, isFalse);
     expect(DropletMaterial.frosted.optics.bendMode, DropletBendMode.edge);
@@ -76,11 +76,19 @@ void main() {
       const dark = DropletMaterial.hybridDark;
       expect(DropletMaterial.hybridFor(Brightness.light), light);
       expect(DropletMaterial.hybridFor(Brightness.dark), dark);
+      expect(
+        DropletMaterial.frostedFor(Brightness.dark),
+        DropletMaterial.frostedDark,
+      );
+      expect(
+        DropletMaterial.frostedFor(Brightness.light),
+        DropletMaterial.frosted,
+      );
       expect(dark, isNot(light));
       expect(dark.isSolid, isFalse);
       expect(dark.isTinted, isFalse);
       expect(dark.blurSigma, light.blurSigma);
-      expect(dark.optics.light, light.optics.light);
+      expect(dark.optics.light, 1.0);
       expect(dark.optics.bendMode, DropletBendMode.edge);
       expect(dark.optics.saturation, greaterThan(light.optics.saturation));
       expect(dark.tint.a, greaterThan(light.tint.a));
@@ -123,7 +131,7 @@ void main() {
     expect(DropletMaterial.lerp(light, dark, 1), dark);
     final mid = DropletMaterial.lerp(light, dark, .5);
     expect(mid.blurSigma, light.blurSigma);
-    expect(mid.optics.light, 1.5);
+    expect(mid.optics.light, 1.25);
     expect(mid.optics.bendMode, DropletBendMode.edge);
     expect(mid.isTinted, isFalse);
     expect(light.copyWith(tint: light.tint), light);
@@ -165,8 +173,8 @@ void main() {
     material = surfaceMaterial();
     expect(material.tint, DropletMaterial.hybridDark.tint);
     expect(material.blurSigma, DropletMaterial.hybridDark.blurSigma);
-    expect(material.optics.light, 1.5);
-    expect(material.optics.saturation, 1.35);
+    expect(material.optics.light, 1.0);
+    expect(material.optics.saturation, 2.6);
     expect(material.optics.bendMode, DropletBendMode.edge);
 
     // The base theme.material path scopes hybrid too.

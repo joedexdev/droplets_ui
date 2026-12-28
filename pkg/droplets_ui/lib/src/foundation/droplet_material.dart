@@ -324,31 +324,73 @@ final class DropletMaterial {
        assert(blurSigma >= 0 && blurSigma <= 64);
 
   static const clear = DropletMaterial(tint: Color(0x1FFFFFFF));
+
+  /// Light-page frosted glass, calibrated to the upstream `frosted` face
+  /// (`glass-surface.tsx:84–95` FROSTED and `:134–163` faceOf; shader
+  /// `engine.ts:1265–1282,1633–1700` faceFinish/faceGlass at 64e81488).
+  ///
+  /// Upstream blurs the backdrop with a 10 px gaussian and maps its luma
+  /// through `lift + luma * (gain - curve * luma)` with `lift = 128 / 255`,
+  /// `gain = 0.55`, `curve = 0.06` and `saturation = 1.2` (reduced on vivid
+  /// colours). This edge-frost shader has no lift/gain/curve stage, so the
+  /// same milky body is encoded as a 50.2% white tint (the upstream black
+  /// point, 128 / 255) over the blurred backdrop, with [DropletOptics.light]
+  /// and the shader's top reflection supplying the edge shading.
+  ///
+  /// [DropletOptics.saturation] is 1.8 because saturation is applied before
+  /// the alpha tint: the effective chroma scale is
+  /// `(1 - 128 / 255) * 1.8 = 0.90`, the middle of upstream's chroma-reduced
+  /// range (about 0.74–1.2). The tint alone is within 3 levels (8-bit) of
+  /// upstream's tone curve on neutral greys; the shader's top reflection at
+  /// light 1.0 then lowers mid-to-white greys by another 8–11 levels.
+  /// Saturated colours cannot go below the tint's 50% floor without a shader
+  /// tone stage.
   static const frosted = DropletMaterial(
-    tint: Color(0x60FFFFFF),
-    blurSigma: 12,
+    tint: Color(0x80FFFFFF),
+    blurSigma: 10,
+    optics: DropletOptics(saturation: 1.8),
   );
 
-  /// `frosted` with a brighter, directional rim light. The body blurs the
-  /// backdrop and draws its tones towards the tint exactly as [frosted] does;
-  /// the light on the edge is stronger and comes from the side instead of
-  /// straight above, so the surface reads as lit glass rather than a flat
-  /// sheet of frost. This is the light-page reference; see [hybridFor] for the
+  /// [frosted] with upstream `hybrid`'s brighter rim (`HYBRID.shine = 1.5`):
+  /// the 10 px frost, 50.2% white body and saturation are the same, and the
+  /// light multiplier is 1.5 so the rim line is half again as bright as
+  /// [frosted]'s. Upstream's hybrid leans that light towards the pointer
+  /// (`HYBRID.follow = 1`); this static surface keeps the shader's fixed
+  /// studio light, while controls add their pointer-driven press light on top.
+  /// This is the light-page reference; see [hybridFor] for the
   /// brightness-scoped equivalent that stays darker on a dark page.
   static const hybrid = DropletMaterial(
-    tint: Color(0x60FFFFFF),
-    blurSigma: 12,
-    optics: DropletOptics(light: 1.5),
+    tint: Color(0x80FFFFFF),
+    blurSigma: 10,
+    optics: DropletOptics(saturation: 1.8, light: 1.5),
   );
 
-  /// The dark-page `hybrid`: the same frosted body and directional light, with
-  /// a deeper, darker body and slightly stronger colour so light content keeps
-  /// 4.5:1 contrast over it.
+  /// The dark-page `hybrid`, calibrated to upstream `HYBRID.dark`
+  /// (`glass-surface.tsx:114`: `gain: 0.62`, `curve: 0.34`) over
+  /// `FROSTED.dark` (`:87–88`: `lift: 30 / 255`, `saturation: 1.3`,
+  /// `gamma: 0.8`) with the kit's own light at normal strength (`kitLight`
+  /// in `faceOf`, not the 1.5 light-page rim factor; `engine.ts:4192,4345`).
+  ///
+  /// Without a shader tone stage the dark tone curve is encoded as a 63.9%
+  /// grey tint (#282828): over black it lands at 26 (upstream 27 after its
+  /// top dim), over mid grey 67 (79) and over white 109 (92), while keeping
+  /// white text at least 4.5:1 over white, pale yellow and saturated bright
+  /// backdrops. Saturation 2.6 gives an effective chroma scale of
+  /// `(1 - 163 / 255) * 2.6 = 0.94`, inside upstream's dark range
+  /// (0.81–1.3). The tint alpha stays below 0.70 on purpose so button paths
+  /// that treat opaque tints specially keep their existing behavior.
   static const hybridDark = DropletMaterial(
-    tint: Color(0x99111318),
-    blurSigma: 12,
-    optics: DropletOptics(saturation: 1.35, light: 1.5),
+    tint: Color(0xA3282828),
+    blurSigma: 10,
+    optics: DropletOptics(saturation: 2.6, light: 1.0),
   );
+
+  /// Dark surfaces use the same fixed studio light for both finishes.
+  static const frostedDark = hybridDark;
+
+  /// Frosted glass for the brightness of its background.
+  static DropletMaterial frostedFor(Brightness brightness) =>
+      brightness == Brightness.dark ? frostedDark : frosted;
 
   /// [hybrid] resolved for the given page [brightness], so a single call site
   /// keeps bright-content contrast on either page.

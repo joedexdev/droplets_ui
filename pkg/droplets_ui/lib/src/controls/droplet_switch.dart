@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -62,6 +63,9 @@ class _DropletSwitchState extends State<DropletSwitch>
   bool _pressed = false;
   bool _focused = false;
   double? _dragPosition;
+  int? _pointer;
+  double _downX = 0, _dragStart = 0;
+  final _trail = <({double x, Duration t})>[];
   DropletMotion _motion = DropletMotion.elastic;
   bool _reduced = false;
 
@@ -97,10 +101,14 @@ class _DropletSwitchState extends State<DropletSwitch>
     if (!_enabled) {
       _pressed = false;
       _dragPosition = null;
+      _pointer = null;
+      _trail.clear();
     }
     if (oldWidget.trackHeight != widget.trackHeight) {
       _pressed = false;
       _dragPosition = null;
+      _pointer = null;
+      _trail.clear();
     }
     if (oldWidget.value != widget.value ||
         motionChanged ||
@@ -174,33 +182,67 @@ class _DropletSwitchState extends State<DropletSwitch>
     if (_enabled) widget.onChanged!(!widget.value);
   }
 
-  void _startDrag(DragStartDetails details) {
-    _dragPosition = _position.x.clamp(0.0, 1.0);
+  // Upstream Switch.tsx:123–159. Press, drag and release are one pointer
+  // gesture: the press opens at pointerdown, drag distance counts from that
+  // point after 3 px, and release considers a flick over the last 80 ms.
+  void _down(PointerDownEvent event) {
+    if (!_enabled ||
+        _pointer != null ||
+        (event.buttons & kPrimaryButton) == 0) {
+      return;
+    }
+    _pointer = event.pointer;
+    _downX = event.localPosition.dx;
+    _dragStart = widget.value ? 1 : 0;
+    _dragPosition = null;
+    _trail
+      ..clear()
+      ..add((x: _downX, t: event.timeStamp));
     _setPressed(true);
   }
 
-  void _updateDrag(DragUpdateDetails details) {
-    final delta = details.primaryDelta ?? 0;
-    _dragPosition =
-        ((_dragPosition ?? _position.x) + (_rtl ? -delta : delta) / _travel)
-            .clamp(0.0, 1.0);
+  void _move(PointerMoveEvent event) {
+    if (event.pointer != _pointer) return;
+    final x = event.localPosition.dx;
+    _trail.add((x: x, t: event.timeStamp));
+    while (_trail.length > 2 &&
+        event.timeStamp - _trail.first.t > const Duration(milliseconds: 80)) {
+      _trail.removeAt(0);
+    }
+    final dx = x - _downX;
+    if (_dragPosition == null && dx.abs() < 3) return;
+    final logical = _rtl ? -dx : dx;
+    _dragPosition = (_dragStart + logical / _travel).clamp(0.0, 1.0);
     _wake();
   }
 
-  void _endDrag(DragEndDetails details) {
-    if (_dragPosition == null) return;
-    final physicalSpeed = details.primaryVelocity ?? 0;
-    final speed = _rtl ? -physicalSpeed : physicalSpeed;
-    final next = speed.abs() >= _flickSpeed
+  void _up(PointerUpEvent event) {
+    if (event.pointer != _pointer) return;
+    final first = _trail.first;
+    final spanMs = (event.timeStamp - first.t).inMicroseconds / 1000;
+    final physical = spanMs > 0 && spanMs <= 160
+        ? (event.localPosition.dx - first.x) / spanMs
+        : 0.0;
+    final speed = _rtl ? -physical : physical;
+    final drag = _dragPosition;
+    final moved = drag != null;
+    final next = !moved
+        ? !widget.value
+        : speed.abs() >= _flickSpeed / 1000
         ? speed > 0
-        : (_dragPosition ?? _position.x) > 0.5;
+        : drag > 0.5;
+    _pointer = null;
     _dragPosition = null;
+    _trail.clear();
     _setPressed(false);
     if (_enabled && next != widget.value) widget.onChanged!(next);
   }
 
-  void _cancelDrag() {
+  void _cancel(PointerCancelEvent event) {
+    if (event.pointer != _pointer) return;
+    _pointer = null;
     _dragPosition = null;
+    _trail.clear();
     _setPressed(false);
   }
 
@@ -247,79 +289,84 @@ class _DropletSwitchState extends State<DropletSwitch>
             },
           ),
         },
-        child: GestureDetector(
+        child: Listener(
           behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTapDown: _enabled ? (_) => _setPressed(true) : null,
-          onTapUp: _enabled ? (_) => _setPressed(false) : null,
-          onTapCancel: _enabled ? () => _setPressed(false) : null,
-          onTap: _enabled ? _toggle : null,
-          onHorizontalDragStart: _enabled ? _startDrag : null,
-          onHorizontalDragUpdate: _enabled ? _updateDrag : null,
-          onHorizontalDragEnd: _enabled ? _endDrag : null,
-          onHorizontalDragCancel: _enabled ? _cancelDrag : null,
-          child: SizedBox(
-            width: _trackWidth,
-            height: 48,
-            child: AnimatedBuilder(
-              animation: _frame,
-              builder: (context, _) {
-                final p = _position.x.clamp(0.0, 1.0);
-                final position = direction == TextDirection.rtl
-                    ? 1 - _position.x
-                    : _position.x;
-                final press = _press.x.clamp(-0.12, 1.15);
-                final scale = 1 + (_lensScale - 1) * press;
-                final unit = _trackHeight / 60;
-                const k = 51 * _lensScale / 120;
-                final pc = press.clamp(0.0, 1.0);
-                final lens = Rect.fromCenter(
-                  center: Offset(
-                    _trackWidth / 2 + (position - .5) * _travel,
-                    24,
-                  ),
-                  width: _knobWidth * scale,
-                  height: _knobHeight * scale,
-                );
-                return ReferenceControlGlass(
-                  size: Size(_trackWidth, 48),
-                  track: ControlTrack(
-                    rect: Rect.fromCenter(
-                      center: Offset(_trackWidth / 2, 24),
-                      width: _trackWidth,
-                      height: _trackHeight,
+          onPointerDown: _enabled ? _down : null,
+          onPointerMove: _enabled ? _move : null,
+          onPointerUp: _enabled ? _up : null,
+          onPointerCancel: _enabled ? _cancel : null,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            // Claim horizontal drags away from ancestors without adding a
+            // second tap recognizer; raw pointer events own the press.
+            onHorizontalDragStart: _enabled ? (_) {} : null,
+            onHorizontalDragUpdate: _enabled ? (_) {} : null,
+            onHorizontalDragEnd: _enabled ? (_) {} : null,
+            onHorizontalDragCancel: _enabled ? () {} : null,
+            child: SizedBox(
+              width: _trackWidth,
+              height: 48,
+              child: AnimatedBuilder(
+                animation: _frame,
+                builder: (context, _) {
+                  final p = _position.x.clamp(0.0, 1.0);
+                  final position = direction == TextDirection.rtl
+                      ? 1 - _position.x
+                      : _position.x;
+                  final press = _press.x.clamp(-0.12, 1.15);
+                  final scale = 1 + (_lensScale - 1) * press;
+                  final unit = _trackHeight / 60;
+                  const k = 51 * _lensScale / 120;
+                  final pc = press.clamp(0.0, 1.0);
+                  final lens = Rect.fromCenter(
+                    center: Offset(
+                      _trackWidth / 2 + (position - .5) * _travel,
+                      24,
                     ),
-                    active: active,
-                    inactive: inactive,
-                    progress: p,
-                    rtl: direction == TextDirection.rtl,
-                    wholeFill: true,
-                  ),
-                  lens: lens,
-                  radius: math.max(
-                    0.0,
-                    math.min(lens.width, lens.height) / 2 - unit,
-                  ),
-                  press: press,
-                  material: referenceLens(
+                    width: _knobWidth * scale,
+                    height: _knobHeight * scale,
+                  );
+                  return ReferenceControlGlass(
+                    size: Size(_trackWidth, 48),
+                    track: ControlTrack(
+                      rect: Rect.fromCenter(
+                        center: Offset(_trackWidth / 2, 24),
+                        width: _trackWidth,
+                        height: _trackHeight,
+                      ),
+                      active: active,
+                      inactive: inactive,
+                      progress: p,
+                      rtl: direction == TextDirection.rtl,
+                      wholeFill: true,
+                    ),
+                    lens: lens,
+                    radius: math.max(
+                      0.0,
+                      math.min(lens.width, lens.height) / 2 - unit,
+                    ),
                     press: press,
-                    unit: unit,
-                    height: lens.height,
-                    restHeight: 51,
-                    pressedRefraction: 26,
-                    restRefraction: 6 * k,
-                    bevel: 62 * k,
-                    override: material,
-                  ),
-                  surface: referenceSurface(brightness),
-                  bevel: (51 * .42 + (62 * k - 51 * .42) * pc) * unit,
-                  shadowSoftness: 34 * k * unit * (.6 + .4 * pc),
-                  shadowOffset: 22 * k * unit * (.5 + .5 * pc),
-                  enabled: _enabled,
-                  focused: _focused,
-                  customMaterial: material != null,
-                );
-              },
+                    material: referenceLens(
+                      press: press,
+                      unit: unit,
+                      height: lens.height,
+                      restHeight: 51,
+                      pressedRefraction: 26,
+                      restRefraction: 6 * k,
+                      bevel: 62 * k,
+                      override: material,
+                    ),
+                    surface: referenceSurface(brightness),
+                    bevel: (51 * .42 + (62 * k - 51 * .42) * pc) * unit,
+                    shadowSoftness: 34 * k * unit * (.6 + .4 * pc),
+                    shadowOffset: 22 * k * unit * (.5 + .5 * pc),
+                    enabled: _enabled,
+                    focused: _focused,
+                    customMaterial: material != null,
+                  );
+                },
+              ),
             ),
           ),
         ),

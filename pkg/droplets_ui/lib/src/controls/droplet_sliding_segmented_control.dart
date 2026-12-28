@@ -8,6 +8,7 @@ import '../foundation/droplet_material.dart';
 import '../theme/droplet_theme.dart';
 import '../physics/droplet_motion.dart';
 import 'droplet_layout_observer.dart';
+import 'droplet_reference_track.dart' show referenceAccent;
 import 'droplet_tabs_optical_lens.dart';
 
 /// Controlled segmented selection with a single optical traveling lens.
@@ -66,6 +67,7 @@ class _DropletSlidingSegmentedControlState<T extends Object>
   T? _pressedValue;
   T? _previewValue;
   Offset? _dragPosition;
+  double? _downX, _appearX;
   Widget? _foreground;
   bool _foregroundDirty = true;
 
@@ -149,20 +151,63 @@ class _DropletSlidingSegmentedControlState<T extends Object>
     return best;
   }
 
+  List<double> _enabledCenters() {
+    final centers =
+        _rects.entries
+            .where((entry) => _enabled(entry.key))
+            .map((entry) => entry.value.center.dx)
+            .toList()
+          ..sort();
+    return centers;
+  }
+
   void _down(PointerDownEvent event) {
     if (_pointer != null) return;
-    final value = _at(_local(event.position));
-    if (value == null) return;
+    final local = _local(event.position);
+    final value = _at(local);
+    if (value == null || local == null) return;
     _pointer = event.pointer;
     _pressedValue = value;
-    _dragPosition = _local(event.position);
+    _dragPosition = local;
+    _downX = local.dx;
+    _appearX = null;
     if (value == widget.groupValue) {
       setState(() => _previewValue = value);
     } else {
       _hold = Timer(const Duration(milliseconds: 100), () {
         if (mounted && _pressedValue == value && _enabled(value)) {
-          setState(() => _previewValue = value);
+          setState(() {
+            _previewValue = value;
+            _appearX = _dragPosition?.dx ?? _downX;
+          });
         }
+      });
+    }
+  }
+
+  // Glass appears where the press is, not snapped to the option's centre.
+  // Before the horizontal drag recognizer wins, follow the held pointer and
+  // open early once it travels past the 4 px drag threshold (GlassLens:596).
+  void _move(PointerMoveEvent event) {
+    if (event.pointer != _pointer || _dragging) return;
+    final local = _local(event.position);
+    final downX = _downX;
+    if (local == null || downX == null) return;
+    if ((local.dx - downX).abs() < 4) return;
+    final pressed = _pressedValue;
+    if (pressed == null || !_enabled(pressed)) return;
+    if (_previewValue == null && pressed != widget.groupValue) {
+      _hold?.cancel();
+      _hold = null;
+      setState(() {
+        _previewValue = pressed;
+        _appearX = local.dx;
+        _dragPosition = local;
+      });
+    } else if (_previewValue != null && _previewValue != widget.groupValue) {
+      setState(() {
+        _appearX = local.dx;
+        _dragPosition = local;
       });
     }
   }
@@ -174,6 +219,8 @@ class _DropletSlidingSegmentedControlState<T extends Object>
     _pressedValue = null;
     _previewValue = null;
     _dragPosition = null;
+    _downX = null;
+    _appearX = null;
     _dragging = false;
   }
 
@@ -192,6 +239,7 @@ class _DropletSlidingSegmentedControlState<T extends Object>
       _dragging = true;
       _dragPosition = local;
       _previewValue = _at(local, nearest: true) ?? _pressedValue;
+      _appearX = null;
     });
   }
 
@@ -282,7 +330,7 @@ class _DropletSlidingSegmentedControlState<T extends Object>
       _foregroundDirty = false;
     }
     final dark = DropletTheme.brightnessOf(context) == Brightness.dark;
-    final ink = dark ? const Color(0xfff4f4f5) : const Color(0xff0b0b0c);
+    final ink = dark ? const Color(0xffffffff) : const Color(0xff000000);
     final surfaceColor = dark
         ? const Color(0xff0d0e10)
         : const Color(0xffffffff);
@@ -293,14 +341,20 @@ class _DropletSlidingSegmentedControlState<T extends Object>
     final preview = _previewValue;
     Rect? target = _rects[preview ?? widget.groupValue];
     final drag = _dragPosition;
-    if (_dragging && drag != null && target != null) {
-      final eligible = _rects.entries.where((entry) => _enabled(entry.key));
-      final centers = eligible.map((entry) => entry.value.center.dx).toList()
-        ..sort();
+    if (target != null &&
+        (_dragging && drag != null ||
+            !_dragging &&
+                preview != null &&
+                preview != widget.groupValue &&
+                _appearX != null)) {
+      final centers = _enabledCenters();
       if (centers.isNotEmpty) {
         target = Rect.fromCenter(
           center: Offset(
-            drag.dx.clamp(centers.first, centers.last),
+            (_dragging ? drag!.dx : _appearX!).clamp(
+              centers.first,
+              centers.last,
+            ),
             target.center.dy,
           ),
           width: target.width,
@@ -312,6 +366,7 @@ class _DropletSlidingSegmentedControlState<T extends Object>
       label: widget.semanticLabel,
       child: Listener(
         onPointerDown: _down,
+        onPointerMove: _move,
         onPointerUp: _up,
         onPointerCancel: _up,
         child: GestureDetector(
@@ -370,7 +425,11 @@ class _SegmentState<T extends Object> extends State<_Segment<T>> {
   @override
   Widget build(BuildContext context) {
     final dark = DropletTheme.brightnessOf(context) == Brightness.dark;
-    final ink = dark ? const Color(0xfff4f4f5) : const Color(0xff0b0b0c);
+    // GlassTabs md: text-neutral-900 / dark:text-white, unselected
+    // text-neutral-500 / dark:text-neutral-400, hover ink. The focus ring is
+    // 2 px #3291FF around the visual pill, not the 48 px hit region.
+    final ink = dark ? const Color(0xffffffff) : const Color(0xff171717);
+    final muted = dark ? const Color(0xffa1a1a1) : const Color(0xff737373);
     return RawRadio<T>(
       value: widget.value,
       mouseCursor: WidgetStatePropertyAll(
@@ -381,41 +440,58 @@ class _SegmentState<T extends Object> extends State<_Segment<T>> {
       autofocus: false,
       groupRegistry: RadioGroup.maybeOf<T>(context),
       enabled: widget.enabled,
-      builder: (context, state) => Container(
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-        foregroundDecoration: ShapeDecoration(
-          shape: StadiumBorder(
-            side: state.states.contains(WidgetState.focused)
-                ? BorderSide(color: ink, width: 2)
-                : BorderSide.none,
-          ),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Align(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: DefaultTextStyle.merge(
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: widget.enabled
-                  ? widget.selected
-                        ? ink
-                        : (dark
-                              ? const Color(0xff8e8f98)
-                              : const Color(0xff66666e))
-                  : ink.withValues(alpha: 0.38),
-            ),
-            child: IconTheme.merge(
-              data: IconThemeData(
-                size: 16,
-                color: widget.enabled ? ink : ink.withValues(alpha: 0.38),
+      builder: (context, state) {
+        final focused = state.states.contains(WidgetState.focused);
+        final hovered = state.states.contains(WidgetState.hovered);
+        final color = !widget.enabled
+            ? ink.withValues(alpha: 0.38)
+            : widget.selected || hovered
+            ? ink
+            : muted;
+        return Container(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                child: Align(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                    child: IconTheme.merge(
+                      data: IconThemeData(size: 16, color: color),
+                      child: widget.child,
+                    ),
+                  ),
+                ),
               ),
-              child: widget.child,
-            ),
+              if (focused)
+                Positioned.fill(
+                  top: 8,
+                  bottom: 8,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        shape: StadiumBorder(
+                          side: BorderSide(color: referenceAccent, width: 2),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

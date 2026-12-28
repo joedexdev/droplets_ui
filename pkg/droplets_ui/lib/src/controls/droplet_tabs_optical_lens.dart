@@ -427,13 +427,30 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         : target;
     final optics = _material.optics;
     final pc = p.clamp(0.0, 1.0);
+    // glass-lens.tsx:392–423: OPTION_UNITS=80, OPTICS=1.35*80/120=0.9.
+    // Convert the 80-unit tabs optics to the shader's 120-unit height basis
+    // and keep the swell separate, as the reference does.
+    final swell = math.max(1 + .35 * p, .05);
+    final designRefraction = (6 + 31 * pc) * .9 * (.06 + .94 * pc);
+    final travelRefraction = designRefraction * 1.5 / (44 * swell);
+    final bevelDesign = 33.6 + 22.2 * pc;
+    final lodAdjustment = math.log(1.5 / swell) / math.ln2;
     final travelMaterial = _material.copyWith(
       optics: optics.copyWith(
-        refraction: optics.refraction * (.06 + .94 * pc),
+        refraction: (optics.refraction * travelRefraction).clamp(0.0, 4.0),
         magnify: math.max(optics.magnify, .12 * pc),
         dispersion: optics.dispersion * pc,
+        light: (optics.light * pc).clamp(0.0, 2.0),
+        thickness: (bevelDesign * rect.height / (80 * swell)).clamp(0.0, 128.0),
+        bendDepth: (bevelDesign / (33.6 * swell)).clamp(0.05, 4.0),
+        clearBlur: (.35 + lodAdjustment).clamp(0.0, 8.0),
+        clearBlurEdge: (2.2 + lodAdjustment).clamp(0.0, 8.0),
       ),
     );
+    final shadowAlpha = .12 * (.55 + .45 * pc) * pc;
+    final shadowUnit = rect.height / (swell * 80);
+    final shadowSoftness = 34 * .9 * shadowUnit * (.6 + .4 * pc);
+    final shadowOffset = 22 * .9 * shadowUnit * (.5 + .5 * pc);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -454,9 +471,12 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
             rect: resting,
             child: IgnorePointer(
               child: ExcludeSemantics(
-                child: DropletSurface(
-                  material: DropletMaterial.solid(widget.restingColor),
-                  child: const SizedBox.expand(),
+                child: Opacity(
+                  opacity: _leaving ? (1 - bud).clamp(0.0, 1.0) : 1,
+                  child: DropletSurface(
+                    material: DropletMaterial.solid(widget.restingColor),
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
             ),
@@ -471,11 +491,26 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
             rect: rect,
             child: IgnorePointer(
               child: ExcludeSemantics(
-                child: DropletSurface(
-                  material: travelMaterial,
-                  source: DropletImageSource(snapshot.image, rect: region),
-                  renderer: DropletRenderMode.explicit,
-                  child: const SizedBox.expand(),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(rect.height),
+                    boxShadow: shadowAlpha > 0
+                        ? [
+                            BoxShadow(
+                              color: const Color(0xFF000000)
+                                  .withValues(alpha: shadowAlpha),
+                              blurRadius: shadowSoftness,
+                              offset: Offset(0, shadowOffset),
+                            ),
+                          ]
+                        : const [],
+                  ),
+                  child: DropletSurface(
+                    material: travelMaterial,
+                    source: DropletImageSource(snapshot.image, rect: region),
+                    renderer: DropletRenderMode.explicit,
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
             ),

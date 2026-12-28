@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -90,6 +91,87 @@ class _DropletSliderState extends State<DropletSlider>
     _end();
   }
 
+  double _valueForFraction(double fraction) {
+    final f = fraction.clamp(0.0, 1.0);
+    final steps = widget.divisions;
+    final snapped = steps == null
+        ? f
+        : ((f * steps).round() / steps).clamp(0.0, 1.0);
+    return widget.min + (widget.max - widget.min) * snapped;
+  }
+
+  /// RangeSlider.tsx:167–196. The press opens immediately; a press far from
+  /// the optical thumb jumps to the pointer, while a press inside the thumb
+  /// drags relative to the value it found.
+  void _pointerDown(PointerDownEvent event) {
+    if (!_enabled ||
+        _pointer != null ||
+        (event.buttons & kPrimaryButton) == 0 ||
+        _width <= 0 ||
+        !_width.isFinite) {
+      return;
+    }
+    _pointer = event.pointer;
+    _before = widget.value;
+    _downX = event.localPosition.dx;
+    _moved = false;
+    _start();
+    _setPressed(true);
+    final unit = widget.trackHeight / 32;
+    final press = _press.x.clamp(-.12, 1.15);
+    final pc = press.clamp(0.0, 1.0);
+    final lensWidth = (132 + (245 - 132) * press) * unit;
+    final inset = math.min(_width / 2, lensWidth / 2 * (1 - .44 * pc));
+    final logical = (_position.x.clamp(0.0, 1.0) * _width - 22 * unit * pc)
+        .clamp(inset, _width - inset);
+    final center = _rtl ? _width - logical : logical;
+    final x = event.localPosition.dx;
+    final rawFraction = ((_rtl ? _width - x : x) / _width).clamp(0.0, 1.0);
+    if ((x - center).abs() > lensWidth / 2 + 8 * unit) {
+      _startFraction = rawFraction;
+      _requestValue(_valueForFraction(rawFraction));
+    } else {
+      _startFraction = _fraction;
+    }
+  }
+
+  void _dragTo(double localX) {
+    if (_pointer == null || !_enabled || _downX == null) return;
+    final dx = localX - _downX!;
+    if (!_moved && dx.abs() > 3) _moved = true;
+    final fraction = ((_startFraction ?? _fraction) + dx / _width).clamp(
+      0.0,
+      1.0,
+    );
+    _requestValue(_valueForFraction(fraction));
+  }
+
+  // Pointer capture in RangeSlider.tsx tracks every move immediately, before
+  // any platform drag threshold; the horizontal recognizer below only keeps
+  // ancestor scrollables from claiming the gesture.
+  void _pointerMove(PointerMoveEvent event) {
+    if (event.pointer != _pointer) return;
+    _dragTo(event.localPosition.dx);
+  }
+
+  void _finishPointer({required bool cancelled}) {
+    if (_pointer == null) return;
+    final before = _before;
+    final moved = _moved;
+    _pointer = null;
+    _downX = null;
+    _startFraction = null;
+    _before = null;
+    _moved = false;
+    _setPressed(false);
+    if (cancelled && !moved && before != null) {
+      final changed = widget.value != before;
+      _request = before;
+      if (changed) widget.onChanged?.call(before);
+    }
+    _end();
+  }
+
   late final DropletSpringState _position;
   final _press = DropletSpringState(0);
   final _frame = ValueNotifier<int>(0);
@@ -99,7 +181,10 @@ class _DropletSliderState extends State<DropletSlider>
   bool _reduced = false, _pressed = false, _focused = false;
   double _stretch = 0, _width = 0;
   int? _pointer;
+  double? _downX, _startFraction, _before;
+  bool _moved = false;
   bool get _enabled => widget.onChanged != null && widget.max > widget.min;
+  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
   double get _fraction => widget.max > widget.min
       ? ((widget.value - widget.min) / (widget.max - widget.min)).clamp(
           0.0,
@@ -130,6 +215,10 @@ class _DropletSliderState extends State<DropletSlider>
       _pressed = false;
       _pointer = null;
       _request = null;
+      _downX = null;
+      _startFraction = null;
+      _before = null;
+      _moved = false;
     }
     if (oldWidget.value != widget.value ||
         oldWidget.min != widget.min ||
@@ -209,7 +298,7 @@ class _DropletSliderState extends State<DropletSlider>
   Widget build(BuildContext context) {
     final theme = DropletTheme.of(context);
     final brightness = DropletTheme.brightnessOf(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final rtl = _rtl;
     final active = widget.activeColor ?? referenceAccent;
     final inactive = widget.inactiveColor ?? referenceTrack(brightness);
     final material =
@@ -268,12 +357,14 @@ class _DropletSliderState extends State<DropletSlider>
                         rtl: rtl,
                       ),
                       lens: lens,
-                      radius: math.max(0.0, lens.shortestSide / 2 - unit),
+                      // Upstream keeps the corner radius on the unstretched
+                      // lens height; velocity stretch changes only the rect.
+                      radius: math.max(0.0, h / 2 - unit),
                       press: press,
                       material: referenceLens(
                         press: press,
                         unit: unit,
-                        height: lens.height,
+                        height: h,
                         restHeight: 68,
                         pressedRefraction: 37,
                         restRefraction: 6,
@@ -307,78 +398,30 @@ class _DropletSliderState extends State<DropletSlider>
                     }
                   },
                   child: Listener(
-                    onPointerDown: _enabled
-                        ? (event) {
-                            if (_pointer != null) return;
-                            _pointer = event.pointer;
-                            _setPressed(true);
-                          }
-                        : null,
+                    behavior: HitTestBehavior.opaque,
+                    onPointerDown: _enabled ? _pointerDown : null,
+                    onPointerMove: _pointerMove,
                     onPointerUp: (event) {
                       if (_pointer != event.pointer) return;
-                      _pointer = null;
-                      _setPressed(false);
-                      _end();
+                      _finishPointer(cancelled: false);
                     },
                     onPointerCancel: (event) {
                       if (_pointer != event.pointer) return;
-                      _pointer = null;
-                      _setPressed(false);
-                      _end();
+                      _finishPointer(cancelled: true);
                     },
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       excludeFromSemantics: true,
-                      onTapDown: _enabled
-                          ? (details) {
-                              _start();
-                              _requestValue(
-                                sliderValueAt(
-                                  details.localPosition.dx,
-                                  width,
-                                  rtl,
-                                  widget.min,
-                                  widget.max,
-                                  widget.divisions,
-                                ),
-                              );
-                            }
-                          : null,
-                      onTapUp: _enabled ? (_) => _end() : null,
-                      onTapCancel: _enabled
-                          ? () {
-                              if (_pointer == null) _end();
-                            }
-                          : null,
+                      dragStartBehavior: DragStartBehavior.down,
                       onHorizontalDragStart: _enabled
-                          ? (details) {
-                              _start();
-                              _requestValue(
-                                sliderValueAt(
-                                  details.localPosition.dx,
-                                  width,
-                                  rtl,
-                                  widget.min,
-                                  widget.max,
-                                  widget.divisions,
-                                ),
-                              );
-                            }
+                          ? (details) => _dragTo(details.localPosition.dx)
                           : null,
                       onHorizontalDragUpdate: _enabled
-                          ? (details) => _requestValue(
-                              sliderValueAt(
-                                details.localPosition.dx,
-                                width,
-                                rtl,
-                                widget.min,
-                                widget.max,
-                                widget.divisions,
-                              ),
-                            )
+                          ? (details) => _dragTo(details.localPosition.dx)
                           : null,
-                      onHorizontalDragEnd: _enabled ? (_) => _end() : null,
-                      onHorizontalDragCancel: _enabled ? _end : null,
+                      onHorizontalDragCancel: _enabled
+                          ? () => _finishPointer(cancelled: true)
+                          : null,
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
