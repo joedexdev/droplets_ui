@@ -8980,6 +8980,12 @@
                 "default": "Axis.horizontal"
               },
               {
+                "name": "scrollBehavior",
+                "type": "ScrollBehavior?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
                 "name": "autoplay",
                 "type": "bool",
                 "kind": "optionalNamed",
@@ -9080,6 +9086,14 @@
             "kind": "field",
             "name": "onPageChanged",
             "type": "void Function(int)?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "scrollBehavior",
+            "type": "ScrollBehavior?",
             "final": true,
             "readable": true,
             "writable": false
@@ -39307,6 +39321,12 @@
                 "default": "Axis.horizontal"
               },
               {
+                "name": "scrollBehavior",
+                "type": "ScrollBehavior?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
                 "name": "autoplay",
                 "type": "bool",
                 "kind": "optionalNamed",
@@ -39407,6 +39427,14 @@
             "kind": "field",
             "name": "onPageChanged",
             "type": "void Function(int)?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "scrollBehavior",
+            "type": "ScrollBehavior?",
             "final": true,
             "readable": true,
             "writable": false

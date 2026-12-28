@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/widgets.dart';
 
@@ -90,6 +92,7 @@ class DropletCarousel extends StatefulWidget {
     this.controller,
     this.onPageChanged,
     this.scrollDirection = Axis.horizontal,
+    this.scrollBehavior,
     this.autoplay = false,
     this.autoplayInterval = const Duration(seconds: 4),
     this.duration = const Duration(milliseconds: 320),
@@ -113,6 +116,10 @@ class DropletCarousel extends StatefulWidget {
 
   /// Axis along which pages are scrolled.
   final Axis scrollDirection;
+
+  /// Overrides paging input behavior. By default mouse dragging is enabled
+  /// alongside the inherited touch, stylus and trackpad behavior.
+  final ScrollBehavior? scrollBehavior;
 
   /// Whether the carousel advances on its own.
   final bool autoplay;
@@ -461,6 +468,14 @@ class _DropletCarouselState extends State<DropletCarousel>
       key: ObjectKey(_controller),
       controller: _controller,
       scrollDirection: widget.scrollDirection,
+      scrollBehavior:
+          widget.scrollBehavior ??
+          ScrollConfiguration.of(context).copyWith(
+            dragDevices: {
+              ...ScrollConfiguration.of(context).dragDevices,
+              PointerDeviceKind.mouse,
+            },
+          ),
       itemCount: widget.itemCount,
       onPageChanged: _handlePageChanged,
       itemBuilder: widget.itemBuilder,
