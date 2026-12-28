@@ -1,7 +1,7 @@
 // Independent demo renders, without the catalog interaction driver or goldens.
 // See docs/visual-audit.md for setup and the limits of wall-clock samples.
-import { compareMotion, traceMotion, freezeAnimations, prepareMotionClock,
-  advanceMotionClock as advanceClock } from './gallery_motion.mjs';
+import { compareMotion, traceMotion, freezeAnimations, detachCdpSession, prepareMotionClock,
+  advanceMotionClock as advanceClock, NEW_SIX_RECIPES, NEW_SIX_VIEWPORT } from './gallery_motion.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -18,6 +18,12 @@ const example = resolve('pkg/droplets_ui/example');
 const react = join(out, 'react');
 const flutter = join(out, 'flutter');
 const reference = process.env.REFERENCE_REPO || '.research/original';
+// Fixed additional warmup advances both renderers equally. Paused clocks can
+// otherwise strand a shader-ready callback queued after the last warmup frame.
+const extraWarmupMs = Number(process.env.EXTRA_WARMUP_MS ?? 0);
+if (!Number.isInteger(extraWarmupMs) || extraWarmupMs < 0 || extraWarmupMs > 5000) {
+  throw Error('EXTRA_WARMUP_MS must be an integer from 0 to 5000');
+}
 const pin = process.env.REFERENCE_SHA || JSON.parse(fs.readFileSync('reference/upstream_manifest.json')).sources[0].commit;
 if (!/^[a-f0-9]{40}$/.test(pin)) throw Error('Expected a full reference commit SHA');
 const command = (cwd, file, args) => execFileSync(file, args, {cwd, stdio: 'inherit'});
@@ -134,6 +140,7 @@ void main() => runApp(DropletDocsApp(homeBuilder:(context) => ColoredBox(
   }
   fs.writeFileSync(join(out,'flutter-build.json'),JSON.stringify({
     pin,files:identity,mainSha256:sha(fs.readFileSync(join(flutter,'main.dart.js'))),
+    buildMode:'canvaskit-js',coopCoepHeaders:false,
   },null,2));
 }
 
@@ -231,6 +238,183 @@ async function sampleStates(page, name, shot) {
   }
 }
 
+const LOCALE = 'en-US';
+const TIMEZONE_ID = 'UTC';
+const STRICT_READINESS = process.env.STRICT_READINESS === '1' || process.env.REQUIRE_GLASS_READY === '1';
+const REQUIRE_FLUTTER_SHADER_PROOF = process.env.REQUIRE_FLUTTER_SHADER_PROOF === '1';
+const READY_TIMEOUT_MS = Number(process.env.READY_TIMEOUT_MS ?? 5000);
+if (!(Number.isFinite(READY_TIMEOUT_MS) && READY_TIMEOUT_MS >= 0)) {
+  throw Error('READY_TIMEOUT_MS must be a nonnegative number');
+}
+
+async function probeReactReadiness(page) {
+  return page.evaluate(() => {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2');
+    const dbg = gl?.getExtension('WEBGL_debug_renderer_info');
+    const renderer = gl && dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : null;
+    const hosts = [...document.querySelectorAll('[data-glass-host]')].filter(el => {
+      const r = el.getBoundingClientRect();
+      return r.width >= 2 && r.height >= 2;
+    });
+    const readyHosts = hosts.filter(el => el.hasAttribute('data-glass-ready'));
+    const fallbackCount = document.querySelectorAll('[data-glass-fallback]').length;
+    const canvasCount = document.querySelectorAll('canvas').length;
+    return {
+      webgl2: !!gl,
+      renderer,
+      isSwiftShader: renderer ? /swiftshader/i.test(renderer) : null,
+      dpr: window.devicePixelRatio,
+      locale: Intl.DateTimeFormat().resolvedOptions().locale,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      hostCount: hosts.length,
+      readyCount: readyHosts.length,
+      unreadyCount: hosts.length - readyHosts.length,
+      fallbackCount,
+      canvasCount,
+    };
+  });
+}
+
+async function waitForReactReadiness(page, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  let state = await probeReactReadiness(page);
+  while (state.hostCount > 0 && state.unreadyCount > 0 && Date.now() < deadline) {
+    await page.waitForTimeout(100);
+    state = await probeReactReadiness(page);
+  }
+  const status = state.hostCount > 0
+    ? (state.unreadyCount === 0 ? 'ready' : 'fallback')
+    : (state.canvasCount > 0 ? 'canvas-without-host-marker' : 'no-glass-host');
+  return {
+    rendererKind: 'react',
+    status,
+    fallback: status === 'fallback',
+    shaderReadiness: status === 'ready' ? 'data-glass-ready' : status,
+    ...state,
+  };
+}
+
+async function probeFlutterReadiness(page) {
+  return page.evaluate(() => {
+    const pane = document.querySelector('flt-glass-pane');
+    const sr = pane?.shadowRoot;
+    const sceneCanvas = sr?.querySelector('flt-scene-host > flt-scene > flt-canvas-container > canvas')
+      ?? sr?.querySelector('canvas');
+    const canvasW = sceneCanvas?.width ?? 0;
+    const canvasH = sceneCanvas?.height ?? 0;
+    const canvasReady = Boolean(sceneCanvas && canvasW > 0 && canvasH > 0);
+    const glCanvas = document.createElement('canvas');
+    const gl = glCanvas.getContext('webgl2');
+    const dbg = gl?.getExtension('WEBGL_debug_renderer_info');
+    const renderer = gl && dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : null;
+    const resources = performance.getEntriesByType('resource').map(e => e.name);
+    const backend = resources.some(u => /skwasm/i.test(u))
+      ? 'skwasm'
+      : (Boolean(window.flutterCanvasKit) || resources.some(u => /canvaskit/i.test(u)))
+        ? 'canvaskit-js'
+        : 'unknown';
+    return {
+      webgl2: !!gl,
+      renderer,
+      isSwiftShader: renderer ? /swiftshader/i.test(renderer) : null,
+      dpr: window.devicePixelRatio,
+      locale: Intl.DateTimeFormat().resolvedOptions().locale,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      crossOriginIsolated: Boolean(window.crossOriginIsolated),
+      hasSharedArrayBuffer: typeof SharedArrayBuffer === 'function',
+      hasSceneHost: Boolean(sr?.querySelector('flt-scene-host')),
+      canvasReady,
+      canvasW,
+      canvasH,
+      backend,
+    };
+  });
+}
+
+async function waitForFlutterReadiness(page, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  let state = await probeFlutterReadiness(page);
+  while (!state.canvasReady && Date.now() < deadline) {
+    await page.waitForTimeout(100);
+    state = await probeFlutterReadiness(page);
+  }
+  return {
+    rendererKind: 'flutter',
+    status: state.canvasReady ? 'canvas-ready-shader-unobserved' : 'canvas-not-ready',
+    fallback: null,
+    shaderReadiness: 'unobserved-public-api',
+    note: 'Standard Flutter web builds do not expose per-widget shader-vs-BackdropFilter fallback state to JS; DropletDiagnostics requires --dart-define=LIQUID_PROFILE_DIAGNOSTICS=true and explicit harness wiring.',
+    ...state,
+  };
+}
+
+function measureImageDelta(beforePngPath, afterPngPath) {
+  const { PNG } = createRequire(import.meta.url)('pngjs');
+  const a = PNG.sync.read(fs.readFileSync(beforePngPath));
+  const b = PNG.sync.read(fs.readFileSync(afterPngPath));
+  if (a.width !== b.width || a.height !== b.height) {
+    throw Error(`Size mismatch checking pixel change: ${beforePngPath}`);
+  }
+  let changedPixels = 0;
+  const totalPixels = a.width * a.height;
+  for (let i = 0; i < a.data.length; i += 4) {
+    if (a.data[i] !== b.data[i] || a.data[i + 1] !== b.data[i + 1] || a.data[i + 2] !== b.data[i + 2]) {
+      changedPixels++;
+    }
+  }
+  return { pixelsChanged: changedPixels > 0, changedPixels, totalPixels };
+}
+
+async function runNewSixMotionRecipe(page, name, shot, width, height) {
+  if (width !== NEW_SIX_VIEWPORT.width || height !== NEW_SIX_VIEWPORT.height) {
+    throw Error(`NEW6 gesture for ${name} requires viewport ${NEW_SIX_VIEWPORT.width}x${NEW_SIX_VIEWPORT.height}`);
+  }
+  const recipe = NEW_SIX_RECIPES[name];
+  if (recipe.kind === 'drag') {
+    await page.mouse.move(recipe.start[0], recipe.start[1]);
+    await page.mouse.down();
+    await page.mouse.move(recipe.end[0], recipe.end[1], { steps: 6 });
+    await advanceClock(page, recipe.holdMs);
+    const heldId = await shot('-held');
+    await page.mouse.up();
+    await page.mouse.move(10, 10);
+    await advanceClock(page, recipe.releaseMs);
+    const settledId = await shot('-settled');
+    return [heldId, settledId];
+  }
+  if (recipe.kind === 'click') {
+    await page.mouse.click(recipe.point[0], recipe.point[1]);
+    await page.mouse.move(10, 10);
+    await advanceClock(page, recipe.settleMs);
+    return [await shot('-' + recipe.phase)];
+  }
+  if (recipe.kind === 'multi-click') {
+    const ids = [];
+    for (const step of recipe.steps) {
+      await page.mouse.click(step.point[0], step.point[1]);
+      await page.mouse.move(10, 10);
+      await advanceClock(page, step.settleMs);
+      ids.push(await shot('-' + step.phase));
+    }
+    return ids;
+  }
+  if (recipe.kind === 'select-search') {
+    await page.mouse.click(recipe.point[0], recipe.point[1]);
+    await page.mouse.move(10, 10);
+    await advanceClock(page, recipe.openMs);
+    const openId = await shot('-open');
+    await page.keyboard.type(recipe.query);
+    await advanceClock(page, recipe.queryMs);
+    const queryId = await shot('-query');
+    await page.keyboard.press('Escape');
+    await advanceClock(page, recipe.closeMs);
+    const closeId = await shot('-escape');
+    return [openId, queryId, closeId];
+  }
+  throw Error(`Unknown NEW6 recipe kind: ${recipe.kind}`);
+}
+
 const trace = Number(process.env.TRACE_MS ?? 0);
 const hover = process.env.HOVER === '1';
 const width = Number(process.env.STAGE_WIDTH ?? 680);
@@ -274,7 +458,7 @@ else if (process.env.REBUILD_FLUTTER === '1') {
 }
 const names = JSON.parse(fs.readFileSync(join(out,'names.json'))).filter(n => n.match(pattern));
 if (!names.length) throw Error('No demos matched');
-if (trace && names.some(n => !states.has(n) && !gestures[n])) {
+if (trace && names.some(n => !states.has(n) && !gestures[n] && !Object.hasOwn(NEW_SIX_RECIPES, n))) {
   throw Error('Select only demos with a motion recipe');
 }
 // Coarse virtual steps let static audits cover all demos on software GPUs.
@@ -289,16 +473,29 @@ const images = join(out, trace ? theme + '-motion' : theme + suffix);
 fs.mkdirSync(images, {recursive:true});
 const captured = new Set();
 const timelines = new Map();
-fs.writeFileSync(join(images,'capture.json'),JSON.stringify({
-  pin,demos:names,theme,viewport:{width,height:520},dpr,hover,warmupMs:2400,clockStepMs:survey ? 400 : 16,
+const readinessRecords = {};
+const motionChanges = {};
+const captureMeta = {
+  pin,demos:names,theme,viewport:{width,height:520},dpr,locale:LOCALE,timezoneId:TIMEZONE_ID,
+  hover,warmupMs:2400 + extraWarmupMs,extraWarmupMs,clockStepMs:survey ? 400 : 16,
   traceIntervalMs:trace,traceEndMs:traceEnd,densePhaseOnsetMs:128,
+  strictReadiness:STRICT_READINESS,requireFlutterShaderProof:REQUIRE_FLUTTER_SHADER_PROOF,
+  readyTimeoutMs:READY_TIMEOUT_MS,
+  coopCoepHeaders:false,
+  flutterBackendExpected:'canvaskit-js',
+  fontStrategy:'bundled-local-ttf-copied-into-react-public',
+  readinessPolicy:{
+    react:'Check visible [data-glass-host] elements for [data-glass-ready]; record fallback or non-host status without blocking forever.',
+    flutter:'Check flt-glass-pane shadowRoot canvas backing store and loaded backend script; per-widget shader-vs-BackdropFilter fallback is unobserved via public JS API in standard builds.',
+  },
   flutterMainSha256:sha(fs.readFileSync(join(flutter,'main.dart.js'))),
   sourceIndexSha256:sha(fs.readFileSync(join(react,'dist/index.html'))),
   driverSha256:sha(fs.readFileSync(import.meta.filename)),
   motionDriverSha256:sha(fs.readFileSync('tool/gallery_motion.mjs')),
   flutterBuild:fs.existsSync(join(out,'flutter-build.json'))
       ? JSON.parse(fs.readFileSync(join(out,'flutter-build.json'))) : null,
-},null,2));
+};
+fs.writeFileSync(join(images,'capture.json'),JSON.stringify(captureMeta,null,2));
 // Reuse only the React half of a static capture of exactly the same build.
 // A new demo still gets a fresh reference capture.
 const referenceImages = process.env.REFERENCE_IMAGES;
@@ -308,10 +505,15 @@ if (referenceImages) {
     throw Error('REFERENCE_IMAGES is only for static comparisons');
   }
   const prior = JSON.parse(fs.readFileSync(join(referenceImages,'capture.json')));
-  const current = JSON.parse(fs.readFileSync(join(images,'capture.json')));
+  const current = captureMeta;
   for (const key of ['pin','theme','dpr','viewport','hover','warmupMs','clockStepMs',
                      'traceIntervalMs','sourceIndexSha256','motionDriverSha256']) {
     if (JSON.stringify(prior[key]) !== JSON.stringify(current[key])) {
+      throw Error('Incompatible reference capture: ' + key);
+    }
+  }
+  for (const key of ['locale','timezoneId']) {
+    if (prior[key] != null && prior[key] !== current[key]) {
       throw Error('Incompatible reference capture: ' + key);
     }
   }
@@ -319,6 +521,7 @@ if (referenceImages) {
 }
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM,
   args:['--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+const browserVersion = browser.version();
 try {
   for (const name of names) {
     for (const [key, root] of [['r',join(react,'dist')],['f',flutter]]) {
@@ -331,7 +534,13 @@ try {
       const server = await serve(root);
       try {
         console.log(key, name);
-        const page = await browser.newPage({viewport:{width,height:520},deviceScaleFactor:dpr,colorScheme:theme});
+        const page = await browser.newPage({
+          viewport:{width,height:520},
+          deviceScaleFactor:dpr,
+          colorScheme:theme,
+          locale:LOCALE,
+          timezoneId:TIMEZONE_ID,
+        });
         page.on('pageerror', e => { console.error(e); process.exitCode = 1; });
         const controlled = true;
         const startTime = Date.UTC(2026, 0, 1);
@@ -363,13 +572,32 @@ try {
               await advanceClock(page,2400);
             }
           }
+          if (extraWarmupMs) await advanceClock(page, extraWarmupMs);
+          const readiness = key === 'r'
+            ? await waitForReactReadiness(page, READY_TIMEOUT_MS)
+            : await waitForFlutterReadiness(page, READY_TIMEOUT_MS);
+          readinessRecords[name + ':' + key] = readiness;
+          if (STRICT_READINESS) {
+            if (key === 'r' && (readiness.status === 'fallback' || !readiness.webgl2)) {
+              console.error(`Strict readiness failed for react ${name}:`, readiness);
+              process.exitCode = 1;
+            }
+            if (key === 'f' && (!readiness.canvasReady || !readiness.webgl2)) {
+              console.error(`Strict readiness failed for flutter ${name}:`, readiness);
+              process.exitCode = 1;
+            }
+          }
+          if (REQUIRE_FLUTTER_SHADER_PROOF && key === 'f') {
+            console.error(`Flutter shader-vs-fallback proof requested for ${name}, but public JS API does not expose it.`);
+            process.exitCode = 1;
+          }
           if (trace) {
-            const frames = await traceMotion(page, name, gestures[name], shot, trace, traceEnd);
+            const frames = await traceMotion(page, name, gestures[name], shot, trace, traceEnd, {viewport:{width,height:520}});
             timelines.set(name + key, frames);
             fs.writeFileSync(join(images,name+'-'+key+'.json'), JSON.stringify(frames));
             continue;
           }
-          await shot();
+          const baseId = await shot();
           if (hover) {
             await page.mouse.move(width / 2, 260);
             await advanceClock(page, 320);
@@ -383,7 +611,17 @@ try {
             await sampleStates(page, name, shot);
             continue;
           }
-          if (process.env.MOTION !== '1' || !gestures[name]) continue;
+          if (process.env.MOTION !== '1') continue;
+          if (Object.hasOwn(NEW_SIX_RECIPES, name)) {
+            const stepIds = await runNewSixMotionRecipe(page, name, shot, width, 520);
+            const basePath = join(images, baseId + '-' + key + '.png');
+            motionChanges[name + ':' + key] = stepIds.map(id => ({
+              id,
+              ...measureImageDelta(basePath, join(images, id + '-' + key + '.png')),
+            }));
+            continue;
+          }
+          if (!gestures[name]) continue;
           const [x,y,end] = gestures[name];
           await page.mouse.move(x,y);
           await page.mouse.down();
@@ -399,11 +637,46 @@ try {
             await shot('-'+ms);
             console.log('controlled release ms', ms);
           }
-        } finally { await page.close(); }
+        } finally {
+          await detachCdpSession(page);
+          await page.close();
+        }
       } finally { server.close(); }
     }
   }
 } finally { await browser.close(); }
+const readinessValues = Object.values(readinessRecords);
+const runtimeCapabilities = {
+  browserVersion,
+  locale: LOCALE,
+  timezoneId: TIMEZONE_ID,
+  dpr,
+  webgl2Observed: readinessValues.some(r => r.webgl2),
+  webglRenderers: [...new Set(readinessValues.map(r => r.renderer).filter(Boolean))],
+  isSwiftShader: readinessValues.some(r => r.isSwiftShader === true) ? true
+    : readinessValues.every(r => r.isSwiftShader === false) && readinessValues.length > 0 ? false : null,
+  flutterBackendsObserved: [...new Set(readinessValues.filter(r => r.rendererKind === 'flutter').map(r => r.backend))],
+};
+const readinessSummary = {
+  total: readinessValues.length,
+  reactReady: readinessValues.filter(r => r.rendererKind === 'react' && r.status === 'ready').length,
+  reactFallback: readinessValues.filter(r => r.rendererKind === 'react' && r.status === 'fallback').length,
+  reactCanvasWithoutHostMarker: readinessValues.filter(r => r.rendererKind === 'react' && r.status === 'canvas-without-host-marker').length,
+  reactNoGlassHost: readinessValues.filter(r => r.rendererKind === 'react' && r.status === 'no-glass-host').length,
+  flutterCanvasReadyShaderUnobserved: readinessValues.filter(r => r.rendererKind === 'flutter' && r.status === 'canvas-ready-shader-unobserved').length,
+  flutterCanvasNotReady: readinessValues.filter(r => r.rendererKind === 'flutter' && r.status === 'canvas-not-ready').length,
+};
+fs.writeFileSync(join(images,'readiness.json'), JSON.stringify({
+  runtimeCapabilities,
+  readinessSummary,
+  records: readinessRecords,
+  motionChanges,
+}, null, 2));
+fs.writeFileSync(join(images,'capture.json'), JSON.stringify({
+  ...captureMeta,
+  runtimeCapabilities,
+  readinessSummary,
+}, null, 2));
 
 // Open the local sheet at native scale or narrow the window for an overview.
 const pairs = [...captured];
@@ -435,12 +708,13 @@ if (trace) {
   const report = names.map(name => {
     const result = compareMotion(timelines.get(name+'r'), timelines.get(name+'f'),
       (id,key) => PNG.sync.read(fs.readFileSync(join(images,id+'-'+key+'.png'))));
-    if (result.timingMs > timingLimit || result.motionError > motionLimit) process.exitCode = 1;
+    if (result.timingMs > timingLimit || result.motionError > motionLimit ||
+        result.unresponsivePhases.length > 0) process.exitCode = 1;
     return {name, ...result};
   });
   fs.writeFileSync(join(images,'motion.json'), JSON.stringify(report, null, 2));
-  console.table(report.map(({name,timingMs,motionError,frames}) =>
-    ({name,timingMs,motionError,frames:frames.length})));
+  console.table(report.map(({name,timingMs,motionError,energyRatio,unresponsivePhases,frames}) =>
+    ({name,timingMs,motionError,energyRatio,unresponsivePhases:unresponsivePhases.join(','),frames:frames.length})));
   fs.writeFileSync(join(images,'play.html'), `<!doctype html>
 <meta charset="utf-8"><title>Motion comparison</title>
 <style>body{margin:auto;max-width:1360px;background:#161618;color:white;font:16px system-ui}

@@ -126,20 +126,14 @@ void main() {
       // (no fade mask, no backdrop blur layers) and the window is clipped
       // to 20 px; bend refraction is a documented residual.
       final clipFinder = find
-          .ancestor(
-            of: find.byType(PageView),
-            matching: find.byType(ClipRRect),
-          )
+          .ancestor(of: find.byType(PageView), matching: find.byType(ClipRRect))
           .first;
       expect(
         find.descendant(of: clipFinder, matching: find.byType(ShaderMask)),
         findsNothing,
       );
       expect(
-        find.descendant(
-          of: clipFinder,
-          matching: find.byType(BackdropFilter),
-        ),
+        find.descendant(of: clipFinder, matching: find.byType(BackdropFilter)),
         findsNothing,
       );
       final clip = tester.widget<ClipRRect>(clipFinder);

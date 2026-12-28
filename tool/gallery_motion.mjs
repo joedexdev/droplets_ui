@@ -1,12 +1,49 @@
 // Chromium's compositor clock keeps ticking while Playwright time is paused.
 // Freeze it too, then seek CSS transitions and Web Animations on every tick.
-export async function freezeAnimations(page) {
+const cdpSessions = new WeakMap();
+
+async function getCdpSession(page) {
+  const existing = cdpSessions.get(page);
+  if (existing) return existing;
   const session = await page.context().newCDPSession(page);
-  await session.send('Animation.enable');
-  await session.send('Animation.setPlaybackRate', {playbackRate:0});
-  await page.evaluate(() => {
-    const starts = new WeakMap();
-    const zero = performance.now();
+  const entry = { session, initialized: false };
+  cdpSessions.set(page, entry);
+  if (typeof page.once === 'function') {
+    page.once('close', () => { detachCdpSession(page).catch(() => {}); });
+  }
+  return entry;
+}
+
+export async function detachCdpSession(page) {
+  const entry = cdpSessions.get(page);
+  if (!entry) return false;
+  cdpSessions.delete(page);
+  if (typeof entry.session?.detach === 'function') {
+    try {
+      await entry.session.detach();
+    } catch {
+      // Page or browser context may already be closed.
+    }
+  }
+  return true;
+}
+
+export async function freezeAnimations(page, { resetClock = true } = {}) {
+  const entry = await getCdpSession(page);
+  if (!entry.initialized) {
+    await entry.session.send('Animation.enable');
+    await entry.session.send('Animation.setPlaybackRate', { playbackRate: 0 });
+    entry.initialized = true;
+  }
+  await page.evaluate((shouldReset = true) => {
+    const state = window.__galleryMotionState ??= {
+      starts: new WeakMap(),
+      zero: performance.now(),
+    };
+    if (shouldReset) {
+      state.starts = new WeakMap();
+      state.zero = performance.now();
+    }
     // NumberFlow animates elements in an open shadow tree. Chromium's
     // document-level enumeration can omit those animations.
     function collect(root, animations, inShadow = false) {
@@ -18,20 +55,47 @@ export async function freezeAnimations(page) {
       }
     }
     window.syncMotion = () => {
-      const now = performance.now() - zero;
+      const now = performance.now() - state.zero;
       const css = [];
+      const paused = [];
       const animations = new Set(document.getAnimations());
       collect(document, animations);
       for (const a of animations) {
-        if (a.playState === 'paused' || a.playState === 'idle') continue;
-        if (!starts.has(a)) starts.set(a, now - (a.currentTime ?? 0));
-        a.currentTime = now - starts.get(a);
+        if (a.playState === 'paused') {
+          if (a.transitionProperty) paused.push([a.transitionProperty, a.currentTime]);
+          continue;
+        }
+        if (a.playState === 'idle') continue;
+        if (!state.starts.has(a)) state.starts.set(a, now - (a.currentTime ?? 0));
+        a.currentTime = now - state.starts.get(a);
         if (a.transitionProperty) css.push([a.transitionProperty, a.currentTime]);
       }
-      return {now, css};
+      return { now, css, paused };
     };
     window.syncMotion();
-  });
+  }, resetClock);
+}
+
+// Viewport-locked trusted pointer recipes at 680 x 520 CSS px.
+export const NEW_SIX_VIEWPORT = Object.freeze({ width: 680, height: 520 });
+export const NEW_SIX_RECIPES = Object.freeze({
+  'glass-carousel-basic': Object.freeze({ kind: 'drag', start: [410, 220], end: [190, 220], phase: 'drag', holdMs: 256, releaseMs: 960 }),
+  'glass-carousel-vertical': Object.freeze({ kind: 'drag', start: [340, 330], end: [340, 120], phase: 'drag', holdMs: 256, releaseMs: 960 }),
+  'glass-tab-bar-basic': Object.freeze({ kind: 'click', point: [383, 260], phase: 'select', settleMs: 960 }),
+  'glass-tab-bar-lens': Object.freeze({ kind: 'multi-click', steps: [
+    Object.freeze({ point: [383, 201], phase: 'frosted', settleMs: 640 }),
+    Object.freeze({ point: [383, 319], phase: 'liquid', settleMs: 640 }),
+  ] }),
+  'glass-tabs-vertical': Object.freeze({ kind: 'click', point: [236, 282], phase: 'select', settleMs: 960 }),
+  'glass-select-search': Object.freeze({ kind: 'select-search', point: [340, 92], query: 'a', openMs: 480, queryMs: 640, closeMs: 480 }),
+});
+
+function assertRecipeViewport(name, viewport) {
+  if (!viewport || viewport.width !== NEW_SIX_VIEWPORT.width || viewport.height !== NEW_SIX_VIEWPORT.height) {
+    throw Error(
+      `Recipe for ${name} requires viewport ${NEW_SIX_VIEWPORT.width}x${NEW_SIX_VIEWPORT.height}, got ${viewport?.width}x${viewport?.height}`
+    );
+  }
 }
 
 // Call before navigation so every renderer starts from the same paused clock.
@@ -51,7 +115,8 @@ export async function advanceMotionClock(page, ms) {
 }
 
 // Input boundaries are always sampled, even when they fall between frames.
-export async function traceMotion(page, name, gesture, shot, interval, end) {
+export async function traceMotion(page, name, gesture, shot, interval, end, options = {}) {
+  const viewport = options.viewport ?? NEW_SIX_VIEWPORT;
   await freezeAnimations(page);
   const frames = [];
   let time = 0;
@@ -62,7 +127,7 @@ export async function traceMotion(page, name, gesture, shot, interval, end) {
   };
   const capture = async (phase, clock) => {
     const id = await shot('-t' + String(time).padStart(4,'0'));
-    frames.push({time, phase, id, css:clock.css});
+    frames.push({time, phase, id, css:clock.css, paused:clock.paused ?? []});
   };
   await capture('rest', await sync());
   async function advance(duration, phase) {
@@ -116,6 +181,36 @@ export async function traceMotion(page, name, gesture, shot, interval, end) {
       if (!await advance(832,'query')) {
         await page.keyboard.type('l');
         await advance(640,'prefix');
+      }
+    }
+  } else if (Object.hasOwn(NEW_SIX_RECIPES, name)) {
+    assertRecipeViewport(name, viewport);
+    const recipe = NEW_SIX_RECIPES[name];
+    if (recipe.kind === 'drag') {
+      await mouse.move(recipe.start[0], recipe.start[1]);
+      await mouse.down();
+      await mouse.move(recipe.end[0], recipe.end[1], { steps: 6 });
+      if (!await advance(recipe.holdMs, recipe.phase)) {
+        await mouse.up();
+        await mouse.move(10, 10);
+        await advance(recipe.releaseMs, 'release');
+      }
+    } else if (recipe.kind === 'click') {
+      await click(recipe.point[0], recipe.point[1]);
+      await advance(recipe.settleMs, recipe.phase);
+    } else if (recipe.kind === 'multi-click') {
+      for (const step of recipe.steps) {
+        await click(step.point[0], step.point[1]);
+        if (await advance(step.settleMs, step.phase)) break;
+      }
+    } else if (recipe.kind === 'select-search') {
+      await click(recipe.point[0], recipe.point[1]);
+      if (!await advance(recipe.openMs, 'open')) {
+        await page.keyboard.type(recipe.query);
+        if (!await advance(recipe.queryMs, 'query')) {
+          await page.keyboard.press('Escape');
+          await advance(recipe.closeMs, 'escape');
+        }
       }
     }
   } else if (gesture) {
@@ -213,8 +308,26 @@ export function compareMotion(reference, flutter, read) {
       timingMs += Math.abs(balance) * (i ? part[i].time-part[i-1].time : 0);
       balance += (r ? part[i].react/r : 0) - (f ? part[i].flutter/f : 0);
     }
-    phases.push({phase,referenceEnergy:r,flutterEnergy:f,timingMs,
-      motionError:r+f ? part.reduce((sum,f)=>sum+f.difference,0)/(r+f) : 0});
+    phases.push({
+      phase,
+      referenceEnergy:r,
+      flutterEnergy:f,
+      energyRatio:r > 0 ? f / r : (f === 0 ? 1 : null),
+      unresponsive:r > 0 && f === 0,
+      timingMs,
+      motionError:r+f ? part.reduce((sum,f)=>sum+f.difference,0)/(r+f) : 0,
+    });
   }
-  return {timingMs, motionError:error / (totalR + totalF), worstTile, phases, frames};
+  const unresponsivePhases = phases.filter(p => p.unresponsive).map(p => p.phase);
+  return {
+    timingMs,
+    motionError:error / (totalR + totalF),
+    energyRatio:totalF / totalR,
+    referenceChanged:totalR > 0,
+    flutterChanged:totalF > 0,
+    unresponsivePhases,
+    worstTile,
+    phases,
+    frames,
+  };
 }
