@@ -1,0 +1,92 @@
+{
+  "pin": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+  "theme": "dark",
+  "dpr": 1,
+  "viewport": {
+    "width": 680,
+    "height": 520
+  },
+  "warmupMs": 2400,
+  "clockStepMs": 16,
+  "flutterMainSha256": "1f0a7eec5c7e71f71c0890892da00a1fb5944659ff9a61615c122638ff9878f7",
+  "sourceIndexSha256": "3b3f8f14446844bcbb80ac2ee51e954d29c4a7975ce444eb47738f8296dc4134",
+  "pairs": [
+    {
+      "demo": "glass-tabs-basic",
+      "stageMAE": 2.996,
+      "subjectMAE": 58.728,
+      "overlap": 0.5634,
+      "peakMAE": 99.558,
+      "peakOrigin": [
+        280,
+        200
+      ]
+    },
+    {
+      "demo": "glass-action-button-basic",
+      "stageMAE": 1.54,
+      "subjectMAE": 40.289,
+      "overlap": 0.7036,
+      "peakMAE": 33.635,
+      "peakOrigin": [
+        240,
+        200
+      ]
+    },
+    {
+      "demo": "switch",
+      "stageMAE": 0.304,
+      "subjectMAE": 36.433,
+      "overlap": 0.7687,
+      "peakMAE": 27.875,
+      "peakOrigin": [
+        360,
+        240
+      ]
+    },
+    {
+      "demo": "glass-card-basic",
+      "stageMAE": 7.769,
+      "subjectMAE": 29.234,
+      "overlap": 0.9949,
+      "peakMAE": 64.128,
+      "peakOrigin": [
+        120,
+        200
+      ]
+    },
+    {
+      "demo": "glass-button-clear",
+      "stageMAE": 0.201,
+      "subjectMAE": 16.577,
+      "overlap": 0.842,
+      "peakMAE": 21.653,
+      "peakOrigin": [
+        320,
+        240
+      ]
+    },
+    {
+      "demo": "glass-search-basic",
+      "stageMAE": 0.62,
+      "subjectMAE": 9.776,
+      "overlap": 0.1719,
+      "peakMAE": 18.99,
+      "peakOrigin": [
+        160,
+        240
+      ]
+    },
+    {
+      "demo": "glass-tab-bar-lens",
+      "stageMAE": 1.059,
+      "subjectMAE": 8.392,
+      "overlap": 0.1624,
+      "peakMAE": 11.049,
+      "peakOrigin": [
+        280,
+        200
+      ]
+    }
+  ]
+}

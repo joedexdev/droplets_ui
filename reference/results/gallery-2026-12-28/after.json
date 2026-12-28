@@ -1,0 +1,717 @@
+{
+  "pin": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+  "theme": "light",
+  "dpr": 1,
+  "viewport": {
+    "width": 680,
+    "height": 520
+  },
+  "warmupMs": 2400,
+  "clockStepMs": 16,
+  "flutterMainSha256": "388a6c9371a5ed864f02dc3af12883e27b804625faac4a8e3261733fdd6e4fb1",
+  "sourceIndexSha256": "3b3f8f14446844bcbb80ac2ee51e954d29c4a7975ce444eb47738f8296dc4134",
+  "pairs": [
+    {
+      "demo": "glass-tabs-basic",
+      "stageMAE": 3.247,
+      "subjectMAE": 110.893,
+      "overlap": 0.1551,
+      "peakMAE": 89.231,
+      "peakOrigin": [
+        280,
+        200
+      ],
+      "baselineSubjectMAE": 111.531
+    },
+    {
+      "demo": "glass-accordion-tiles",
+      "stageMAE": 3.008,
+      "subjectMAE": 87.31,
+      "overlap": 0.4466,
+      "peakMAE": 26.047,
+      "peakOrigin": [
+        200,
+        360
+      ],
+      "baselineSubjectMAE": 87.31
+    },
+    {
+      "demo": "glass-carousel-vertical",
+      "stageMAE": 23.17,
+      "subjectMAE": 83.901,
+      "overlap": 0.7331,
+      "peakMAE": 132.667,
+      "peakOrigin": [
+        240,
+        120
+      ]
+    },
+    {
+      "demo": "glass-carousel-basic",
+      "stageMAE": 39.395,
+      "subjectMAE": 77.461,
+      "overlap": 0.7224,
+      "peakMAE": 132.667,
+      "peakOrigin": [
+        200,
+        80
+      ]
+    },
+    {
+      "demo": "checkbox",
+      "stageMAE": 0.615,
+      "subjectMAE": 73.003,
+      "overlap": 0.3925,
+      "peakMAE": 17.383,
+      "peakOrigin": [
+        240,
+        240
+      ],
+      "baselineSubjectMAE": 75.855
+    },
+    {
+      "demo": "checkbox-colors",
+      "stageMAE": 0.977,
+      "subjectMAE": 71.008,
+      "overlap": 0.4352,
+      "peakMAE": 24.87,
+      "peakOrigin": [
+        280,
+        280
+      ],
+      "baselineSubjectMAE": 81.813
+    },
+    {
+      "demo": "glass-accordion-basic",
+      "stageMAE": 2.057,
+      "subjectMAE": 67.701,
+      "overlap": 0.5892,
+      "peakMAE": 39.522,
+      "peakOrigin": [
+        120,
+        120
+      ],
+      "baselineSubjectMAE": 67.701
+    },
+    {
+      "demo": "glass-badge-basic",
+      "stageMAE": 1.013,
+      "subjectMAE": 54.53,
+      "overlap": 0.416,
+      "peakMAE": 24.829,
+      "peakOrigin": [
+        240,
+        200
+      ],
+      "baselineSubjectMAE": 81.027
+    },
+    {
+      "demo": "glass-dropdown-menu-group",
+      "stageMAE": 2.274,
+      "subjectMAE": 52.317,
+      "overlap": 0.2284,
+      "peakMAE": 175.247,
+      "peakOrigin": [
+        120,
+        240
+      ],
+      "baselineSubjectMAE": 52.317
+    },
+    {
+      "demo": "glass-action-button-basic",
+      "stageMAE": 1.82,
+      "subjectMAE": 47.431,
+      "overlap": 0.6905,
+      "peakMAE": 36.475,
+      "peakOrigin": [
+        240,
+        240
+      ],
+      "baselineSubjectMAE": 47.431
+    },
+    {
+      "demo": "glass-sweep-options",
+      "stageMAE": 2.768,
+      "subjectMAE": 42.1,
+      "overlap": 0.3896,
+      "peakMAE": 30.223,
+      "peakOrigin": [
+        440,
+        80
+      ],
+      "baselineSubjectMAE": 42.412
+    },
+    {
+      "demo": "glass-button-group-split",
+      "stageMAE": 2.88,
+      "subjectMAE": 39.137,
+      "overlap": 0.12,
+      "peakMAE": 31.018,
+      "peakOrigin": [
+        440,
+        280
+      ],
+      "baselineSubjectMAE": 124.28
+    },
+    {
+      "demo": "glass-select-basic",
+      "stageMAE": 0.999,
+      "subjectMAE": 37.041,
+      "overlap": 0.2602,
+      "peakMAE": 28.79,
+      "peakOrigin": [
+        240,
+        240
+      ],
+      "baselineSubjectMAE": 37.041
+    },
+    {
+      "demo": "range-slider-colors",
+      "stageMAE": 2.946,
+      "subjectMAE": 36.737,
+      "overlap": 0.5384,
+      "peakMAE": 33.267,
+      "peakOrigin": [
+        160,
+        400
+      ],
+      "baselineSubjectMAE": 36.737
+    },
+    {
+      "demo": "glass-toast-types",
+      "stageMAE": 1.039,
+      "subjectMAE": 35.577,
+      "overlap": 0.4703,
+      "peakMAE": 25.046,
+      "peakOrigin": [
+        360,
+        200
+      ],
+      "baselineSubjectMAE": 35.577
+    },
+    {
+      "demo": "glass-sweep-basic",
+      "stageMAE": 1.334,
+      "subjectMAE": 33.444,
+      "overlap": 0.6343,
+      "peakMAE": 24.103,
+      "peakOrigin": [
+        280,
+        160
+      ],
+      "baselineSubjectMAE": 33.444
+    },
+    {
+      "demo": "range-slider",
+      "stageMAE": 0.632,
+      "subjectMAE": 33.282,
+      "overlap": 0.5008,
+      "peakMAE": 25.365,
+      "peakOrigin": [
+        200,
+        240
+      ],
+      "baselineSubjectMAE": 33.282
+    },
+    {
+      "demo": "switch",
+      "stageMAE": 0.263,
+      "subjectMAE": 32.025,
+      "overlap": 0.731,
+      "peakMAE": 23.833,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "baselineSubjectMAE": 32.025
+    },
+    {
+      "demo": "glass-date-reel-basic",
+      "stageMAE": 1.34,
+      "subjectMAE": 30.311,
+      "overlap": 0.7049,
+      "peakMAE": 29.261,
+      "peakOrigin": [
+        160,
+        360
+      ],
+      "baselineSubjectMAE": 30.311
+    },
+    {
+      "demo": "glass-tabs-vertical",
+      "stageMAE": 1.28,
+      "subjectMAE": 28.823,
+      "overlap": 0.1805,
+      "peakMAE": 19.92,
+      "peakOrigin": [
+        240,
+        200
+      ]
+    },
+    {
+      "demo": "glass-dialog-basic",
+      "stageMAE": 0.521,
+      "subjectMAE": 27.658,
+      "overlap": 0.6396,
+      "peakMAE": 27.315,
+      "peakOrigin": [
+        280,
+        240
+      ],
+      "baselineSubjectMAE": 27.658
+    },
+    {
+      "demo": "glass-button-pull",
+      "stageMAE": 0.923,
+      "subjectMAE": 27.345,
+      "overlap": 0.4319,
+      "peakMAE": 34.782,
+      "peakOrigin": [
+        280,
+        240
+      ],
+      "baselineSubjectMAE": 30.332
+    },
+    {
+      "demo": "glass-popover-basic",
+      "stageMAE": 0.469,
+      "subjectMAE": 26.854,
+      "overlap": 0.6668,
+      "peakMAE": 29.603,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "baselineSubjectMAE": 26.854
+    },
+    {
+      "demo": "glass-dialog-alert",
+      "stageMAE": 0.479,
+      "subjectMAE": 25.553,
+      "overlap": 0.6614,
+      "peakMAE": 25.995,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "baselineSubjectMAE": 25.553
+    },
+    {
+      "demo": "glass-button-group-basic",
+      "stageMAE": 0.94,
+      "subjectMAE": 25.429,
+      "overlap": 0.3288,
+      "peakMAE": 26.208,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "baselineSubjectMAE": 46.302
+    },
+    {
+      "demo": "glass-toast-custom",
+      "stageMAE": 0.5,
+      "subjectMAE": 25.108,
+      "overlap": 0.6699,
+      "peakMAE": 24.765,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "baselineSubjectMAE": 25.108
+    },
+    {
+      "demo": "glass-action-button-reset",
+      "stageMAE": 1.167,
+      "subjectMAE": 24.365,
+      "overlap": 0.8849,
+      "peakMAE": 21.525,
+      "peakOrigin": [
+        400,
+        240
+      ],
+      "baselineSubjectMAE": 24.365
+    },
+    {
+      "demo": "glass-dialog-stack",
+      "stageMAE": 0.439,
+      "subjectMAE": 23.885,
+      "overlap": 0.6644,
+      "peakMAE": 26.8,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "baselineSubjectMAE": 23.885
+    },
+    {
+      "demo": "glass-slide-to-confirm-mirror",
+      "stageMAE": 2.755,
+      "subjectMAE": 23.528,
+      "overlap": 0.8066,
+      "peakMAE": 64.688,
+      "peakOrigin": [
+        40,
+        240
+      ],
+      "baselineSubjectMAE": 23.528
+    },
+    {
+      "demo": "glass-badge-colors",
+      "stageMAE": 2.539,
+      "subjectMAE": 21.339,
+      "overlap": 0.8465,
+      "peakMAE": 34.549,
+      "peakOrigin": [
+        200,
+        160
+      ],
+      "baselineSubjectMAE": 21.339
+    },
+    {
+      "demo": "glass-tab-bar-lens",
+      "stageMAE": 3.536,
+      "subjectMAE": 21.332,
+      "overlap": 0.1234,
+      "peakMAE": 22.73,
+      "peakOrigin": [
+        160,
+        280
+      ]
+    },
+    {
+      "demo": "glass-search-basic",
+      "stageMAE": 1.351,
+      "subjectMAE": 19.752,
+      "overlap": 0.1166,
+      "peakMAE": 17.887,
+      "peakOrigin": [
+        120,
+        280
+      ],
+      "baselineSubjectMAE": 19.752
+    },
+    {
+      "demo": "glass-input-basic",
+      "stageMAE": 1.495,
+      "subjectMAE": 19.728,
+      "overlap": 0.3411,
+      "peakMAE": 20.886,
+      "peakOrigin": [
+        440,
+        240
+      ],
+      "baselineSubjectMAE": 19.728
+    },
+    {
+      "demo": "glass-card-basic",
+      "stageMAE": 5.36,
+      "subjectMAE": 19.505,
+      "overlap": 0.8513,
+      "peakMAE": 61.639,
+      "peakOrigin": [
+        120,
+        200
+      ],
+      "baselineSubjectMAE": 23.243
+    },
+    {
+      "demo": "glass-tab-bar-basic",
+      "stageMAE": 1.753,
+      "subjectMAE": 18.848,
+      "overlap": 0.2307,
+      "peakMAE": 23.545,
+      "peakOrigin": [
+        160,
+        240
+      ]
+    },
+    {
+      "demo": "glass-button-link",
+      "stageMAE": 0.666,
+      "subjectMAE": 18.728,
+      "overlap": 0.8633,
+      "peakMAE": 13.512,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "baselineSubjectMAE": 18.728
+    },
+    {
+      "demo": "glass-dropdown-menu-basic",
+      "stageMAE": 0.319,
+      "subjectMAE": 17.528,
+      "overlap": 0.7253,
+      "peakMAE": 22.917,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "baselineSubjectMAE": 17.528
+    },
+    {
+      "demo": "switch-colors",
+      "stageMAE": 0.38,
+      "subjectMAE": 17.279,
+      "overlap": 0.8438,
+      "peakMAE": 18.31,
+      "peakOrigin": [
+        360,
+        280
+      ],
+      "baselineSubjectMAE": 17.279
+    },
+    {
+      "demo": "glass-dropdown-menu-stretch",
+      "stageMAE": 0.317,
+      "subjectMAE": 17.201,
+      "overlap": 0.7257,
+      "peakMAE": 23.108,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "baselineSubjectMAE": 17.201
+    },
+    {
+      "demo": "glass-slide-to-confirm-compact",
+      "stageMAE": 0.358,
+      "subjectMAE": 16.547,
+      "overlap": 0.2763,
+      "peakMAE": 21.253,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "baselineSubjectMAE": 16.547
+    },
+    {
+      "demo": "glass-toast-basic",
+      "stageMAE": 0.299,
+      "subjectMAE": 16.273,
+      "overlap": 0.7389,
+      "peakMAE": 23.625,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "baselineSubjectMAE": 16.273
+    },
+    {
+      "demo": "glass-select-search",
+      "stageMAE": 0.632,
+      "subjectMAE": 15.498,
+      "overlap": 0.6966,
+      "peakMAE": 28.492,
+      "peakOrigin": [
+        240,
+        80
+      ]
+    },
+    {
+      "demo": "glass-button-tinted",
+      "stageMAE": 1.538,
+      "subjectMAE": 15.118,
+      "overlap": 0.9225,
+      "peakMAE": 35.416,
+      "peakOrigin": [
+        280,
+        200
+      ],
+      "baselineSubjectMAE": 15.118
+    },
+    {
+      "demo": "glass-button-corners",
+      "stageMAE": 2.059,
+      "subjectMAE": 15.085,
+      "overlap": 0.7615,
+      "peakMAE": 40.637,
+      "peakOrigin": [
+        240,
+        240
+      ],
+      "baselineSubjectMAE": 15.085
+    },
+    {
+      "demo": "glass-button-group-vertical",
+      "stageMAE": 3.676,
+      "subjectMAE": 12.252,
+      "overlap": 0.9615,
+      "peakMAE": 28.37,
+      "peakOrigin": [
+        560,
+        200
+      ],
+      "baselineSubjectMAE": 12.252
+    },
+    {
+      "demo": "glass-button-props",
+      "stageMAE": 2.438,
+      "subjectMAE": 11.873,
+      "overlap": 0.8063,
+      "peakMAE": 26.595,
+      "peakOrigin": [
+        160,
+        320
+      ],
+      "baselineSubjectMAE": 11.873
+    },
+    {
+      "demo": "glass-menu-options",
+      "stageMAE": 0.272,
+      "subjectMAE": 10.627,
+      "overlap": 0.8341,
+      "peakMAE": 21.353,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "baselineSubjectMAE": 10.627
+    },
+    {
+      "demo": "glass-tabs-icons",
+      "stageMAE": 1.312,
+      "subjectMAE": 8.316,
+      "overlap": 0.7915,
+      "peakMAE": 36.959,
+      "peakOrigin": [
+        400,
+        320
+      ],
+      "baselineSubjectMAE": 8.753
+    },
+    {
+      "demo": "glass-menu-sides",
+      "stageMAE": 0.342,
+      "subjectMAE": 7.263,
+      "overlap": 0.7047,
+      "peakMAE": 11.631,
+      "peakOrigin": [
+        320,
+        200
+      ],
+      "baselineSubjectMAE": 7.263
+    },
+    {
+      "demo": "glass-button-clear",
+      "stageMAE": 0.18,
+      "subjectMAE": 6.839,
+      "overlap": 0.9539,
+      "peakMAE": 16.63,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "baselineSubjectMAE": 6.839
+    },
+    {
+      "demo": "glass-card-widgets",
+      "stageMAE": 5.148,
+      "subjectMAE": 5.771,
+      "overlap": 0.9864,
+      "peakMAE": 36.406,
+      "peakOrigin": [
+        160,
+        200
+      ],
+      "baselineSubjectMAE": 13.819
+    },
+    {
+      "demo": "glass-badge-inline",
+      "stageMAE": 1.348,
+      "subjectMAE": 4.436,
+      "overlap": 0.977,
+      "peakMAE": 23.916,
+      "peakOrigin": [
+        120,
+        320
+      ],
+      "baselineSubjectMAE": 4.436
+    },
+    {
+      "demo": "glass-button-scrim",
+      "stageMAE": 3.083,
+      "subjectMAE": 4.231,
+      "overlap": 0.9959,
+      "peakMAE": 51.518,
+      "peakOrigin": [
+        80,
+        280
+      ],
+      "baselineSubjectMAE": 4.231
+    },
+    {
+      "demo": "glass-dialog-inline",
+      "stageMAE": 2.552,
+      "subjectMAE": 3.774,
+      "overlap": 0.9959,
+      "peakMAE": 55.571,
+      "peakOrigin": [
+        280,
+        400
+      ],
+      "baselineSubjectMAE": 3.774
+    },
+    {
+      "demo": "glass-badge-product",
+      "stageMAE": 0.743,
+      "subjectMAE": 3.302,
+      "overlap": 0.9825,
+      "peakMAE": 35.972,
+      "peakOrigin": [
+        200,
+        360
+      ],
+      "baselineSubjectMAE": 3.302
+    },
+    {
+      "demo": "glass-badge-palette",
+      "stageMAE": 0.816,
+      "subjectMAE": 3.002,
+      "overlap": 0.9636,
+      "peakMAE": 18.731,
+      "peakOrigin": [
+        480,
+        280
+      ],
+      "baselineSubjectMAE": 3.002
+    },
+    {
+      "demo": "glass-menu-basic",
+      "stageMAE": 0.089,
+      "subjectMAE": 2.958,
+      "overlap": 0.8868,
+      "peakMAE": 12.323,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "baselineSubjectMAE": 2.958
+    },
+    {
+      "demo": "glass-badge-dock",
+      "stageMAE": 0.133,
+      "subjectMAE": 2.343,
+      "overlap": 0.9662,
+      "peakMAE": 9.957,
+      "peakOrigin": [
+        440,
+        200
+      ],
+      "baselineSubjectMAE": 2.343
+    },
+    {
+      "demo": "glass-badge-tint",
+      "stageMAE": 0.494,
+      "subjectMAE": 1.993,
+      "overlap": 0.9988,
+      "peakMAE": 23.832,
+      "peakOrigin": [
+        200,
+        160
+      ],
+      "baselineSubjectMAE": 1.993
+    }
+  ]
+}

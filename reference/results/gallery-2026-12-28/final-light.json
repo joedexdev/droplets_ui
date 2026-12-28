@@ -1,0 +1,202 @@
+{
+  "pin": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+  "theme": "light",
+  "dpr": 1,
+  "viewport": {
+    "width": 680,
+    "height": 520
+  },
+  "warmupMs": 2400,
+  "clockStepMs": 16,
+  "flutterMainSha256": "1f0a7eec5c7e71f71c0890892da00a1fb5944659ff9a61615c122638ff9878f7",
+  "sourceIndexSha256": "3b3f8f14446844bcbb80ac2ee51e954d29c4a7975ce444eb47738f8296dc4134",
+  "pairs": [
+    {
+      "demo": "glass-tabs-basic",
+      "stageMAE": 2.501,
+      "subjectMAE": 122.779,
+      "overlap": 0.2464,
+      "peakMAE": 89.231,
+      "peakOrigin": [
+        280,
+        200
+      ]
+    },
+    {
+      "demo": "checkbox",
+      "stageMAE": 0.615,
+      "subjectMAE": 73.003,
+      "overlap": 0.3925,
+      "peakMAE": 17.383,
+      "peakOrigin": [
+        240,
+        240
+      ]
+    },
+    {
+      "demo": "checkbox-colors",
+      "stageMAE": 0.977,
+      "subjectMAE": 71.008,
+      "overlap": 0.4352,
+      "peakMAE": 24.87,
+      "peakOrigin": [
+        280,
+        280
+      ]
+    },
+    {
+      "demo": "glass-action-button-basic",
+      "stageMAE": 1.773,
+      "subjectMAE": 45.102,
+      "overlap": 0.7042,
+      "peakMAE": 39.438,
+      "peakOrigin": [
+        240,
+        200
+      ]
+    },
+    {
+      "demo": "glass-button-group-split",
+      "stageMAE": 2.88,
+      "subjectMAE": 39.137,
+      "overlap": 0.12,
+      "peakMAE": 31.018,
+      "peakOrigin": [
+        440,
+        280
+      ]
+    },
+    {
+      "demo": "range-slider",
+      "stageMAE": 0.632,
+      "subjectMAE": 33.282,
+      "overlap": 0.5008,
+      "peakMAE": 25.365,
+      "peakOrigin": [
+        200,
+        240
+      ]
+    },
+    {
+      "demo": "glass-button-group-basic",
+      "stageMAE": 0.94,
+      "subjectMAE": 25.429,
+      "overlap": 0.3288,
+      "peakMAE": 26.208,
+      "peakOrigin": [
+        360,
+        240
+      ]
+    },
+    {
+      "demo": "glass-tab-bar-lens",
+      "stageMAE": 3.536,
+      "subjectMAE": 21.332,
+      "overlap": 0.1234,
+      "peakMAE": 22.73,
+      "peakOrigin": [
+        160,
+        280
+      ]
+    },
+    {
+      "demo": "glass-card-basic",
+      "stageMAE": 5.36,
+      "subjectMAE": 19.505,
+      "overlap": 0.8513,
+      "peakMAE": 61.639,
+      "peakOrigin": [
+        120,
+        200
+      ]
+    },
+    {
+      "demo": "glass-input-basic",
+      "stageMAE": 1.06,
+      "subjectMAE": 19.207,
+      "overlap": 0.5743,
+      "peakMAE": 20.531,
+      "peakOrigin": [
+        480,
+        240
+      ]
+    },
+    {
+      "demo": "glass-tab-bar-basic",
+      "stageMAE": 1.753,
+      "subjectMAE": 18.848,
+      "overlap": 0.2307,
+      "peakMAE": 23.545,
+      "peakOrigin": [
+        160,
+        240
+      ]
+    },
+    {
+      "demo": "glass-search-basic",
+      "stageMAE": 0.737,
+      "subjectMAE": 17.287,
+      "overlap": 0.479,
+      "peakMAE": 18.333,
+      "peakOrigin": [
+        120,
+        240
+      ]
+    },
+    {
+      "demo": "glass-select-search",
+      "stageMAE": 0.632,
+      "subjectMAE": 15.498,
+      "overlap": 0.6966,
+      "peakMAE": 28.492,
+      "peakOrigin": [
+        240,
+        80
+      ]
+    },
+    {
+      "demo": "glass-action-button-reset",
+      "stageMAE": 0.496,
+      "subjectMAE": 11.206,
+      "overlap": 0.9876,
+      "peakMAE": 19.952,
+      "peakOrigin": [
+        400,
+        240
+      ]
+    },
+    {
+      "demo": "glass-tabs-icons",
+      "stageMAE": 0.849,
+      "subjectMAE": 7.254,
+      "overlap": 0.8332,
+      "peakMAE": 23.607,
+      "peakOrigin": [
+        400,
+        320
+      ]
+    },
+    {
+      "demo": "glass-carousel-basic",
+      "stageMAE": 3.261,
+      "subjectMAE": 7.059,
+      "overlap": 0.8696,
+      "peakMAE": 55.242,
+      "peakOrigin": [
+        0,
+        200
+      ]
+    },
+    {
+      "demo": "glass-carousel-vertical",
+      "stageMAE": 1.269,
+      "subjectMAE": 3.911,
+      "overlap": 0.8526,
+      "peakMAE": 12.296,
+      "peakOrigin": [
+        240,
+        0
+      ]
+    }
+  ]
+}
