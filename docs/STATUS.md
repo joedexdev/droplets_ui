@@ -7,6 +7,8 @@ The [fidelity review](fidelity-2026-12-28.md) records the latest reference revis
 Both final repository verification suites passed. Each ran 548 runtime tests, 101 Gallery tests, 25 CLI tests and eight consumer tests. The optional GPU suite passed 43 tests. The final light and dark capture scores and the outstanding browser accessibility issue are recorded in the review.
 
 
+The [live Gallery](https://droplets.makerr.site) runs release `888e0e94e5c7deea`, built from public Gallery revision `c02987c`. Both desktop and mobile walkthroughs passed in Wasm and forced JavaScript mode. Both repositories are pushed to `feature/droplet-0.2`. No package was published to pub.dev.
+
 ## Droplet 0.2 source preview
 
 The runtime and CLI on this branch are being prepared together. See the [upgrade guide](migration-0.2.md) and [API guide](public-api.md). The Gallery has 31 component pages, including four motion demos and four editable workflows. The CLI registry contains 38 entries. The published packages still use the previous API.

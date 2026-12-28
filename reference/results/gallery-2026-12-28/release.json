@@ -1,0 +1,18 @@
+{
+  "release": "888e0e94e5c7deea",
+  "gallerySourceCommit": "c02987c",
+  "referenceCommit": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+  "runtimeTests": 548,
+  "galleryTests": 101,
+  "cliTests": 25,
+  "consumerTests": 8,
+  "gpuTests": 43,
+  "wasm": "passed",
+  "javascript": "passed",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "demoPairs": 71,
+  "nativeEditorFallbacks": 0
+}
