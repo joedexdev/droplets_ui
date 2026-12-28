@@ -8,7 +8,7 @@ import 'package:droplets_ui_example/catalog_reference_content.dart';
 
 Future<void> main() async {
   // The reviewed public API snapshot separates library-owned parameters from
-  // helper types (e.g. LiquidButtonGroupItem.reveal or LiquidToastHandle.close).
+  // helper types (e.g. DropletButtonGroupItem.reveal or DropletToastHandle.close).
   final snapshot = jsonDecode(
     await File('../../../docs/public-api-snapshot.json').readAsString(),
   ) as Map;
@@ -67,6 +67,8 @@ class AppInputs {
   void onPlay() {}
   void onPause() {}
   void onStart() {}
+  void showDeployed() {}
+  void showStopped() {}
   Future<void> deploy() async {}
   String period = 'day';
   void onPeriodChanged(String? value) {}
@@ -91,8 +93,8 @@ class AppInputs {
   final elapsed = Duration.zero;
   final Widget nextPage = const SizedBox.shrink();
   final Widget yourScreen = const SizedBox.shrink();
-  LiquidRangeValues priceRange = const LiquidRangeValues(30, 80);
-  void onPriceRangeChanged(LiquidRangeValues value) {}
+  DropletRangeValues priceRange = const DropletRangeValues(30, 80);
+  void onPriceRangeChanged(DropletRangeValues value) {}
 ''');
     var checked = 0;
     void check(String label, String snippet) {

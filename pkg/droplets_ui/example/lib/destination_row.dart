@@ -33,7 +33,7 @@ class DestinationRow extends StatelessWidget {
                   DefaultTextStyle.merge(
                     style: TextStyle(
                       fontSize: 13,
-                      color: LiquidPalette.of(context).onSurface
+                      color: DropletPalette.of(context).onSurface
                           .withValues(alpha: .72),
                     ),
                     child: value,
@@ -47,9 +47,9 @@ class DestinationRow extends StatelessWidget {
       ),
     );
     if (onTap == null) return content;
-    return LiquidActionTarget(
+    return DropletActionTarget(
       onPressed: onTap,
-      style: const LiquidButtonStyle(
+      style: const DropletButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size.zero),
         alignment: AlignmentDirectional.centerStart,
         padding: WidgetStatePropertyAll(EdgeInsets.zero),

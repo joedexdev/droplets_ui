@@ -12,14 +12,14 @@ void main() {
   testWidgets('disjoint capture keeps independent lens coordinates and clips', (
     tester,
   ) async {
-    if (!LiquidCapabilities.supportsBackdrop) {
+    if (!DropletCapabilities.supportsBackdrop) {
       markTestSkipped('Shader filters unavailable');
       return;
     }
-    const frost = LiquidMaterial(tint: Color(0x33ffffff), blurSigma: 4);
+    const frost = DropletMaterial(tint: Color(0x33ffffff), blurSigma: 4);
     await tester.runAsync(() async {
-      await LiquidSurface.precache(frost);
-      await LiquidSurface.precache(LiquidMaterial.clear);
+      await DropletSurface.precache(frost);
+      await DropletSurface.precache(DropletMaterial.clear);
     });
     final key = GlobalKey();
     final dpr = tester.view.devicePixelRatio;
@@ -36,9 +36,9 @@ void main() {
               top: 25.0 + i * 8,
               width: 66,
               height: 44,
-              child: LiquidSurface(
+              child: DropletSurface(
                 renderer: .backdrop,
-                material: i == 1 ? LiquidMaterial.clear : frost,
+                material: i == 1 ? DropletMaterial.clear : frost,
                 child: const SizedBox.expand(),
               ),
             ),
@@ -67,8 +67,8 @@ void main() {
                     ),
                     if (glass)
                       grouped
-                          ? LiquidGroup.disjoint(child: lenses)
-                          : LiquidGroup(child: lenses),
+                          ? DropletGroup.disjoint(child: lenses)
+                          : DropletGroup(child: lenses),
                   ],
                 ),
               ),
@@ -142,9 +142,9 @@ void main() {
   testWidgets('painted lens and wallpaper change together in one frame', (
     tester,
   ) async {
-    const frost = LiquidMaterial(tint: Color(0x22ffffff), blurSigma: 4);
+    const frost = DropletMaterial(tint: Color(0x22ffffff), blurSigma: 4);
     await tester.runAsync(
-      () => LiquidSurface.precache(frost, explicitSource: true),
+      () => DropletSurface.precache(frost, explicitSource: true),
     );
     final key = GlobalKey();
     final color = ValueNotifier(const Color(0xfffe1010));
@@ -158,13 +158,13 @@ void main() {
             child: SizedBox(
               width: 128,
               height: 64,
-              child: LiquidScene.painted(
+              child: DropletScene.painted(
                 painter: _ColorPainter(color),
                 child: const Center(
                   child: RepaintBoundary(
                     child: SizedBox.square(
                       dimension: 48,
-                      child: LiquidSurface(
+                      child: DropletSurface(
                         material: frost,
                         child: SizedBox.expand(),
                       ),

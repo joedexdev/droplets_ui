@@ -47,7 +47,7 @@ double impellerBlurRadius(double scaledSigma) =>
     scaledSigma > 0.5 ? (scaledSigma - 0.5) * 1.73205080757 : 0.0;
 
 /// Mirrors the blur prefilter dimensions in
-/// `pkg/droplets_ui/lib/src/foundation/liquid_prefilter.dart`.
+/// `pkg/droplets_ui/lib/src/foundation/droplet_prefilter.dart`.
 GpuBlurDimensions computeGpuBlurDimensions(
   int sourceWidth,
   int sourceHeight,

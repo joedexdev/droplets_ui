@@ -45,7 +45,7 @@ class _Pixels {
   }
 }
 
-Finder get _lens => find.byType(LiquidSurface);
+Finder get _lens => find.byType(DropletSurface);
 
 bool _hasShader() =>
     _lens.evaluate().length == 1 &&
@@ -62,11 +62,11 @@ bool _hasShader() =>
             .length ==
         1;
 
-LiquidSurface _surface(WidgetTester tester) =>
-    tester.widget<LiquidSurface>(_lens);
-LiquidImageSource _source(WidgetTester tester) {
+DropletSurface _surface(WidgetTester tester) =>
+    tester.widget<DropletSurface>(_lens);
+DropletImageSource _source(WidgetTester tester) {
   final surface = _surface(tester);
-  expect(surface.renderer, LiquidRenderMode.explicit);
+  expect(surface.renderer, DropletRenderMode.explicit);
   final source = surface.source!;
   expect(source.isValid, isTrue);
   expect(source.image.width * source.image.height, lessThanOrEqualTo(262144));
@@ -138,7 +138,7 @@ void main() {
                           child:
                               control ??
                               Center(
-                                child: LiquidBadge.marquee(
+                                child: DropletBadge.marquee(
                                   text: 'MMMM',
                                   backgroundColor: _background,
                                   backdropColor: _background,
@@ -281,10 +281,10 @@ void main() {
               children: [
                 Positioned.fromRect(
                   rect: lensRect,
-                  child: LiquidSurface(
-                    renderer: LiquidRenderMode.explicit,
+                  child: DropletSurface(
+                    renderer: DropletRenderMode.explicit,
                     material: noBend,
-                    source: LiquidImageSource(retained, rect: frozen.region),
+                    source: DropletImageSource(retained, rect: frozen.region),
                     child: const SizedBox.expand(),
                   ),
                 ),

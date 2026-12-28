@@ -27,9 +27,9 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                LiquidFilledButton(
+                DropletFilledButton(
                   key: key,
-                  style: const LiquidButtonStyle(
+                  style: const DropletButtonStyle(
                     padding: WidgetStatePropertyAll(EdgeInsets.all(8)),
                     shape: WidgetStatePropertyAll(StadiumBorder()),
                   ),
@@ -45,7 +45,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final outer = tester.getRect(find.byKey(key));
-      final native = tester.getRect(find.byType(LiquidActionTarget));
+      final native = tester.getRect(find.byType(DropletActionTarget));
       expect(outer.width, 300);
       expect(native, outer);
       for (final x in [outer.left + 30, outer.center.dx, outer.right - 30]) {
@@ -67,23 +67,23 @@ void main() {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              LiquidFilledButton.icon(
+              DropletFilledButton.icon(
                 onPressed: () => calls.add('filled'),
                 icon: const Icon(Icons.add),
                 label: const Text('Create'),
                 motion: .none,
               ),
-              LiquidOutlinedButton(
+              DropletOutlinedButton(
                 onPressed: () => calls.add('outline'),
                 onLongPress: () => calls.add('long'),
                 motion: .none,
                 child: const Text('Edit'),
               ),
-              const LiquidTextButton(
+              const DropletTextButton(
                 onPressed: null,
                 child: Text('Unavailable'),
               ),
-              LiquidIconButton(
+              DropletIconButton(
                 onPressed: () => calls.add('icon'),
                 icon: const Icon(Icons.close),
                 tooltip: 'Close',
@@ -97,19 +97,19 @@ void main() {
       await tester.tap(find.text('Edit'));
       await tester.longPress(find.text('Edit'));
       await tester.tap(find.text('Unavailable'));
-      await tester.tap(find.byType(LiquidIconButton));
+      await tester.tap(find.byType(DropletIconButton));
       expect(calls, ['filled', 'outline', 'long', 'icon']);
       expect(find.bySemanticsLabel('Close'), findsOneWidget);
-      final filled = tester.widget<LiquidActionTarget>(
+      final filled = tester.widget<DropletActionTarget>(
         find.descendant(
-          of: find.byType(LiquidFilledButton),
-          matching: find.byType(LiquidActionTarget),
+          of: find.byType(DropletFilledButton),
+          matching: find.byType(DropletActionTarget),
         ),
       );
-      final outlined = tester.widget<LiquidActionTarget>(
+      final outlined = tester.widget<DropletActionTarget>(
         find.descendant(
-          of: find.byType(LiquidOutlinedButton),
-          matching: find.byType(LiquidActionTarget),
+          of: find.byType(DropletOutlinedButton),
+          matching: find.byType(DropletActionTarget),
         ),
       );
       expect(filled.style.foregroundColor!.resolve({}), isNotNull);
@@ -132,7 +132,7 @@ void main() {
           _host(
             SizedBox(
               width: 240,
-              child: LiquidSlider(
+              child: DropletSlider(
                 value: 5,
                 min: 0,
                 max: 10,
@@ -152,21 +152,21 @@ void main() {
         await tester.pump();
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
         expect(changes.last, greaterThan(5));
-        final target = find.byType(LiquidSlider);
-        expect(tester.widget<LiquidSlider>(target).value, 5);
+        final target = find.byType(DropletSlider);
+        expect(tester.widget<DropletSlider>(target).value, 5);
         final rect = tester.getRect(target);
         await tester.tapAt(rect.centerLeft + const Offset(20, 0));
         expect(changes.last, greaterThan(5));
         expect(starts, isNotEmpty);
         expect(ends, isNotEmpty);
-        expect(tester.widget<LiquidSlider>(target).value, 5);
+        expect(tester.widget<DropletSlider>(target).value, 5);
         final count = changes.length;
         await tester.pumpWidget(
-          _host(const LiquidSlider(value: 5, max: 10, onChanged: null)),
+          _host(const DropletSlider(value: 5, max: 10, onChanged: null)),
         );
         await tester.tap(target);
         expect(changes.length, count);
-        expect(tester.widget<LiquidSlider>(target).onChanged, isNull);
+        expect(tester.widget<DropletSlider>(target).onChanged, isNull);
       } finally {
         semantics.dispose();
         await tester.pumpWidget(const SizedBox.shrink());
@@ -184,7 +184,7 @@ void main() {
     try {
       await tester.pumpWidget(
         _host(
-          LiquidCheckbox(
+          DropletCheckbox(
             value: null,
             tristate: true,
             onChanged: changes.add,
@@ -194,20 +194,20 @@ void main() {
         ),
       );
       expect(find.bySemanticsLabel('Select all'), findsOneWidget);
-      final target = find.byType(LiquidCheckbox);
+      final target = find.byType(DropletCheckbox);
       await tester.tap(target);
       expect(changes, [false]);
-      expect(tester.widget<LiquidCheckbox>(target).value, isNull);
+      expect(tester.widget<DropletCheckbox>(target).value, isNull);
       focus.requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       expect(changes, [false, false]);
       await tester.pumpWidget(
-        _host(const LiquidCheckbox(value: true, onChanged: null)),
+        _host(const DropletCheckbox(value: true, onChanged: null)),
       );
       await tester.tap(target);
       expect(changes, [false, false]);
-      expect(tester.widget<LiquidCheckbox>(target).onChanged, isNull);
+      expect(tester.widget<DropletCheckbox>(target).onChanged, isNull);
     } finally {
       semantics.dispose();
       await tester.pumpWidget(const SizedBox.shrink());
@@ -227,10 +227,10 @@ void main() {
         _host(
           SizedBox(
             width: 240,
-            child: LiquidTextField(
+            child: DropletTextField(
               controller: controller,
               focusNode: focus,
-              decoration: const LiquidInputDecoration(labelText: 'Code'),
+              decoration: const DropletInputDecoration(labelText: 'Code'),
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               textInputAction: TextInputAction.done,
               onChanged: changes.add,
@@ -249,7 +249,7 @@ void main() {
         _host(
           SizedBox(
             width: 240,
-            child: LiquidTextField(controller: controller, enabled: false),
+            child: DropletTextField(controller: controller, enabled: false),
           ),
         ),
       );
@@ -267,15 +267,15 @@ void main() {
     (tester) async {
       final calls = <Set<String>>[];
       const segments = [
-        LiquidButtonSegment(value: 'a', label: Text('Alpha')),
-        LiquidButtonSegment(value: 'b', label: Text('Beta')),
-        LiquidButtonSegment(value: 'c', label: Text('Gamma'), enabled: false),
+        DropletButtonSegment(value: 'a', label: Text('Alpha')),
+        DropletButtonSegment(value: 'b', label: Text('Beta')),
+        DropletButtonSegment(value: 'c', label: Text('Gamma'), enabled: false),
       ];
       final semantics = tester.ensureSemantics();
       try {
         await tester.pumpWidget(
           _host(
-            LiquidSegmentedButton<String>(
+            DropletSegmentedButton<String>(
               segments: segments,
               selected: const {'a'},
               onSelectionChanged: calls.add,
@@ -297,15 +297,15 @@ void main() {
         ]);
         expect(
           tester
-              .widget<LiquidSegmentedButton<String>>(
-                find.byType(LiquidSegmentedButton<String>),
+              .widget<DropletSegmentedButton<String>>(
+                find.byType(DropletSegmentedButton<String>),
               )
               .selected,
           {'a'},
         );
         await tester.pumpWidget(
           _host(
-            const LiquidSegmentedButton<String>(
+            const DropletSegmentedButton<String>(
               segments: segments,
               selected: {'a'},
               onSelectionChanged: null,

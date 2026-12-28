@@ -2,14 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/advanced.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _current = LiquidBackdropFreshness.current;
-const _previous = LiquidBackdropFreshness.allowPreviousGeneration;
-const _unverified = LiquidBackdropFreshness.allowUnverifiedRetained;
-const _unavailable = LiquidBackdropAvailability.freshnessUnavailable;
+const _current = DropletBackdropFreshness.current;
+const _previous = DropletBackdropFreshness.allowPreviousGeneration;
+const _unverified = DropletBackdropFreshness.allowUnverifiedRetained;
+const _unavailable = DropletBackdropAvailability.freshnessUnavailable;
 const _declaredCurrent =
-    LiquidBackdropActualFreshness.declaredCurrentGeneration;
+    DropletBackdropActualFreshness.declaredCurrentGeneration;
 const _declaredPrevious =
-    LiquidBackdropActualFreshness.declaredPreviousGeneration;
+    DropletBackdropActualFreshness.declaredPreviousGeneration;
 
 Future<void> _until(WidgetTester tester, bool Function() ready) async {
   for (var i = 0; i < 50 && !ready(); i++) {
@@ -25,8 +25,8 @@ void main() {
   testWidgets('tagged scene enforces identity, revision and previous policy', (
     tester,
   ) async {
-    final controller = LiquidSceneController();
-    final results = <String, LiquidBackdropResult>{};
+    final controller = DropletSceneController();
+    final results = <String, DropletBackdropResult>{};
     Widget tree({
       required int generation,
       required int wanted,
@@ -39,7 +39,7 @@ void main() {
           child: SizedBox(
             width: width,
             height: 80,
-            child: LiquidScene(
+            child: DropletScene(
               sourceId: sourceId,
               contentGeneration: generation,
               controller: controller,
@@ -53,9 +53,9 @@ void main() {
                     ('old', _current, wanted - 1),
                     ('unverified', _unverified, null),
                   ])
-                    LiquidBackdrop(
-                      source: LiquidBackdropSource.scene(id: requestId),
-                      request: LiquidBackdropRequest(
+                    DropletBackdrop(
+                      source: DropletBackdropSource.scene(id: requestId),
+                      request: DropletBackdropRequest(
                         sourceId: requestId,
                         outputBounds: const Rect.fromLTWH(0, 0, 40, 20),
                         freshness: policy,
@@ -74,8 +74,8 @@ void main() {
         ),
       ),
     );
-    LiquidBackdropResult current() => results['current']!;
-    LiquidBackdropResult previous() => results['previous']!;
+    DropletBackdropResult current() => results['current']!;
+    DropletBackdropResult previous() => results['previous']!;
     try {
       await tester.pumpWidget(tree(generation: 7, wanted: 7));
       await _until(tester, () => current().isAvailable);
@@ -92,7 +92,7 @@ void main() {
       expect(results['old']!.availability, _unavailable);
       expect(
         results['unverified']!.actualFreshness,
-        LiquidBackdropActualFreshness.unverifiedRetained,
+        DropletBackdropActualFreshness.unverifiedRetained,
       );
       final count = controller.captureCount;
       controller.invalidateGeometry();
@@ -150,7 +150,10 @@ void main() {
       await tester.pumpWidget(
         tree(generation: 11, wanted: 11, requestId: 'other'),
       );
-      expect(current().availability, LiquidBackdropAvailability.sourceMismatch);
+      expect(
+        current().availability,
+        DropletBackdropAvailability.sourceMismatch,
+      );
       await tester.pumpWidget(
         tree(generation: 1, wanted: 1, sourceId: 'other', requestId: 'other'),
       );
@@ -167,9 +170,9 @@ void main() {
   testWidgets('invalidated tagged capture cannot publish obsolete content', (
     tester,
   ) async {
-    final controller = LiquidSceneController();
-    late LiquidBackdropResult observed;
-    final history = <LiquidBackdropResult>[];
+    final controller = DropletSceneController();
+    late DropletBackdropResult observed;
+    final history = <DropletBackdropResult>[];
     var revoked = false;
     Widget tree(int generation, double width) => MaterialApp(
       home: Scaffold(
@@ -177,7 +180,7 @@ void main() {
           child: SizedBox(
             width: width,
             height: 60,
-            child: LiquidScene(
+            child: DropletScene(
               sourceId: 'scope',
               contentGeneration: generation,
               controller: controller,
@@ -190,9 +193,9 @@ void main() {
               },
               child: Align(
                 alignment: Alignment.topLeft,
-                child: LiquidBackdrop(
-                  source: const LiquidBackdropSource.scene(id: 'scope'),
-                  request: LiquidBackdropRequest(
+                child: DropletBackdrop(
+                  source: const DropletBackdropSource.scene(id: 'scope'),
+                  request: DropletBackdropRequest(
                     sourceId: 'scope',
                     outputBounds: const Rect.fromLTWH(0, 0, 40, 20),
                     contentGeneration: generation,

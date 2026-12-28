@@ -15,11 +15,11 @@ class CatalogChoice extends StatelessWidget {
   final ValueChanged<bool>? onSelected;
   @override
   Widget build(BuildContext context) {
-    final colors = LiquidPalette.of(context);
-    return LiquidActionTarget(
+    final colors = DropletPalette.of(context);
+    return DropletActionTarget(
       selected: selected,
       onPressed: onSelected == null ? null : () => onSelected!(!selected),
-      style: LiquidButtonStyle(
+      style: DropletButtonStyle(
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
@@ -39,7 +39,7 @@ class CatalogChoice extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (selected && showCheckmark) ...[
-            const LiquidSymbol(LiquidGlyph.check, size: 14),
+            const DropletSymbol(DropletGlyph.check, size: 14),
             const SizedBox(width: 4),
           ],
           label,

@@ -30,7 +30,7 @@ Widget _host(Widget group, {bool highContrast = false, bool reduced = false}) =>
               highContrast: highContrast,
               disableAnimations: reduced,
             ),
-            child: LiquidTheme(data: const LiquidThemeData(), child: group),
+            child: DropletTheme(data: const DropletThemeData(), child: group),
           ),
         ),
       ),
@@ -45,7 +45,7 @@ void main() {
       final focus = FocusNode();
       var leftCalls = 0;
       var rightCalls = 0;
-      final a = LiquidGroupMergeMember(
+      final a = DropletGroupMergeMember(
         id: 'a',
         bounds: _left,
         child: TextButton(
@@ -54,7 +54,7 @@ void main() {
           child: const Text('Left'),
         ),
       );
-      final b = LiquidGroupMergeMember(
+      final b = DropletGroupMergeMember(
         id: 'b',
         bounds: _right,
         child: TextButton(
@@ -67,19 +67,19 @@ void main() {
         bool reverse = false,
         double cohesion = 24,
       }) => _host(
-        LiquidGroup.merge(
+        DropletGroup.merge(
           outputSize: _output,
-          source: explicit ? LiquidImageSource(image) : null,
+          source: explicit ? DropletImageSource(image) : null,
           cohesion: cohesion,
           members: reverse ? [b, a] : [a, b],
         ),
       );
       try {
         await tester.pumpWidget(tree());
-        final merged = find.byType(LiquidCohesionSurface);
+        final merged = find.byType(DropletCohesionSurface);
         expect(merged, findsOneWidget);
-        expect(find.byType(LiquidSurface), findsNothing);
-        final geometry = tester.widget<LiquidCohesionSurface>(merged).geometry;
+        expect(find.byType(DropletSurface), findsNothing);
+        final geometry = tester.widget<DropletCohesionSurface>(merged).geometry;
         expect(geometry.shapes.map((s) => s.bounds), [_left, _right]);
         expect(geometry.shapes.every((s) => s.distanceTo(_gap) > 0), isTrue);
         expect(geometry.contains(_gap), isTrue);
@@ -108,14 +108,14 @@ void main() {
         );
         await tester.pumpWidget(tree(explicit: false, reverse: true));
         expect(merged, findsNothing);
-        expect(find.byType(LiquidSurface), findsNWidgets(2));
+        expect(find.byType(DropletSurface), findsNWidgets(2));
         expect(
           tester.element(find.widgetWithText(TextButton, 'Left')),
           same(leftElement),
         );
         expect(focus.hasFocus, isTrue);
         await tester.pumpWidget(tree(reverse: true, cohesion: 0));
-        final hard = tester.widget<LiquidCohesionSurface>(merged).geometry;
+        final hard = tester.widget<DropletCohesionSurface>(merged).geometry;
         expect(hard.shapes.map((s) => s.bounds), [_right, _left]);
         expect(hard.contains(_gap), isFalse);
         expect(
@@ -141,24 +141,24 @@ void main() {
     (tester) async {
       final image = await _image(tester);
       const region = Rect.fromLTWH(20, 10, 160, 80);
-      final source = LiquidImageSource(image, rect: region);
+      final source = DropletImageSource(image, rect: region);
       Widget tree({
         ShapeBorder shape = const StadiumBorder(),
-        LiquidMaterial? secondMaterial,
-        LiquidQuality? secondQuality,
+        DropletMaterial? secondMaterial,
+        DropletQuality? secondQuality,
         bool highContrast = false,
       }) => _host(
-        LiquidGroup.merge(
+        DropletGroup.merge(
           outputSize: _output,
           source: source,
           members: [
-            LiquidGroupMergeMember(
+            DropletGroupMergeMember(
               id: 1,
               bounds: _left,
               shape: shape,
               child: const Text('A'),
             ),
-            LiquidGroupMergeMember(
+            DropletGroupMergeMember(
               id: 2,
               bounds: _right,
               material: secondMaterial,
@@ -171,17 +171,17 @@ void main() {
       );
       try {
         await tester.pumpWidget(tree());
-        expect(find.byType(LiquidCohesionSurface), findsOneWidget);
+        expect(find.byType(DropletCohesionSurface), findsOneWidget);
         for (final incompatible in [
           tree(shape: const CircleBorder()),
-          tree(secondMaterial: LiquidMaterial.frosted),
-          tree(secondQuality: LiquidQuality.efficient),
+          tree(secondMaterial: DropletMaterial.frosted),
+          tree(secondQuality: DropletQuality.efficient),
           tree(highContrast: true),
         ]) {
           await tester.pumpWidget(incompatible);
-          expect(find.byType(LiquidCohesionSurface), findsNothing);
+          expect(find.byType(DropletCohesionSurface), findsNothing);
           final surfaces = tester
-              .widgetList<LiquidSurface>(find.byType(LiquidSurface))
+              .widgetList<DropletSurface>(find.byType(DropletSurface))
               .toList();
           expect(surfaces, hasLength(2));
           final crop = surfaces.first.source!.region;
@@ -217,14 +217,14 @@ void main() {
         Rect? region,
         bool reduced = false,
         bool highContrast = false,
-        LiquidMaterial material = LiquidMaterial.clear,
+        DropletMaterial material = DropletMaterial.clear,
       }) => _host(
-        LiquidGroup.merge(
+        DropletGroup.merge(
           outputSize: _output,
-          source: LiquidImageSource(source ?? image, rect: region),
+          source: DropletImageSource(source ?? image, rect: region),
           material: material,
           members: [
-            LiquidGroupMergeMember(
+            DropletGroupMergeMember(
               id: id,
               glassId: glassId,
               bounds: bounds,
@@ -240,14 +240,14 @@ void main() {
         highContrast: highContrast,
       );
       Rect displayed() => tester
-          .widget<LiquidCohesionSurface>(find.byType(LiquidCohesionSurface))
+          .widget<DropletCohesionSurface>(find.byType(DropletCohesionSurface))
           .geometry
           .shapes
           .single
           .bounds;
       try {
         await tester.pumpWidget(tree(_left));
-        expect(find.byType(LiquidMorph), findsOneWidget);
+        expect(find.byType(DropletAnimatedMorph), findsOneWidget);
         expect(displayed(), _left);
         final foreground = tester.element(find.byType(TextButton));
         await tester.pumpWidget(tree(expanded, id: 'search-field'));
@@ -305,7 +305,7 @@ void main() {
             id: 'search-field',
             source: anotherImage,
             region: const Rect.fromLTWH(0, 0, 190, 90),
-            material: LiquidMaterial.frosted,
+            material: DropletMaterial.frosted,
           ),
         );
         expect(displayed(), _left);
@@ -316,14 +316,14 @@ void main() {
             id: 'search-field',
             source: anotherImage,
             region: const Rect.fromLTWH(0, 0, 190, 90),
-            material: LiquidMaterial.frosted,
+            material: DropletMaterial.frosted,
             reduced: true,
           ),
         );
         expect(displayed(), expanded);
         await tester.pumpWidget(tree(third, highContrast: true));
-        expect(find.byType(LiquidMorph), findsNothing);
-        expect(find.byType(LiquidSurface), findsOneWidget);
+        expect(find.byType(DropletAnimatedMorph), findsNothing);
+        expect(find.byType(DropletSurface), findsOneWidget);
         await tester.pumpWidget(tree(_left));
         expect(displayed(), _left);
         expect(tester.takeException(), isNull);
@@ -340,18 +340,18 @@ void main() {
     'visual identities are group-local and duplicate identities are rejected',
     (tester) async {
       final image = await _image(tester);
-      Widget group(Rect bounds, {bool duplicate = false}) => LiquidGroup.merge(
+      Widget group(Rect bounds, {bool duplicate = false}) => DropletGroup.merge(
         outputSize: _output,
-        source: LiquidImageSource(image),
+        source: DropletImageSource(image),
         members: [
-          LiquidGroupMergeMember(
+          DropletGroupMergeMember(
             id: 1,
             glassId: 'same',
             bounds: bounds,
             child: const SizedBox.expand(),
           ),
           if (duplicate)
-            const LiquidGroupMergeMember(
+            const DropletGroupMergeMember(
               id: 2,
               glassId: 'same',
               bounds: _right,
@@ -368,11 +368,11 @@ void main() {
             ),
           ),
         );
-        expect(find.byType(LiquidMorph), findsNWidgets(2));
+        expect(find.byType(DropletAnimatedMorph), findsNWidgets(2));
         expect(
           tester
-              .widgetList<LiquidCohesionSurface>(
-                find.byType(LiquidCohesionSurface),
+              .widgetList<DropletCohesionSurface>(
+                find.byType(DropletCohesionSurface),
               )
               .map((surface) => surface.geometry.shapes.single.bounds),
           [_left, _right],
@@ -392,19 +392,19 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         _host(
-          const LiquidGroup.merge(
+          const DropletGroup.merge(
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                LiquidSurface(child: SizedBox(width: 40, height: 40)),
-                LiquidSurface(child: SizedBox(width: 40, height: 40)),
+                DropletSurface(child: SizedBox(width: 40, height: 40)),
+                DropletSurface(child: SizedBox(width: 40, height: 40)),
               ],
             ),
           ),
         ),
       );
-      expect(find.byType(LiquidCohesionSurface), findsNothing);
-      expect(find.byType(LiquidSurface), findsNWidgets(2));
+      expect(find.byType(DropletCohesionSurface), findsNothing);
+      expect(find.byType(DropletSurface), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     },
   );

@@ -1,4 +1,4 @@
-// Profile-mode benchmark comparing full-source LiquidScene capture against
+// Profile-mode benchmark comparing full-source DropletScene capture against
 // 16-px aligned tight and bucketed (32/64 px) regional capture across
 // localized animated and static-moving workloads.
 //
@@ -18,7 +18,7 @@ import 'package:flutter/widgets.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 // Internal config used before deciding on public API promotion.
 // ignore: implementation_imports
-import 'package:droplets_ui/src/foundation/liquid_scene.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart';
 
 const _phone = bool.fromEnvironment('LIQUID_PHONE_TRIAL');
 const _onlyCase = String.fromEnvironment('LIQUID_REGIONAL_CASE');
@@ -29,10 +29,10 @@ enum _Case { localizedAnimated, localizedMovingAnimated, localizedStaticMoving }
 
 enum _Mode { full, regionalTight, regionalBucket32, regionalBucket64 }
 
-const _frost = LiquidMaterial(
+const _frost = DropletMaterial(
   tint: Color(0x28FFFFFF),
   blurSigma: 6,
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: 1.0,
     dispersion: 0.35,
     frostEdge: 1.0,
@@ -43,7 +43,7 @@ const _frost = LiquidMaterial(
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!kProfileMode) throw StateError('Run in profile mode');
-  await LiquidSurface.precache(_frost, explicitSource: true);
+  await DropletSurface.precache(_frost, explicitSource: true);
   runApp(
     const Directionality(textDirection: TextDirection.ltr, child: _Bench()),
   );
@@ -61,7 +61,7 @@ class _BenchState extends State<_Bench> with SingleTickerProviderStateMixin {
     vsync: this,
     duration: const Duration(seconds: 4),
   );
-  LiquidSceneController _scene = LiquidSceneController();
+  DropletSceneController _scene = DropletSceneController();
   final _frames = <ui.FrameTiming>[];
   _Case _case = _Case.localizedAnimated;
   _Mode _mode = _Mode.full;
@@ -162,7 +162,7 @@ class _BenchState extends State<_Bench> with SingleTickerProviderStateMixin {
           final mode = modes[(i + round) % modes.length];
           if (!mounted) return;
           final oldController = _scene;
-          final nextController = LiquidSceneController();
+          final nextController = DropletSceneController();
           setState(() {
             _scene = nextController;
             _case = testCase;
@@ -299,10 +299,10 @@ class _BenchState extends State<_Bench> with SingleTickerProviderStateMixin {
       child: SizedBox(
         width: _width,
         height: _height,
-        child: LiquidSceneRegionalConfig(
+        child: DropletSceneRegionalConfig(
           enabled: regionalEnabled,
           bucketPixels: bucketPixels,
-          child: LiquidScene(
+          child: DropletScene(
             key: ValueKey((_case, _mode)),
             controller: _scene,
             buttonCohesion: false,
@@ -330,7 +330,7 @@ class _BenchState extends State<_Bench> with SingleTickerProviderStateMixin {
             bottom: 16,
             width: barW,
             height: barH,
-            child: const LiquidSurface(
+            child: const DropletSurface(
               material: _frost,
               child: Center(
                 child: Text(
@@ -359,7 +359,7 @@ class _BenchState extends State<_Bench> with SingleTickerProviderStateMixin {
           top: (_height - cardH) / 2 + dy,
           width: cardW,
           height: cardH,
-          child: const LiquidSurface(
+          child: const DropletSurface(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(24)),
             ),

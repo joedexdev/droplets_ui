@@ -14,7 +14,7 @@ class DialogBasicDemo extends StatefulWidget {
 class _DialogBasicDemoState extends State<DialogBasicDemo> {
   String _name = 'Spring launch';
   Future<void> _rename(BuildContext routeContext) async {
-    final result = await showLiquidDialog<String>(
+    final result = await showDropletDialog<String>(
       context: routeContext,
       builder: (context) => _RenameDialog(name: _name),
     );
@@ -26,12 +26,12 @@ class _DialogBasicDemoState extends State<DialogBasicDemo> {
     // Source demo's 22rem grid composition (glass-dialog-basic.tsx:25).
     height: 22 * 16,
     child: Builder(
-      builder: (routeContext) => LiquidButton.icon(
-        style: const LiquidButtonStyle(
+      builder: (routeContext) => DropletButton.icon(
+        style: const DropletButtonStyle(
           minimumSize: WidgetStatePropertyAll(Size(0, 48)),
         ),
         onPressed: () => _rename(routeContext),
-        icon: const LiquidSymbol(LiquidGlyph.edit),
+        icon: const DropletSymbol(DropletGlyph.edit),
         label: Text(_name),
       ),
     ),
@@ -71,8 +71,8 @@ class _RenameDialogState extends State<_RenameDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final onSurface = LiquidPalette.of(context).onSurface;
-    return LiquidAlertDialog(
+    final onSurface = DropletPalette.of(context).onSurface;
+    return DropletAlertDialog(
       scrollable: true,
       contentPadding: const EdgeInsets.fromLTRB(15, 0, 15, 26),
       constraints: const BoxConstraints.tightFor(width: 448),
@@ -87,10 +87,10 @@ class _RenameDialogState extends State<_RenameDialog> {
             child: Text('Everyone on the team will see the new name.'),
           ),
           const SizedBox(height: 16),
-          LiquidTextField(
+          DropletTextField(
             controller: _controller,
             clearable: false,
-            material: LiquidMaterial.solid(onSurface.withValues(alpha: .08)),
+            material: DropletMaterial.solid(onSurface.withValues(alpha: .08)),
             autofocus: true,
             textInputAction: TextInputAction.done,
             style: TextStyle(fontSize: 15, color: onSurface),
@@ -98,7 +98,7 @@ class _RenameDialogState extends State<_RenameDialog> {
             onChanged: (_) {
               if (_invalid) setState(() => _invalid = false);
             },
-            decoration: LiquidInputDecoration(
+            decoration: DropletInputDecoration(
               hintText: 'Board name',
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               errorText: _invalid ? 'Enter a name' : null,
@@ -110,16 +110,16 @@ class _RenameDialogState extends State<_RenameDialog> {
         Row(
           children: [
             Expanded(
-              child: LiquidDialogAction(
-                role: LiquidDialogActionRole.quiet,
+              child: DropletDialogAction(
+                role: DropletDialogActionRole.quiet,
                 onPressed: () => Navigator.pop(context),
                 child: const Text('Cancel'),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: LiquidDialogAction(
-                role: LiquidDialogActionRole.solid,
+              child: DropletDialogAction(
+                role: DropletDialogActionRole.solid,
                 onPressed: _save,
                 child: const Text('Save'),
               ),

@@ -5,25 +5,25 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart';
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
-import 'package:droplets_ui/src/foundation/liquid_source.dart';
-import 'package:droplets_ui/src/foundation/liquid_surface.dart';
-import 'package:droplets_ui/src/physics/liquid_motion.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart';
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_source.dart';
+import 'package:droplets_ui/src/foundation/droplet_surface.dart';
+import 'package:droplets_ui/src/physics/droplet_motion.dart';
 
 const _stage = Size(320, 224);
 const _body = Size(220, 120);
 const _shape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(59.5)),
 );
-const _identity = LiquidMaterial(
+const _identity = DropletMaterial(
   tint: Color(0x00000000),
-  optics: LiquidOptics.none,
+  optics: DropletOptics.none,
 );
-const _edge = LiquidMaterial(
+const _edge = DropletMaterial(
   tint: Color(0x1FFFFFFF),
-  optics: LiquidOptics(thickness: 50.4),
+  optics: DropletOptics(thickness: 50.4),
 );
 
 Future<ui.Image> _source(double ratio) async {
@@ -87,7 +87,7 @@ void main() {
     final failures = <String>[];
     for (final ratio in [1.0, 1.5, 2.0]) {
       final source = (await tester.runAsync(() => _source(ratio)))!;
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       final stageKey = GlobalKey();
       final probeKey = GlobalKey();
       final background = RawImage(
@@ -98,7 +98,7 @@ void main() {
       ui.Image? retained;
       Widget host(
         Rect rect,
-        LiquidMaterial material, {
+        DropletMaterial material, {
         bool explicit = false,
       }) => Directionality(
         textDirection: TextDirection.ltr,
@@ -110,7 +110,7 @@ void main() {
               key: stageKey,
               child: SizedBox.fromSize(
                 size: _stage,
-                child: LiquidScene(
+                child: DropletScene(
                   controller: controller,
                   pixelRatio: ratio,
                   background: background,
@@ -120,13 +120,13 @@ void main() {
                       children: [
                         Positioned.fromRect(
                           rect: rect,
-                          child: LiquidSurface(
+                          child: DropletSurface(
                             material: material,
-                            quality: LiquidQuality.reference,
-                            renderer: LiquidRenderMode.explicit,
+                            quality: DropletQuality.reference,
+                            renderer: DropletRenderMode.explicit,
                             shape: _shape,
                             source: explicit
-                                ? LiquidImageSource(
+                                ? DropletImageSource(
                                     retained!,
                                     rect: Rect.fromLTRB(
                                       rect.left * ratio,
@@ -150,7 +150,7 @@ void main() {
       );
       try {
         await tester.runAsync(
-          () => LiquidShaderPrograms.load(_edge, explicit: true),
+          () => DropletShaderPrograms.load(_edge, explicit: true),
         );
         final initial = const Offset(30, 40) & _body;
         await tester.pumpWidget(host(initial, _identity));
@@ -162,7 +162,7 @@ void main() {
         }
         expect(controller.captureCount, 1);
         await tester.pumpAndSettle();
-        final frame = LiquidSceneFrame.maybeOf(probeKey.currentContext!)!
+        final frame = DropletSceneFrame.maybeOf(probeKey.currentContext!)!
             .value!;
         retained = frame.image.clone();
         expect(retained.width, (_stage.width * ratio).round());

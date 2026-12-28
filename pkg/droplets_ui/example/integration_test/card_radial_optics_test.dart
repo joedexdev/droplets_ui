@@ -6,9 +6,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart'
-    show LiquidSceneFrame;
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart'
+    show DropletSceneFrame;
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 import 'package:droplets_ui_example/catalog_variants/card_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/card_widgets_demo.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +17,7 @@ const _stageSize = Size(440, 300);
 const _body = Rect.fromLTWH(48, 44, 192, 176);
 const _pixelBudget = 1200000;
 const _radius = 28.0;
-final _reference = LiquidCard.referenceMaterial(Brightness.dark);
+final _reference = DropletCard.referenceMaterial(Brightness.dark);
 const _radialAsset = 'packages/droplets_ui/shaders/surface_radial_frost.frag';
 
 class _Pixels {
@@ -108,7 +108,7 @@ class _Stripes extends CustomPainter {
   bool shouldRepaint(_Stripes oldDelegate) => phase != oldDelegate.phase;
 }
 
-Finder _surfaces() => find.byType(LiquidSurface);
+Finder _surfaces() => find.byType(DropletSurface);
 
 Finder _scenePaint(Finder surface) => find.descendant(
   of: surface,
@@ -125,8 +125,8 @@ Finder _explicitPaint(Finder surface) => find.descendant(
   ),
 );
 
-LiquidSceneFrame? _frame(WidgetTester tester, Finder surface) =>
-    LiquidSceneFrame.maybeOf(tester.element(surface))?.value;
+DropletSceneFrame? _frame(WidgetTester tester, Finder surface) =>
+    DropletSceneFrame.maybeOf(tester.element(surface))?.value;
 
 bool _sceneReady(WidgetTester tester, Finder surface) =>
     surface.evaluate().length == 1 &&
@@ -138,15 +138,15 @@ void _expectSceneRadial(
   Finder surface, {
   Brightness brightness = Brightness.dark,
 }) {
-  final w = tester.widget<LiquidSurface>(surface);
-  expect(w.material, LiquidCard.referenceMaterial(brightness));
+  final w = tester.widget<DropletSurface>(surface);
+  expect(w.material, DropletCard.referenceMaterial(brightness));
   expect(
     w.source,
     isNull,
     reason: 'must use actual inherited scene, not a fake local input',
   );
   expect(
-    LiquidShaderPrograms.assetFor(w.material!, explicit: true),
+    DropletShaderPrograms.assetFor(w.material!, explicit: true),
     _radialAsset,
   );
   final scene = _scenePaint(surface);
@@ -209,7 +209,7 @@ Future<_Pixels> _capture(WidgetTester tester, GlobalKey key) async =>
       }
     }))!;
 
-Future<_Pixels> _readFrame(WidgetTester tester, LiquidSceneFrame frame) async {
+Future<_Pixels> _readFrame(WidgetTester tester, DropletSceneFrame frame) async {
   // The live demo may publish another image while this readback is pending.
   final lease = frame.image.clone();
   try {
@@ -225,7 +225,7 @@ Future<void> _prepare(WidgetTester tester) async {
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   await tester.runAsync<void>(
-    () => LiquidSurface.precache(_reference, explicitSource: true),
+    () => DropletSurface.precache(_reference, explicitSource: true),
   );
 }
 
@@ -256,9 +256,9 @@ void main() {
     (tester) async {
       await _prepare(tester);
       // The stock material must not regress to generic button edge optics.
-      final light = LiquidCard.referenceMaterial(Brightness.light);
+      final light = DropletCard.referenceMaterial(Brightness.light);
       for (final material in [_reference, light]) {
-        expect(material.optics.bendMode, LiquidBendMode.radial);
+        expect(material.optics.bendMode, DropletBendMode.radial);
         expect(material.optics.refraction, 1);
         expect(material.optics.bendCurve, 12);
         expect(material.optics.bendDepth, .7);
@@ -272,7 +272,7 @@ void main() {
       expect(_reference.tint.a, closeTo(.62, 1e-6));
       expect(_reference.tint.r, closeTo(40 / 255, 1e-6));
 
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       final phase = ValueNotifier<double>(0);
       final background = CustomPaint(
         painter: _Stripes(phase),
@@ -282,13 +282,13 @@ void main() {
       const cardKey = ValueKey('radial-card');
       final retainedOffset = ValueNotifier<Offset>(Offset.zero);
       ui.Image? witness;
-      Widget host({LiquidMaterial? material, LiquidImageSource? source}) =>
+      Widget host({DropletMaterial? material, DropletImageSource? source}) =>
           _app(
             RepaintBoundary(
               key: stage,
               child: SizedBox.fromSize(
                 size: _stageSize,
-                child: LiquidScene(
+                child: DropletScene(
                   controller: controller,
                   pixelRatio: 1,
                   maxPixels: _pixelBudget,
@@ -300,12 +300,12 @@ void main() {
                         child: ValueListenableBuilder<Offset>(
                           valueListenable: retainedOffset,
                           child: RepaintBoundary(
-                            child: LiquidCard(
+                            child: DropletCard(
                               key: cardKey,
                               material: material,
                               source: source,
-                              renderer: LiquidRenderMode.explicit,
-                              quality: LiquidQuality.reference,
+                              renderer: DropletRenderMode.explicit,
+                              quality: DropletQuality.reference,
                               shadows: false,
                               child: const SizedBox.expand(),
                             ),
@@ -373,7 +373,7 @@ void main() {
           tester,
           () =>
               _sceneReady(tester, surface) &&
-              tester.widget<LiquidSurface>(surface).material == zero,
+              tester.widget<DropletSurface>(surface).material == zero,
           'zero-refraction scene shader',
         );
         final flat = await _capture(tester, stage);
@@ -407,7 +407,7 @@ void main() {
         // Independent explicit-source mapping from the actual retained capture.
         // It must reproduce the scene route, not merely select a radial flag.
         await tester.pumpWidget(
-          host(source: LiquidImageSource(retained, rect: _body)),
+          host(source: DropletImageSource(retained, rect: _body)),
         );
         await _until(
           tester,
@@ -463,7 +463,7 @@ void main() {
         // Compare the new translated scene mapping against the same retained
         // pixels at their new physical source rect.
         await tester.pumpWidget(
-          host(source: LiquidImageSource(retained, rect: movedRect)),
+          host(source: DropletImageSource(retained, rect: movedRect)),
         );
         await _until(
           tester,
@@ -639,7 +639,7 @@ void main() {
           ready,
           'both real live-card preview surfaces must load scene shaders',
         );
-        final scene = tester.widget<LiquidScene>(find.byType(LiquidScene));
+        final scene = tester.widget<DropletScene>(find.byType(DropletScene));
         final controller = scene.controller!;
         final first = _frame(tester, _surfaces().first)!;
         for (final surface in [_surfaces().first, _surfaces().last]) {

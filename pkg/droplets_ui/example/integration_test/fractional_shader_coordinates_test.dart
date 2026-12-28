@@ -33,13 +33,13 @@ const _radius = 59.5;
 const _shape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(_radius)),
 );
-const _identity = LiquidMaterial(
+const _identity = DropletMaterial(
   tint: Color(0x00000000),
-  optics: LiquidOptics.none,
+  optics: DropletOptics.none,
 );
-const _edge = LiquidMaterial(
+const _edge = DropletMaterial(
   tint: Color.from(alpha: .12, red: 1, green: 1, blue: 1),
-  optics: LiquidOptics(thickness: 50.4),
+  optics: DropletOptics(thickness: 50.4),
 );
 // Arbitrary, anisotropic image mapping. Never infer placement from this rect.
 const _region = Rect.fromLTWH(40.25, 33.5, 231, 114);
@@ -315,7 +315,7 @@ class _LocalBoundedSurface extends StatefulWidget {
 
   final ui.FragmentProgram program;
   final ui.Image image;
-  final LiquidMaterial material;
+  final DropletMaterial material;
   final double dpr;
   final _BoundedMode mode;
   final Widget child;
@@ -366,7 +366,7 @@ class _LocalBoundedPainter extends CustomPainter {
   );
   final ui.FragmentShader shader;
   final ui.Image image;
-  final LiquidMaterial material;
+  final DropletMaterial material;
   final double dpr;
   final _BoundedMode mode;
   final _PaintTrace trace;
@@ -424,7 +424,7 @@ class _OwnClipSurface extends SingleChildRenderObjectWidget {
 
   final ui.FragmentProgram program;
   final ui.Image image;
-  final LiquidMaterial material;
+  final DropletMaterial material;
   final double dpr;
   final _BoundedMode mode;
 
@@ -449,13 +449,13 @@ class _RenderOwnClip extends RenderProxyBox {
   final ui.FragmentShader shader;
   final trace = _PaintTrace();
   ui.Image image;
-  LiquidMaterial material;
+  DropletMaterial material;
   double dpr;
   _BoundedMode mode;
 
   void update(
     ui.Image next,
-    LiquidMaterial m,
+    DropletMaterial m,
     double ratio,
     _BoundedMode draw,
   ) {
@@ -544,7 +544,7 @@ class _ExperimentalSurface extends SingleChildRenderObjectWidget {
 
   final ui.FragmentProgram program;
   final ui.Image image;
-  final LiquidMaterial material;
+  final DropletMaterial material;
   final double dpr;
   final _PaintMode mode;
 
@@ -570,7 +570,7 @@ class _RenderExperimentalSurface extends RenderProxyBox {
 
   final ui.FragmentShader _shader;
   ui.Image _image;
-  LiquidMaterial _material;
+  DropletMaterial _material;
   double _dpr;
   _PaintMode _mode;
   Offset? lastPaintOffset;
@@ -579,7 +579,7 @@ class _RenderExperimentalSurface extends RenderProxyBox {
 
   void update(
     ui.Image image,
-    LiquidMaterial material,
+    DropletMaterial material,
     double dpr,
     _PaintMode mode,
   ) {
@@ -645,14 +645,14 @@ class _RenderExperimentalSurface extends RenderProxyBox {
 void _bindExperimentalShader(
   ui.FragmentShader shader,
   ui.Image image,
-  LiquidMaterial material,
+  DropletMaterial material,
   double dpr,
   Size size,
   Offset origin,
 ) {
   final w = image.width.toDouble(), h = image.height.toDouble();
   final o = material.optics, tint = material.tint;
-  // Exact existing 42-float ABI from liquid_surface.dart:_bind, restricted
+  // Exact existing 42-float ABI from droplet_surface.dart:_bind, restricted
   // to the two declared nonreflective clear-edge materials. Only 38/39
   // (uEnvironment.xy) differ in the parent-space candidate.
   final values = <double>[
@@ -835,13 +835,13 @@ class _Harness {
             child: child,
           )
         : mode == _PaintMode.production
-        ? LiquidSurface(
+        ? DropletSurface(
             key: surfaceKey,
-            renderer: LiquidRenderMode.explicit,
-            quality: LiquidQuality.reference,
+            renderer: DropletRenderMode.explicit,
+            quality: DropletQuality.reference,
             material: material,
             shape: _shape,
-            source: LiquidImageSource(image, rect: _region),
+            source: DropletImageSource(image, rect: _region),
             child: child,
           )
         : _ExperimentalSurface(
@@ -923,7 +923,7 @@ class _Harness {
     } else if (mode == _PaintMode.production) {
       expect(
         find.descendant(
-          of: find.byType(LiquidSurface),
+          of: find.byType(DropletSurface),
           matching: find.byWidgetPredicate(
             (widget) =>
                 widget is CustomPaint &&
@@ -1388,8 +1388,8 @@ void main() {
     try {
       await tester.runAsync(() async {
         await source.verify(image);
-        await LiquidSurface.precache(_identity, explicitSource: true);
-        await LiquidSurface.precache(_edge, explicitSource: true);
+        await DropletSurface.precache(_identity, explicitSource: true);
+        await DropletSurface.precache(_edge, explicitSource: true);
       });
       for (final ratio in [1.0, 1.25, 2.0]) {
         for (final scenario in cases) {
@@ -1525,8 +1525,8 @@ void main() {
     try {
       await tester.runAsync(() async {
         await source.verify(image);
-        await LiquidSurface.precache(_identity, explicitSource: true);
-        await LiquidSurface.precache(_edge, explicitSource: true);
+        await DropletSurface.precache(_identity, explicitSource: true);
+        await DropletSurface.precache(_edge, explicitSource: true);
         h.experimentalProgram = await ui.FragmentProgram.fromAsset(
           'shaders/fractional_parent_space.frag',
         );
@@ -1629,7 +1629,7 @@ void main() {
                     .every((r) => r['nominalGate'] == true),
             'rows': rows,
             'notes': [
-              'Production baseline uses LiquidSurface; both experimental '
+              'Production baseline uses DropletSurface; both experimental '
                   'paths share the exact shifted clip and shader.',
               'Parent-space binds the active picture paint offset, not root '
                   'coordinates or a guessed quantization correction.',
@@ -1933,8 +1933,8 @@ void main() {
     try {
       await tester.runAsync(() async {
         await source.verify(image);
-        await LiquidSurface.precache(_identity, explicitSource: true);
-        await LiquidSurface.precache(_edge, explicitSource: true);
+        await DropletSurface.precache(_identity, explicitSource: true);
+        await DropletSurface.precache(_edge, explicitSource: true);
         h.productionProgram = await ui.FragmentProgram.fromAsset(
           'packages/droplets_ui/shaders/surface_edge_clear.frag',
         );

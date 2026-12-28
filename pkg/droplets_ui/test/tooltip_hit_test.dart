@@ -2,7 +2,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_control_action.dart';
+import 'package:droplets_ui/src/controls/droplet_control_action.dart';
 
 void main() {
   testWidgets('a visible plain hover tooltip cannot intercept its action', (
@@ -19,7 +19,7 @@ void main() {
         ),
         home: Align(
           alignment: Alignment.topLeft,
-          child: LiquidTooltip(
+          child: DropletTooltip(
             label: 'Back',
             child: SizedBox(
               key: key,

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _solid = LiquidMaterial.solid(Color(0xff607d8b));
+const _solid = DropletMaterial.solid(Color(0xff607d8b));
 
 /// This intentional external oracle needs the consumer's Material dependency,
 /// not one in the Widgets-only Liquid package.
@@ -25,7 +25,7 @@ void main() {
         const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            LiquidBadge(
+            DropletBadge(
               material: _solid,
               label: Text('7', key: Key('glass-label')),
               offset: Offset(-3, 5),

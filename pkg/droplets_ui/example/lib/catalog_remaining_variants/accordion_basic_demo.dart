@@ -25,11 +25,11 @@ class AccordionBasicDemo extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: LiquidAccordion<String>(
+        child: DropletAccordion<String>(
           semanticLabel: 'The five pillars of Islam',
           items: [
             for (final entry in _pillars.entries)
-              LiquidAccordionItem(
+              DropletAccordionItem(
                 value: entry.key,
                 title: Text(entry.key),
                 content: Text.rich(

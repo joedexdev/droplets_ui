@@ -218,7 +218,7 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
 
   bool get _currentMotionEnabled {
     final media = MediaQuery.maybeOf(context);
-    return LiquidTheme.of(context).motion.enabled &&
+    return DropletTheme.of(context).motion.enabled &&
         !(media?.disableAnimations ?? false) &&
         !(media?.accessibleNavigation ?? false);
   }
@@ -416,7 +416,7 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
       old = await _capture(_page, size, ratio, editor);
       if (!_valid(epoch)) return;
       if (gather) {
-        await LiquidGatherSurface.precache();
+        await DropletGatherSurface.precache();
         if (!_valid(epoch)) return;
         setState(() {
           _gatherImage = old!.clone();
@@ -433,7 +433,7 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
         if (!_valid(epoch)) return;
         next = await _capture(_target, size, ratio, editor);
         if (!_valid(epoch)) return;
-        await LiquidSweepSurface.precache();
+        await DropletSweepSurface.precache();
         if (!_valid(epoch)) return;
         prepared = await PageSweepTextures.prepare(
           field: field,
@@ -574,10 +574,10 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
   }
 
   Widget _gridTrigger() {
-    final host = LiquidPageOpticsHost.maybeOf(context, root: true);
+    final host = DropletPageOpticsHost.maybeOf(context, root: true);
     if (!_payment) {
       return Builder(
-        builder: (btnContext) => LiquidButton(
+        builder: (btnContext) => DropletButton(
           onPressed: _busy || (host?.isSweeping ?? false)
               ? null
               : () {
@@ -622,11 +622,11 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
     final ink = success || dark
         ? const Color(0xFF171717)
         : CatalogAppearance.white;
-    return LiquidActionButton(
+    return DropletActionButton(
       key: _payKey,
       resetKey: _order,
-      material: LiquidMaterial.tinted(paint),
-      style: LiquidButtonStyle(
+      material: DropletMaterial.tinted(paint),
+      style: DropletButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size(96, 48)),
         textStyle: const WidgetStatePropertyAll(
           TextStyle(
@@ -641,7 +641,7 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
         iconColor: WidgetStatePropertyAll(ink),
       ),
       sweep: host != null
-          ? LiquidActionSweep(
+          ? DropletActionSweep(
               from: widget.from,
               palette: widget.palette,
               root: true,
@@ -664,8 +664,11 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
                 ? Future<void>.delayed(const Duration(milliseconds: 600))
                 : _start(),
       icon: const Icon(CatalogIcons.arrow_upward),
-      pending: const Text('Paying'),
-      success: const Text('Paid'),
+      contentBuilder: (context, state, child) => switch (state.phase) {
+        DropletActionPhase.running => const Text('Paying'),
+        DropletActionPhase.completed => const Text('Paid'),
+        _ => child,
+      },
       child: const Text('Pay now'),
     );
   }
@@ -723,7 +726,7 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
           children: [
             // Keep the page stack in one element slot even while
             // activating or releasing a Sweep lease.
-            LiquidSweepSurface(
+            DropletSweepSurface(
               field: _waveField,
               textures: _textures,
               elapsed: _phase == _Phase.wave || _phase == _Phase.armed
@@ -738,10 +741,10 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
                 key: const ValueKey('optical-page-gather'),
                 child: IgnorePointer(
                   child: ExcludeSemantics(
-                    child: LiquidGatherSurface(
+                    child: DropletGatherSurface(
                       field: _gatherField,
                       frame: _gatherFrame,
-                      source: LiquidImageSource(gatherImage),
+                      source: DropletImageSource(gatherImage),
                       child: const SizedBox.expand(),
                     ),
                   ),
@@ -812,7 +815,7 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (_phase != _Phase.idle && _workTimer == null)
-                        LiquidActionTarget(
+                        DropletActionTarget(
                           onPressed: () => setState(
                             () => _end(
                               commit: widget.sweep,
@@ -851,14 +854,14 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
             runSpacing: 4,
             children: [
               if (!_grid)
-                LiquidButton(
+                DropletButton(
                   onPressed: _busy ? null : _start,
                   child: Text(
                     widget.sweep ? 'Sweep to next page' : 'Gather & release',
                   ),
                 ),
               if (_phase != _Phase.idle && (!_grid || _workTimer == null))
-                LiquidActionTarget(
+                DropletActionTarget(
                   onPressed: () => setState(
                     () => _end(commit: widget.sweep, notice: 'Effect skipped'),
                   ),
@@ -984,9 +987,9 @@ class _SweepGridPage extends StatelessWidget {
                               'Two tickets, Friday at 20:00',
                               style: TextStyle(color: muted, fontSize: 14),
                             )
-                          : LiquidActionTarget(
+                          : DropletActionTarget(
                               onPressed: onReset,
-                              style: LiquidButtonStyle(
+                              style: DropletButtonStyle(
                                 foregroundColor: WidgetStatePropertyAll(muted),
                                 padding: const WidgetStatePropertyAll(
                                   EdgeInsets.zero,
@@ -1136,12 +1139,12 @@ class _LocalPage extends StatelessWidget {
                       button: true,
                       toggled: saved,
                       label: saved ? 'Remove saved $title' : 'Save $title',
-                      child: LiquidTooltip(
+                      child: DropletTooltip(
                         label: saved ? 'Remove saved' : 'Save',
                         announce: false,
-                        child: LiquidActionTarget(
+                        child: DropletActionTarget(
                           onPressed: onSave,
-                          style: LiquidButtonStyle(
+                          style: DropletButtonStyle(
                             minimumSize: const WidgetStatePropertyAll(
                               Size(32, 32),
                             ),

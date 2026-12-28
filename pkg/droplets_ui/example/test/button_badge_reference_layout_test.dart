@@ -40,23 +40,23 @@ void main() {
   testWidgets('button scenes own the pinned composition sizes', (tester) async {
     // testWidgets enables semantics by default; no extra handle is needed.
     await mount(tester, const ButtonScrimDemo());
-    expect(tester.getSize(find.byType(LiquidScene)), const Size(662, 384));
-    await tester.tap(find.widgetWithText(LiquidButton, 'Plan the trip'));
+    expect(tester.getSize(find.byType(DropletScene)), const Size(662, 384));
+    await tester.tap(find.widgetWithText(DropletButton, 'Plan the trip'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Trip preview selected'), findsOneWidget);
-    expect(tester.getSize(find.byType(LiquidScene)).height, 384);
+    expect(tester.getSize(find.byType(DropletScene)).height, 384);
 
     await mount(tester, const ButtonCornersDemo());
-    expect(tester.getSize(find.byType(LiquidScene)), const Size(662, 288));
+    expect(tester.getSize(find.byType(DropletScene)), const Size(662, 288));
     await mount(tester, const ButtonPullDemo());
-    expect(tester.getSize(find.byType(LiquidScene)), const Size(576, 288));
+    expect(tester.getSize(find.byType(DropletScene)), const Size(576, 288));
 
     // Narrow previews retain their content rather than clipping text into
     // a smaller fixed stage. Font metrics vary in widget tests.
     await mount(tester, const ButtonScrimDemo(), width: 277);
-    expect(tester.getSize(find.byType(LiquidScene)).width, 277);
+    expect(tester.getSize(find.byType(DropletScene)).width, 277);
     expect(
-      tester.getSize(find.byType(LiquidScene)).height,
+      tester.getSize(find.byType(DropletScene)).height,
       greaterThanOrEqualTo(384),
     );
     expect(find.text('Watch the film').hitTestable(), findsOneWidget);
@@ -73,7 +73,7 @@ void main() {
           (widget.decoration as BoxDecoration).color == const Color(0xFFFFD60A),
     );
     final coverRect = tester.getRect(cover);
-    final badgeRect = tester.getRect(find.byType(LiquidBadge));
+    final badgeRect = tester.getRect(find.byType(DropletBadge));
     expect(coverRect.size, const Size(320, 240));
     expect(badgeRect.top, closeTo(coverRect.top - 10, .01));
     expect(badgeRect.right, closeTo(coverRect.right + 10, .01));
@@ -86,12 +86,12 @@ void main() {
     await mount(tester, const BadgeTintDemo());
     expect(find.byType(Slider), findsNothing);
     expect(tester.getSize(find.byType(BadgeTintDemo)).width, 384);
-    expect(tester.getSize(find.byType(LiquidBadge)), const Size(96, 22));
+    expect(tester.getSize(find.byType(DropletBadge)), const Size(96, 22));
 
     await mount(tester, const BadgeInlineDemo());
     final desktop = tester.getSize(find.byType(BadgeInlineDemo));
     expect(desktop.width, 448);
-    expect(find.byType(LiquidBadge), findsOneWidget);
+    expect(find.byType(DropletBadge), findsOneWidget);
     expect(find.byType(InkWell), findsNothing);
     await mount(tester, const BadgeInlineDemo(), width: 277);
     final mobile = tester.getSize(find.byType(BadgeInlineDemo));

@@ -71,8 +71,8 @@ Future<ui.Image> _fixture(double dpr, {bool alternate = false}) async {
 class _Profile {
   const _Profile(this.name, this.material, this.quality, this.dpr, this.radii);
   final String name;
-  final LiquidMaterial material;
-  final LiquidQuality quality;
+  final DropletMaterial material;
+  final DropletQuality quality;
   final double dpr;
   final BorderRadius radii;
 
@@ -85,25 +85,25 @@ class _Profile {
   );
 }
 
-const _frost = LiquidMaterial(
+const _frost = DropletMaterial(
   tint: Color(0x3DC2E5FF),
   blurSigma: 7,
-  optics: LiquidOptics(magnify: .12, saturation: 1.5, thickness: 38.4),
+  optics: DropletOptics(magnify: .12, saturation: 1.5, thickness: 38.4),
 );
 const _profiles = [
-  _Profile('edge', LiquidMaterial.clear, .reference, 1, _uniform),
+  _Profile('edge', DropletMaterial.clear, .reference, 1, _uniform),
   _Profile(
     'edge-asymmetric-dpr2',
-    LiquidMaterial.clear,
+    DropletMaterial.clear,
     .reference,
     2,
     _asymmetric,
   ),
   _Profile(
     'radial',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x25FFFFFF),
-      optics: LiquidOptics(bendMode: .radial, magnify: .2, dispersion: .4),
+      optics: DropletOptics(bendMode: .radial, magnify: .2, dispersion: .4),
     ),
     .reference,
     1,
@@ -111,9 +111,9 @@ const _profiles = [
   ),
   _Profile(
     'bezel',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x20FFFFFF),
-      optics: LiquidOptics(
+      optics: DropletOptics(
         bendMode: .bezel,
         bezelDepth: 18,
         bezelZoom: 1.4,
@@ -127,9 +127,9 @@ const _profiles = [
   ),
   _Profile(
     'reflection',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x15FFFFFF),
-      optics: LiquidOptics(reflection: .7, reflectionReach: 45),
+      optics: DropletOptics(reflection: .7, reflectionReach: 45),
     ),
     .reference,
     1,
@@ -137,17 +137,17 @@ const _profiles = [
   ),
   _Profile(
     'tinted',
-    LiquidMaterial.tinted(Color(0x507A3290)),
+    DropletMaterial.tinted(Color(0x507A3290)),
     .reference,
     1,
     _uniform,
   ),
   _Profile(
     'prefilter-radial',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x28FFFFFF),
       blurSigma: 8,
-      optics: LiquidOptics(bendMode: .radial, dispersion: .4),
+      optics: DropletOptics(bendMode: .radial, dispersion: .4),
     ),
     .reference,
     1,
@@ -155,10 +155,10 @@ const _profiles = [
   ),
   _Profile(
     'prefilter-bezel',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x28FFFFFF),
       blurSigma: 12,
-      optics: LiquidOptics(bendMode: .bezel, bezelDepth: 18),
+      optics: DropletOptics(bendMode: .bezel, bezelDepth: 18),
     ),
     .balanced,
     2,
@@ -166,10 +166,10 @@ const _profiles = [
   ),
   _Profile(
     'edge-press-frost',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x38FFFFFF),
       blurSigma: 8,
-      optics: LiquidOptics(pressLight: LiquidPressLight(directionalMix: .6)),
+      optics: DropletOptics(pressLight: DropletPressLight(directionalMix: .6)),
     ),
     .reference,
     1,
@@ -177,12 +177,12 @@ const _profiles = [
   ),
   _Profile(
     'edge-press-reflection',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x35FFFFFF),
-      optics: LiquidOptics(
+      optics: DropletOptics(
         reflection: .7,
         reflectionReach: 42,
-        pressLight: LiquidPressLight(directionalMix: .7),
+        pressLight: DropletPressLight(directionalMix: .7),
       ),
     ),
     .reference,
@@ -194,10 +194,10 @@ const _profiles = [
   _Profile('frost-reference', _frost, .reference, 1, _uniform),
   _Profile(
     'frost-partial',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x3DC2E5FF),
       blurSigma: 7,
-      optics: LiquidOptics(
+      optics: DropletOptics(
         magnify: .12,
         saturation: 1.5,
         thickness: 38.4,
@@ -210,10 +210,10 @@ const _profiles = [
   ),
   _Profile(
     'frost-zero-mix',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x3DC2E5FF),
       blurSigma: 7,
-      optics: LiquidOptics(
+      optics: DropletOptics(
         magnify: .12,
         saturation: 1.5,
         thickness: 38.4,
@@ -226,9 +226,9 @@ const _profiles = [
   ),
   _Profile(
     'clear-blur',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x20FFFFFF),
-      optics: LiquidOptics(clearBlur: 1.2, clearBlurEdge: 1, frostEdge: 1.5),
+      optics: DropletOptics(clearBlur: 1.2, clearBlurEdge: 1, frostEdge: 1.5),
     ),
     .reference,
     1,
@@ -274,15 +274,15 @@ Future<ui.Image> _compose(
                     child: baseline
                         ? foreground
                         : gpuFrame == null
-                        ? LiquidSurface(
+                        ? DropletSurface(
                             renderer: .explicit,
                             shape: p.shape,
                             material: p.material,
                             quality: p.quality,
-                            source: LiquidImageSource(source, rect: p.region),
+                            source: DropletImageSource(source, rect: p.region),
                             child: foreground,
                           )
-                        : LiquidGpuFrame(
+                        : DropletGpuFrame(
                             image: gpuFrame,
                             shape: p.shape,
                             child: foreground,
@@ -298,7 +298,7 @@ Future<ui.Image> _compose(
   );
   if (!baseline && gpuFrame == null) {
     await tester.runAsync(
-      () => LiquidSurface.precache(p.material, explicitSource: true),
+      () => DropletSurface.precache(p.material, explicitSource: true),
     );
   }
   await tester.pumpAndSettle();
@@ -315,7 +315,7 @@ Future<ByteData> _rgba(ui.Image image) async =>
     (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
 
 Future<ByteData> _rgbaGpu(ui.Image image) async {
-  final resolved = await LiquidGpuRenderer.resolveForReadback(image);
+  final resolved = await DropletGpuRenderer.resolveForReadback(image);
   try {
     return await _rgba(resolved);
   } finally {
@@ -327,8 +327,8 @@ typedef _BatchLens = ({
   Rect region,
   Size size,
   ShapeBorder shape,
-  LiquidMaterial material,
-  LiquidQuality quality,
+  DropletMaterial material,
+  DropletQuality quality,
   TextDirection direction,
   Rect? viewportClamp,
 });
@@ -480,16 +480,16 @@ void main() {
       manifest['upstream']['commit'],
       '54339a38f2c8df4fd52243ece1e813cc4eeeaa86',
     );
-    const clear = LiquidMaterial(
+    const clear = DropletMaterial(
       tint: Color.from(alpha: .12, red: 1, green: 1, blue: 1),
     );
-    const frost = LiquidMaterial(
+    const frost = DropletMaterial(
       tint: Color.from(alpha: .24, red: .76, green: .9, blue: 1),
       blurSigma: 7,
-      optics: LiquidOptics(saturation: 1.5, magnify: .12, thickness: 38.4),
+      optics: DropletOptics(saturation: 1.5, magnify: .12, thickness: 38.4),
     );
     const pill = BorderRadius.all(Radius.circular(59.5));
-    final renderer = (await tester.runAsync(LiquidGpuRenderer.load))!;
+    final renderer = (await tester.runAsync(DropletGpuRenderer.load))!;
     Future<ui.Image> load(String name) async {
       final codec = await ui.instantiateImageCodec(
         await File('$_reference/$name.png').readAsBytes(),
@@ -572,7 +572,7 @@ void main() {
     'atlas tiles match independent draws and retain only identical requests',
     (tester) async {
       await tester.runAsync(() async {
-        final renderer = await LiquidGpuRenderer.load();
+        final renderer = await DropletGpuRenderer.load();
         final source = await _fixture(1, alternate: false);
         final replacement = await _fixture(1, alternate: true);
         final held = <ui.Image>[];
@@ -680,7 +680,7 @@ void main() {
   testWidgets(
     'full production optical profile transport and immutable source/output lifetime',
     (tester) async {
-      final adapter = (await tester.runAsync(LiquidGpuRenderer.load))!;
+      final adapter = (await tester.runAsync(DropletGpuRenderer.load))!;
       final reports = <Map<String, Object>>[];
       final sources = <(double, bool), ui.Image>{};
       final heldOutputs = <ui.Image>[];
@@ -800,7 +800,7 @@ void main() {
     'renderBatch mixes shapes, materials, press, and qualities in one pass',
     (tester) async {
       await tester.runAsync(() async {
-        final renderer = await LiquidGpuRenderer.load();
+        final renderer = await DropletGpuRenderer.load();
         final source = await _fixture(1);
         final held = <ui.Image>[];
         const asymmetric = RoundedRectangleBorder(
@@ -814,25 +814,25 @@ void main() {
         const rounded = RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(16)),
         );
-        const frost12 = LiquidMaterial(
+        const frost12 = DropletMaterial(
           tint: Color(0x3DC2E5FF),
           blurSigma: 12,
-          optics: LiquidOptics(magnify: .12, saturation: 1.5, thickness: 38.4),
+          optics: DropletOptics(magnify: .12, saturation: 1.5, thickness: 38.4),
         );
-        const edgePressFrost = LiquidMaterial(
+        const edgePressFrost = DropletMaterial(
           tint: Color(0x38FFFFFF),
           blurSigma: 8,
-          optics: LiquidOptics(
-            pressLight: LiquidPressLight(directionalMix: .6),
+          optics: DropletOptics(
+            pressLight: DropletPressLight(directionalMix: .6),
           ),
         );
-        const radial = LiquidMaterial(
+        const radial = DropletMaterial(
           tint: Color(0x25FFFFFF),
-          optics: LiquidOptics(bendMode: .radial, magnify: .2, dispersion: .4),
+          optics: DropletOptics(bendMode: .radial, magnify: .2, dispersion: .4),
         );
-        const bezel = LiquidMaterial(
+        const bezel = DropletMaterial(
           tint: Color(0x20FFFFFF),
-          optics: LiquidOptics(
+          optics: DropletOptics(
             bendMode: .bezel,
             bezelDepth: 18,
             bezelZoom: 1.4,
@@ -845,8 +845,8 @@ void main() {
             region: const Rect.fromLTWH(16, 16, 90, 70),
             size: const Size(90, 70),
             shape: const StadiumBorder(),
-            material: LiquidMaterial.clear,
-            quality: LiquidQuality.reference,
+            material: DropletMaterial.clear,
+            quality: DropletQuality.reference,
             direction: TextDirection.ltr,
             viewportClamp: null,
           ),
@@ -855,7 +855,7 @@ void main() {
             size: const Size(80, 50),
             shape: asymmetric,
             material: _frost,
-            quality: LiquidQuality.efficient,
+            quality: DropletQuality.efficient,
             direction: TextDirection.ltr,
             viewportClamp: null,
           ),
@@ -864,7 +864,7 @@ void main() {
             size: const Size(88, 60),
             shape: rounded,
             material: frost12,
-            quality: LiquidQuality.balanced,
+            quality: DropletQuality.balanced,
             direction: TextDirection.ltr,
             viewportClamp: null,
           ),
@@ -872,8 +872,8 @@ void main() {
             region: const Rect.fromLTWH(16, 100, 100, 60),
             size: const Size(100, 60),
             shape: rounded,
-            material: LiquidMaterial.tinted(Color(0x507A3290)),
-            quality: LiquidQuality.reference,
+            material: DropletMaterial.tinted(Color(0x507A3290)),
+            quality: DropletQuality.reference,
             direction: TextDirection.ltr,
             viewportClamp: null,
           ),
@@ -882,7 +882,7 @@ void main() {
             size: const Size(76, 80),
             shape: rounded,
             material: edgePressFrost,
-            quality: LiquidQuality.reference,
+            quality: DropletQuality.reference,
             direction: TextDirection.ltr,
             viewportClamp: null,
           ),
@@ -891,7 +891,7 @@ void main() {
             size: const Size(84, 56),
             shape: rounded,
             material: radial,
-            quality: LiquidQuality.reference,
+            quality: DropletQuality.reference,
             direction: TextDirection.ltr,
             viewportClamp: null,
           ),
@@ -900,7 +900,7 @@ void main() {
             size: const Size(104, 40),
             shape: rounded,
             material: bezel,
-            quality: LiquidQuality.reference,
+            quality: DropletQuality.reference,
             direction: TextDirection.ltr,
             viewportClamp: null,
           ),
@@ -988,20 +988,20 @@ void main() {
     'renderBatch viewportClamp matches cropped viewport on interior and edge-touching lenses',
     (tester) async {
       await tester.runAsync(() async {
-        final renderer = await LiquidGpuRenderer.load();
+        final renderer = await DropletGpuRenderer.load();
         final backing = await _viewportBacking();
         const viewport = Rect.fromLTWH(0, 88, 320, 224);
-        final cropped = await LiquidImageSource(
+        final cropped = await DropletImageSource(
           backing,
           rect: viewport,
         ).cropToImage();
         final held = <ui.Image>[];
         const materials = [
-          LiquidMaterial.clear,
+          DropletMaterial.clear,
           _frost,
-          LiquidMaterial(
+          DropletMaterial(
             tint: Color(0x25FFFFFF),
-            optics: LiquidOptics(
+            optics: DropletOptics(
               bendMode: .radial,
               magnify: .2,
               dispersion: .4,
@@ -1026,7 +1026,7 @@ void main() {
                   size: rect.size,
                   shape: shape,
                   material: material,
-                  quality: LiquidQuality.reference,
+                  quality: DropletQuality.reference,
                   direction: TextDirection.ltr,
                   viewportClamp: viewport,
                 ),
@@ -1089,7 +1089,7 @@ void main() {
     'renderBatch full-backing blur reuse matches cropped viewports across scroll and keeps edge clamps strict',
     (tester) async {
       await tester.runAsync(() async {
-        final renderer = await LiquidGpuRenderer.load();
+        final renderer = await DropletGpuRenderer.load();
         final backing = await _viewportBacking();
         final held = <ui.Image>[];
         final cropped = <ui.Image>[];
@@ -1110,7 +1110,7 @@ void main() {
                 size: interior.size,
                 shape: shape,
                 material: _frost,
-                quality: LiquidQuality.reference,
+                quality: DropletQuality.reference,
                 direction: TextDirection.ltr,
                 viewportClamp: viewport,
               ),
@@ -1119,7 +1119,7 @@ void main() {
               size: edge.size,
               shape: shape,
               material: _frost,
-              quality: LiquidQuality.reference,
+              quality: DropletQuality.reference,
               direction: TextDirection.ltr,
               viewportClamp: viewports.first,
             ),
@@ -1135,7 +1135,7 @@ void main() {
           final batchBytes = await _rgbaGpu(batch.image);
           for (var i = 0; i < viewports.length; i++) {
             final viewport = viewports[i];
-            final crop = await LiquidImageSource(
+            final crop = await DropletImageSource(
               backing,
               rect: viewport,
             ).cropToImage();

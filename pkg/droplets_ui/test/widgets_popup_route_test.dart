@@ -1,13 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_popup_menu_button.dart';
+import 'package:droplets_ui/src/controls/droplet_popup_menu_button.dart';
 
 void main() {
   testWidgets(
     'centered popup follows actual trigger and content size, not a fixed offset',
     (tester) async {
-      for (final placement in LiquidPopupMenuPosition.values) {
+      for (final placement in DropletPopupMenuPosition.values) {
         const trigger = ValueKey('trigger');
         await tester.pumpWidget(
           WidgetsApp(
@@ -17,17 +17,17 @@ void main() {
               pageBuilder: (context, _, _) => builder(context),
             ),
             home: Center(
-              child: LiquidPopupMenuButton<int>(
+              child: DropletPopupMenuButton<int>(
                 position: placement,
                 alignment: Alignment.center,
                 offset: Offset(
                   0,
-                  placement == LiquidPopupMenuPosition.under ? 12 : 0,
+                  placement == DropletPopupMenuPosition.under ? 12 : 0,
                 ),
                 menuPadding: EdgeInsets.zero,
                 constraints: const BoxConstraints.tightFor(width: 176),
                 itemBuilder: (_) => const [
-                  LiquidPopupMenuItem(
+                  DropletPopupMenuItem(
                     value: 1,
                     height: 82,
                     child: Text('Unusual height'),
@@ -46,9 +46,9 @@ void main() {
         final anchor = tester.getRect(find.byKey(trigger));
         await tester.tap(find.byKey(trigger));
         await tester.pumpAndSettle();
-        final panel = tester.getRect(find.byType(LiquidPopupMenuItem<int>));
+        final panel = tester.getRect(find.byType(DropletPopupMenuItem<int>));
         expect(panel.center.dx, closeTo(anchor.center.dx, .01));
-        if (placement == LiquidPopupMenuPosition.over) {
+        if (placement == DropletPopupMenuPosition.over) {
           expect(panel.center.dy, closeTo(anchor.center.dy, .01));
         } else {
           expect(panel.top, closeTo(anchor.bottom + 12, .01));
@@ -74,18 +74,18 @@ void main() {
             textDirection: TextDirection.rtl,
             child: Align(
               alignment: Alignment.topRight,
-              child: LiquidPopupMenuButton<int>(
+              child: DropletPopupMenuButton<int>(
                 tooltip: 'Actions',
                 onSelected: picked.add,
                 onCanceled: () => cancelled++,
                 itemBuilder: (_) => const [
-                  LiquidPopupMenuItem(value: 1, child: Text('One')),
-                  LiquidPopupMenuItem(
+                  DropletPopupMenuItem(value: 1, child: Text('One')),
+                  DropletPopupMenuItem(
                     value: 2,
                     enabled: false,
                     child: Text('Two'),
                   ),
-                  LiquidPopupMenuItem(value: 3, child: Text('Three')),
+                  DropletPopupMenuItem(value: 3, child: Text('Three')),
                 ],
                 child: const Text('Open'),
               ),

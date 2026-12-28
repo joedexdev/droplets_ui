@@ -11,9 +11,9 @@ import 'package:droplets_ui_example/catalog_remaining_variants/dropdown_menu_gro
 import 'package:material_ui/material_ui.dart';
 
 const _size = Size(440, 420);
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Colors.transparent,
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: 1.6,
     dispersion: 0,
     magnify: 0,
@@ -52,10 +52,10 @@ class _Grid extends CustomPainter {
 /// Only the detached optical decoration in the route overlay. The real
 /// group's retained body may remain mounted under its zero-opacity wrapper.
 final _overlay = find.byElementPredicate((element) {
-  if (element.widget is! LiquidCohesionSurface) return false;
+  if (element.widget is! DropletCohesionSurface) return false;
   var inGroup = false;
   element.visitAncestorElements((ancestor) {
-    if (ancestor.widget is LiquidButtonGroup) {
+    if (ancestor.widget is DropletButtonGroup) {
       inGroup = true;
       return false;
     }
@@ -75,15 +75,15 @@ bool _actual(Finder parent) =>
     parent.evaluate().length == 1 && _shader(parent).evaluate().length == 1;
 
 Finder _group(String label) => find.byWidgetPredicate(
-  (w) => w is LiquidButtonGroup && w.semanticLabel == label,
+  (w) => w is DropletButtonGroup && w.semanticLabel == label,
 );
 
 Finder _groupItem(String label) => find.byWidgetPredicate(
-  (w) => w is LiquidButtonGroupItem && w.semanticLabel == label,
+  (w) => w is DropletButtonGroupItem && w.semanticLabel == label,
 );
 
-LiquidCohesionSurface _surface(WidgetTester tester) =>
-    tester.widget<LiquidCohesionSurface>(_overlay);
+DropletCohesionSurface _surface(WidgetTester tester) =>
+    tester.widget<DropletCohesionSurface>(_overlay);
 
 Rect _body(WidgetTester tester) =>
     _surface(tester).geometry.shapes.first.bounds
@@ -187,7 +187,7 @@ void main() {
       final moreKey = GlobalKey();
       final siblingKey = GlobalKey();
       final moreFocus = FocusNode(debugLabel: 'group more');
-      final scene = LiquidSceneController();
+      final scene = DropletSceneController();
       final values = <int>[];
       var canceled = 0, opened = 0, siblingCalls = 0;
       ui.Image? retained;
@@ -197,7 +197,7 @@ void main() {
           key: stage,
           child: SizedBox.fromSize(
             size: _size,
-            child: LiquidScene(
+            child: DropletScene(
               controller: scene,
               pixelRatio: 1,
               background: const CustomPaint(
@@ -212,27 +212,27 @@ void main() {
                     child: Material(
                       type: MaterialType.transparency,
                       child: Center(
-                        child: LiquidPopupMenuButton<int>(
+                        child: DropletPopupMenuButton<int>(
                           material: _material,
-                          position: LiquidPopupMenuPosition.over,
+                          position: DropletPopupMenuPosition.over,
                           offset: const Offset(0, -50),
                           requestFocus: true,
                           onOpened: () => opened++,
                           onSelected: values.add,
                           onCanceled: () => canceled++,
                           groupBuilder: (_, open, material) =>
-                              LiquidButtonGroup(
+                              DropletButtonGroup(
                                 key: groupKey,
                                 material: material,
                                 semanticLabel: 'Fixture group',
                                 children: [
-                                  LiquidButtonGroupItem(
+                                  DropletButtonGroupItem(
                                     key: siblingKey,
                                     semanticLabel: 'Archive sibling',
                                     onPressed: () => siblingCalls++,
                                     child: const Icon(Icons.archive_outlined),
                                   ),
-                                  LiquidButtonGroupItem(
+                                  DropletButtonGroupItem(
                                     key: moreKey,
                                     semanticLabel: 'More fixture',
                                     focusNode: moreFocus,
@@ -242,14 +242,20 @@ void main() {
                                 ],
                               ),
                           itemBuilder: (_) => const [
-                            LiquidPopupMenuItem(value: 17, child: Text('Read')),
-                            LiquidPopupMenuItem(
+                            DropletPopupMenuItem(
+                              value: 17,
+                              child: Text('Read'),
+                            ),
+                            DropletPopupMenuItem(
                               value: 23,
                               enabled: false,
                               child: Text('Disabled'),
                             ),
-                            LiquidPopupMenuDivider(),
-                            LiquidPopupMenuItem(value: 42, child: Text('Move')),
+                            DropletPopupMenuDivider(),
+                            DropletPopupMenuItem(
+                              value: 42,
+                              child: Text('Move'),
+                            ),
                           ],
                         ),
                       ),
@@ -267,12 +273,12 @@ void main() {
       final group = find.byKey(groupKey);
       final groupSurface = find.descendant(
         of: group,
-        matching: find.byType(LiquidCohesionSurface),
+        matching: find.byType(DropletCohesionSurface),
       );
 
       try {
         await tester.runAsync<void>(
-          () => LiquidCohesionSurface.precache(_material),
+          () => DropletCohesionSurface.precache(_material),
         );
         await tester.pumpWidget(fixture());
         await _until(tester, () => _actual(groupSurface), 'real group shader');
@@ -413,7 +419,7 @@ void main() {
         expect(groupKey.currentContext, same(originalGroup));
         expect(scene.captureCount, captures);
 
-        Future<Uint8List> oracle(LiquidMaterial material) async {
+        Future<Uint8List> oracle(DropletMaterial material) async {
           await tester.pumpWidget(
             _host(
               RepaintBoundary(
@@ -430,10 +436,10 @@ void main() {
                       ),
                       Positioned.fromRect(
                         rect: bounds,
-                        child: LiquidCohesionSurface(
+                        child: DropletCohesionSurface(
                           outputSize: outputSize,
                           geometry: geometry,
-                          source: LiquidImageSource(sourceImage, rect: region),
+                          source: DropletImageSource(sourceImage, rect: region),
                           material: material,
                           quality: quality,
                         ),
@@ -529,7 +535,7 @@ void main() {
       final group = _group('More action group');
       final groupSurface = find.descendant(
         of: group,
-        matching: find.byType(LiquidCohesionSurface),
+        matching: find.byType(DropletCohesionSurface),
       );
       await _until(
         tester,

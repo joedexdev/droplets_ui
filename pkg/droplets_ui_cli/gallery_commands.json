@@ -1,9 +1,39 @@
 {
+  "lib/catalog_demos/animated_counter_demo.dart": [
+    "animated-counter",
+    "button"
+  ],
+  "lib/catalog_demos/animated_lens_demo.dart": [
+    "animated-lens"
+  ],
+  "lib/catalog_demos/animated_reveal_demo.dart": [
+    "animated-reveal",
+    "button"
+  ],
+  "lib/catalog_demos/animated_swap_demo.dart": [
+    "animated-swap",
+    "button"
+  ],
+  "lib/catalog_demos/checkout_confirmation_demo.dart": [
+    "checkout-confirmation"
+  ],
+  "lib/catalog_demos/gallery_carousel_demo.dart": [
+    "gallery-carousel"
+  ],
+  "lib/catalog_demos/media_toolbar_demo.dart": [
+    "media-toolbar"
+  ],
   "lib/catalog_demos/press_demo.dart": [
     "button"
   ],
   "lib/catalog_demos/range_demo.dart": [
     "range-slider"
+  ],
+  "lib/catalog_demos/settings_card_demo.dart": [
+    "settings-card"
+  ],
+  "lib/catalog_demos/surface_demo.dart": [
+    "surface"
   ],
   "lib/catalog_remaining_variants/accordion_basic_demo.dart": [
     "accordion"

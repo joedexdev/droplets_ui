@@ -9,19 +9,19 @@ import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/cohesion_painter_probe.dart';
 // ignore: implementation_imports
-import 'package:droplets_ui/src/controls/liquid_optical_submenu.dart';
+import 'package:droplets_ui/src/controls/droplet_optical_submenu.dart';
 import 'package:droplets_ui_example/catalog_remaining_variants/menu_basic_demo.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _size = Size(660, 460);
-const _parentMaterial = LiquidMaterial(tint: Color(0x55FFFFFF));
-final _material = LiquidOpticalSubmenu.referenceMaterial(Brightness.light);
+const _parentMaterial = DropletMaterial(tint: Color(0x55FFFFFF));
+final _material = DropletOpticalSubmenu.referenceMaterial(Brightness.light);
 final _card = find.byKey(const ValueKey('submenu-radial-card'));
 final _surface = find.descendant(
   of: _card,
-  matching: find.byType(LiquidSurface),
+  matching: find.byType(DropletSurface),
 );
-final _parent = find.byType(LiquidCohesionSurface);
+final _parent = find.byType(DropletCohesionSurface);
 
 class _Grid extends CustomPainter {
   const _Grid();
@@ -152,7 +152,7 @@ void main() {
       final oldDilation = timeDilation;
       binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
       final stage = GlobalKey();
-      final scene = LiquidSceneController();
+      final scene = DropletSceneController();
       final parent = MenuController();
       final parentFocus = FocusNode(debugLabel: 'parent');
       final subFocus = FocusNode(debugLabel: 'submenu');
@@ -160,7 +160,7 @@ void main() {
       final selected = <int>[];
       var opens = 0, closes = 0;
       ui.Image? retained;
-      const itemStyle = LiquidButtonStyle(
+      const itemStyle = DropletButtonStyle(
         overlayColor: WidgetStatePropertyAll(Colors.transparent),
         backgroundColor: WidgetStatePropertyAll(Colors.transparent),
       );
@@ -170,7 +170,7 @@ void main() {
           key: stage,
           child: SizedBox.fromSize(
             size: _size,
-            child: LiquidScene(
+            child: DropletScene(
               controller: scene,
               pixelRatio: 1,
               background: const CustomPaint(
@@ -185,7 +185,7 @@ void main() {
                       type: MaterialType.transparency,
                       child: Align(
                         alignment: const Alignment(-.6, -.35),
-                        child: LiquidMenuAnchor(
+                        child: DropletMenuAnchor(
                           material: _parentMaterial,
                           controller: parent,
                           childFocusNode: parentFocus,
@@ -195,17 +195,17 @@ void main() {
                             child: const Text('Open parent'),
                           ),
                           menuChildren: [
-                            LiquidMenuItemButton(
+                            DropletMenuItemButton(
                               onPressed: () => selected.add(7),
                               child: const Text('Save'),
                             ),
-                            LiquidOpticalSubmenu(
+                            DropletOpticalSubmenu(
                               focusNode: subFocus,
                               material: _material,
                               onOpen: () => opens++,
                               onClose: () => closes++,
                               menuChildren: [
-                                LiquidMenuItemButton(
+                                DropletMenuItemButton(
                                   focusNode: itemFocus,
                                   style: itemStyle,
                                   onPressed: () => selected.add(17),
@@ -218,7 +218,7 @@ void main() {
                                     ),
                                   ),
                                 ),
-                                const LiquidMenuItemButton(
+                                const DropletMenuItemButton(
                                   style: itemStyle,
                                   child: SizedBox(
                                     width: 150,
@@ -229,7 +229,7 @@ void main() {
                                     ),
                                   ),
                                 ),
-                                LiquidMenuItemButton(
+                                DropletMenuItemButton(
                                   style: itemStyle,
                                   onPressed: () => selected.add(42),
                                   child: const SizedBox(
@@ -244,7 +244,7 @@ void main() {
                               ],
                               child: const Text('Move to'),
                             ),
-                            LiquidMenuItemButton(
+                            DropletMenuItemButton(
                               onPressed: () => selected.add(9),
                               child: const Text('Delete'),
                             ),
@@ -264,10 +264,10 @@ void main() {
 
       try {
         await tester.runAsync<void>(
-          () => LiquidCohesionSurface.precache(_parentMaterial),
+          () => DropletCohesionSurface.precache(_parentMaterial),
         );
         await tester.runAsync<void>(
-          () => LiquidSurface.precache(_material, explicitSource: true),
+          () => DropletSurface.precache(_material, explicitSource: true),
         );
         await tester.pumpWidget(fixture());
         await _until(
@@ -281,12 +281,12 @@ void main() {
         await tester.tap(find.text('Open parent'));
         await _until(tester, _parentActual, 'parent grow shader');
         await tester.pumpAndSettle();
-        final root = tester.widget<LiquidCohesionSurface>(_parent);
+        final root = tester.widget<DropletCohesionSurface>(_parent);
         final rootElement = tester.element(_parent);
         final rootBounds = root.geometry.rawBounds.shift(
           tester.getTopLeft(_parent),
         );
-        final subIdentity = tester.element(find.byType(LiquidSubmenuButton));
+        final subIdentity = tester.element(find.byType(DropletSubmenuButton));
         final captures = scene.captureCount;
         expect(captures, 1);
 
@@ -304,21 +304,21 @@ void main() {
         expect(_parentActual(), isTrue);
         expect(tester.element(_parent), same(rootElement));
         expect(
-          tester.widget<LiquidCohesionSurface>(_parent).geometry,
+          tester.widget<DropletCohesionSurface>(_parent).geometry,
           root.geometry,
         );
         expect(
-          tester.widget<LiquidCohesionSurface>(_parent).source.image,
+          tester.widget<DropletCohesionSurface>(_parent).source.image,
           same(root.source.image),
         );
         expect(
-          tester.element(find.byType(LiquidSubmenuButton)),
+          tester.element(find.byType(DropletSubmenuButton)),
           same(subIdentity),
         );
         expect(find.text('Archive item'), findsOneWidget);
         expect(find.text('Move item'), findsOneWidget);
         expect(scene.captureCount, captures);
-        final surface = tester.widget<LiquidSurface>(_surface);
+        final surface = tester.widget<DropletSurface>(_surface);
         expect(surface.material, _material);
         expect(surface.source!.isValid, isTrue);
         final lease = surface.source!.image;
@@ -353,7 +353,7 @@ void main() {
         expect(find.text('Archive item'), findsNothing);
         expect(_card, findsOneWidget);
         expect(
-          tester.widget<LiquidSurface>(_surface).source!.image,
+          tester.widget<DropletSurface>(_surface).source!.image,
           same(lease),
         );
         final returning = tester.getRect(_surface);
@@ -373,7 +373,7 @@ void main() {
           'NESTED_MENU_RETURN wall=${returnStart.elapsed} dilation=$timeDilation width=${tester.getSize(_surface).width} original=${bounds.width}',
         );
         expect(
-          tester.widget<LiquidSurface>(_surface).source!.image,
+          tester.widget<DropletSurface>(_surface).source!.image,
           same(lease),
         );
         await tester.pumpAndSettle();
@@ -382,7 +382,7 @@ void main() {
         expect(parent.isOpen, isTrue);
         expect(subFocus.hasFocus, isTrue);
         expect(
-          tester.element(find.byType(LiquidSubmenuButton)),
+          tester.element(find.byType(DropletSubmenuButton)),
           same(subIdentity),
         );
         expect(scene.captureCount, captures);
@@ -405,7 +405,7 @@ void main() {
         // Same retained background and measured region, with independently
         // rendered explicit radial card versus a zero-refraction control.
         final sourceImage = retained;
-        Future<Uint8List> oracle(LiquidMaterial material) async {
+        Future<Uint8List> oracle(DropletMaterial material) async {
           await tester.pumpWidget(
             _host(
               RepaintBoundary(
@@ -422,12 +422,12 @@ void main() {
                       ),
                       Positioned.fromRect(
                         rect: bounds,
-                        child: LiquidCard(
+                        child: DropletCard(
                           key: const ValueKey('submenu-radial-card'),
-                          shape: LiquidOpticalSubmenu.shape,
+                          shape: DropletOpticalSubmenu.shape,
                           material: material,
-                          renderer: LiquidRenderMode.explicit,
-                          source: LiquidImageSource(sourceImage, rect: region),
+                          renderer: DropletRenderMode.explicit,
+                          source: DropletImageSource(sourceImage, rect: region),
                           child: const SizedBox.expand(),
                         ),
                       ),
@@ -514,13 +514,13 @@ void main() {
       binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
       try {
         await tester.runAsync<void>(
-          () => LiquidSurface.precache(_material, explicitSource: true),
+          () => DropletSurface.precache(_material, explicitSource: true),
         );
         await tester.pumpWidget(_host(const MenuBasicDemo()));
         await tester.pumpAndSettle();
         await tester.tap(
           find.byWidgetPredicate(
-            (widget) => widget is LiquidIconButton && widget.tooltip == 'More',
+            (widget) => widget is DropletIconButton && widget.tooltip == 'More',
           ),
         );
         await _until(tester, _parentActual, 'pinned parent Menu shader');
@@ -533,8 +533,8 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(_parentActual(), isTrue);
-        expect(tester.widget<LiquidSurface>(_surface).material, _material);
-        expect(find.byType(LiquidSubmenuButton), findsOneWidget);
+        expect(tester.widget<DropletSurface>(_surface).material, _material);
+        expect(find.byType(DropletSubmenuButton), findsOneWidget);
         expect(find.text('Archive'), findsOneWidget);
         await tester.tap(find.text('Archive'));
         await tester.pumpAndSettle();

@@ -42,21 +42,24 @@ class _SelectBasicDemoState extends State<SelectBasicDemo> {
                 container: kIsWeb,
                 label: kIsWeb ? 'Delivery' : null,
                 value: kIsWeb ? (_selected ?? 'Choose a speed') : null,
-                child: LiquidDropdownMenu<String>(
+                child: DropletDropdownMenu<String>(
                   expandedInsets: EdgeInsets.zero,
                   selectOnly: true,
                   hintText: 'Choose a speed',
                   dropdownMenuEntries: const [
-                    LiquidDropdownMenuEntry(
+                    DropletDropdownMenuEntry(
                       value: 'Standard',
                       label: 'Standard',
                     ),
-                    LiquidDropdownMenuEntry(value: 'Express', label: 'Express'),
-                    LiquidDropdownMenuEntry(
+                    DropletDropdownMenuEntry(
+                      value: 'Express',
+                      label: 'Express',
+                    ),
+                    DropletDropdownMenuEntry(
                       value: 'Same day',
                       label: 'Same day',
                     ),
-                    LiquidDropdownMenuEntry(
+                    DropletDropdownMenuEntry(
                       value: 'Pickup',
                       label: 'Pickup (closed today)',
                       enabled: false,

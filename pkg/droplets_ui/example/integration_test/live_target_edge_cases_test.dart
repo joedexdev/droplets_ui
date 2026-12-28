@@ -11,9 +11,9 @@ import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
 const _output = String.fromEnvironment('LIQUID_RESULT_DIR');
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Color(0xB3FFFFFF),
-  optics: LiquidOptics.none,
+  optics: DropletOptics.none,
 );
 const _shape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(16)),
@@ -117,7 +117,7 @@ void main() {
   testWidgets('live target extent collision, transform and resize fail-safe', (
     tester,
   ) async {
-    if (!LiquidCapabilities.supportsBackdrop) {
+    if (!DropletCapabilities.supportsBackdrop) {
       markTestSkipped('Engine shader filters unavailable');
       return;
     }
@@ -131,7 +131,7 @@ void main() {
       final retainedKey = GlobalKey();
       // The actual output is the outer stage capture. A full-stage inner
       // RepaintBoundary has the exact same candidate texture extent.
-      const lens = LiquidSurface(
+      const lens = DropletSurface(
         renderer: .backdrop,
         shape: _shape,
         material: _material,
@@ -186,7 +186,7 @@ void main() {
             ),
           ),
         );
-        await tester.runAsync(() => LiquidSurface.precache(_material));
+        await tester.runAsync(() => DropletSurface.precache(_material));
         await tester.pumpAndSettle();
       }
 

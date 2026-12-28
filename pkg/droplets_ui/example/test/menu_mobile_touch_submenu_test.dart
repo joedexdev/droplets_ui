@@ -1,4 +1,4 @@
-import 'package:droplets_ui/droplets_ui.dart' show LiquidSubmenuButton;
+import 'package:droplets_ui/droplets_ui.dart' show DropletSubmenuButton;
 
 import 'dart:ui';
 
@@ -47,8 +47,8 @@ void main() {
 
     // Simulate web touch semantics sequence: focus arrives right before click,
     // arming hoverOpenDelay, then tap opens the submenu before the delay fires.
-    final submenu = tester.widget<LiquidSubmenuButton>(
-      find.byType(LiquidSubmenuButton),
+    final submenu = tester.widget<DropletSubmenuButton>(
+      find.byType(DropletSubmenuButton),
     );
     final moveNode = Focus.of(tester.element(find.text('Move to')));
     moveNode.requestFocus();

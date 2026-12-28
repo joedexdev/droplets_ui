@@ -76,7 +76,7 @@ void main() {
         origin: (x: 0, y: 120),
         from: .left,
       );
-      await tester.runAsync(LiquidSweepTransition.precache);
+      await tester.runAsync(DropletAnimatedSweep.precache);
       final old = (await tester.runAsync(() => _pattern(true)))!;
       final next = (await tester.runAsync(() => _pattern(false)))!;
       final lease = (await tester.runAsync(
@@ -89,7 +89,7 @@ void main() {
       ))!;
       final animation = AnimationController(
         vsync: tester,
-        duration: LiquidSweepTransition.opticalDuration(field),
+        duration: DropletAnimatedSweep.opticalDuration(field),
       );
       final boundary = GlobalKey(), childKey = GlobalKey();
       final focus = FocusNode();
@@ -117,7 +117,7 @@ void main() {
                       onTap: () => outgoing++,
                       child: RawImage(image: old, fit: BoxFit.fill),
                     ),
-                    LiquidSweepTransition.optical(
+                    DropletAnimatedSweep.optical(
                       field: field,
                       textures: useLease ? lease : null,
                       animation: animation,
@@ -141,7 +141,7 @@ void main() {
           ),
         ),
       );
-      final sweep = find.byType(LiquidSweepSurface);
+      final sweep = find.byType(DropletSweepSurface);
       Future<Uint8List> seek(double progress) async {
         animation.value = progress;
         await tester.pumpAndSettle();
@@ -159,7 +159,7 @@ void main() {
         const progress = .12;
         final during = await seek(progress);
         expect(sweep, findsOneWidget);
-        final surface = tester.widget<LiquidSweepSurface>(sweep);
+        final surface = tester.widget<DropletSweepSurface>(sweep);
         expect(surface.textures, same(lease));
         expect(surface.elapsed, const Duration(microseconds: 374400));
         expect(field.at(surface.elapsed!).hasCleared, isFalse);
@@ -177,7 +177,7 @@ void main() {
         expect(focus.canRequestFocus, isFalse);
         expect(
           field
-              .at(tester.widget<LiquidSweepSurface>(sweep).elapsed!)
+              .at(tester.widget<DropletSweepSurface>(sweep).elapsed!)
               .hasCleared,
           isTrue,
         );

@@ -3,7 +3,7 @@
 This non-published app is a separate opt-in candidate. The portable package
 does not depend on Flutter GPU, and the existing legacy six-float GPU probe
 is unchanged. The adapter renders the exact full production shader using
-the same public LiquidMaterial, LiquidOptics, LiquidQuality and source-region
+the same public DropletMaterial, DropletOptics, DropletQuality and source-region
 contract. It does not implement a separate optical model.
 
 ## Reproduction
@@ -58,7 +58,7 @@ binding change.
 
 ## Acceptance
 
-The native integration compares the actual clipped LiquidSurface against
+The native integration compares the actual clipped DropletSurface against
 candidate output composed above an identical asymmetric source, with the same
 foreground, shape, quality and material. Nine cases cover edge, asymmetric
 corners at DPR2, radial, bezel, reflection, clear blur and all three frost

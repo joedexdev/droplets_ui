@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_page_optics.dart'
+import 'package:droplets_ui/src/foundation/droplet_page_optics.dart'
     show pageGatherBlurOffsets;
 
 const _size = Size(320, 240);
@@ -212,7 +212,7 @@ void main() {
   testWidgets(
     'explicit gather matches CPU field and bounded taps, preserves input and pixels outside',
     (tester) async {
-      await tester.runAsync(LiquidGatherSurface.precache);
+      await tester.runAsync(DropletGatherSurface.precache);
       for (final ratio in [1.0, 1.5]) {
         final first = (await tester.runAsync(() => _source(ratio, 0)))!;
         final second = (await tester.runAsync(() => _source(ratio, 17)))!;
@@ -232,16 +232,16 @@ void main() {
               devicePixelRatio: ratio,
               disableAnimations: reduced,
             ),
-            child: LiquidTheme(
-              data: const LiquidThemeData(),
+            child: DropletTheme(
+              data: const DropletThemeData(),
               child: Center(
                 child: RepaintBoundary(
                   key: key,
-                  child: LiquidGatherSurface(
+                  child: DropletGatherSurface(
                     field: _field,
                     frame: frame,
                     enabled: enabled,
-                    source: LiquidImageSource(
+                    source: DropletImageSource(
                       replacement ? second.image : first.image,
                       rect: _region(ratio),
                     ),

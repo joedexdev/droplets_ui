@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_slide_membrane.dart';
+import 'package:droplets_ui/src/controls/droplet_slide_membrane.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _thumb = ValueKey('slide-confirm-thumb');
@@ -22,7 +22,7 @@ Widget _host({
         textDirection: direction,
         child: SizedBox(
           width: 256,
-          child: LiquidSlideToConfirm(
+          child: DropletSlideToConfirm(
             height: height,
             fill: fill,
             mirror: mirror,
@@ -30,9 +30,12 @@ Widget _host({
             onConfirm: confirm,
             confirmOnReachEnd: endpoint,
             resetAfter: const Duration(milliseconds: 2600),
-            pending: const Text('Sending'),
-            success: const Text('Sent'),
-            motion: LiquidMotion.none,
+            contentBuilder: (context, state, child) {
+              if (state.isRunning) return const Text('Sending');
+              if (state.isCompleted) return const Text('Sent');
+              return child;
+            },
+            motion: DropletMotion.none,
             child: const Text('Send'),
           ),
         ),
@@ -48,12 +51,12 @@ void main() {
   testWidgets('default geometry and options remain unchanged', (tester) async {
     await tester.pumpWidget(_host(confirm: () async {}));
     expect(
-      tester.getSize(find.byType(LiquidSlideToConfirm)),
+      tester.getSize(find.byType(DropletSlideToConfirm)),
       const Size(256, 56),
     );
     expect(tester.getSize(find.byKey(_thumb)), const Size.square(48));
-    final widget = tester.widget<LiquidSlideToConfirm>(
-      find.byType(LiquidSlideToConfirm),
+    final widget = tester.widget<DropletSlideToConfirm>(
+      find.byType(DropletSlideToConfirm),
     );
     expect(widget.confirmOnReachEnd, isFalse);
     expect(widget.confirmOnFastFlick, isFalse);
@@ -80,7 +83,7 @@ void main() {
             },
           ),
         );
-        final track = find.byType(LiquidSlideToConfirm);
+        final track = find.byType(DropletSlideToConfirm);
         expect(tester.getSize(track), const Size(256, 96));
         expect(tester.getSize(find.byKey(_thumb)), const Size.square(88));
         final trackRect = tester.getRect(track);

@@ -1,5 +1,5 @@
-import 'package:droplets_ui/src/controls/liquid_popup_route.dart'
-    show LiquidPopupPanelMarker;
+import 'package:droplets_ui/src/controls/droplet_popup_route.dart'
+    show DropletPopupPanelMarker;
 
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -11,12 +11,12 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/cohesion_painter_probe.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _material = LiquidMaterial(tint: Color(0x00FFFFFF));
-final _surface = find.byType(LiquidCohesionSurface);
+const _material = DropletMaterial(tint: Color(0x00FFFFFF));
+final _surface = find.byType(DropletCohesionSurface);
 const _samplingDilation = 8.0;
 
-LiquidCohesionSurface _glass(WidgetTester tester) =>
-    tester.widget<LiquidCohesionSurface>(_surface);
+DropletCohesionSurface _glass(WidgetTester tester) =>
+    tester.widget<DropletCohesionSurface>(_surface);
 
 bool _actual() =>
     _surface.evaluate().length == 1 &&
@@ -33,7 +33,7 @@ bool _actual() =>
 
 Future<ui.Image> _source(WidgetTester tester) async =>
     (await tester.runAsync(() async {
-      await LiquidCohesionSurface.precache(_material);
+      await DropletCohesionSurface.precache(_material);
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
       const colors = [Color(0xFF174E98), Color(0xFFF3DB49), Color(0xFFCB384A)];
@@ -130,16 +130,16 @@ Rect? _panelOf(Finder row, bool select) {
     }
     if (widget is Scaffold ||
         widget is Overlay ||
-        widget is LiquidDropdownMenu<int> ||
-        widget is LiquidPopupMenuButton<int>) {
+        widget is DropletDropdownMenu<int> ||
+        widget is DropletPopupMenuButton<int>) {
       return false;
     }
     if (select
-        ? widget is LiquidMenuItemButton
-        : widget is LiquidPopupMenuItem<int>) {
+        ? widget is DropletMenuItemButton
+        : widget is DropletPopupMenuItem<int>) {
       sawEntry = true;
     }
-    if (sawEntry && result == null && widget is LiquidPopupPanelMarker) {
+    if (sawEntry && result == null && widget is DropletPopupPanelMarker) {
       final box = element.findRenderObject();
       if (box is RenderBox &&
           box.attached &&
@@ -154,7 +154,7 @@ Rect? _panelOf(Finder row, bool select) {
   return result;
 }
 
-double _geometryError(LiquidCohesionGeometry a, LiquidCohesionGeometry b) {
+double _geometryError(DropletCohesionGeometry a, DropletCohesionGeometry b) {
   if (a.shapes.length != b.shapes.length) return double.infinity;
   var error = (a.smoothness - b.smoothness).abs();
   for (var i = 0; i < a.shapes.length; i++) {
@@ -164,7 +164,7 @@ double _geometryError(LiquidCohesionGeometry a, LiquidCohesionGeometry b) {
 }
 
 class _Trace {
-  final opening = <LiquidCohesionGeometry>[];
+  final opening = <DropletCohesionGeometry>[];
   late Rect anchor, panel;
   late ui.Image lease;
   bool down = true;
@@ -173,7 +173,7 @@ class _Trace {
   final _observedReturnProgress = <double>[];
   Duration? _lastReturnFrame;
 
-  double progress(LiquidCohesionGeometry geometry) {
+  double progress(DropletCohesionGeometry geometry) {
     if (geometry.shapes.length < 2) return 0;
     final body = geometry.shapes.last.bounds;
     final start = down ? anchor.bottom - 1 : anchor.top + 1;
@@ -193,7 +193,7 @@ class _Trace {
     var sawStagger = false;
     var stableFrames = 0;
     Duration? sampledFrame;
-    LiquidCohesionGeometry? terminal;
+    DropletCohesionGeometry? terminal;
     ui.Image? terminalLease;
 
     await _until(
@@ -326,7 +326,7 @@ class _Trace {
     final pa = progress(a), pb = progress(b);
     // Do not compare across a skipped native frame or a topology change.
     if (pb - pa > .12 || pb <= pa) return;
-    final expected = LiquidCohesionGeometry.lerp(a, b, (p - pa) / (pb - pa));
+    final expected = DropletCohesionGeometry.lerp(a, b, (p - pa) / (pb - pa));
     expect(
       _rectError(g.shapes.first.bounds, expected.shapes.first.bounds),
       lessThan(1),
@@ -397,12 +397,12 @@ void main() {
         final values = <int?>[];
         var canceled = 0;
         final trigger = select
-            ? find.byType(LiquidDropdownMenu<int>)
-            : find.byType(LiquidPopupMenuButton<int>);
+            ? find.byType(DropletDropdownMenu<int>)
+            : find.byType(DropletPopupMenuButton<int>);
         Finder row(String name) => select
             ? find
                   .descendant(
-                    of: find.byType(LiquidMenuItemButton),
+                    of: find.byType(DropletMenuItemButton),
                     matching: find.text(name),
                   )
                   .hitTestable()
@@ -428,9 +428,9 @@ void main() {
             _host(
               image,
               select
-                  ? LiquidDropdownMenu<int>(
+                  ? DropletDropdownMenu<int>(
                       material: _material,
-                      source: LiquidImageSource(image),
+                      source: DropletImageSource(image),
                       menuController: menu,
                       controller: text,
                       focusNode: focus,
@@ -439,32 +439,32 @@ void main() {
                       initialSelection: 1,
                       onSelected: values.add,
                       dropdownMenuEntries: const [
-                        LiquidDropdownMenuEntry(value: 1, label: 'First'),
-                        LiquidDropdownMenuEntry(
+                        DropletDropdownMenuEntry(value: 1, label: 'First'),
+                        DropletDropdownMenuEntry(
                           value: 2,
                           label: 'Disabled',
                           enabled: false,
                         ),
-                        LiquidDropdownMenuEntry(value: 42, label: 'Move'),
+                        DropletDropdownMenuEntry(value: 42, label: 'Move'),
                       ],
                     )
-                  : LiquidPopupMenuButton<int>(
+                  : DropletPopupMenuButton<int>(
                       material: _material,
-                      source: LiquidImageSource(image),
-                      position: LiquidPopupMenuPosition.under,
+                      source: DropletImageSource(image),
+                      position: DropletPopupMenuPosition.under,
                       offset: const Offset(0, 12),
                       onSelected: values.add,
                       onCanceled: () => canceled++,
                       child: const Text('Options'),
                       itemBuilder: (_) => const [
-                        LiquidPopupMenuItem(value: 1, child: Text('First')),
-                        LiquidPopupMenuItem(
+                        DropletPopupMenuItem(value: 1, child: Text('First')),
+                        DropletPopupMenuItem(
                           value: 2,
                           enabled: false,
                           child: Text('Disabled'),
                         ),
-                        LiquidPopupMenuDivider(),
-                        LiquidPopupMenuItem(value: 42, child: Text('Move')),
+                        DropletPopupMenuDivider(),
+                        DropletPopupMenuItem(value: 42, child: Text('Move')),
                       ],
                     ),
             ),

@@ -18,7 +18,7 @@ void main() {
       appBar.preferredSize.height,
       64 +
           tester
-              .widget<LiquidTabBar>(find.byType(LiquidTabBar))
+              .widget<DropletTabBar>(find.byType(DropletTabBar))
               .preferredSize
               .height,
     );
@@ -26,25 +26,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Saved: 1'), findsOneWidget);
     expect(
-      tester.widget<LiquidButton>(find.byWidget(disabledButton)).onPressed,
+      tester.widget<DropletButton>(find.byWidget(disabledButton)).onPressed,
       isNull,
     );
     await tester.tap(find.byWidget(disabledButton));
     await tester.pumpAndSettle();
     expect(find.text('Saved: 1'), findsOneWidget);
     final toggle = find.byKey(const Key('switch'));
-    expect(tester.widget<LiquidSwitch>(toggle).value, isFalse);
+    expect(tester.widget<DropletSwitch>(toggle).value, isFalse);
     await tester.ensureVisible(toggle);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(tester.widget<LiquidSwitch>(toggle).value, isTrue);
-    final slider = find.byType(LiquidSlider);
+    expect(tester.widget<DropletSwitch>(toggle).value, isTrue);
+    final slider = find.byType(DropletSlider);
     await tester.ensureVisible(slider);
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getRect(slider).center);
     await tester.pumpAndSettle();
     expect(
-      tester.widget<LiquidSlider>(find.byType(LiquidSlider)).value,
+      tester.widget<DropletSlider>(find.byType(DropletSlider)).value,
       greaterThan(.2),
     );
     final radio = find.bySemanticsLabel('Pro');
@@ -70,8 +70,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<LiquidSegmentedButton<String>>(
-            find.byType(LiquidSegmentedButton<String>),
+          .widget<DropletSegmentedButton<String>>(
+            find.byType(DropletSegmentedButton<String>),
           )
           .selected,
       {'week'},

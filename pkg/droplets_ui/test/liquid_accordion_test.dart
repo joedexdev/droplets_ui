@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _solid = LiquidMaterial.solid(Colors.white);
+const _solid = DropletMaterial.solid(Colors.white);
 
 Widget _host(
   Widget child, {
@@ -24,17 +24,17 @@ Widget _host(
 );
 
 const _items = [
-  LiquidAccordionItem(
+  DropletAccordionItem(
     value: 'a',
     title: Text('Alpha'),
     content: SizedBox(width: 240, height: 100, child: Text('Answer A')),
   ),
-  LiquidAccordionItem(
+  DropletAccordionItem(
     value: 'b',
     title: Text('Beta'),
     content: SizedBox(width: 220, height: 100, child: Text('Answer B')),
   ),
-  LiquidAccordionItem(
+  DropletAccordionItem(
     value: 'c',
     title: Text('Gamma'),
     content: SizedBox(width: 200, height: 100, child: Text('Answer C')),
@@ -44,7 +44,8 @@ const _items = [
 Finder _item(String value) => find.byKey(ValueKey(value));
 Rect _rect(WidgetTester tester, String value) => tester.getRect(_item(value));
 BorderRadius _corners(WidgetTester tester, String value) =>
-    (tester.widget<LiquidSurface>(_item(value)).shape as RoundedRectangleBorder)
+    (tester.widget<DropletSurface>(_item(value)).shape
+            as RoundedRectangleBorder)
         .borderRadius
         .resolve(TextDirection.ltr);
 
@@ -61,7 +62,7 @@ void main() {
     (tester) async {
       final requests = <Set<String>>[];
       Widget host(Set<String> value) => _host(
-        LiquidAccordion<String>(
+        DropletAccordion<String>(
           items: _items,
           material: _solid,
           showControls: false,
@@ -114,9 +115,9 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         _host(
-          const LiquidAccordion<String>(
+          const DropletAccordion<String>(
             items: _items,
-            variant: LiquidAccordionVariant.tiles,
+            variant: DropletAccordionVariant.tiles,
             material: _solid,
           ),
         ),
@@ -165,13 +166,13 @@ void main() {
       final selections = <Set<String>>[];
       await tester.pumpWidget(
         _host(
-          LiquidAccordion<String>(
+          DropletAccordion<String>(
             material: _solid,
             showControls: false,
             onValueChanged: selections.add,
             items: [
               _items[0],
-              const LiquidAccordionItem(
+              const DropletAccordionItem(
                 value: 'disabled',
                 title: Text('Disabled'),
                 content: Text('Hidden'),
@@ -185,13 +186,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       final first = tester
-          .widget<LiquidActionTarget>(
-            find.widgetWithText(LiquidActionTarget, 'Alpha'),
+          .widget<DropletActionTarget>(
+            find.widgetWithText(DropletActionTarget, 'Alpha'),
           )
           .focusNode!;
       final last = tester
-          .widget<LiquidActionTarget>(
-            find.widgetWithText(LiquidActionTarget, 'Gamma'),
+          .widget<DropletActionTarget>(
+            find.widgetWithText(DropletActionTarget, 'Gamma'),
           )
           .focusNode!;
       first.requestFocus();
@@ -226,13 +227,13 @@ void main() {
       try {
         await tester.pumpWidget(
           _host(
-            LiquidAccordion<String>(
-              variant: LiquidAccordionVariant.tiles,
+            DropletAccordion<String>(
+              variant: DropletAccordionVariant.tiles,
               material: _solid,
               maintainState: true,
               collapsible: true,
               items: [
-                LiquidAccordionItem(
+                DropletAccordionItem(
                   value: 'a',
                   title: const Text('Edit'),
                   content: TextField(controller: editor),
@@ -275,9 +276,9 @@ void main() {
       final requests = <Set<String>>[];
       await tester.pumpWidget(
         _host(
-          LiquidAccordion<String>(
+          DropletAccordion<String>(
             items: _items,
-            variant: LiquidAccordionVariant.tiles,
+            variant: DropletAccordionVariant.tiles,
             material: _solid,
             collapsible: false,
             onValueChanged: requests.add,
@@ -299,9 +300,9 @@ void main() {
       expect(find.text('Answer B'), findsOneWidget);
       await tester.pumpWidget(
         _host(
-          LiquidAccordion<String>(
+          DropletAccordion<String>(
             items: _items,
-            variant: LiquidAccordionVariant.tiles,
+            variant: DropletAccordionVariant.tiles,
             material: _solid,
             multiple: true,
             value: const {'a', 'b'},

@@ -59,7 +59,7 @@ void main() {
       expect(tileDemo, findsOneWidget);
       final tileScene = find.descendant(
         of: tileDemo,
-        matching: find.byType(LiquidScene),
+        matching: find.byType(DropletScene),
       );
       final tileBounds = tester.getRect(
         find.ancestor(
@@ -87,11 +87,11 @@ void main() {
       await tester.pumpAndSettle();
       final source = find.descendant(
         of: stage,
-        matching: find.byType(LiquidScene),
+        matching: find.byType(DropletScene),
       );
       final cards = find.descendant(
         of: stage,
-        matching: find.byType(LiquidCard),
+        matching: find.byType(DropletCard),
       );
       final bounds = tester.getRect(stage);
       final sourceBounds = tester.getRect(source);

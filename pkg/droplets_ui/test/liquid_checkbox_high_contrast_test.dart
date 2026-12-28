@@ -4,7 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_checkbox_cap.dart';
+import 'package:droplets_ui/src/controls/droplet_checkbox_cap.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _AdversarialBackdrop extends CustomPainter {
@@ -105,7 +105,7 @@ void main() {
                                   painter: _AdversarialBackdrop(mode),
                                 ),
                                 Center(
-                                  child: LiquidCheckbox(
+                                  child: DropletCheckbox(
                                     value: value,
                                     tristate: true,
                                     onChanged: enabled ? changes.add : null,
@@ -126,7 +126,7 @@ void main() {
         ReferenceCheckboxCap cap() => tester.widget<ReferenceCheckboxCap>(
           find.byType(ReferenceCheckboxCap),
         );
-        final native = find.byType(LiquidCheckbox);
+        final native = find.byType(DropletCheckbox);
         try {
           await tester.pumpWidget(host(false));
           await tester.pumpAndSettle();
@@ -134,7 +134,7 @@ void main() {
           expect(find.bySemanticsLabel(label), findsOneWidget);
           expect(tester.getSize(native), const Size.square(48));
           expect(cap().frame.direction, TextDirection.rtl);
-          expect(find.byType(LiquidSurface), findsNothing);
+          expect(find.byType(DropletSurface), findsNothing);
           final unchecked = await _pixels(tester, boundary);
           expect(unchecked[0], neutral);
           expect(_ratio(unchecked[2], unchecked[0]), greaterThanOrEqualTo(3));
@@ -213,7 +213,7 @@ void main() {
               builder: (context) => MediaQuery(
                 data: MediaQuery.of(context).copyWith(highContrast: true),
                 child: Center(
-                  child: LiquidCheckbox(
+                  child: DropletCheckbox(
                     value: false,
                     onChanged: (_) {},
                     fillColor: const WidgetStatePropertyAll(Colors.yellow),

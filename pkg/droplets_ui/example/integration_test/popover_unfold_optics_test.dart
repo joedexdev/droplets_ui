@@ -6,9 +6,9 @@ import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Color(0x00000000),
-  optics: LiquidOptics(light: 0, dispersion: 0),
+  optics: DropletOptics(light: 0, dispersion: 0),
 );
 
 Future<ui.Image> _image() async {
@@ -35,14 +35,14 @@ void main() {
     'optical unfold samples real source, native content is above it, and glass returns after dismissal',
     (tester) async {
       await tester.runAsync<void>(
-        () => LiquidCohesionSurface.precache(_material),
+        () => DropletCohesionSurface.precache(_material),
       );
       final image = (await tester.runAsync(_image))!;
       final controller = MenuController();
       final boundaryKey = GlobalKey();
       const marker = ValueKey('unfold-marker');
       var opens = 0, closes = 0, choices = 0;
-      final surface = find.byType(LiquidCohesionSurface);
+      final surface = find.byType(DropletCohesionSurface);
       try {
         await tester.pumpWidget(
           RepaintBoundary(
@@ -51,10 +51,10 @@ void main() {
               home: Scaffold(
                 backgroundColor: Colors.black,
                 body: Center(
-                  child: LiquidPopover(
+                  child: DropletPopover(
                     controller: controller,
                     material: _material,
-                    source: LiquidImageSource(image),
+                    source: DropletImageSource(image),
                     constraints: const BoxConstraints(maxWidth: 216),
                     onOpen: () => opens++,
                     onClose: () => closes++,
@@ -90,7 +90,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 16));
           if (surface.evaluate().isNotEmpty) {
             final geometry = tester
-                .widget<LiquidCohesionSurface>(surface)
+                .widget<DropletCohesionSurface>(surface)
                 .geometry;
             if (geometry.shapes.length == 2 && geometry.smoothness > 0) {
               sawCohesion = true;
@@ -102,7 +102,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(controller.isOpen, isTrue);
         expect(surface, findsOneWidget);
-        final geometry = tester.widget<LiquidCohesionSurface>(surface).geometry;
+        final geometry = tester
+            .widget<DropletCohesionSurface>(surface)
+            .geometry;
         expect(geometry.shapes, hasLength(1));
         final panel = geometry.shapes.single.bounds.shift(
           tester.getTopLeft(surface),

@@ -6,15 +6,15 @@ import 'package:droplets_ui/droplets_ui.dart';
 
 const _output = Size(240, 160);
 
-LiquidCohesionGeometry _geometry(double shift, {int count = 2}) =>
-    LiquidCohesionGeometry(
+DropletCohesionGeometry _geometry(double shift, {int count = 2}) =>
+    DropletCohesionGeometry(
       shapes: [
-        LiquidCohesionShape.roundedRect(
+        DropletCohesionShape.roundedRect(
           Rect.fromLTWH(12 + shift, 24, 52 + shift / 2, 48),
           corners: BorderRadius.circular(8 + shift / 4),
         ),
         if (count == 2)
-          LiquidCohesionShape.circle(
+          DropletCohesionShape.circle(
             center: Offset(150 - shift, 55),
             radius: 20,
           ),
@@ -35,20 +35,20 @@ Future<ui.Image> _image(WidgetTester tester) async =>
       }
     }))!;
 
-LiquidCohesionGeometry _displayed(WidgetTester tester) => tester
-    .widget<LiquidCohesionSurface>(find.byType(LiquidCohesionSurface))
+DropletCohesionGeometry _displayed(WidgetTester tester) => tester
+    .widget<DropletCohesionSurface>(find.byType(DropletCohesionSurface))
     .geometry;
 
 Widget _tree(
   ui.Image image,
-  LiquidCohesionGeometry geometry, {
+  DropletCohesionGeometry geometry, {
   Object? morphId,
   bool reduced = false,
   bool accessible = false,
   bool snap = false,
-  LiquidMotion motion = LiquidMotion.elastic,
+  DropletMotion motion = DropletMotion.elastic,
   Size output = _output,
-  LiquidMaterial material = LiquidMaterial.clear,
+  DropletMaterial material = DropletMaterial.clear,
   Widget? child,
 }) => Directionality(
   textDirection: TextDirection.ltr,
@@ -58,13 +58,13 @@ Widget _tree(
       disableAnimations: reduced,
       accessibleNavigation: accessible,
     ),
-    child: LiquidTheme(
-      data: LiquidThemeData(motion: motion),
+    child: DropletTheme(
+      data: DropletThemeData(motion: motion),
       child: Center(
-        child: LiquidMorph(
+        child: DropletAnimatedMorph(
           geometry: geometry,
           outputSize: output,
-          source: LiquidImageSource(image),
+          source: DropletImageSource(image),
           morphId: morphId,
           material: material,
           snap: snap,
@@ -79,25 +79,25 @@ void main() {
   test('ordered cohesion slots interpolate bounds, radii and smoothness', () {
     final a = _geometry(0);
     final b = _geometry(40);
-    final middle = LiquidCohesionGeometry.lerp(a, b, .5);
+    final middle = DropletCohesionGeometry.lerp(a, b, .5);
     expect(middle, _geometry(20));
     expect(middle.opticalFrame, a.opticalFrame);
     expect(middle.shapes.length, 2);
-    expect(LiquidCohesionGeometry.lerp(a, b, 0), same(a));
-    expect(LiquidCohesionGeometry.lerp(a, b, 1), same(b));
+    expect(DropletCohesionGeometry.lerp(a, b, 0), same(a));
+    expect(DropletCohesionGeometry.lerp(a, b, 1), same(b));
     expect(
-      () => LiquidCohesionGeometry.lerp(a, _geometry(0, count: 1), .5),
+      () => DropletCohesionGeometry.lerp(a, _geometry(0, count: 1), .5),
       throwsArgumentError,
     );
     expect(
-      () => LiquidCohesionGeometry(
+      () => DropletCohesionGeometry(
         shapes: List.filled(6, a.shapes.first),
         smoothness: 4,
       ),
       throwsArgumentError,
     );
     expect(
-      LiquidCohesionGeometry(
+      DropletCohesionGeometry(
         shapes: List.filled(5, a.shapes.first),
         smoothness: 4,
       ).shapes.length,
@@ -149,7 +149,7 @@ void main() {
       expect(_displayed(tester), b);
       await tester.pumpWidget(_tree(image, a, accessible: true));
       expect(_displayed(tester), a);
-      await tester.pumpWidget(_tree(image, b, motion: LiquidMotion.none));
+      await tester.pumpWidget(_tree(image, b, motion: DropletMotion.none));
       expect(_displayed(tester), b);
       await tester.pumpWidget(_tree(image, a, snap: true));
       expect(_displayed(tester), a);
@@ -203,7 +203,7 @@ void main() {
           _tree(
             image,
             _geometry(40),
-            material: LiquidMaterial.frosted,
+            material: DropletMaterial.frosted,
             child: foreground,
           ),
         );
@@ -242,16 +242,16 @@ void main() {
           ),
         ),
       );
-      Widget tree(LiquidMaterial material, {bool contrast = false}) =>
+      Widget tree(DropletMaterial material, {bool contrast = false}) =>
           Directionality(
             textDirection: TextDirection.ltr,
             child: MediaQuery(
               data: MediaQueryData(highContrast: contrast, devicePixelRatio: 1),
               child: Center(
-                child: LiquidCohesionSurface(
+                child: DropletCohesionSurface(
                   outputSize: _output,
                   geometry: _geometry(0),
-                  source: LiquidImageSource(image),
+                  source: DropletImageSource(image),
                   material: material,
                   child: child,
                 ),

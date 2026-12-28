@@ -24,10 +24,10 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.getCenter(find.text('Play')).dy, closeTo(260, 1));
-        final pill = find.widgetWithText(LiquidActionTarget, 'Ocean');
+        final pill = find.widgetWithText(DropletActionTarget, 'Ocean');
         expect(tester.getSize(pill).height, 28);
         expect(
-          tester.widget<LiquidActionTarget>(pill).style.shape!.resolve({}),
+          tester.widget<DropletActionTarget>(pill).style.shape!.resolve({}),
           isA<StadiumBorder>(),
         );
         final first = tester.getCenter(find.text('Kit'));
@@ -41,7 +41,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           tester
-              .widget<LiquidSweepSurface>(find.byType(LiquidSweepSurface))
+              .widget<DropletSweepSurface>(find.byType(DropletSweepSurface))
               .palette
               ?.first,
           const Color(0xffff5ac8),

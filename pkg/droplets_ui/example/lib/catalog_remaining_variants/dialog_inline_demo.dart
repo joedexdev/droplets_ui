@@ -19,12 +19,12 @@ class _DialogInlineDemoState extends State<DialogInlineDemo> {
   bool _copied = false;
 
   Future<void> _share(BuildContext routeContext) async {
-    final result = await showLiquidDialog<bool>(
+    final result = await showDropletDialog<bool>(
       context: routeContext,
       useRootNavigator: false,
-      builder: (context) => LiquidDialog(
-        material: LiquidDialog.referenceMaterial(
-          LiquidTheme.brightnessOf(context),
+      builder: (context) => DropletDialog(
+        material: DropletDialog.referenceMaterial(
+          DropletTheme.brightnessOf(context),
         ),
         insetPadding: const EdgeInsets.all(16),
         child: Padding(
@@ -36,7 +36,7 @@ class _DialogInlineDemoState extends State<DialogInlineDemo> {
               Text(
                 'Share This Album',
                 style: TextStyle(
-                  color: LiquidPalette.of(context).onSurface,
+                  color: DropletPalette.of(context).onSurface,
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
                 ),
@@ -49,15 +49,15 @@ class _DialogInlineDemoState extends State<DialogInlineDemo> {
               const SizedBox(height: 16),
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final cancel = LiquidDialogAction(
+                  final cancel = DropletDialogAction(
                     autofocus: true,
                     onPressed: () => Navigator.pop(context, false),
 
                     child: const Text('Not Now'),
                   );
-                  final copy = LiquidDialogAction(
+                  final copy = DropletDialogAction(
                     onPressed: () => Navigator.pop(context, true),
-                    role: LiquidDialogActionRole.solid,
+                    role: DropletDialogActionRole.solid,
                     child: const Text('Copy Link'),
                   );
                   if (constraints.maxWidth < 210) {
@@ -104,7 +104,7 @@ class _DialogInlineDemoState extends State<DialogInlineDemo> {
     height: 416,
     child: ClipRRect(
       borderRadius: BorderRadius.circular(28),
-      child: LiquidScene(
+      child: DropletScene(
         maxPixels: 1200000,
         background: const ExcludeSemantics(child: _AlbumBackground()),
         child: Navigator(
@@ -116,10 +116,10 @@ class _DialogInlineDemoState extends State<DialogInlineDemo> {
                   alignment: Alignment.bottomCenter,
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 32),
-                    child: LiquidButton.icon(
+                    child: DropletButton.icon(
                       focusNode: _trigger,
                       onPressed: () => _share(routeContext),
-                      icon: const LiquidSymbol(LiquidGlyph.link),
+                      icon: const DropletSymbol(DropletGlyph.link),
                       label: Text(_copied ? 'Link copied' : 'Share album'),
                     ),
                   ),
@@ -149,7 +149,7 @@ class _AlbumBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = LiquidTheme.brightnessOf(context) == Brightness.dark;
+    final dark = DropletTheme.brightnessOf(context) == Brightness.dark;
     final ink = dark ? const Color(0xffffffff) : const Color(0xFF171717);
     return ColoredBox(
       color: dark ? const Color(0xFF171717) : const Color(0xffffffff),

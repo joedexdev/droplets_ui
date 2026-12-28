@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_action_geometry.dart';
+import 'package:droplets_ui/src/controls/droplet_action_geometry.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _size = Size(240, 48);
@@ -11,11 +11,11 @@ void main() {
   test(
     'upstream full-sized drop pulls back, then merges through a real neck',
     () {
-      LiquidActionGeometry at(
+      DropletActionGeometry at(
         double t, {
         bool rtl = false,
         double closing = 1,
-      }) => LiquidActionGeometry(
+      }) => DropletActionGeometry(
         size: _size,
         apart: t,
         closing: closing,
@@ -66,7 +66,7 @@ void main() {
     for (final rtl in [false, true]) {
       for (final t in [0.0, .001, .06, .25, .55, .8, .83, .9, 1.0, 1.06]) {
         for (final closing in [0.0, 1.0]) {
-          final shape = LiquidActionGeometry(
+          final shape = DropletActionGeometry(
             size: _size,
             apart: t,
             closing: closing,
@@ -101,11 +101,11 @@ void main() {
         home: Center(
           child: MediaQuery(
             data: const MediaQueryData(disableAnimations: true),
-            child: LiquidActionButton(
+            child: DropletActionButton(
               resetKey: reset,
-              material: LiquidMaterial.clear,
+              material: DropletMaterial.clear,
               semanticLabel: 'Run action',
-              style: const LiquidButtonStyle(
+              style: const DropletButtonStyle(
                 fixedSize: WidgetStatePropertyAll(_size),
               ),
               onPressed: () {
@@ -120,12 +120,12 @@ void main() {
       final semantics = tester.ensureSemantics();
       try {
         await tester.pumpWidget(host(0));
-        expect(find.byType(LiquidCohesionSurface), findsNothing);
-        expect(find.byType(LiquidSurface), findsNothing);
-        final native = find.byType(LiquidActionTarget);
+        expect(find.byType(DropletCohesionSurface), findsNothing);
+        expect(find.byType(DropletSurface), findsNothing);
+        final native = find.byType(DropletActionTarget);
         final original = tester.getRect(native);
         final oldCallback = tester
-            .widget<LiquidActionTarget>(native)
+            .widget<DropletActionTarget>(native)
             .onPressed!;
         oldCallback();
         oldCallback();
@@ -133,14 +133,14 @@ void main() {
         expect(calls, 1);
         expect(find.text('Working…'), findsOneWidget);
         expect(tester.getRect(native), original);
-        expect(find.byType(LiquidCohesionSurface), findsNothing);
+        expect(find.byType(DropletCohesionSurface), findsNothing);
         await tester.pumpWidget(host(1));
-        expect(tester.widget<LiquidActionTarget>(native).onPressed, isNull);
+        expect(tester.widget<DropletActionTarget>(native).onPressed, isNull);
         first.complete();
         await tester.pumpAndSettle();
         expect(find.text('Run'), findsOneWidget);
         expect(find.bySemanticsLabel('Run action'), findsOneWidget);
-        expect(tester.widget<LiquidActionTarget>(native).onPressed, isNotNull);
+        expect(tester.widget<DropletActionTarget>(native).onPressed, isNotNull);
         expect(tester.takeException(), isNull);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());

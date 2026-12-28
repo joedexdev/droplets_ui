@@ -43,13 +43,13 @@ class _Harness {
   final key = GlobalKey();
   final surfaceKey = GlobalKey();
   Future<ui.Image> capture(
-    LiquidCohesionGeometry geometry,
-    LiquidMaterial material, {
+    DropletCohesionGeometry geometry,
+    DropletMaterial material, {
     double dpr = 1,
-    LiquidMergedShadow shadow = LiquidMergedShadow.none,
+    DropletMergedShadow shadow = DropletMergedShadow.none,
     bool composite = false,
   }) async {
-    await tester.runAsync(() => LiquidCohesionSurface.precache(material));
+    await tester.runAsync(() => DropletCohesionSurface.precache(material));
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
@@ -69,11 +69,11 @@ class _Harness {
                         fit: BoxFit.fill,
                         filterQuality: FilterQuality.none,
                       ),
-                    LiquidCohesionSurface(
+                    DropletCohesionSurface(
                       key: surfaceKey,
                       outputSize: _size,
                       geometry: geometry,
-                      source: LiquidImageSource(source),
+                      source: DropletImageSource(source),
                       material: material,
                       shadow: shadow,
                     ),
@@ -102,7 +102,7 @@ class _Harness {
 Map<String, Object> _coverage(
   ui.Image image,
   ByteData data,
-  LiquidCohesionGeometry geometry,
+  DropletCohesionGeometry geometry,
   double dpr,
 ) {
   var actualArea = 0,
@@ -153,7 +153,7 @@ Map<String, Object> _coverage(
 Map<String, Object> _referenceErrors(
   ByteData actual,
   ByteData reference,
-  LiquidCohesionGeometry geometry,
+  DropletCohesionGeometry geometry,
 ) {
   var total = 0, count = 0, frame = 0;
   final bins = List<int>.filled(256, 0);
@@ -187,19 +187,19 @@ Map<String, Object> _referenceErrors(
   };
 }
 
-LiquidCohesionGeometry _group({bool moved = false}) => LiquidCohesionGeometry(
+DropletCohesionGeometry _group({bool moved = false}) => DropletCohesionGeometry(
   smoothness: 40,
   opticalFrame: const Rect.fromLTWH(30, 65, 260, 95),
   shapes: [
-    LiquidCohesionShape.roundedRect(
+    DropletCohesionShape.roundedRect(
       const Rect.fromLTRB(30, 82, 120, 142),
       corners: BorderRadius.circular(22),
     ),
-    LiquidCohesionShape.circle(
+    DropletCohesionShape.circle(
       center: Offset(145, moved ? 68 : 112),
       radius: 20,
     ),
-    LiquidCohesionShape.roundedRect(
+    DropletCohesionShape.roundedRect(
       const Rect.fromLTRB(173, 80, 235, 144),
       corners: const BorderRadius.only(
         topLeft: Radius.circular(18),
@@ -208,7 +208,7 @@ LiquidCohesionGeometry _group({bool moved = false}) => LiquidCohesionGeometry(
         bottomLeft: Radius.circular(20),
       ),
     ),
-    LiquidCohesionShape.circle(
+    DropletCohesionShape.circle(
       center: Offset(moved ? 278 : 262, 112),
       radius: 22,
     ),
@@ -220,7 +220,7 @@ void main() {
   test('ordered immutable cohesion geometry, analytic hit regions', () {
     final a = _group(),
         b = _group(moved: true),
-        mid = LiquidCohesionGeometry.lerp(a, b, .5);
+        mid = DropletCohesionGeometry.lerp(a, b, .5);
     expect(a.shapes.length, 4);
     expect(mid.shapes[1].bounds.center.dy, 90);
     expect(a.contains(const Offset(122, 112)), isTrue);
@@ -230,14 +230,14 @@ void main() {
     );
     expect(a.contains(const Offset(2, 2)), isFalse);
     expect(() => a.shapes.clear(), throwsUnsupportedError);
-    expect(LiquidCohesionGeometry.lerp(a, b, 0), a);
-    expect(LiquidCohesionGeometry.lerp(a, b, 1), b);
+    expect(DropletCohesionGeometry.lerp(a, b, 0), a);
+    expect(DropletCohesionGeometry.lerp(a, b, 1), b);
     expect(
-      () => LiquidCohesionGeometry(shapes: [], smoothness: 0),
+      () => DropletCohesionGeometry(shapes: [], smoothness: 0),
       throwsArgumentError,
     );
     expect(
-      () => LiquidCohesionGeometry(
+      () => DropletCohesionGeometry(
         shapes: List.filled(5, a.shapes.first),
         smoothness: 0,
       ),
@@ -280,11 +280,11 @@ void main() {
       height: 2 * half[1] * unit,
     );
     Radius radius(int i) => Radius.circular(radii[i] * unit);
-    final droplet = LiquidCohesionGeometry(
+    final droplet = DropletCohesionGeometry(
       smoothness: drop[2] * unit,
       opticalFrame: body,
       shapes: [
-        LiquidCohesionShape.roundedRect(
+        DropletCohesionShape.roundedRect(
           body,
           corners: BorderRadius.only(
             topLeft: radius(0),
@@ -293,7 +293,7 @@ void main() {
             bottomLeft: radius(3),
           ),
         ),
-        LiquidCohesionShape.circle(
+        DropletCohesionShape.circle(
           center: origin + Offset(drop[0] * unit, 0),
           radius: drop[1] * unit,
         ),
@@ -301,14 +301,14 @@ void main() {
     );
     expect(_number(values['uBand']), 0);
     final color = _vector(values['uColor']);
-    final material = LiquidMaterial(
+    final material = DropletMaterial(
       tint: Color.from(
         alpha: _number(values['uFrost']),
         red: color[0],
         green: color[1],
         blue: color[2],
       ),
-      optics: LiquidOptics(
+      optics: DropletOptics(
         refraction: _number(values['uRefract']) / 44,
         dispersion: _number(values['uDisp']),
         magnify: _number(values['uMag']),
@@ -321,7 +321,7 @@ void main() {
         clearBlurEdge: _number(values['uBlurEdge']),
       ),
     );
-    final shadow = LiquidMergedShadow(
+    final shadow = DropletMergedShadow(
       opacity: _number(values['uShadow']),
       softness: _number(values['uShadowSoft']) * unit,
       offset: _number(values['uShadowOffset']) * unit,
@@ -363,19 +363,19 @@ void main() {
       for (final dpr in [1.0, 2.0]) {
         // Same mounted surface, changed declarative geometry; no recapture.
         for (final entry in [
-          ('clear-a', a, material, LiquidMergedShadow.none),
+          ('clear-a', a, material, DropletMergedShadow.none),
           (
             'clear-mid',
-            LiquidCohesionGeometry.lerp(a, b, .5),
+            DropletCohesionGeometry.lerp(a, b, .5),
             material,
-            LiquidMergedShadow.none,
+            DropletMergedShadow.none,
           ),
-          ('clear-b', b, material, LiquidMergedShadow.none),
+          ('clear-b', b, material, DropletMergedShadow.none),
           (
             'frost-a',
             a,
             material.copyWith(blurSigma: 7),
-            LiquidMergedShadow.none,
+            DropletMergedShadow.none,
           ),
           ('shadow-a', a, material, shadow),
         ]) {

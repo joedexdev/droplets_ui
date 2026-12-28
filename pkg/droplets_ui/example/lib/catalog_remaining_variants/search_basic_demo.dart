@@ -116,9 +116,9 @@ class _SearchBasicDemoState extends State<SearchBasicDemo> {
   final _controller = TextEditingController();
   String? _opened;
 
-  List<LiquidSearchItem> _group(String name, IconData icon) => [
+  List<DropletSearchItem> _group(String name, IconData icon) => [
     for (final item in _items.where((item) => item.group == name))
-      LiquidSearchItem(
+      DropletSearchItem(
         value: item.label,
         label: item.label,
         description: item.description.isEmpty ? null : item.description,
@@ -127,14 +127,14 @@ class _SearchBasicDemoState extends State<SearchBasicDemo> {
       ),
   ];
 
-  late final _layers = <LiquidSearchLayer>[
-    LiquidSearchLayer(
+  late final _layers = <DropletSearchLayer>[
+    DropletSearchLayer(
       value: 'Apps',
       label: 'Apps',
       icon: const Icon(CatalogIcons.apps),
       items: _group('Apps', CatalogIcons.apps),
     ),
-    LiquidSearchLayer(
+    DropletSearchLayer(
       value: 'Files',
       label: 'Files',
       icon: const Icon(CatalogIcons.folder_outlined),
@@ -148,13 +148,13 @@ class _SearchBasicDemoState extends State<SearchBasicDemo> {
             .toList();
       },
     ),
-    LiquidSearchLayer(
+    DropletSearchLayer(
       value: 'People',
       label: 'People',
       icon: const Icon(CatalogIcons.people_outline),
       items: _group('People', CatalogIcons.person_outline),
     ),
-    LiquidSearchLayer(
+    DropletSearchLayer(
       value: 'Actions',
       label: 'Actions',
       icon: const Icon(CatalogIcons.bolt),
@@ -175,7 +175,7 @@ class _SearchBasicDemoState extends State<SearchBasicDemo> {
       padding: const EdgeInsets.only(top: 216),
       child: Align(
         alignment: Alignment.topCenter,
-        child: LiquidSearchBar.layered(
+        child: DropletSearchBar.layered(
           layers: _layers,
           controller: _controller,
           constraints: const BoxConstraints(maxWidth: 448),

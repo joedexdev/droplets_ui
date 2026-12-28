@@ -94,7 +94,7 @@ class BadgeTintDemo extends StatelessWidget {
                         }
                         canvas.restore();
                       },
-                      builder: (source) => LiquidBadge.marquee(
+                      builder: (source) => DropletBadge.marquee(
                         text: 'Sold out',
                         width: 96,
                         backgroundColor: CatalogAppearance.black,

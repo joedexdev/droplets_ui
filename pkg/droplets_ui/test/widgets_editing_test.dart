@@ -22,11 +22,11 @@ void main() {
             width: 280,
             child: Form(
               key: form,
-              child: LiquidTextFormField(
+              child: DropletTextFormField(
                 controller: controller,
                 fieldKey: field,
                 onChanged: edits.add,
-                decoration: const LiquidInputDecoration(labelText: 'Name'),
+                decoration: const DropletInputDecoration(labelText: 'Name'),
               ),
             ),
           ),

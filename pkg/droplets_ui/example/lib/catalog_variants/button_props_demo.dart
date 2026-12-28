@@ -57,7 +57,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
   });
 
   Future<void> _showSettings() async {
-    await showLiquidDialog<void>(
+    await showDropletDialog<void>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) {
@@ -67,9 +67,9 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
             setDialogState(() {});
           }
 
-          return LiquidAlertDialog(
+          return DropletAlertDialog(
             title: const Text('Props settings'),
-            // LiquidAlertDialog measures intrinsic width; the real button
+            // DropletAlertDialog measures intrinsic width; the real button
             // and slider contain LayoutBuilder. Give this scroll view an
             // actual responsive width without fixing its height/text scale.
             content: SizedBox(
@@ -82,25 +82,25 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    LiquidButton(
+                    DropletButton(
                       key: const ValueKey('button-props-configured-add'),
                       onPressed: _disabled
                           ? null
                           : () => update(() => _activations++),
                       semanticLabel: 'Configured Add',
-                      material: LiquidMaterial(
+                      material: DropletMaterial(
                         tint:
                             (_tinted
-                                    ? LiquidPalette.of(context)
+                                    ? DropletPalette.of(context)
                                           .secondaryContainer
                                     : colors.surface)
                                 .withValues(alpha: _tint),
                         blurSigma: _tinted ? 3 : 0,
                       ),
                       motion: _elastic
-                          ? LiquidMotion.elastic
-                          : LiquidMotion.none,
-                      style: LiquidButtonStyle(
+                          ? DropletMotion.elastic
+                          : DropletMotion.none,
+                      style: DropletButtonStyle(
                         minimumSize: WidgetStatePropertyAll(Size(100, _height)),
                       ),
                       child: Row(
@@ -117,7 +117,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
                     ),
                     Text('Activations: $_activations'),
                     Text('Tint: ${(_tint * 100).round()}%'),
-                    LiquidSlider(
+                    DropletSlider(
                       value: _tint,
                       divisions: 4,
                       onChanged: (value) => update(() => _tint = value),
@@ -170,7 +170,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
               ),
             ),
             actions: [
-              LiquidDialogAction(
+              DropletDialogAction(
                 onPressed: () => Navigator.of(context).pop(),
                 child: const Text('Close'),
               ),
@@ -191,7 +191,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
     double width, {
     double height = 48,
     double fontSize = 15,
-    LiquidMaterial? material,
+    DropletMaterial? material,
     Color? ink,
     IconData? icon,
     bool iconStart = false,
@@ -209,13 +209,13 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
     );
     final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
     final glyph = ReferenceIcon(icon, size: 18);
-    final button = LiquidButton(
+    final button = DropletButton(
       key: ValueKey('button-props-$label'),
       onPressed: disabled ? null : () => _activate(tint: tint),
       semanticLabel: iconOnly ? label : null,
       material: material,
       pull: pull,
-      style: LiquidButtonStyle(
+      style: DropletButtonStyle(
         fixedSize: WidgetStatePropertyAll(target),
         minimumSize: const WidgetStatePropertyAll(Size.zero),
         padding: const WidgetStatePropertyAll(EdgeInsets.zero),
@@ -250,7 +250,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
               ],
             ),
     );
-    // LiquidButton paints the size of its native TextButton. Padding that
+    // DropletButton paints the size of its native TextButton. Padding that
     // button internally would also enlarge the glass. Keep the pinned 32/40
     // bodies and extend the native input region outside them instead. Both
     // already share a wrap run with a specimen at least 48px tall.
@@ -281,12 +281,12 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
     final materialRow = prop == 'material';
     Widget settings({required bool iconOnly}) => MergeSemantics(
       key: const ValueKey('button-props-settings'),
-      child: LiquidTooltip(
+      child: DropletTooltip(
         label: 'Props settings',
         announce: false,
-        child: LiquidActionTarget(
+        child: DropletActionTarget(
           onPressed: _showSettings,
-          style: LiquidButtonStyle(
+          style: DropletButtonStyle(
             textStyle: WidgetStatePropertyAll(textStyle),
             foregroundColor: WidgetStatePropertyAll(textStyle.color),
             alignment: iconOnly ? Alignment.center : Alignment.centerLeft,
@@ -387,7 +387,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
         maxWidth: width,
         minHeight: sceneHeight,
         maxHeight: sceneHeight,
-        child: LiquidScene(
+        child: DropletScene(
           maxPixels: 64000,
           background: _discBackground!,
           child: Center(
@@ -395,7 +395,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
               context,
               label,
               80,
-              material: LiquidMaterial(
+              material: DropletMaterial(
                 tint: (dark ? CatalogAppearance.black : CatalogAppearance.white)
                     .withValues(alpha: tint),
               ),
@@ -430,7 +430,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
     }
     const white = CatalogAppearance.white;
     // Tailwind 4.3.3's pinned palette, converted from OKLCH to sRGB.
-    const green = LiquidMaterial.tinted(Color(0xFF009966));
+    const green = DropletMaterial.tinted(Color(0xFF009966));
     _measureScene();
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 576),
@@ -446,21 +446,21 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
                 context,
                 'Save',
                 83.5625,
-                material: const LiquidMaterial.tinted(Color(0xFF155DFC)),
+                material: const DropletMaterial.tinted(Color(0xFF155DFC)),
                 ink: white,
               ),
               _button(
                 context,
                 'Delete',
                 95.390625,
-                material: const LiquidMaterial.tinted(Color(0xFFEC003F)),
+                material: const DropletMaterial.tinted(Color(0xFFEC003F)),
                 ink: white,
               ),
               _button(
                 context,
                 'Share',
                 92.078125,
-                material: const LiquidMaterial.tinted(white),
+                material: const DropletMaterial.tinted(white),
                 ink: const Color(0xFF171717),
                 side: const BorderSide(color: Color(0x26000000)),
               ),
@@ -512,7 +512,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
                 'Next',
                 108.140625,
                 icon: CatalogIcons.chevron_right,
-                material: const LiquidMaterial.tinted(Color(0xFF7F22FE)),
+                material: const DropletMaterial.tinted(Color(0xFF7F22FE)),
                 ink: white,
               ),
               _button(
@@ -521,7 +521,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
                 48,
                 icon: CatalogIcons.add,
                 iconOnly: true,
-                material: const LiquidMaterial.tinted(Color(0xFFFE9A00)),
+                material: const DropletMaterial.tinted(Color(0xFFFE9A00)),
                 ink: const Color(0xFF0A0A0A),
                 disabled: _disabled,
               ),
@@ -531,7 +531,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
                 context,
                 'Hold and drag',
                 148.03125,
-                material: LiquidMaterial.tinted(
+                material: DropletMaterial.tinted(
                   dark ? white : const Color(0xFF171717),
                 ),
                 ink: dark ? const Color(0xFF171717) : white,
@@ -556,7 +556,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
                     right: 0,
                     top: -24,
                     bottom: -24,
-                    child: LiquidScene(
+                    child: DropletScene(
                       background: _pageBackground!,
                       child: OverflowBox(
                         minHeight: 0,

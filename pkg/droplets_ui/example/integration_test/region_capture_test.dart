@@ -7,12 +7,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene_capture_plan.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene_regional_capture.dart';
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene_capture_plan.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene_regional_capture.dart';
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 
 // Native experiment only. The capture ratio and MediaQuery ratio are controlled;
-// the actual host View DPR is reported separately. No LiquidScene integration.
+// the actual host View DPR is reported separately. No DropletScene integration.
 // From pkg/droplets_ui/example:
 // flutter test integration_test/region_capture_test.dart -d windows --reporter expanded
 //   --dart-define=LIQUID_REGION_CAPTURE_EXPERIMENT=true
@@ -23,10 +23,10 @@ import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
 const _enabled = bool.fromEnvironment('LIQUID_REGION_CAPTURE_EXPERIMENT');
 const _size = Size(400, 320);
 const _lensSize = Size(84, 56);
-const _frost = LiquidMaterial(
+const _frost = DropletMaterial(
   tint: Color(0x2255CCFF),
   blurSigma: 8,
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: 1.1,
     dispersion: .75,
     magnify: .2,
@@ -35,14 +35,14 @@ const _frost = LiquidMaterial(
     frostMix: .65,
   ),
 );
-const _clear = LiquidMaterial(
+const _clear = DropletMaterial(
   tint: Color(0x22FFFFFF),
-  optics: LiquidOptics(refraction: 1.25, dispersion: .8, clearBlurEdge: 3),
+  optics: DropletOptics(refraction: 1.25, dispersion: .8, clearBlurEdge: 3),
 );
-const _prefilterFrost = LiquidMaterial(
+const _prefilterFrost = DropletMaterial(
   tint: Color(0x2255CCFF),
   blurSigma: 6,
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: 1.0,
     dispersion: .4,
     frostEdge: 1.0,
@@ -257,7 +257,7 @@ class _Harness {
 
   double get ratio => grid.ratio;
 
-  SceneCaptureDemand demand(Offset offset, LiquidMaterial material) =>
+  SceneCaptureDemand demand(Offset offset, DropletMaterial material) =>
       SceneCaptureDemand(
         localSize: _lensSize,
         sceneRect: offset & _lensSize,
@@ -267,7 +267,7 @@ class _Harness {
 
   Future<void> mount({
     SceneCaptureDemand? demand,
-    LiquidQuality quality = LiquidQuality.reference,
+    DropletQuality quality = DropletQuality.reference,
     ui.Image? source,
     Rect? sourceRect,
   }) async {
@@ -293,13 +293,13 @@ class _Harness {
                     if (rect != null)
                       Positioned.fromRect(
                         rect: rect,
-                        child: LiquidSurface(
+                        child: DropletSurface(
                           key: const ValueKey('region-capture-lens'),
                           material: demand!.material,
                           shape: _shape,
                           quality: quality,
-                          renderer: LiquidRenderMode.explicit,
-                          source: LiquidImageSource(source!, rect: sourceRect),
+                          renderer: DropletRenderMode.explicit,
+                          source: DropletImageSource(source!, rect: sourceRect),
                           child: const Align(
                             alignment: Alignment(0.3, -.4),
                             child: SizedBox(
@@ -330,7 +330,7 @@ class _Harness {
       // builds and the actual explicit paint implementation.
       expect(
         find.descendant(
-          of: find.byType(LiquidSurface),
+          of: find.byType(DropletSurface),
           matching: find.byWidgetPredicate(
             (widget) =>
                 widget is CustomPaint &&
@@ -373,7 +373,7 @@ class _Harness {
       _owned.add(full);
       final directCrop = await captureOffsetLayerRegion(layer, plan);
       _owned.add(directCrop);
-      final copyCrop = await LiquidImageSource(
+      final copyCrop = await DropletImageSource(
         full,
         rect: plan.pixelCrop,
       ).cropToImage();
@@ -462,12 +462,12 @@ class _Harness {
 
   Future<Uint8List> render(
     SceneCaptureDemand demand,
-    LiquidQuality quality,
+    DropletQuality quality,
     ui.Image image,
     Rect region,
     String label,
   ) async {
-    final source = LiquidImageSource(image, rect: region);
+    final source = DropletImageSource(image, rect: region);
     expect(source.isValid, isTrue);
     await mount(
       demand: demand,
@@ -490,7 +490,7 @@ class _Harness {
   Future<Uint8List> compare(
     _CapturePair pair,
     SceneCaptureDemand current,
-    LiquidQuality quality,
+    DropletQuality quality,
     String label,
   ) async {
     final plan = pair.ticket.plan;
@@ -569,20 +569,20 @@ class _Harness {
       rect.bottom.ceilToDouble(),
     );
     final crop = (await tester.runAsync(
-      () => LiquidImageSource(pair.full, rect: tight).cropToImage(),
+      () => DropletImageSource(pair.full, rect: tight).cropToImage(),
     ))!;
     _owned.add(crop);
     expect(_imageSize(crop), tight.size);
     final expectedFull = await render(
       pureFrost,
-      LiquidQuality.reference,
+      DropletQuality.reference,
       pair.full,
       rect,
       '$label-pure-frost-full',
     );
     final actual = await render(
       pureFrost,
-      LiquidQuality.reference,
+      DropletQuality.reference,
       crop,
       rect.shift(-tight.topLeft),
       '$label-no-bleed',
@@ -639,12 +639,15 @@ void main() {
         );
         try {
           await tester.runAsync(() async {
-            await LiquidSurface.precache(_frost, explicitSource: true);
-            await LiquidSurface.precache(_clear, explicitSource: true);
-            await LiquidSurface.precache(_prefilterFrost, explicitSource: true);
+            await DropletSurface.precache(_frost, explicitSource: true);
+            await DropletSurface.precache(_clear, explicitSource: true);
+            await DropletSurface.precache(
+              _prefilterFrost,
+              explicitSource: true,
+            );
           });
           expect(
-            LiquidShaderPrograms.canPrefilter(_prefilterFrost, explicit: true),
+            DropletShaderPrograms.canPrefilter(_prefilterFrost, explicit: true),
             isTrue,
           );
           await h.mount();
@@ -660,7 +663,7 @@ void main() {
           await h.compare(
             original,
             initial,
-            LiquidQuality.efficient,
+            DropletQuality.efficient,
             '$prefix-initial',
           );
 
@@ -668,9 +671,9 @@ void main() {
           // All qualities reuse precisely the same full and cropped images.
           Uint8List? before;
           for (final quality in [
-            LiquidQuality.efficient,
-            LiquidQuality.balanced,
-            LiquidQuality.reference,
+            DropletQuality.efficient,
+            DropletQuality.balanced,
+            DropletQuality.reference,
           ]) {
             before = await h.compare(
               original,
@@ -707,7 +710,7 @@ void main() {
           final after = await h.compare(
             fresh,
             moved,
-            LiquidQuality.reference,
+            DropletQuality.reference,
             '$prefix-fresh-reference',
           );
           final changed = _compare(
@@ -726,7 +729,7 @@ void main() {
           // comparison cannot be explained by a changed background alone.
           final stale = await h.render(
             moved,
-            LiquidQuality.reference,
+            DropletQuality.reference,
             original.crop,
             plan.regionFor(moved)!,
             '$prefix-stale-control',
@@ -752,7 +755,7 @@ void main() {
             (
               'top-left-clear',
               h.demand(Offset.zero, _clear),
-              LiquidQuality.reference,
+              DropletQuality.reference,
             ),
             (
               'bottom-right-frost',
@@ -763,12 +766,12 @@ void main() {
                 ),
                 _frost,
               ),
-              LiquidQuality.balanced,
+              DropletQuality.balanced,
             ),
             (
               'interior-prefilter-frost',
               h.demand(const Offset(140.25, 110.5), _prefilterFrost),
-              LiquidQuality.reference,
+              DropletQuality.reference,
             ),
           ]) {
             final next = SceneRegionalCapturePlan.tryCreate(grid, [demand])!;

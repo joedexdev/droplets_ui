@@ -5,7 +5,7 @@ Ordinary snack bars and toasts share **one queue per host**. Install the host ab
 ```dart
 WidgetsApp(
   color: const Color(0xff171717),
-  builder: (_, navigator) => LiquidNotificationHost(child: navigator!),
+  builder: (_, navigator) => DropletNotificationHost(child: navigator!),
   // Keep your normal route factory and home page.
   // ...
 );
@@ -15,18 +15,18 @@ Show a notice from a descendant context, using the Widgets-only barrel
 `package:droplets_ui/widgets.dart`:
 
 ```dart
-final handle = LiquidSnackBar(
+final handle = DropletSnackBar(
   content: const Text('Draft saved'),
-  action: LiquidSnackBarAction(label: 'Undo', onPressed: undo),
+  action: DropletSnackBarAction(label: 'Undo', onPressed: undo),
 ).show(context);
-final LiquidSnackBarClosedReason why = await handle.closed;
+final DropletSnackBarClosedReason why = await handle.closed;
 ```
 
-`LiquidToast(title: ..., description: ...).show(context)` queues behind ordinary snack bars. `handle.close()` dismisses its own entry, even if it is waiting; it does not dismiss another notice. A host removed from the tree completes all outstanding handles. Set `persist: false` if an action-bearing notice should time out. The visible countdown pauses when the host leaves the foreground or its ticker is disabled.
+`DropletToast(title: ..., description: ...).show(context)` queues behind ordinary snack bars. `handle.close()` dismisses its own entry, even if it is waiting; it does not dismiss another notice. A host removed from the tree completes all outstanding handles. Set `persist: false` if an action-bearing notice should time out. The visible countdown pauses when the host leaves the foreground or its ticker is disabled.
 
-**Migration:** Replace `SnackBarAction`, `SnackBarBehavior` and `SnackBarClosedReason` with the corresponding `LiquidSnackBar…` types. Replace `ScaffoldMessenger.showSnackBar(bar.toSnackBar(context))` with `bar.show(context)`. A Material `ScaffoldMessenger` is neither used nor a substitute for a `LiquidNotificationHost`. This is an intentional source-level change for callers of the old adapters, not binary/API parity.
+**Migration:** Replace `SnackBarAction`, `SnackBarBehavior` and `SnackBarClosedReason` with the corresponding `DropletSnackBar…` types. Replace `ScaffoldMessenger.showSnackBar(bar.toSnackBar(context))` with `bar.show(context)`. A Material `ScaffoldMessenger` is neither used nor a substitute for a `DropletNotificationHost`. This is an intentional source-level change for callers of the old adapters, not binary/API parity.
 
-**Bounded stacks:** To attach a toast to a component, use `LiquidToastScope` and `toast.showScoped(context)`; no ordinary notification host is required. Inline stacks stay mounted when another viewport displays a toast. Among overlay stacks in the same viewport, different placements clear one another, while equal placements can coexist. An independent nested overlay is a separate viewport. Gather needs a compatible bounded source; fallback appearance alone does not prove optical parity.
+**Bounded stacks:** To attach a toast to a component, use `DropletToastScope` and `toast.showScoped(context)`; no ordinary notification host is required. Inline stacks stay mounted when another viewport displays a toast. Among overlay stacks in the same viewport, different placements clear one another, while equal placements can coexist. An independent nested overlay is a separate viewport. Gather needs a compatible bounded source; fallback appearance alone does not prove optical parity.
 
 ## Reproduce the checks
 

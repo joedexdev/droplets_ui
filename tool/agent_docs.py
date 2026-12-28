@@ -12,7 +12,7 @@ CLI = ROOT / "pkg/droplets_ui_cli"
 GALLERY = CORE / "example"
 WEB = GALLERY / "web"
 SITE = "https://droplets.makerr.site"
-RAW = "https://raw.githubusercontent.com/joedexdev/droplets_ui/main/"
+RAW = "https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/"
 # Editorial intent only. Install IDs, entry libraries, demo paths, requirements
 # and versions are read from the sources that the package actually ships.
 INTENT = {
@@ -45,6 +45,8 @@ INTENT = {
     "toast": "Show a temporary notification, optionally with an action.",
     "tooltip": "Label or explain a control on focus or hover.",
 }
+
+INTENT.update(runpy.run_path(str(CLI / "tool/build_registry.py"))["DESCRIPTIONS"])
 
 
 def raw(path):
@@ -107,6 +109,8 @@ def build():
         ]
         for path in entries:
             body.append(f"- [Dart implementation: {Path(path).name}]({raw(CORE / 'lib/src' / path)}). Inspect the actual type, constructor and options here; import the public entry in your app.")
+        if entries[0].startswith("blocks/"):
+            body.extend(["", "## Run the example", "", f"`droplet add {slug} --example` installs a runnable example alongside the editable block."])
         body.extend(["", "Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.", ""])
         for path, ids in selected[:4]:
             body.append(f"- [{Path(path).stem}]({raw(GALLERY / path)}) — `droplet add {' '.join(ids)}`.")
@@ -123,7 +127,7 @@ def build():
     text = "\n".join(index) + "\n"
     for dest in [ROOT, CORE, CLI, WEB]:
         pages[dest / "llms.txt"] = text
-    example = ROOT / "examples/hosted_demo/lib/main.dart"
+    example = ROOT / "experiments/widgets_consumer/lib/main.dart"
     pages[WEB / "agents/getting-started.md"] = f"""# Use Droplets UI in Flutter
 
 > Choose **one** ownership model for a control. The normal dependency is convenient; the CLI is for developers who want to own its real editable Dart and shader files.
@@ -133,35 +137,36 @@ def build():
 In an existing Flutter app (Flutter `{flutter}`, Dart `{dart}`):
 
 ```sh
-flutter pub add 'droplets_ui:^{runtime}'
+flutter pub add droplets_ui --path=/absolute/path/to/droplets_ui/pkg/droplets_ui
 ```
 
-This is the full [hosted consumer example]({raw(example)}), not pseudocode. It renders a button on a scene in a WidgetsApp. Replace its label, background and callback with your app's content.
+The [WidgetsApp example]({raw(example)}) opens an account menu and shows a notification after selection.
 
 ```dart
 {example.read_text().rstrip()}
 ```
 
-The runtime is Widgets-only; it can also live inside an existing Material or Cupertino host. A Navigator/Overlay is needed for routes and overlays. For unscoped notifications wrap the navigator with `LiquidNotificationHost` via the app builder. Consult the [widget guide]({raw(CORE / 'README.md')}) for the complete host and notification example. The [smoke test]({raw('examples/hosted_demo/test/hosted_demo_test.dart')}) checks the button and a real packaged shader.
+The runtime is Widgets-only; it can also live inside an existing Material or Cupertino host. A Navigator/Overlay is needed for routes and overlays. For unscoped notifications wrap the navigator with `DropletNotificationHost` via the app builder. Consult the [widget guide]({raw(CORE / 'README.md')}) for the complete host and notification example. The [smoke test]({raw('experiments/widgets_consumer/test/widgets_consumer_test.dart')}) exercises this Widgets-only consumer.
 
 ## B. Install editable sources instead
 
-Install the separate CLI with Dart, then run these commands from the **existing Flutter application root**:
+Install the separate CLI from the checkout root. Run the remaining commands from your existing Flutter application root.
 
 ```sh
-dart install droplets_ui_cli@{cli}
+dart install "droplets_ui_cli@{{path: $PWD/pkg/droplets_ui_cli}}"
+cd /path/to/your/flutter_app
 droplet list
 droplet add slider --dry-run
 droplet add slider
 ```
 
-Use the import printed for your app. A package named `shop` gets `package:shop/ui/liquid/slider.dart`. Keep the generated receipt, Dart files, shader entries and notices; respect local edits. Inspect changes with `droplet diff slider` before updating. There is no remote shadcn registry or npm step. Do not mix package and source-installed types for the same component.
+Use the import printed for your app. A package named `shop` gets `package:shop/ui/droplet/slider.dart`. Keep the generated receipt, Dart files, shader entries and notices; respect local edits. Inspect changes with `droplet diff slider` before updating. There is no remote shadcn registry or npm step. Do not mix package and source-installed types for the same component.
 
 There are {len(roots)} installable IDs; a Gallery composition can use several. For example, see the index's separate entries for `slider` (one thumb), `range-slider` (two), and `slide-to-confirm` (commit a gesture). Read the linked live-demo Dart for its exact API rather than inferring names from the React original.
 
 ## Verify and scope
 
-Run `flutter analyze` and your widget tests in the consuming app. The [published runtime](https://pub.dev/packages/droplets_ui/versions/{runtime}) and [CLI](https://pub.dev/packages/droplets_ui_cli/versions/{cli}) are development prereleases; see [acceptance status]({raw('docs/STATUS.md')}). Inspect the source links for the current main branch; when locked to an older package, consult that release's files/API instead. Original code is [MIT]({raw('LICENSE')}); retain the applicable [third-party notices]({raw('NOTICE.md')}).
+Run `flutter analyze` and your widget tests in the consuming app. This preview uses the matching runtime and CLI from the checkout. Refer to the [migration guide]({raw('docs/migration-0.2.md')}) and [acceptance status]({raw('docs/STATUS.md')}). Inspect the source links for the 0.2 preview branch; when locked to an older package, consult that release's files/API instead. Original code is [MIT]({raw('LICENSE')}); retain the applicable [third-party notices]({raw('NOTICE.md')}).
 
 [Return to the component index]({SITE}/llms.txt).
 """

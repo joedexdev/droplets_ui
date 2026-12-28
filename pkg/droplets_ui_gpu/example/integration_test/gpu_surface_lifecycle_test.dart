@@ -11,7 +11,7 @@ const _size = Size(128, 80);
 const _shape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(20)),
 );
-const _material = LiquidMaterial.clear;
+const _material = DropletMaterial.clear;
 
 Future<ui.Image> _source(int phase) async {
   final recorder = ui.PictureRecorder();
@@ -77,12 +77,12 @@ void main() {
             child: MediaQuery(
               data: const MediaQueryData(devicePixelRatio: 1),
               child: Center(
-                child: LiquidGpuSurface(
+                child: DropletGpuSurface(
                   key: key,
                   enabled: enabled,
                   size: _size,
                   shape: _shape,
-                  source: LiquidImageSource(source, rect: rect),
+                  source: DropletImageSource(source, rect: rect),
                   material: _material,
                   quality: .reference,
                   onGpuError: (e, _) => errors.add(e),
@@ -110,11 +110,11 @@ void main() {
       }
 
       ui.Image? held;
-      LiquidGpuRenderer? direct;
+      DropletGpuRenderer? direct;
       ui.Image? expected;
       try {
         await tester.runAsync(
-          () => LiquidSurface.precache(_material, explicitSource: true),
+          () => DropletSurface.precache(_material, explicitSource: true),
         );
         await tester.pumpWidget(app(sources[0], initial, enabled: false));
         await tester.tap(find.text('count 0'));
@@ -134,7 +134,7 @@ void main() {
         expect(find.text('count 1'), findsOneWidget);
         final actual = tester.widget<RawImage>(frameFinder).image!.clone();
         try {
-          direct = (await tester.runAsync(LiquidGpuRenderer.load))!;
+          direct = (await tester.runAsync(DropletGpuRenderer.load))!;
           direct.setSource(sources[2]);
           expected = (await tester.runAsync(
             () => direct!.render(
@@ -157,7 +157,7 @@ void main() {
         }
         await tester.pumpWidget(app(sources[2], latest, enabled: false));
         expect(frameFinder, findsNothing);
-        expect(find.byType(LiquidSurface), findsOneWidget);
+        expect(find.byType(DropletSurface), findsOneWidget);
         expect(find.text('count 1'), findsOneWidget);
         await tester.pumpWidget(app(sources[1], initial));
         await tester.pumpWidget(const SizedBox());

@@ -3,9 +3,9 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_button_shadow.dart';
-import 'package:droplets_ui/src/controls/liquid_checkbox_cap.dart';
-import 'package:droplets_ui/src/controls/liquid_reference_track.dart';
+import 'package:droplets_ui/src/controls/droplet_button_shadow.dart';
+import 'package:droplets_ui/src/controls/droplet_checkbox_cap.dart';
+import 'package:droplets_ui/src/controls/droplet_reference_track.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _Policy { normal, disableAnimations, accessibleNavigation, themeNone }
@@ -19,11 +19,11 @@ Widget _host(Widget child, _Policy policy) => MaterialApp(
             disableAnimations: policy == _Policy.disableAnimations,
             accessibleNavigation: policy == _Policy.accessibleNavigation,
           ),
-          child: LiquidTheme(
-            data: LiquidThemeData(
+          child: DropletTheme(
+            data: DropletThemeData(
               motion: policy == _Policy.themeNone
-                  ? LiquidMotion.none
-                  : LiquidMotion.elastic,
+                  ? DropletMotion.none
+                  : DropletMotion.elastic,
             ),
             child: child,
           ),
@@ -40,12 +40,15 @@ void main() {
     final phases = <bool>[];
     final child = Builder(
       builder: (context) {
-        phases.add(LiquidLens.isTravelingOf(context));
+        phases.add(DropletAnimatedLens.isTravelingOf(context));
         return const SizedBox(width: 240, height: 48);
       },
     );
     Widget lens(double x, {_Policy policy = _Policy.normal}) => _host(
-      LiquidLens(target: Rect.fromLTWH(x, 4, 90, 40), child: child),
+      DropletAnimatedLens<dynamic>(
+        target: Rect.fromLTWH(x, 4, 90, 40),
+        child: child,
+      ),
       policy,
     );
     await tester.pumpWidget(lens(0));
@@ -78,15 +81,15 @@ void main() {
       try {
         await tester.pumpWidget(
           _host(
-            LiquidButtonGroup(
+            DropletButtonGroup(
               children: [
-                LiquidButtonGroupItem(
+                DropletButtonGroupItem(
                   focusNode: focus,
                   reveal: 'Archive',
                   onPressed: () => calls.add('archive'),
                   child: const Icon(Icons.archive),
                 ),
-                LiquidButtonGroupItem(
+                DropletButtonGroupItem(
                   focusNode: nextFocus,
                   reveal: 'Report',
                   onPressed: () => calls.add('report'),
@@ -98,7 +101,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final buttons = find.byType(LiquidActionTarget);
+        final buttons = find.byType(DropletActionTarget);
         expect(find.bySemanticsLabel('Archive'), findsOneWidget);
         expect(find.bySemanticsLabel('Report'), findsOneWidget);
         final rest = tester.getSize(buttons.first).width;
@@ -139,15 +142,19 @@ void main() {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            LiquidSwitch(value: value, onChanged: toggles.add),
+            DropletSwitch(value: value, onChanged: toggles.add),
             SizedBox(
               width: 240,
-              child: LiquidSlider(
+              child: DropletSlider(
                 value: value ? .8 : .2,
                 onChanged: values.add,
               ),
             ),
-            LiquidCheckbox(value: value, tristate: true, onChanged: checks.add),
+            DropletCheckbox(
+              value: value,
+              tristate: true,
+              onChanged: checks.add,
+            ),
           ],
         ),
         mode,
@@ -168,36 +175,36 @@ void main() {
       await tester.pumpWidget(controls(true, _Policy.normal));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
-      expect(track(LiquidSwitch).track.progress, inExclusiveRange(0, 1));
-      expect(track(LiquidSlider).track.progress, inExclusiveRange(.2, .8));
+      expect(track(DropletSwitch).track.progress, inExclusiveRange(0, 1));
+      expect(track(DropletSlider).track.progress, inExclusiveRange(.2, .8));
       expect(cap().frame.fill, inExclusiveRange(0, 1));
 
       await tester.pumpWidget(controls(true, policy));
-      expect(track(LiquidSwitch).track.progress, 1);
-      expect(track(LiquidSlider).track.progress, .8);
+      expect(track(DropletSwitch).track.progress, 1);
+      expect(track(DropletSlider).track.progress, .8);
       expect(cap().frame.fill, 1);
-      expect(track(LiquidSwitch).press, 0);
-      expect(track(LiquidSlider).press, 0);
+      expect(track(DropletSwitch).press, 0);
+      expect(track(DropletSlider).press, 0);
       expect(cap().press, 0);
 
       // The controlled state still belongs to the parent.
-      await tester.tap(find.byType(LiquidSwitch));
-      await tester.tap(find.byType(LiquidCheckbox));
+      await tester.tap(find.byType(DropletSwitch));
+      await tester.tap(find.byType(DropletCheckbox));
       await tester.tapAt(
-        tester.getRect(find.byType(LiquidSlider)).centerLeft +
+        tester.getRect(find.byType(DropletSlider)).centerLeft +
             const Offset(30, 0),
       );
       await tester.pumpAndSettle();
       expect(toggles, [false]);
       expect(checks, [null]);
       expect(values, isNotEmpty);
-      expect(track(LiquidSwitch).track.progress, 1);
-      expect(track(LiquidSlider).track.progress, .8);
+      expect(track(DropletSwitch).track.progress, 1);
+      expect(track(DropletSlider).track.progress, .8);
       expect(cap().frame.fill, 1);
 
       await tester.pumpWidget(controls(false, policy));
-      expect(track(LiquidSwitch).track.progress, 0);
-      expect(track(LiquidSlider).track.progress, .2);
+      expect(track(DropletSwitch).track.progress, 0);
+      expect(track(DropletSlider).track.progress, .2);
       expect(cap().frame.fill, 0);
       expect(tester.takeException(), isNull);
     });
@@ -206,16 +213,16 @@ void main() {
       const first = Rect.fromLTWH(10, 20, 48, 40);
       const second = Rect.fromLTWH(140, 20, 70, 40);
       Widget lens(Rect target, _Policy mode) => _host(
-        LiquidLens(
+        DropletAnimatedLens<dynamic>(
           target: target,
-          material: const LiquidMaterial.solid(Colors.blueGrey),
+          material: const DropletMaterial.solid(Colors.blueGrey),
           child: const SizedBox(width: 240, height: 100),
         ),
         mode,
       );
       Rect rect() => tester
-          .getRect(find.byType(LiquidSurface))
-          .shift(-tester.getTopLeft(find.byType(LiquidLens)));
+          .getRect(find.byType(DropletSurface))
+          .shift(-tester.getTopLeft(find.byType(DropletAnimatedLens)));
       await tester.pumpWidget(lens(first, _Policy.normal));
       await tester.pumpAndSettle();
       await tester.pumpWidget(lens(second, _Policy.normal));
@@ -248,19 +255,19 @@ void main() {
     ) async {
       var presses = 0;
       Widget button(_Policy mode) => _host(
-        LiquidButton(
+        DropletButton(
           onPressed: () => presses++,
-          material: const LiquidMaterial.solid(Colors.blueGrey),
+          material: const DropletMaterial.solid(Colors.blueGrey),
           child: const Text('Activate'),
         ),
         mode,
       );
-      LiquidButtonShadow shadow() =>
-          tester.widget<LiquidButtonShadow>(find.byType(LiquidButtonShadow));
+      DropletButtonShadow shadow() =>
+          tester.widget<DropletButtonShadow>(find.byType(DropletButtonShadow));
       await tester.pumpWidget(button(_Policy.normal));
       await tester.pumpAndSettle();
       final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(LiquidActionTarget)),
+        tester.getCenter(find.byType(DropletActionTarget)),
       );
       await tester.pump(const Duration(milliseconds: 120));
       await tester.pump(const Duration(milliseconds: 80));
@@ -272,7 +279,7 @@ void main() {
       await gesture.up();
       await tester.pumpAndSettle();
       expect(presses, 1);
-      await tester.tap(find.byType(LiquidActionTarget));
+      await tester.tap(find.byType(DropletActionTarget));
       await tester.pumpAndSettle();
       expect(presses, 2);
       expect(shadow().bodySize, shadow().restSize);
@@ -284,11 +291,11 @@ void main() {
     ) async {
       final selections = <int>[];
       Widget popup({AnimationStyle? style}) => _host(
-        LiquidPopupMenuButton<int>(
+        DropletPopupMenuButton<int>(
           popUpAnimationStyle: style,
           onSelected: selections.add,
           itemBuilder: (context) => const [
-            LiquidPopupMenuItem(value: 7, child: Text('Choose')),
+            DropletPopupMenuItem(value: 7, child: Text('Choose')),
           ],
           child: const Text('Open'),
         ),

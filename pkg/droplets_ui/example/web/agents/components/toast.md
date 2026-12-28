@@ -11,17 +11,17 @@ droplet add toast --dry-run
 droplet add toast
 ```
 
-The local entry is `lib/ui/liquid/toast.dart`. Use the package import printed for your app, not a relative internal implementation path.
+The local entry is `lib/ui/droplet/toast.dart`. Use the package import printed for your app, not a relative internal implementation path.
 
 ## Source and usage
 
-- [Dart implementation: liquid_toast.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/lib/src/controls/liquid_toast.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
-- [Dart implementation: liquid_snack_bar.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/lib/src/controls/liquid_snack_bar.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
+- [Dart implementation: droplet_toast.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/lib/src/controls/droplet_toast.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
+- [Dart implementation: droplet_snack_bar.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/lib/src/controls/droplet_snack_bar.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
 
 Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
 
-- [toast_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_remaining_variants/toast_basic_demo.dart) — `droplet add toast button`.
-- [toast_custom_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_remaining_variants/toast_custom_demo.dart) — `droplet add toast button`.
-- [toast_types_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_remaining_variants/toast_types_demo.dart) — `droplet add toast progress button`.
+- [toast_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/toast_basic_demo.dart) — `droplet add toast button`.
+- [toast_custom_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/toast_custom_demo.dart) — `droplet add toast button`.
+- [toast_types_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/toast_types_demo.dart) — `droplet add toast progress button`.
 
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

@@ -20,11 +20,11 @@ class _PressDemoState extends State<PressDemo> {
 
   @override
   Widget build(BuildContext context) => ReferenceButtonStage(
-    child: LiquidButton.icon(
+    child: DropletButton.icon(
       onPressed: () => setState(() => _playing = !_playing),
-      material: const LiquidMaterial(tint: CatalogAppearance.transparent),
+      material: const DropletMaterial(tint: CatalogAppearance.transparent),
       iconGap: 10,
-      style: const LiquidButtonStyle(
+      style: const DropletButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(0, 64)),
         padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)),
         textStyle: WidgetStatePropertyAll(

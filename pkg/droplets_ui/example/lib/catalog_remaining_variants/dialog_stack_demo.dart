@@ -16,10 +16,10 @@ class _DialogStackDemoState extends State<DialogStackDemo> {
   _Answer? _answer;
 
   Future<void> _ask(BuildContext routeContext) async {
-    final answer = await showLiquidDialog<_Answer>(
+    final answer = await showDropletDialog<_Answer>(
       context: routeContext,
       barrierDismissible: false,
-      builder: (context) => LiquidAlertDialog(
+      builder: (context) => DropletAlertDialog(
         scrollable: true,
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         title: const Text('Save the changes to “Spring launch”?'),
@@ -28,20 +28,20 @@ class _DialogStackDemoState extends State<DialogStackDemo> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              LiquidDialogAction(
-                role: LiquidDialogActionRole.solid,
+              DropletDialogAction(
+                role: DropletDialogActionRole.solid,
                 onPressed: () => Navigator.pop(context, _Answer.save),
                 child: const Text('Save'),
               ),
               const SizedBox(height: 10),
-              LiquidDialogAction(
-                role: LiquidDialogActionRole.destructive,
+              DropletDialogAction(
+                role: DropletDialogActionRole.destructive,
                 onPressed: () => Navigator.pop(context, _Answer.discard),
                 child: const Text('Don’t Save'),
               ),
               const SizedBox(height: 10),
-              LiquidDialogAction(
-                role: LiquidDialogActionRole.quiet,
+              DropletDialogAction(
+                role: DropletDialogActionRole.quiet,
                 autofocus: true,
                 onPressed: () => Navigator.pop(context),
                 child: const Text('Cancel'),
@@ -59,15 +59,15 @@ class _DialogStackDemoState extends State<DialogStackDemo> {
     // Source demo's 22rem grid composition (glass-dialog-stack.tsx:34).
     height: 22 * 16,
     child: Builder(
-      builder: (routeContext) => LiquidButton.icon(
-        style: const LiquidButtonStyle(
+      builder: (routeContext) => DropletButton.icon(
+        style: const DropletButtonStyle(
           minimumSize: WidgetStatePropertyAll(Size(0, 48)),
         ),
         onPressed: _answer == null
             ? () => _ask(routeContext)
             : () => setState(() => _answer = null),
-        icon: LiquidSymbol(
-          _answer == null ? LiquidGlyph.close : LiquidGlyph.edit,
+        icon: DropletSymbol(
+          _answer == null ? DropletGlyph.close : DropletGlyph.edit,
         ),
         label: Text(switch (_answer) {
           _Answer.save => 'Saved and closed',

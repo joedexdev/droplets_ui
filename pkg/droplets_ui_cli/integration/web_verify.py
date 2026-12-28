@@ -24,8 +24,8 @@ for name in ('package','source'):
     dart=app/'lib/main.dart'; s=dart.read_text()
     if '_webWitnessStart' not in s:
         s=s.replace("import 'package:flutter/widgets.dart';","import 'package:flutter/widgets.dart';\nimport 'package:flutter/semantics.dart';\nimport 'dart:ui' as ui;")
-        keys=sorted(p.name for p in (base/'source/shaders/liquid').glob('*.frag'))
-        prefix='packages/droplets_ui/shaders/' if name=='package' else 'shaders/liquid/'
+        keys=sorted(p.name for p in (base/'source/shaders/droplet').glob('*.frag'))
+        prefix='packages/droplets_ui/shaders/' if name=='package' else 'shaders/droplet/'
         insert="void main() => _webWitnessStart();\nFuture<void> _webWitnessStart() async {\n  WidgetsFlutterBinding.ensureInitialized();\n  SemanticsBinding.instance.ensureSemantics();\n  for (final key in const <String>"+json.dumps([prefix+n for n in keys])+") { await ui.FragmentProgram.fromAsset(key); }\n  runApp(witness(onSave: (){}, boundary: GlobalKey()));\n}"
         s=s.replace("void main() => runApp(witness(onSave: (){}, boundary: GlobalKey()));",insert)
         dart.write_text(s)

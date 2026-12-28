@@ -13,15 +13,15 @@ class ConsumerApp extends StatelessWidget {
       settings: settings,
       pageBuilder: (context, _, _) => builder(context),
     ),
-    builder: (_, navigator) => LiquidNotificationHost(child: navigator!),
+    builder: (_, navigator) => DropletNotificationHost(child: navigator!),
     home: Builder(
       builder: (context) => Center(
-        child: LiquidPopupMenuButton<String>(
+        child: DropletPopupMenuButton<String>(
           itemBuilder: (_) => const [
-            LiquidPopupMenuItem(value: 'notice', child: Text('Show notice')),
+            DropletPopupMenuItem(value: 'notice', child: Text('Show notice')),
           ],
           onSelected: (_) =>
-              const LiquidSnackBar(content: Text('Saved')).show(context),
+              const DropletSnackBar(content: Text('Saved')).show(context),
           child: const Text('Account menu'),
         ),
       ),

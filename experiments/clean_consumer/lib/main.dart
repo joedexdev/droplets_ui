@@ -7,24 +7,24 @@ void main() => runApp(const ConsumerApp());
 // All types are native framework or ordinary public droplets_ui types.
 // No example imports, advanced entry point, scene, GPU or initialization.
 const EdgeInsets consumerInset = .all(8);
-const LiquidButtonStyle consumerStyle = .new(
+const DropletButtonStyle consumerStyle = .new(
   shape: WidgetStatePropertyAll(StadiumBorder()),
   padding: WidgetStatePropertyAll(consumerInset),
 );
-const LiquidSurface ordinarySurface = LiquidSurface(
+const DropletSurface ordinarySurface = DropletSurface(
   material: .clear,
   quality: .auto,
   padding: consumerInset,
   child: Text('Ordinary content'),
 );
-const LiquidSurface qualifiedSurface = LiquidSurface(
-  material: LiquidMaterial.frosted,
-  quality: LiquidQuality.high,
+const DropletSurface qualifiedSurface = DropletSurface(
+  material: DropletMaterial.frosted,
+  quality: DropletQuality.high,
   child: Text('Qualified content'),
 );
-const LiquidButton disabledButton = LiquidButton(
+const DropletButton disabledButton = DropletButton(
   onPressed: null,
-  motion: LiquidMotion.none,
+  motion: DropletMotion.none,
   child: Text('Unavailable'),
 );
 
@@ -33,7 +33,7 @@ class ConsumerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const MaterialApp(home: LiquidTabs(length: 2, child: ConsumerHome()));
+      const MaterialApp(home: DropletTabs(length: 2, child: ConsumerHome()));
 }
 
 class ConsumerHome extends StatefulWidget {
@@ -60,10 +60,10 @@ class _ConsumerHomeState extends State<ConsumerHome> {
 
   @override
   Widget build(BuildContext context) {
-    const PreferredSizeWidget tabs = LiquidTabBar(
+    const PreferredSizeWidget tabs = DropletTabBar(
       tabs: [Text('Controls'), Text('Other')],
     );
-    final PreferredSizeWidget bar = LiquidAppBar(
+    final PreferredSizeWidget bar = DropletAppBar(
       title: const Text('Clean consumer'),
       bottom: tabs,
       toolbarHeight: 64,
@@ -75,7 +75,7 @@ class _ConsumerHomeState extends State<ConsumerHome> {
     void setSelection(Set<String> value) => setState(() => selection = value);
     return Scaffold(
       appBar: bar,
-      body: LiquidTabView(
+      body: DropletTabView(
         children: [
           SingleChildScrollView(
             padding: consumerInset,
@@ -84,7 +84,7 @@ class _ConsumerHomeState extends State<ConsumerHome> {
               children: [
                 ordinarySurface,
                 qualifiedSurface,
-                LiquidFilledButton(
+                DropletFilledButton(
                   key: const Key('save'),
                   material: .tinted(Colors.blue),
                   motion: .elastic,
@@ -94,14 +94,14 @@ class _ConsumerHomeState extends State<ConsumerHome> {
                 ),
                 disabledButton,
                 Center(
-                  child: LiquidSwitch(
+                  child: DropletSwitch(
                     key: const Key('switch'),
                     value: enabled,
                     onChanged: setEnabled,
                     semanticLabel: 'Enable',
                   ),
                 ),
-                LiquidSlider(
+                DropletSlider(
                   value: volume,
                   onChanged: setVolume,
                   divisions: 10,
@@ -113,32 +113,32 @@ class _ConsumerHomeState extends State<ConsumerHome> {
                   child: const Row(
                     mainAxisSize: .min,
                     children: [
-                      LiquidRadio<String>(
+                      DropletRadio<String>(
                         value: 'basic',
                         semanticLabel: 'Basic',
                       ),
-                      LiquidRadio<String>(value: 'pro', semanticLabel: 'Pro'),
+                      DropletRadio<String>(value: 'pro', semanticLabel: 'Pro'),
                     ],
                   ),
                 ),
-                LiquidSegmentedButton<String>(
+                DropletSegmentedButton<String>(
                   segments: const [
-                    LiquidButtonSegment(value: 'day', label: Text('Day')),
-                    LiquidButtonSegment(value: 'week', label: Text('Week')),
+                    DropletButtonSegment(value: 'day', label: Text('Day')),
+                    DropletButtonSegment(value: 'week', label: Text('Week')),
                   ],
                   selected: selection,
                   onSelectionChanged: setSelection,
                 ),
                 Form(
                   key: form,
-                  child: LiquidTextFormField(
+                  child: DropletTextFormField(
                     controller: controller,
-                    decoration: const LiquidInputDecoration(labelText: 'Name'),
+                    decoration: const DropletInputDecoration(labelText: 'Name'),
                     validator: (value) =>
                         value == null || value.isEmpty ? 'Required' : null,
                   ),
                 ),
-                LiquidOutlinedButton(
+                DropletOutlinedButton(
                   onPressed: () => form.currentState!.validate(),
                   child: const Text('Validate'),
                 ),
@@ -192,13 +192,13 @@ class _CupertinoControlsState extends State<_CupertinoControls> {
     child: Column(
       mainAxisSize: .min,
       children: [
-        LiquidSlidingSegmentedControl<String>(
+        DropletSlidingSegmentedControl<String>(
           groupValue: selected,
           onValueChanged: (value) => setState(() => selected = value),
           motion: .none,
           children: const {'one': Text('One'), 'two': Text('Two')},
         ),
-        LiquidButton(
+        DropletButton(
           onPressed: () => setState(() => count++),
           child: Text('Cupertino action: $count'),
         ),
@@ -208,7 +208,7 @@ class _CupertinoControlsState extends State<_CupertinoControls> {
             cupertino.CupertinoPageRoute<void>(
               builder: (_) => const cupertino.CupertinoPageScaffold(
                 child: Center(
-                  child: LiquidSurface(child: Text('Cupertino route')),
+                  child: DropletSurface(child: Text('Cupertino route')),
                 ),
               ),
             ),

@@ -53,7 +53,7 @@ class _WorkloadState extends State<_Workload> {
   late final _values = List.generate(
     _count,
     (i) => ValueNotifier(
-      LiquidRangeValues(.25, .75 + (_mode == 'shared' ? 0 : i * .02)),
+      DropletRangeValues(.25, .75 + (_mode == 'shared' ? 0 : i * .02)),
     ),
   );
 
@@ -68,7 +68,7 @@ class _WorkloadState extends State<_Workload> {
       width: 240,
       child: ValueListenableBuilder(
         valueListenable: _values[i],
-        builder: (_, value, _) => LiquidRangeSlider(
+        builder: (_, value, _) => DropletRangeSlider(
           key: _keys[i],
           values: value,
           onChanged: (next) {
@@ -152,8 +152,8 @@ class _WorkloadState extends State<_Workload> {
       var valid = false;
       void visit(Element e) {
         final w = e.widget;
-        if (w is LiquidSurface &&
-            w.renderer == LiquidRenderMode.explicit &&
+        if (w is DropletSurface &&
+            w.renderer == DropletRenderMode.explicit &&
             w.source?.isValid == true) {
           valid = true;
         }
@@ -166,8 +166,8 @@ class _WorkloadState extends State<_Workload> {
   }
 
   void _checkCounters() {
-    if (!LiquidRenderDiagnostics.enabled) return;
-    final counts = LiquidRenderDiagnostics.snapshot()['counts']! as Map;
+    if (!DropletRenderDiagnostics.enabled) return;
+    final counts = DropletRenderDiagnostics.snapshot()['counts']! as Map;
     if (counts['explicitFallback'] != 0 ||
         counts['trackMissingSource'] != 0 ||
         (counts['explicitBind'] as int) < _count ||
@@ -182,7 +182,7 @@ class _WorkloadState extends State<_Workload> {
       'mode': _mode,
       'boundary': _boundary,
       'sdk': Platform.version,
-      'diagnostics': LiquidRenderDiagnostics.enabled,
+      'diagnostics': DropletRenderDiagnostics.enabled,
     };
     final frames = <List<int>>[];
     void timings(List<ui.FrameTiming> batch) {
@@ -198,7 +198,10 @@ class _WorkloadState extends State<_Workload> {
 
     try {
       final view = View.of(context);
-      await LiquidSurface.precache(LiquidMaterial.clear, explicitSource: true);
+      await DropletSurface.precache(
+        DropletMaterial.clear,
+        explicitSource: true,
+      );
       await Future<void>.delayed(const Duration(milliseconds: 500));
       report['display'] = [
         view.physicalSize.width,
@@ -218,7 +221,7 @@ class _WorkloadState extends State<_Workload> {
       for (final list in [_starts, _ends, _requests]) {
         list.fillRange(0, _count, 0);
       }
-      LiquidRenderDiagnostics.reset();
+      DropletRenderDiagnostics.reset();
       SchedulerBinding.instance.addTimingsCallback(timings);
       final watch = Stopwatch()..start();
       var cycles = 0;
@@ -235,7 +238,7 @@ class _WorkloadState extends State<_Workload> {
         'starts': _starts,
         'ends': _ends,
         'requests': _requests,
-        'render': LiquidRenderDiagnostics.snapshot(),
+        'render': DropletRenderDiagnostics.snapshot(),
       });
       for (var i = 0; i < _count; i++) {
         if (_starts[i] != cycles ||

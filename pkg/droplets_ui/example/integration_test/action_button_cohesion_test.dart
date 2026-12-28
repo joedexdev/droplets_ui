@@ -7,11 +7,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_action_geometry.dart';
+import 'package:droplets_ui/src/controls/droplet_action_geometry.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _size = Size(240, 48);
-const _material = LiquidMaterial(tint: Color(0x00FFFFFF));
+const _material = DropletMaterial(tint: Color(0x00FFFFFF));
 
 Future<ui.Image> _source(bool cool) async {
   final recorder = ui.PictureRecorder();
@@ -62,12 +62,12 @@ void main() {
     tester,
   ) async {
     await tester.runAsync<void>(
-      () => LiquidCohesionSurface.precache(_material),
+      () => DropletCohesionSurface.precache(_material),
     );
     final warm = (await tester.runAsync(() => _source(false)))!;
     final cool = (await tester.runAsync(() => _source(true)))!;
     final key = GlobalKey();
-    final g = LiquidActionGeometry(
+    final g = DropletActionGeometry(
       size: _size,
       apart: .85,
       closing: .6,
@@ -82,12 +82,12 @@ void main() {
             size: _size,
             child: ColoredBox(
               color: Colors.black,
-              child: LiquidCohesionSurface(
+              child: DropletCohesionSurface(
                 outputSize: _size,
                 geometry: g,
-                source: LiquidImageSource(image),
+                source: DropletImageSource(image),
                 material: _material,
-                quality: LiquidQuality.reference,
+                quality: DropletQuality.reference,
               ),
             ),
           ),
@@ -127,7 +127,7 @@ void main() {
     'actual action optics connect the gap and sample the explicit image',
     (tester) async {
       await tester.runAsync<void>(
-        () => LiquidCohesionSurface.precache(_material),
+        () => DropletCohesionSurface.precache(_material),
       );
       final warm = (await tester.runAsync(() => _source(false)))!;
       final cool = (await tester.runAsync(() => _source(true)))!;
@@ -147,11 +147,11 @@ void main() {
                 size: _size,
                 child: ColoredBox(
                   color: Colors.black,
-                  child: LiquidActionButton(
+                  child: DropletActionButton(
                     material: _material,
-                    source: LiquidImageSource(source),
-                    quality: LiquidQuality.reference,
-                    style: const LiquidButtonStyle(
+                    source: DropletImageSource(source),
+                    quality: DropletQuality.reference,
+                    style: const DropletButtonStyle(
                       fixedSize: WidgetStatePropertyAll(_size),
                     ),
                     onPressed: () {
@@ -159,8 +159,8 @@ void main() {
                       return completion.future;
                     },
                     icon: const SizedBox.shrink(),
-                    pending: const SizedBox(width: 20, height: 10),
-                    success: const SizedBox(width: 20, height: 10),
+                    contentBuilder: (_, _, _) =>
+                        const SizedBox(width: 20, height: 10),
                     child: const SizedBox(width: 20, height: 10),
                   ),
                 ),
@@ -169,16 +169,16 @@ void main() {
           ),
         ),
       );
-      LiquidCohesionGeometry geometry() => tester
-          .widget<LiquidCohesionSurface>(find.byType(LiquidCohesionSurface))
+      DropletCohesionGeometry geometry() => tester
+          .widget<DropletCohesionSurface>(find.byType(DropletCohesionSurface))
           .geometry;
       final oldDilation = timeDilation;
       try {
         await tester.pumpWidget(tree(warm));
         await tester.pumpAndSettle();
-        expect(find.byType(LiquidCohesionSurface), findsOneWidget);
-        expect(find.byType(LiquidSurface), findsNothing);
-        final hit = tester.getRect(find.byType(LiquidActionTarget));
+        expect(find.byType(DropletCohesionSurface), findsOneWidget);
+        expect(find.byType(DropletSurface), findsNothing);
+        final hit = tester.getRect(find.byType(DropletActionTarget));
         final idle = await _pixels(tester, key);
         final initial = geometry();
         final a = initial.shapes.first.bounds, b = initial.shapes.last.bounds;
@@ -239,7 +239,7 @@ void main() {
         timeDilation = oldDilation;
         await tester.pump();
         expect(calls, 1);
-        expect(tester.getRect(find.byType(LiquidActionTarget)), hit);
+        expect(tester.getRect(find.byType(DropletActionTarget)), hit);
         completion.complete();
         await tester.pumpAndSettle();
         expect(geometry().shapes, hasLength(1));
@@ -250,7 +250,7 @@ void main() {
         final i = (24 * 240 + 40) * 4;
         expect(mergedWarm[i] - mergedCool[i], greaterThan(30));
         expect(mergedCool[i + 2] - mergedWarm[i + 2], greaterThan(30));
-        expect(tester.getRect(find.byType(LiquidActionTarget)), hit);
+        expect(tester.getRect(find.byType(DropletActionTarget)), hit);
         expect(tester.takeException(), isNull);
       } finally {
         timeDilation = oldDilation;

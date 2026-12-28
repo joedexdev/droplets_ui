@@ -1,3 +1,7 @@
+## 0.2.0-dev.1
+
+Breaking change. Renamed the public controls, materials, helpers and animations. Added action callbacks and controllers, button presets, animated counter, swap, reveal, lens tracking, carousel and four composable blocks.
+
 ## Unreleased
 
 - Share live input across non-overlapping lenses with `LiquidGroup.disjoint`.

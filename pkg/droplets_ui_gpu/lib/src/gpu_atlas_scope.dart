@@ -8,11 +8,11 @@ import 'gpu_renderer.dart';
 import 'gpu_retry_gate.dart';
 
 /// Shares one explicit source image and one GPU renderer across descendant
-/// [LiquidGpuSurface] widgets. Eligible members are coalesced into a single
+/// [DropletGpuSurface] widgets. Eligible members are coalesced into a single
 /// atlas batch per frame. Members stay on their portable fallback until a
 /// batch result is published.
-class LiquidGpuAtlasScope extends StatefulWidget {
-  const LiquidGpuAtlasScope({
+class DropletGpuAtlasScope extends StatefulWidget {
+  const DropletGpuAtlasScope({
     super.key,
     required this.source,
     required this.child,
@@ -20,7 +20,7 @@ class LiquidGpuAtlasScope extends StatefulWidget {
     this.onGpuError,
   });
 
-  final LiquidImageSource source;
+  final DropletImageSource source;
   final Widget child;
   final bool enabled;
 
@@ -29,16 +29,16 @@ class LiquidGpuAtlasScope extends StatefulWidget {
   final void Function(Object error, StackTrace stack)? onGpuError;
 
   @override
-  State<LiquidGpuAtlasScope> createState() => _LiquidGpuAtlasScopeState();
+  State<DropletGpuAtlasScope> createState() => _DropletGpuAtlasScopeState();
 }
 
-class _LiquidGpuAtlasScopeState extends State<LiquidGpuAtlasScope> {
-  late final LiquidGpuAtlasScopeController _controller;
+class _DropletGpuAtlasScopeState extends State<DropletGpuAtlasScope> {
+  late final DropletGpuAtlasScopeController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = LiquidGpuAtlasScopeController(
+    _controller = DropletGpuAtlasScopeController(
       widget.source,
       enabled: widget.enabled,
       onGpuError: widget.onGpuError,
@@ -55,7 +55,7 @@ class _LiquidGpuAtlasScopeState extends State<LiquidGpuAtlasScope> {
   }
 
   @override
-  void didUpdateWidget(LiquidGpuAtlasScope oldWidget) {
+  void didUpdateWidget(DropletGpuAtlasScope oldWidget) {
     super.didUpdateWidget(oldWidget);
     _controller.updateSource(widget.source);
     _controller.setEnabled(widget.enabled);
@@ -65,7 +65,7 @@ class _LiquidGpuAtlasScopeState extends State<LiquidGpuAtlasScope> {
   @override
   Widget build(BuildContext context) {
     _controller.onGpuError = widget.onGpuError;
-    return _LiquidGpuAtlasScopeInherited(
+    return _DropletGpuAtlasScopeInherited(
       controller: _controller,
       enabled: widget.enabled,
       sourceRevision: _controller.sourceRevision,
@@ -83,8 +83,8 @@ class _LiquidGpuAtlasScopeState extends State<LiquidGpuAtlasScope> {
   }
 }
 
-class _LiquidGpuAtlasScopeInherited extends InheritedWidget {
-  const _LiquidGpuAtlasScopeInherited({
+class _DropletGpuAtlasScopeInherited extends InheritedWidget {
+  const _DropletGpuAtlasScopeInherited({
     required this.controller,
     required this.enabled,
     required this.sourceRevision,
@@ -94,7 +94,7 @@ class _LiquidGpuAtlasScopeInherited extends InheritedWidget {
     required super.child,
   });
 
-  final LiquidGpuAtlasScopeController controller;
+  final DropletGpuAtlasScopeController controller;
   final bool enabled;
   final int sourceRevision;
   final Rect region;
@@ -102,7 +102,7 @@ class _LiquidGpuAtlasScopeInherited extends InheritedWidget {
   final bool validSource;
 
   @override
-  bool updateShouldNotify(_LiquidGpuAtlasScopeInherited oldWidget) =>
+  bool updateShouldNotify(_DropletGpuAtlasScopeInherited oldWidget) =>
       !identical(controller, oldWidget.controller) ||
       enabled != oldWidget.enabled ||
       sourceRevision != oldWidget.sourceRevision ||
@@ -113,11 +113,11 @@ class _LiquidGpuAtlasScopeInherited extends InheritedWidget {
 
 /// Internal scope controller shared with descendant surfaces. It is reachable
 /// through the inherited scope and is not re-exported by the package barrel.
-abstract interface class LiquidGpuAtlasMember {
+abstract interface class DropletGpuAtlasMember {
   void atlasPublish(
     ui.Image image,
     Rect tile,
-    LiquidGpuLensRequest request,
+    DropletGpuLensRequest request,
     int sourceRevision,
     int generation,
   );
@@ -125,28 +125,28 @@ abstract interface class LiquidGpuAtlasMember {
   void atlasClear();
 }
 
-final class _LiquidGpuAtlasMemberEntry {
-  const _LiquidGpuAtlasMemberEntry(this.member, this.request, this.dpr);
+final class _DropletGpuAtlasMemberEntry {
+  const _DropletGpuAtlasMemberEntry(this.member, this.request, this.dpr);
 
-  final LiquidGpuAtlasMember member;
-  final LiquidGpuLensRequest request;
+  final DropletGpuAtlasMember member;
+  final DropletGpuLensRequest request;
   final double dpr;
 }
 
-final class LiquidGpuAtlasScopeController {
-  LiquidGpuAtlasScopeController(
-    LiquidImageSource source, {
+final class DropletGpuAtlasScopeController {
+  DropletGpuAtlasScopeController(
+    DropletImageSource source, {
     required this._enabled,
     required this._onGpuError,
   }) : _source = source.image.clone(),
        _region = source.region;
 
-  static LiquidGpuAtlasScopeController? maybeOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<_LiquidGpuAtlasScopeInherited>()
+  static DropletGpuAtlasScopeController? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<_DropletGpuAtlasScopeInherited>()
       ?.controller;
 
-  final Map<LiquidGpuAtlasMember, _LiquidGpuAtlasMemberEntry> _members = {};
-  LiquidGpuRenderer? _renderer;
+  final Map<DropletGpuAtlasMember, _DropletGpuAtlasMemberEntry> _members = {};
+  DropletGpuRenderer? _renderer;
   int? _importedRevision;
   final GpuRetryGate _retry = GpuRetryGate();
   ui.Image? _source;
@@ -161,8 +161,8 @@ final class LiquidGpuAtlasScopeController {
   bool _followUp = false;
   int _generation = 0;
 
-  List<LiquidGpuAtlasMember>? _lastMembers;
-  List<LiquidGpuLensRequest>? _lastRequests;
+  List<DropletGpuAtlasMember>? _lastMembers;
+  List<DropletGpuLensRequest>? _lastRequests;
   int? _lastRevision;
   double? _lastDpr;
 
@@ -173,7 +173,7 @@ final class LiquidGpuAtlasScopeController {
   Rect get region => _region;
   ui.Image? get sourceImage => _source;
   bool get hasValidSource =>
-      _source != null && LiquidImageSource(_source!, rect: _region).isValid;
+      _source != null && DropletImageSource(_source!, rect: _region).isValid;
 
   set onGpuError(void Function(Object error, StackTrace stack)? value) {
     _onGpuError = value;
@@ -181,7 +181,7 @@ final class LiquidGpuAtlasScopeController {
 
   bool sourceMatches(ui.Image image) => _source?.isCloneOf(image) ?? false;
 
-  void updateSource(LiquidImageSource source) {
+  void updateSource(DropletImageSource source) {
     if (_disposed) return;
     final next = source.image;
     if (_source != null && _source!.isCloneOf(next)) {
@@ -231,8 +231,8 @@ final class LiquidGpuAtlasScopeController {
   }
 
   void syncMember(
-    LiquidGpuAtlasMember member,
-    LiquidGpuLensRequest request,
+    DropletGpuAtlasMember member,
+    DropletGpuLensRequest request,
     double dpr,
   ) {
     if (_disposed) return;
@@ -242,11 +242,11 @@ final class LiquidGpuAtlasScopeController {
         existing.dpr == dpr) {
       return;
     }
-    _members[member] = _LiquidGpuAtlasMemberEntry(member, request, dpr);
+    _members[member] = _DropletGpuAtlasMemberEntry(member, request, dpr);
     _scheduleFlush();
   }
 
-  void removeMember(LiquidGpuAtlasMember member) {
+  void removeMember(DropletGpuAtlasMember member) {
     if (_disposed) return;
     if (_members.remove(member) == null) return;
     // A member may be re-added in the same frame after clearing its published
@@ -298,7 +298,7 @@ final class LiquidGpuAtlasScopeController {
     if (_disposed || !_enabled || _retry.blocked || _running) return;
     _followUp = false;
     final dpr = _dpr;
-    final entries = <_LiquidGpuAtlasMemberEntry>[
+    final entries = <_DropletGpuAtlasMemberEntry>[
       for (final entry in _members.values)
         if (entry.dpr == dpr) entry,
     ];
@@ -334,7 +334,7 @@ final class LiquidGpuAtlasScopeController {
     ui.Image? master;
     var phase = GpuAttemptPhase.loading;
     try {
-      final renderer = _renderer ??= await LiquidGpuRenderer.load();
+      final renderer = _renderer ??= await DropletGpuRenderer.load();
       if (_disposed || generation != _generation) return;
       phase = GpuAttemptPhase.importing;
       if (_importedRevision != revision) {

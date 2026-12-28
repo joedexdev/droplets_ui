@@ -12,9 +12,9 @@ void main() {
     testWidgets('own-color glass retains top lighting and rim: $brightness', (
       tester,
     ) async {
-      const material = LiquidMaterial.tinted(Color(0xff155dfc));
+      const material = DropletMaterial.tinted(Color(0xff155dfc));
       await tester.runAsync(
-        () => LiquidSurface.precache(material, explicitSource: true),
+        () => DropletSurface.precache(material, explicitSource: true),
       );
       final key = GlobalKey();
       await tester.pumpWidget(
@@ -27,7 +27,7 @@ void main() {
                 child: SizedBox(
                   width: 320,
                   height: 180,
-                  child: LiquidScene(
+                  child: DropletScene(
                     background: ColoredBox(
                       color: brightness == Brightness.dark
                           ? const Color(0xff121315)
@@ -37,7 +37,7 @@ void main() {
                       child: SizedBox(
                         width: 160,
                         height: 48,
-                        child: LiquidButton(
+                        child: DropletButton(
                           onPressed: () {},
                           material: material,
                           child: const Text('Continue'),

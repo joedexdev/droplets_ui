@@ -17,8 +17,8 @@ import 'motion_studio.dart';
 /// The ordinary example opens the documentation; the optical lab and
 /// diagnostic gallery remain available in a dedicated route and target.
 void main() => runApp(
-  LiquidDocsApp(
-    diagnosticsBuilder: (context) => const LiquidBrightness(
+  DropletDocsApp(
+    diagnosticsBuilder: (context) => const DropletBrightness(
       brightness: Brightness.dark,
       child: GalleryShell(),
     ),
@@ -33,9 +33,9 @@ class MyApp extends StatelessWidget {
     color: const Color(0xff192531),
     textStyle: const TextStyle(color: Color(0xffeeeeee), fontSize: 14),
     pageRouteBuilder: catalogRouteFactory,
-    builder: (context, child) => LiquidBrightness(
+    builder: (context, child) => DropletBrightness(
       brightness: Brightness.dark,
-      child: LiquidNotificationHost(child: child!),
+      child: DropletNotificationHost(child: child!),
     ),
     home: const GalleryShell(),
   );
@@ -53,29 +53,29 @@ class _GalleryShellState extends State<GalleryShell> {
   Widget build(BuildContext context) => CatalogPage(
     behindBar: _tab == 3,
     body: switch (_tab) {
-      0 => const LiquidGallery(),
+      0 => const DropletGallery(),
       1 => const OpticalLab(),
       2 => const MotionStudio(),
       _ => const ComponentsGallery(),
     },
-    bottomBar: LiquidNavigationBar(
-      material: const LiquidMaterial(tint: Color(0xB52A414D), blurSigma: 6),
+    bottomBar: DropletNavigationBar(
+      material: const DropletMaterial(tint: Color(0xB52A414D), blurSigma: 6),
       selectedIndex: _tab,
       onDestinationSelected: (i) => setState(() => _tab = i),
       destinations: const [
-        LiquidDestination(
+        DropletDestination(
           icon: Icon(CatalogIcons.layers_outlined),
           label: 'Gallery',
         ),
-        LiquidDestination(
+        DropletDestination(
           icon: Icon(CatalogIcons.science_outlined),
           label: 'Optical lab',
         ),
-        LiquidDestination(
+        DropletDestination(
           icon: Icon(CatalogIcons.motion_photos_on_outlined),
           label: 'Motion studio',
         ),
-        LiquidDestination(
+        DropletDestination(
           icon: Icon(CatalogIcons.widgets_outlined),
           label: 'Components',
         ),
@@ -190,7 +190,7 @@ class _OpticalLabState extends State<OpticalLab> {
       }
     }
     return CatalogPage(
-      header: LiquidAppBar(title: const Text('Droplets UI · optical lab')),
+      header: DropletAppBar(title: const Text('Droplets UI · optical lab')),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
@@ -200,18 +200,18 @@ class _OpticalLabState extends State<OpticalLab> {
             'Phase 0: synthetic input, provisional optics, no parity claim.',
           ),
           const SizedBox(height: 12),
-          LiquidSegmentedButton<RenderMode>(
+          DropletSegmentedButton<RenderMode>(
             segments: [
-              const LiquidButtonSegment(
+              const DropletButtonSegment(
                 value: RenderMode.baseline,
                 label: Text('Baseline'),
               ),
-              LiquidButtonSegment(
+              DropletButtonSegment(
                 value: RenderMode.explicit,
                 label: const Text('Explicit'),
                 enabled: _shader != null,
               ),
-              LiquidButtonSegment(
+              DropletButtonSegment(
                 value: RenderMode.filter,
                 label: const Text('Filter'),
                 enabled: _filterShader != null && supported,
@@ -254,14 +254,14 @@ class _OpticalLabState extends State<OpticalLab> {
             ),
           ),
           const Text('Lens position'),
-          LiquidSlider(
+          DropletSlider(
             value: _center,
             min: 0.25,
             max: 0.75,
             onChanged: (v) => setState(() => _center = v),
           ),
           const Text('Refraction (fixture pixels)'),
-          LiquidSlider(
+          DropletSlider(
             value: _refraction,
             max: 48,
             onChanged: (v) => setState(() => _refraction = v),
@@ -271,7 +271,7 @@ class _OpticalLabState extends State<OpticalLab> {
             value: _flip,
             onChanged: (v) => setState(() => _flip = v),
           ),
-          const LiquidSurface(
+          const DropletSurface(
             material: .frosted,
             padding: EdgeInsets.all(12),
             child: Text('Portable fallback surface'),

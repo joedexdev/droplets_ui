@@ -18,14 +18,14 @@ void main() {
               textDirection: direction,
               child: SizedBox(
                 width: width,
-                child: LiquidDateReel(
+                child: DropletDateReel(
                   value: value,
                   onChanged: changes.add,
                   minimumDate: DateTime(2020),
                   maximumDate: DateTime(2030, 12, 31, 23, 55),
                   use24HourFormat: false,
                   minuteInterval: 5,
-                  dateOrder: LiquidDateOrder.mdy,
+                  dateOrder: DropletDateOrder.mdy,
                 ),
               ),
             ),

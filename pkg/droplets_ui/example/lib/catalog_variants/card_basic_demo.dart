@@ -18,7 +18,7 @@ class CardBasicDemo extends StatefulWidget {
 
 class _CardBasicDemoState extends State<CardBasicDemo>
     with SingleTickerProviderStateMixin {
-  final _scene = LiquidSceneController();
+  final _scene = DropletSceneController();
   late final AnimationController _clock;
   late final DateTime _today;
 
@@ -77,7 +77,7 @@ class _CardBasicDemoState extends State<CardBasicDemo>
         return SizedBox(
           width: width,
           height: height,
-          child: LiquidScene(
+          child: DropletScene(
             controller: _scene,
             maxPixels: 1200000,
             background: CustomPaint(
@@ -91,7 +91,7 @@ class _CardBasicDemoState extends State<CardBasicDemo>
                   SizedBox(
                     width: 176.0.clamp(0.0, width),
                     height: height - 112,
-                    child: LiquidCard(
+                    child: DropletCard(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
@@ -172,7 +172,7 @@ class _CardBasicDemoState extends State<CardBasicDemo>
                     SizedBox(
                       width: 256,
                       height: height - 112,
-                      child: LiquidCard(
+                      child: DropletCard(
                         child: Padding(
                           padding: const EdgeInsets.all(20),
                           child: Column(

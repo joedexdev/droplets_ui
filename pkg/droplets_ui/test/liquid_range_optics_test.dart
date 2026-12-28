@@ -1,24 +1,24 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_reference_track.dart';
+import 'package:droplets_ui/src/controls/droplet_reference_track.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _values = LiquidRangeValues(2, 8);
-Finder get _range => find.byType(LiquidRangeSlider);
+const _values = DropletRangeValues(2, 8);
+Finder get _range => find.byType(DropletRangeSlider);
 ReferenceRangeGlass _glass(WidgetTester tester) =>
     tester.widget<ReferenceRangeGlass>(find.byType(ReferenceRangeGlass));
 Offset _global(WidgetTester tester, Offset local) =>
     tester.getTopLeft(find.byType(ReferenceRangeGlass)) + local;
 
 Widget _host({
-  LiquidRangeValues values = _values,
-  ValueChanged<LiquidRangeValues>? changed,
-  ValueChanged<LiquidRangeValues>? started,
-  ValueChanged<LiquidRangeValues>? ended,
+  DropletRangeValues values = _values,
+  ValueChanged<DropletRangeValues>? changed,
+  ValueChanged<DropletRangeValues>? started,
+  ValueChanged<DropletRangeValues>? ended,
   TextDirection direction = TextDirection.ltr,
-  LiquidMotion motion = LiquidMotion.none,
-  LiquidThumbSelector? thumbSelector,
+  DropletMotion motion = DropletMotion.none,
+  DropletThumbSelector? thumbSelector,
   bool accessibleNavigation = false,
 }) => MaterialApp(
   builder: (context, child) => MediaQuery(
@@ -32,13 +32,13 @@ Widget _host({
         textDirection: direction,
         child: SizedBox(
           width: 320,
-          child: LiquidRangeSlider(
+          child: DropletRangeSlider(
             values: values,
             thumbSelector: thumbSelector,
             min: 0,
             max: 10,
             divisions: 10,
-            labels: LiquidRangeLabels('${values.start}', '${values.end}'),
+            labels: DropletRangeLabels('${values.start}', '${values.end}'),
             semanticFormatterCallback: (v) => '${v.round()} units',
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             activeColor: Colors.green,
@@ -59,7 +59,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _host(changed: (_) {}, motion: LiquidMotion.elastic),
+      _host(changed: (_) {}, motion: DropletMotion.elastic),
     );
     await tester.pumpAndSettle();
     final gesture = await tester.startGesture(
@@ -68,7 +68,7 @@ void main() {
     await gesture.moveBy(const Offset(25, 0));
     await tester.pumpAndSettle();
     final source = tester
-        .widget<LiquidSurface>(find.byType(LiquidSurface))
+        .widget<DropletSurface>(find.byType(DropletSurface))
         .source!;
     await gesture.up();
     var crossed = false;
@@ -83,7 +83,7 @@ void main() {
         rebounded = true;
         expect(
           tester
-              .widget<LiquidSurface>(find.byType(LiquidSurface))
+              .widget<DropletSurface>(find.byType(DropletSurface))
               .source!
               .image,
           same(source.image),
@@ -98,11 +98,11 @@ void main() {
   testWidgets(
     'accessible navigation snaps range lenses while preserving proposals',
     (tester) async {
-      final changes = <LiquidRangeValues>[];
+      final changes = <DropletRangeValues>[];
       await tester.pumpWidget(
         _host(
           changed: changes.add,
-          motion: LiquidMotion.elastic,
+          motion: DropletMotion.elastic,
           accessibleNavigation: true,
         ),
       );
@@ -110,17 +110,17 @@ void main() {
       final gesture = await tester.startGesture(
         _global(tester, _glass(tester).track.start),
       );
-      late LiquidImageSource source;
+      late DropletImageSource source;
       try {
         await gesture.moveBy(const Offset(25, 0));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 16));
         expect(changes, isNotEmpty);
-        expect(tester.widget<LiquidRangeSlider>(_range).values, _values);
+        expect(tester.widget<DropletRangeSlider>(_range).values, _values);
         expect(_glass(tester).start.press, 1);
         expect(_glass(tester).end.press, 0);
         source = tester
-            .widget<LiquidSurface>(find.byType(LiquidSurface))
+            .widget<DropletSurface>(find.byType(DropletSurface))
             .source!;
         expect(source.isValid, isTrue);
       } finally {
@@ -140,9 +140,9 @@ void main() {
   testWidgets('optical press frames retain the native range configuration', (
     tester,
   ) async {
-    final changes = <LiquidRangeValues>[];
+    final changes = <DropletRangeValues>[];
     await tester.pumpWidget(
-      _host(changed: changes.add, motion: LiquidMotion.elastic),
+      _host(changed: changes.add, motion: DropletMotion.elastic),
     );
     await tester.pumpAndSettle();
     final initial = _glass(tester);
@@ -201,9 +201,9 @@ void main() {
     testWidgets(
       'native interval geometry, thumb selection and controlled rejection ($direction)',
       (tester) async {
-        final requests = <LiquidRangeValues>[],
-            starts = <LiquidRangeValues>[],
-            ends = <LiquidRangeValues>[];
+        final requests = <DropletRangeValues>[],
+            starts = <DropletRangeValues>[],
+            ends = <DropletRangeValues>[];
         final semantics = tester.ensureSemantics();
         try {
           await tester.pumpWidget(
@@ -251,13 +251,13 @@ void main() {
             ),
           );
           expect(
-            tester.widget<LiquidRangeSlider>(_range).labels,
-            const LiquidRangeLabels('2.0', '8.0'),
+            tester.widget<DropletRangeSlider>(_range).labels,
+            const DropletRangeLabels('2.0', '8.0'),
           );
           expect(
-            tester.widget<LiquidRangeSlider>(_range).semanticFormatterCallback!(
-              2,
-            ),
+            tester
+                .widget<DropletRangeSlider>(_range)
+                .semanticFormatterCallback!(2),
             '2 units',
           );
           final sign = direction == TextDirection.ltr ? 1.0 : -1.0;
@@ -304,10 +304,10 @@ void main() {
                 : LogicalKeyboardKey.arrowLeft,
           );
           expect(requests.length, greaterThan(beforeKeys));
-          expect(tester.widget<LiquidRangeSlider>(_range).values, _values);
+          expect(tester.widget<DropletRangeSlider>(_range).values, _values);
           await tester.pumpWidget(
             _host(
-              values: const LiquidRangeValues(3, 7),
+              values: const DropletRangeValues(3, 7),
               direction: direction,
               changed: requests.add,
             ),
@@ -331,7 +331,7 @@ void main() {
           await tester.pumpWidget(_host(direction: direction));
           await tester.pumpAndSettle();
           expect(_glass(tester).enabled, isFalse);
-          expect(tester.widget<LiquidRangeSlider>(_range).onChanged, isNull);
+          expect(tester.widget<DropletRangeSlider>(_range).onChanged, isNull);
           await tester.tap(_range);
           expect(requests.length, count);
           expect(tester.takeException(), isNull);
@@ -346,9 +346,9 @@ void main() {
   testWidgets('native custom arbitration determines the expanding thumb', (
     tester,
   ) async {
-    final calls = <LiquidRangeValues>[];
+    final calls = <DropletRangeValues>[];
     await tester.pumpWidget(
-      _host(changed: calls.add, thumbSelector: (_, _, _) => LiquidThumb.end),
+      _host(changed: calls.add, thumbSelector: (_, _, _) => DropletThumb.end),
     );
     await tester.pumpAndSettle();
     final initial = _glass(tester);
@@ -373,7 +373,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _host(values: const LiquidRangeValues(5, 5), changed: (_) {}),
+      _host(values: const DropletRangeValues(5, 5), changed: (_) {}),
     );
     await tester.pumpAndSettle();
     final glass = _glass(tester);
@@ -388,10 +388,10 @@ void main() {
     testWidgets(
       'held coincident thumbs choose the lower endpoint in $direction',
       (tester) async {
-        final proposals = <LiquidRangeValues>[];
+        final proposals = <DropletRangeValues>[];
         await tester.pumpWidget(
           _host(
-            values: const LiquidRangeValues(5, 5),
+            values: const DropletRangeValues(5, 5),
             direction: direction,
             changed: proposals.add,
           ),

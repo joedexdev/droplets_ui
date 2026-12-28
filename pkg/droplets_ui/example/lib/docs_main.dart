@@ -12,10 +12,10 @@ import 'catalog_appearance.dart';
 import 'component_catalog.dart';
 
 /// Standalone interactive documentation target, with optional local diagnostics.
-void main() => runApp(const LiquidDocsApp());
+void main() => runApp(const DropletDocsApp());
 
-class LiquidDocsApp extends StatefulWidget {
-  const LiquidDocsApp({super.key, this.diagnosticsBuilder, this.homeBuilder});
+class DropletDocsApp extends StatefulWidget {
+  const DropletDocsApp({super.key, this.diagnosticsBuilder, this.homeBuilder});
 
   final WidgetBuilder? diagnosticsBuilder;
 
@@ -24,12 +24,12 @@ class LiquidDocsApp extends StatefulWidget {
   final WidgetBuilder? homeBuilder;
 
   @override
-  State<LiquidDocsApp> createState() => _LiquidDocsAppState();
+  State<DropletDocsApp> createState() => _DropletDocsAppState();
 }
 
 enum _AppearanceMode { system, light, dark }
 
-class _LiquidDocsAppState extends State<LiquidDocsApp> {
+class _DropletDocsAppState extends State<DropletDocsApp> {
   _AppearanceMode _mode = _AppearanceMode.system;
   static bool _licensesRegistered = false;
 
@@ -96,13 +96,13 @@ class _LiquidDocsAppState extends State<LiquidDocsApp> {
           : CatalogAppearance.light;
       return CatalogThemeAction(
         toggle: _toggleTheme,
-        child: LiquidBrightness(
+        child: DropletBrightness(
           brightness: brightness,
           child: DefaultTextStyle(
             style: CatalogType.bodyMedium.copyWith(color: colors.foreground),
             child: IconTheme(
               data: IconThemeData(color: colors.foreground, size: 24),
-              child: LiquidNotificationHost(
+              child: DropletNotificationHost(
                 child: child ?? const SizedBox.shrink(),
               ),
             ),
@@ -111,7 +111,7 @@ class _LiquidDocsAppState extends State<LiquidDocsApp> {
       );
     },
     // Gather captures and paints the page, never the Navigator's overlay.
-    home: LiquidPageOpticsHost(
+    home: DropletPageOpticsHost(
       child: widget.homeBuilder == null
           ? ComponentCatalog(
               diagnosticsBuilder: widget.diagnosticsBuilder,

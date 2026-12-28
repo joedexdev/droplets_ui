@@ -18,13 +18,15 @@ const _height = 220.0;
 
 enum _Mode { independent, grouped, captured, painted, paintedLimited }
 
-const _frost = LiquidMaterial(tint: Color(0x33ffffff), blurSigma: 6);
+const _frost = DropletMaterial(tint: Color(0x33ffffff), blurSigma: 6);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!kProfileMode) throw StateError('Run in profile mode');
-  await LiquidSurface.precache(_frost, explicitSource: true);
-  if (LiquidCapabilities.supportsBackdrop) await LiquidSurface.precache(_frost);
+  await DropletSurface.precache(_frost, explicitSource: true);
+  if (DropletCapabilities.supportsBackdrop) {
+    await DropletSurface.precache(_frost);
+  }
   runApp(
     const Directionality(textDirection: TextDirection.ltr, child: _Trial()),
   );
@@ -42,7 +44,7 @@ class _TrialState extends State<_Trial> with SingleTickerProviderStateMixin {
     duration: const Duration(seconds: 2),
   );
   late final _bands = _Bands(_clock);
-  final _scene = LiquidSceneController();
+  final _scene = DropletSceneController();
   final _frames = <ui.FrameTiming>[];
   _Mode _mode = _Mode.painted;
 
@@ -70,7 +72,7 @@ class _TrialState extends State<_Trial> with SingleTickerProviderStateMixin {
     final binding = SchedulerBinding.instance;
     final view = View.of(context);
     final modes = [
-      if (LiquidCapabilities.supportsBackdrop) ...[
+      if (DropletCapabilities.supportsBackdrop) ...[
         _Mode.independent,
         _Mode.grouped,
       ],
@@ -184,7 +186,7 @@ class _TrialState extends State<_Trial> with SingleTickerProviderStateMixin {
           top: 22 + 102.0 * (i ~/ 4),
           width: _phone ? 72 : 96,
           height: 72,
-          child: const LiquidSurface(
+          child: const DropletSurface(
             material: _frost,
             child: SizedBox.expand(),
           ),
@@ -205,17 +207,17 @@ class _TrialState extends State<_Trial> with SingleTickerProviderStateMixin {
             children: [
               RepaintBoundary(child: background),
               if (_mode == _Mode.grouped)
-                LiquidGroup.disjoint(child: lenses)
+                DropletGroup.disjoint(child: lenses)
               else
-                LiquidGroup(child: lenses),
+                DropletGroup(child: lenses),
             ],
           ),
-          _Mode.captured => LiquidScene(
+          _Mode.captured => DropletScene(
             controller: _scene,
             background: background,
             child: lenses,
           ),
-          _Mode.painted || _Mode.paintedLimited => LiquidScene.painted(
+          _Mode.painted || _Mode.paintedLimited => DropletScene.painted(
             pixelRatio: _mode == _Mode.paintedLimited
                 ? View.of(context).devicePixelRatio.clamp(0.1, 1.5)
                 : null,

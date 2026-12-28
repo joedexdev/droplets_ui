@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_checkbox_cap.dart';
+import 'package:droplets_ui/src/controls/droplet_checkbox_cap.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _enabled = bool.fromEnvironment('LIQUID_CHECKBOX_CAP_NATIVE');
@@ -56,7 +56,7 @@ void main() {
     ) async {
       final stage = GlobalKey();
       void change(bool? _) {}
-      Widget host({LiquidMaterial? material, Color mark = Colors.white}) =>
+      Widget host({DropletMaterial? material, Color mark = Colors.white}) =>
           MaterialApp(
             theme: ThemeData.light(),
             home: Scaffold(
@@ -71,14 +71,14 @@ void main() {
                         child: SizedBox.square(
                           dimension: 120,
                           child: Center(
-                            child: LiquidCheckbox(
+                            child: DropletCheckbox(
                               value: value,
                               tristate: true,
                               onChanged: change,
                               shape: shape,
                               activeColor: const Color(0xFF3291FF),
                               checkColor: mark,
-                              motion: LiquidMotion.none,
+                              motion: DropletMotion.none,
                               material: material,
                             ),
                           ),
@@ -93,18 +93,19 @@ void main() {
       ReferenceCheckboxCap cap() => tester.widget<ReferenceCheckboxCap>(
         find.byType(ReferenceCheckboxCap),
       );
-      final lens = find.byType(LiquidSurface);
-      LiquidImageSource source() => tester.widget<LiquidSurface>(lens).source!;
+      final lens = find.byType(DropletSurface);
+      DropletImageSource source() =>
+          tester.widget<DropletSurface>(lens).source!;
 
       Future<void> requireShader() async {
         await tester.runAsync(
-          () => LiquidSurface.precache(cap().material, explicitSource: true),
+          () => DropletSurface.precache(cap().material, explicitSource: true),
         );
         await tester.pumpAndSettle();
         expect(lens, findsOneWidget);
         expect(
-          tester.widget<LiquidSurface>(lens).renderer,
-          LiquidRenderMode.explicit,
+          tester.widget<DropletSurface>(lens).renderer,
+          DropletRenderMode.explicit,
         );
         expect(
           find.descendant(
@@ -154,7 +155,7 @@ void main() {
       await sourceMark(Colors.white);
       await _shot(tester, stage, '$name-rest');
       final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(LiquidCheckbox)),
+        tester.getCenter(find.byType(DropletCheckbox)),
       );
       try {
         await tester.pumpAndSettle();

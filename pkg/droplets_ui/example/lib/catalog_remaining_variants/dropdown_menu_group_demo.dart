@@ -27,11 +27,11 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
 
   void _choose(String value) => setState(() => _last = 'Selected: $value');
 
-  LiquidButtonStyle _itemStyle(
+  DropletButtonStyle _itemStyle(
     bool compact, {
     bool wideIcon = false,
     Color? ink,
-  }) => LiquidButtonStyle(
+  }) => DropletButtonStyle(
     minimumSize: WidgetStatePropertyAll(Size(wideIcon ? 44 : 32, 32)),
     padding: WidgetStatePropertyAll(
       EdgeInsets.symmetric(horizontal: compact ? 0 : 14),
@@ -44,7 +44,7 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
   );
 
   Widget _item(String label, IconData icon, bool compact, {Color? ink}) =>
-      LiquidButtonGroupItem(
+      DropletButtonGroupItem(
         semanticLabel: label,
         onPressed: () => _choose(label),
         style: _itemStyle(compact, ink: ink),
@@ -62,7 +62,7 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LiquidPalette.of(context);
+    final colors = DropletPalette.of(context);
     return SizedBox(
       width: 576,
       child: Stack(
@@ -84,13 +84,13 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      LiquidButtonGroup(
+                      DropletButtonGroup(
                         semanticLabel: 'Back action',
-                        material: const LiquidMaterial.tinted(
+                        material: const DropletMaterial.tinted(
                           Color(0xff171717),
                         ),
                         children: [
-                          LiquidButtonGroupItem(
+                          DropletButtonGroupItem(
                             semanticLabel: 'Back',
                             style: _itemStyle(true, wideIcon: true),
                             onPressed: () => _choose('Back'),
@@ -101,9 +101,9 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
                           ),
                         ],
                       ),
-                      LiquidButtonGroup(
+                      DropletButtonGroup(
                         semanticLabel: 'Message actions',
-                        material: const LiquidMaterial.tinted(
+                        material: const DropletMaterial.tinted(
                           Color(0xffffffff),
                         ),
                         children: [
@@ -121,27 +121,27 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
                           ),
                         ],
                       ),
-                      LiquidButtonGroup(
+                      DropletButtonGroup(
                         semanticLabel: 'Snooze action',
                         material: .clear,
                         children: [
                           _item('Snooze', CatalogIcons.schedule, compact),
                         ],
                       ),
-                      LiquidPopupMenuButton<String>(
-                        material: LiquidMaterial.frosted.copyWith(
+                      DropletPopupMenuButton<String>(
+                        material: DropletMaterial.frosted.copyWith(
                           tint: colors.surfaceContainerHigh.withValues(
                             alpha: .72,
                           ),
                         ),
                         groupBuilder: (context, open, material) =>
-                            LiquidButtonGroup(
+                            DropletButtonGroup(
                               semanticLabel: 'More action group',
-                              material: const LiquidMaterial.tinted(
+                              material: const DropletMaterial.tinted(
                                 Color(0xffffffff),
                               ),
                               children: [
-                                LiquidButtonGroupItem(
+                                DropletButtonGroupItem(
                                   focusNode: _moreFocus,
                                   semanticLabel: 'More message actions',
                                   style: _itemStyle(
@@ -155,7 +155,7 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
                                           _moreFocus.requestFocus();
                                           open();
                                         },
-                                  child: const LiquidTooltip(
+                                  child: const DropletTooltip(
                                     label: 'More message actions',
                                     announce: false,
                                     child: ReferenceIcon(
@@ -165,7 +165,7 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
                                 ),
                               ],
                             ),
-                        position: LiquidPopupMenuPosition.over,
+                        position: DropletPopupMenuPosition.over,
                         offset: const Offset(0, -76),
                         onSelected: _choose,
                         itemBuilder: (_) => [
@@ -180,7 +180,7 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
                               CatalogIcons.notifications_off_outlined,
                             ),
                           ])
-                            LiquidPopupMenuItem(
+                            DropletPopupMenuItem(
                               value: label,
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -191,8 +191,8 @@ class _DropdownMenuGroupDemoState extends State<DropdownMenuGroupDemo> {
                                 ],
                               ),
                             ),
-                          const LiquidPopupMenuDivider(),
-                          LiquidPopupMenuItem(
+                          const DropletPopupMenuDivider(),
+                          DropletPopupMenuItem(
                             value: 'Delete',
                             child: Row(
                               mainAxisSize: MainAxisSize.min,

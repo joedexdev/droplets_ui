@@ -1,16 +1,16 @@
-import 'package:droplets_ui/src/controls/liquid_badge_position.dart';
+import 'package:droplets_ui/src/controls/droplet_badge_position.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_glyph.dart';
-import 'package:droplets_ui/src/controls/liquid_control_action.dart';
-import 'package:droplets_ui/src/controls/liquid_badge.dart';
-import 'package:droplets_ui/src/controls/liquid_progress_indicator.dart';
-import 'package:droplets_ui/src/controls/liquid_snack_bar.dart';
-import 'package:droplets_ui/src/controls/liquid_toast.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
-import 'package:droplets_ui/src/foundation/liquid_surface.dart';
+import 'package:droplets_ui/src/controls/droplet_glyph.dart';
+import 'package:droplets_ui/src/controls/droplet_control_action.dart';
+import 'package:droplets_ui/src/controls/droplet_badge.dart';
+import 'package:droplets_ui/src/controls/droplet_progress_indicator.dart';
+import 'package:droplets_ui/src/controls/droplet_snack_bar.dart';
+import 'package:droplets_ui/src/controls/droplet_toast.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
+import 'package:droplets_ui/src/foundation/droplet_surface.dart';
 import 'package:flutter/widgets.dart';
 
-const _solid = LiquidMaterial.solid(Color(0xff607d8b));
+const _solid = DropletMaterial.solid(Color(0xff607d8b));
 
 Widget _host(
   Widget child, {
@@ -30,7 +30,7 @@ Widget _host(
     ),
     child: Directionality(
       textDirection: direction,
-      child: LiquidNotificationHost(child: child!),
+      child: DropletNotificationHost(child: child!),
     ),
   ),
   home: Center(child: child),
@@ -42,32 +42,32 @@ void main() {
   ) async {
     var taps = 0;
     Widget control(bool visible) => _host(
-      LiquidBadge.count(
+      DropletBadge.count(
         count: 123,
         maxCount: 99,
         material: _solid,
         isLabelVisible: visible,
         alignment: Alignment.center,
         offset: const Offset(0, -8),
-        child: LiquidControlAction(
+        child: DropletControlAction(
           key: const Key('badge-target'),
           minHeight: 48,
           padding: const EdgeInsets.all(12),
           onPressed: () => taps++,
-          child: const LiquidSymbol(LiquidGlyph.pending),
+          child: const DropletSymbol(DropletGlyph.pending),
         ),
       ),
     );
     await tester.pumpWidget(control(true));
     expect(find.text('99+'), findsOneWidget);
-    expect(find.byType(LiquidBadgePosition), findsOneWidget);
-    expect(find.byType(LiquidSurface), findsOneWidget);
+    expect(find.byType(DropletBadgePosition), findsOneWidget);
+    expect(find.byType(DropletSurface), findsOneWidget);
     // The visible label is above the button. It must not consume the tap.
     await tester.tapAt(tester.getCenter(find.text('99+')));
     expect(taps, 1);
     await tester.pumpWidget(control(false));
     expect(find.text('99+'), findsNothing);
-    expect(find.byType(LiquidSurface), findsNothing);
+    expect(find.byType(DropletSurface), findsNothing);
     await tester.tap(find.byKey(const Key('badge-target')));
     expect(taps, 2);
   });
@@ -79,7 +79,7 @@ void main() {
       try {
         await tester.pumpWidget(
           _host(
-            const LiquidBadge(
+            const DropletBadge(
               material: _solid,
               smallSize: 10,
               // Native unlabeled Badge ignores offset, even when supplied.
@@ -91,7 +91,7 @@ void main() {
           ),
         );
         final bounds = tester.getRect(find.byKey(const Key('anchor')));
-        final dot = tester.getRect(find.byType(LiquidSurface));
+        final dot = tester.getRect(find.byType(DropletSurface));
         expect(dot.size, const Size(10, 10));
         expect(dot.topLeft, bounds.topLeft);
         expect(find.bySemanticsLabel('Unread notification'), findsOneWidget);
@@ -113,7 +113,7 @@ void main() {
               children: [
                 SizedBox(
                   width: 180,
-                  child: LiquidLinearProgressIndicator(
+                  child: DropletLinearProgressIndicator(
                     material: _solid,
                     value: 0.42,
                     color: Color(0xff4caf50),
@@ -122,7 +122,7 @@ void main() {
                     semanticsValue: '42',
                   ),
                 ),
-                LiquidCircularProgressIndicator(
+                DropletCircularProgressIndicator(
                   material: _solid,
                   value: 0.75,
                   constraints: BoxConstraints.tightFor(width: 44, height: 44),
@@ -135,13 +135,13 @@ void main() {
             direction: TextDirection.rtl,
           ),
         );
-        final linear = find.byType(LiquidProgressTrack).first;
-        final circular = find.byType(LiquidProgressTrack).last;
-        expect(tester.widget<LiquidProgressTrack>(linear).value, 0.42);
-        expect(tester.widget<LiquidProgressTrack>(circular).value, 0.75);
+        final linear = find.byType(DropletProgressTrack).first;
+        final circular = find.byType(DropletProgressTrack).last;
+        expect(tester.widget<DropletProgressTrack>(linear).value, 0.42);
+        expect(tester.widget<DropletProgressTrack>(circular).value, 0.75);
         expect(tester.getSize(linear), const Size(180, 8));
         expect(tester.getSize(circular), const Size(44, 44));
-        expect(find.byType(LiquidSurface), findsNWidgets(2));
+        expect(find.byType(DropletSurface), findsNWidgets(2));
         final download = tester.getSemantics(find.bySemanticsLabel('Download'));
         expect(download.getSemanticsData().value, '42');
         final upload = tester.getSemantics(find.bySemanticsLabel('Upload'));
@@ -163,21 +163,21 @@ void main() {
             children: [
               SizedBox(
                 width: 160,
-                child: LiquidLinearProgressIndicator(controller: controller),
+                child: DropletLinearProgressIndicator(controller: controller),
               ),
-              LiquidCircularProgressIndicator(controller: controller),
+              DropletCircularProgressIndicator(controller: controller),
             ],
           ),
           reduceMotion: reduce,
         );
-        LiquidProgressTrack linear() =>
-            tester.widget(find.byType(LiquidProgressTrack).first);
-        LiquidProgressTrack circular() =>
-            tester.widget(find.byType(LiquidProgressTrack).last);
+        DropletProgressTrack linear() =>
+            tester.widget(find.byType(DropletProgressTrack).first);
+        DropletProgressTrack circular() =>
+            tester.widget(find.byType(DropletProgressTrack).last);
         await tester.pumpWidget(control(false));
         expect(linear().controller, same(controller));
         expect(circular().controller, same(controller));
-        expect(find.byType(LiquidSurface), findsNothing);
+        expect(find.byType(DropletSurface), findsNothing);
         await tester.pumpWidget(control(true));
         expect(linear().value, isNull);
         expect(circular().value, isNull);
@@ -225,12 +225,12 @@ void main() {
           textScale: 2,
         ),
       );
-      final first = showLiquidSnackBar(
+      final first = showDropletSnackBar(
         page,
-        LiquidSnackBar(
+        DropletSnackBar(
           content: const Text('Changes saved'),
           material: _solid,
-          action: LiquidSnackBarAction(
+          action: DropletSnackBarAction(
             label: 'Undo changes',
             onPressed: () => actions++,
           ),
@@ -238,12 +238,12 @@ void main() {
           showCloseIcon: false,
         ),
       );
-      final second = showLiquidToast(
+      final second = showDropletToast(
         page,
-        const LiquidToast(
+        const DropletToast(
           title: Text('Ready'),
           description: Text('The next notification can now be read.'),
-          icon: LiquidSymbol(LiquidGlyph.check),
+          icon: DropletSymbol(DropletGlyph.check),
           material: _solid,
           duration: Duration(seconds: 30),
         ),
@@ -251,12 +251,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Changes saved'), findsOneWidget);
       expect(find.text('Ready'), findsNothing);
-      expect(find.byType(LiquidSnackBar), findsOneWidget);
-      expect(find.byType(LiquidSurface), findsOneWidget);
+      expect(find.byType(DropletSnackBar), findsOneWidget);
+      expect(find.byType(DropletSurface), findsOneWidget);
       expect(visible, 1);
       expect(
         find.descendant(
-          of: find.byType(LiquidSnackBar),
+          of: find.byType(DropletSnackBar),
           matching: find.byWidgetPredicate(
             (widget) =>
                 widget is Semantics && widget.properties.liveRegion == true,
@@ -266,20 +266,20 @@ void main() {
       );
       await tester.tap(find.text('Undo changes'));
       await tester.pumpAndSettle();
-      expect(await first.closed, LiquidSnackBarClosedReason.action);
+      expect(await first.closed, DropletSnackBarClosedReason.action);
       expect(actions, 1);
       expect(find.text('Changes saved'), findsNothing);
       expect(find.text('Ready'), findsOneWidget);
-      expect(find.byType(LiquidSurface), findsOneWidget);
+      expect(find.byType(DropletSurface), findsOneWidget);
       await tester.tap(
         find.byWidgetPredicate(
           (widget) =>
-              widget is LiquidSymbol && widget.glyph == LiquidGlyph.close,
+              widget is DropletSymbol && widget.glyph == DropletGlyph.close,
         ),
       );
       await tester.pumpAndSettle();
-      expect(await second.closed, LiquidSnackBarClosedReason.dismiss);
-      expect(find.byType(LiquidSnackBar), findsNothing);
+      expect(await second.closed, DropletSnackBarClosedReason.dismiss);
+      expect(find.byType(DropletSnackBar), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

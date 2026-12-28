@@ -55,8 +55,8 @@ void main() {
   testWidgets(
     'scoped arrival uses actual bounded page source and warps pixels',
     (tester) async {
-      await tester.runAsync(LiquidGatherSurface.precache);
-      final controller = LiquidToastController();
+      await tester.runAsync(DropletGatherSurface.precache);
+      final controller = DropletToastController();
       final stage = GlobalKey();
       final oldDilation = timeDilation;
       final oldPolicy = binding.framePolicy;
@@ -78,7 +78,7 @@ void main() {
                 key: stage,
                 child: SizedBox.fromSize(
                   size: _size,
-                  child: LiquidToastScope(
+                  child: DropletToastScope(
                     controller: controller,
                     child: const CustomPaint(painter: _Page()),
                   ),
@@ -92,7 +92,7 @@ void main() {
         // The native clock, capture deadline and shader loading are real.
         // Explicitly observe frames rather than depending on the number of
         // pumps fitting into an arbitrarily fast or slow host interval.
-        final scope = tester.element(find.byType(LiquidToastScope));
+        final scope = tester.element(find.byType(DropletToastScope));
         final media = MediaQuery.of(scope);
         expect(media.disableAnimations, isFalse);
         expect(media.accessibleNavigation, isFalse);
@@ -105,9 +105,9 @@ void main() {
         timeDilation = 4;
         final clock = Stopwatch()..start();
         final handle = controller.show(
-          const LiquidToast(title: Text('New notification'), persist: true),
+          const DropletToast(title: Text('New notification'), persist: true),
         );
-        final gather = find.byType(LiquidGatherSurface);
+        final gather = find.byType(DropletGatherSurface);
         var observed = false;
         var mountedFrames = 0;
         var painterFrames = 0;
@@ -116,7 +116,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 16));
           if (gather.evaluate().isEmpty) continue;
           mountedFrames++;
-          final surface = tester.widget<LiquidGatherSurface>(gather);
+          final surface = tester.widget<DropletGatherSurface>(gather);
           final p = surface.frame;
           if (p == null) continue;
           if (p.gather > peak) peak = p.gather;
@@ -171,7 +171,7 @@ void main() {
         timeDilation = oldDilation;
         handle.close();
         await tester.pumpAndSettle();
-        expect(await handle.closed, LiquidSnackBarClosedReason.hide);
+        expect(await handle.closed, DropletSnackBarClosedReason.hide);
         expect(gather, findsNothing);
       } finally {
         timeDilation = oldDilation;

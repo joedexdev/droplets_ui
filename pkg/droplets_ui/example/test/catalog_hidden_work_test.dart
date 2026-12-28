@@ -20,6 +20,7 @@ void main() {
     await tester.pumpAndSettle();
     final open = find.byKey(const ValueKey('catalog-open-range_demo'));
     await tester.ensureVisible(open);
+    await tester.pumpAndSettle();
     await tester.tap(open);
     await tester.pumpAndSettle();
 

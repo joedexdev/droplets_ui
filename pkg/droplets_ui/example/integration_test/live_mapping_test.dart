@@ -53,7 +53,7 @@ void main() {
   testWidgets('inspect actual shader filter coordinates and capture extent', (
     tester,
   ) async {
-    if (!LiquidCapabilities.supportsBackdrop) {
+    if (!DropletCapabilities.supportsBackdrop) {
       markTestSkipped('Engine does not support shader filters');
       return;
     }

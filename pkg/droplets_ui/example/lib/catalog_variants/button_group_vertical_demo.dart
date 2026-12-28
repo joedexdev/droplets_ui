@@ -16,9 +16,9 @@ class ButtonGroupVerticalDemo extends StatefulWidget {
 
 class _ButtonGroupVerticalDemoState extends State<ButtonGroupVerticalDemo> {
   int _zoom = 3;
-  final _scene = LiquidSceneController();
+  final _scene = DropletSceneController();
 
-  static final _itemStyle = LiquidButtonStyle(
+  static final _itemStyle = DropletButtonStyle(
     minimumSize: const WidgetStatePropertyAll(Size(40, 40)),
     padding: const WidgetStatePropertyAll(EdgeInsets.zero),
     iconSize: const WidgetStatePropertyAll(18),
@@ -53,7 +53,7 @@ class _ButtonGroupVerticalDemoState extends State<ButtonGroupVerticalDemo> {
           borderRadius: BorderRadius.circular(24),
           child: SizedBox(
             height: 320,
-            child: LiquidScene(
+            child: DropletScene(
               controller: _scene,
               background: Stack(
                 fit: StackFit.expand,
@@ -88,12 +88,12 @@ class _ButtonGroupVerticalDemoState extends State<ButtonGroupVerticalDemo> {
                 alignment: AlignmentDirectional.centerEnd,
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(end: 32),
-                  child: LiquidButtonGroup(
+                  child: DropletButtonGroup(
                     semanticLabel: 'Map zoom',
                     direction: Axis.vertical,
-                    material: const LiquidMaterial(tint: Color(0x80FFFFFF)),
+                    material: const DropletMaterial(tint: Color(0x80FFFFFF)),
                     children: [
-                      LiquidButtonGroupItem(
+                      DropletButtonGroupItem(
                         style: _itemStyle,
                         semanticLabel: 'Zoom in',
                         onPressed: _zoom == 5
@@ -101,7 +101,7 @@ class _ButtonGroupVerticalDemoState extends State<ButtonGroupVerticalDemo> {
                             : () => _setZoom(_zoom + 1),
                         child: const Icon(CatalogIcons.add),
                       ),
-                      LiquidButtonGroupItem(
+                      DropletButtonGroupItem(
                         style: _itemStyle,
                         semanticLabel: 'Zoom out',
                         onPressed: _zoom == 1
@@ -109,8 +109,8 @@ class _ButtonGroupVerticalDemoState extends State<ButtonGroupVerticalDemo> {
                             : () => _setZoom(_zoom - 1),
                         child: const Icon(CatalogIcons.remove),
                       ),
-                      const LiquidButtonGroupSeparator(),
-                      LiquidButtonGroupItem(
+                      const DropletButtonGroupSeparator(),
+                      DropletButtonGroupItem(
                         style: _itemStyle,
                         semanticLabel: 'Reset map zoom',
                         onPressed: () => _setZoom(3),

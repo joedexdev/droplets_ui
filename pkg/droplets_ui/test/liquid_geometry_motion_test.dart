@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/geometry/liquid_geometry.dart';
-import 'package:droplets_ui/src/physics/liquid_motion.dart';
+import 'package:droplets_ui/src/geometry/droplet_geometry.dart';
+import 'package:droplets_ui/src/physics/droplet_motion.dart';
 
 void main() {
   group('geometry', () {
-    LiquidField box(double x, double y) => LiquidGeometry.roundedRect(
+    DropletField box(double x, double y) => DropletGeometry.roundedRect(
       x: x,
       y: y,
       halfWidth: 20,
@@ -28,9 +28,9 @@ void main() {
     test(
       'smooth union forms a neck and gradient matches finite differences',
       () {
-        LiquidField union(double x, double y) => LiquidGeometry.melt(
-          LiquidGeometry.circle(x: x + 11, y: y, radius: 10),
-          LiquidGeometry.circle(x: x - 11, y: y, radius: 10),
+        DropletField union(double x, double y) => DropletGeometry.melt(
+          DropletGeometry.circle(x: x + 11, y: y, radius: 10),
+          DropletGeometry.circle(x: x - 11, y: y, radius: 10),
           6,
         );
         expect(union(0, 0).distance, closeTo(-0.5, 1e-10));
@@ -55,14 +55,14 @@ void main() {
             1e-7,
           ),
         );
-        expect(LiquidGeometry.cohesionSoftness(1), 2);
-        expect(LiquidGeometry.cohesionSoftness(3), closeTo(3.6, 1e-10));
-        expect(LiquidGeometry.cohesionSoftness(48), 6);
+        expect(DropletGeometry.cohesionSoftness(1), 2);
+        expect(DropletGeometry.cohesionSoftness(3), closeTo(3.6, 1e-10));
+        expect(DropletGeometry.cohesionSoftness(48), 6);
       },
     );
 
     test('bounds account for cumulative optical and deformation reach', () {
-      final result = LiquidGeometry.samplingBounds(
+      final result = DropletGeometry.samplingBounds(
         bounds: (left: 0, top: 0, right: 20, bottom: 10),
         deformation: 2,
         unionExpansion: 1.5,
@@ -80,8 +80,8 @@ void main() {
 
   group('spring', () {
     test('reference analytic press sample', () {
-      final state = LiquidSpringState(0);
-      state.step(1, LiquidSpringSpec.press, 0.1);
+      final state = DropletSpringState(0);
+      state.step(1, DropletSpringSpec.press, 0.1);
       // Direct analytic solution at t=0.1, x0=0, v0=0, omega=16, zeta=.6.
       final e = math.exp(-0.96);
       expect(
@@ -93,13 +93,13 @@ void main() {
 
     test('same trajectory at different refresh rates before settling', () {
       for (final spec in [
-        LiquidSpringSpec.press,
-        const LiquidSpringSpec(omega: 16, zeta: 1),
-        const LiquidSpringSpec(omega: 16, zeta: 2),
+        DropletSpringSpec.press,
+        const DropletSpringSpec(omega: 16, zeta: 1),
+        const DropletSpringSpec(omega: 16, zeta: 2),
       ]) {
-        final once = LiquidSpringState(0)..step(1, spec, 0.2);
+        final once = DropletSpringState(0)..step(1, spec, 0.2);
         for (final frames in [12, 18, 24]) {
-          final state = LiquidSpringState(0);
+          final state = DropletSpringState(0);
           for (var i = 0; i < frames; i++) {
             state.step(1, spec, 0.2 / frames);
           }
@@ -110,21 +110,22 @@ void main() {
     });
 
     test('retarget preserves velocity and a long pause settles', () {
-      final state = LiquidSpringState(0)..step(1, LiquidSpringSpec.press, 0.08);
+      final state = DropletSpringState(0)
+        ..step(1, DropletSpringSpec.press, 0.08);
       final before = (x: state.x, v: state.velocity);
-      state.step(0, LiquidSpringSpec.press, 0);
+      state.step(0, DropletSpringSpec.press, 0);
       expect(state.x, before.x);
       expect(state.velocity, before.v);
-      state.step(0, LiquidSpringSpec.press, 0.001);
+      state.step(0, DropletSpringSpec.press, 0.001);
       expect(state.x, greaterThan(before.x));
-      expect(state.step(0, LiquidSpringSpec.press, 100), isFalse);
+      expect(state.step(0, DropletSpringSpec.press, 100), isFalse);
       expect(state.x, 0);
       expect(state.velocity, 0);
     });
 
     test('invalid elapsed time is rejected', () {
       expect(
-        () => LiquidSpringState(0).step(1, LiquidSpringSpec.press, -1),
+        () => DropletSpringState(0).step(1, DropletSpringSpec.press, -1),
         throwsArgumentError,
       );
     });

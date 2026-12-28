@@ -42,13 +42,13 @@ Future<void> main() async {
     'Reading list',
   ];
   final controller = TextEditingController();
-  final layer = LiquidSearchLayer(
+  final layer = DropletSearchLayer(
     value: 'local',
     label: 'Local',
     icon: const SizedBox.square(dimension: 16),
     items: List.generate(
       1000,
-      (i) => LiquidSearchItem(
+      (i) => DropletSearchItem(
         value: '$i',
         label: '${labels[i % labels.length]} $i',
         keywords: ['project $i', 'folder ${i % 13}'],
@@ -63,10 +63,10 @@ Future<void> main() async {
         child: Center(
           child: SizedBox(
             width: 448,
-            child: LiquidSearchBar.layered(
+            child: DropletSearchBar.layered(
               key: key,
               controller: controller,
-              source: LiquidImageSource(image),
+              source: DropletImageSource(image),
               layers: [layer],
               limit: 6,
             ),

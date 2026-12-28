@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_tabs_optical_lens.dart';
+import 'package:droplets_ui/src/controls/droplet_tabs_optical_lens.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -15,7 +15,7 @@ void main() {
           data: const MediaQueryData(disableAnimations: true),
           child: Directionality(
             textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-            child: LiquidSlidingSegmentedControl<String>(
+            child: DropletSlidingSegmentedControl<String>(
               children: const {
                 'a': Text('Day'),
                 'b': Text('Week'),
@@ -35,13 +35,13 @@ void main() {
       await tester.pumpWidget(host('a'));
       await tester.pumpAndSettle();
       final radio = find.byType(RawRadio<String>);
-      final surface = find.byType(LiquidSurface);
+      final surface = find.byType(DropletSurface);
       expect(radio, findsNWidgets(3));
       expect(find.bySemanticsLabel('Day'), findsOneWidget);
       expect(tester.getSize(radio.first).height, greaterThanOrEqualTo(48));
       expect(tester.getSize(surface).height, 32);
-      expect(tester.widget<LiquidSurface>(surface).material!.isSolid, isTrue);
-      expect(tester.widget<LiquidSurface>(surface).source, isNull);
+      expect(tester.widget<DropletSurface>(surface).material!.isSolid, isTrue);
+      expect(tester.widget<DropletSurface>(surface).source, isNull);
       final first = tester.widget<RawRadio<String>>(radio.first);
       final firstElement = tester.element(find.text('Day'));
       first.focusNode.requestFocus();
@@ -65,8 +65,8 @@ void main() {
         tester.getCenter(surface).dx,
         closeTo(tester.getCenter(find.text('Week')).dx, 1),
       );
-      final lens = tester.widget<LiquidTabsOpticalLens>(
-        find.byType(LiquidTabsOpticalLens),
+      final lens = tester.widget<DropletTabsOpticalLens>(
+        find.byType(DropletTabsOpticalLens),
       );
       expect(lens.target, lens.selectedTarget);
       await tester.tap(find.text('Month'));
@@ -89,7 +89,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Center(
-          child: LiquidSlidingSegmentedControl<int>(
+          child: DropletSlidingSegmentedControl<int>(
             children: const {
               0: Text('First'),
               1: Row(
@@ -103,7 +103,7 @@ void main() {
             },
             groupValue: 0,
             onValueChanged: calls.add,
-            material: const LiquidMaterial.solid(Colors.white),
+            material: const DropletMaterial.solid(Colors.white),
           ),
         ),
       ),
@@ -120,13 +120,13 @@ void main() {
     expect(find.byIcon(Icons.star), findsOneWidget);
     expect(calls, isEmpty);
     expect(
-      tester.widget<LiquidSurface>(find.byType(LiquidSurface)).source,
+      tester.widget<DropletSurface>(find.byType(DropletSurface)).source,
       isNull,
     );
     await gesture.cancel();
     await tester.pumpAndSettle();
     expect(calls, isEmpty);
-    expect(tester.getCenter(find.byType(LiquidSurface)).dx, closeTo(a.dx, 1));
+    expect(tester.getCenter(find.byType(DropletSurface)).dx, closeTo(a.dx, 1));
     expect(tester.takeException(), isNull);
   });
 }

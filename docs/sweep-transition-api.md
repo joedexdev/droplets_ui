@@ -1,8 +1,8 @@
 # Controlled optical Sweep transition (candidate)
 
-The original `LiquidSweepTransition(animation: ..., child: ...)` remains a
+The original `DropletAnimatedSweep(animation: ..., child: ...)` remains a
 non-distorting gradient band / clip reveal. The additive
-`LiquidSweepTransition.optical` is a narrower explicit post-turn adapter,
+`DropletAnimatedSweep.optical` is a narrower explicit post-turn adapter,
 not automatic Navigator capture or a page-change orchestrator.
 
 ```dart
@@ -16,10 +16,10 @@ final lease = await PageSweepTextures.prepare(
 // Keep the prepared lease alive while the transition is mounted.
 final controller = AnimationController(
   vsync: vsync,
-  duration: LiquidSweepTransition.opticalDuration(field),
+  duration: DropletAnimatedSweep.opticalDuration(field),
 );
 // Place in tight constraints of Size(field.width, field.height).
-LiquidSweepTransition.optical(
+DropletAnimatedSweep.optical(
   animation: controller,
   field: field,
   textures: lease,
@@ -30,7 +30,7 @@ LiquidSweepTransition.optical(
 The caller must dispose the controller and prepared lease after removing or
 replacing the transition. Preparation already clones the input images before
 its first await. Dispose input handles when no other owner needs them.
-The transition uses `PageWaveField.at` and the actual `LiquidSweepSurface`
+The transition uses `PageWaveField.at` and the actual `DropletSweepSurface`
 with its sharp/near/far sampler sets, optical ownership and reference
 decorations. No invented image, implicit screenshot or compositor binding.
 The actual surface clones active texture handles and releases its old page

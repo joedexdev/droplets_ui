@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 import 'package:droplets_ui_example/main.dart';
 
 void main() {
@@ -17,8 +17,11 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(RepaintBoundary(key: key, child: const MyApp()));
     await tester.runAsync(() async {
-      await LiquidShaderPrograms.load(LiquidMaterial.clear, explicit: false);
-      await LiquidShaderPrograms.load(LiquidMaterial.frosted, explicit: false);
+      await DropletShaderPrograms.load(DropletMaterial.clear, explicit: false);
+      await DropletShaderPrograms.load(
+        DropletMaterial.frosted,
+        explicit: false,
+      );
     });
     await tester.pumpAndSettle();
     expect(find.text('Light, motion, depth'), findsOneWidget);
@@ -48,11 +51,11 @@ void main() {
     await tester.ensureVisible(find.text('Shared scene'));
     await tester.tap(find.text('Shared scene'));
     await tester.pump();
-    final scene = tester.widget<LiquidScene>(find.byType(LiquidScene));
+    final scene = tester.widget<DropletScene>(find.byType(DropletScene));
     final controller = scene.controller!;
     await tester.pumpAndSettle();
     final wallpaper = find.descendant(
-      of: find.byType(LiquidScene),
+      of: find.byType(DropletScene),
       matching: find.byType(RawImage),
     );
     final image = tester.widget<RawImage>(wallpaper.first).image!;
@@ -92,7 +95,7 @@ void main() {
     );
     final viewDestination = find.byWidgetPredicate(
       (widget) =>
-          widget is LiquidIconButton && widget.tooltip == 'View Nuweiba',
+          widget is DropletIconButton && widget.tooltip == 'View Nuweiba',
     );
     await tester.ensureVisible(viewDestination);
     await tester.tap(viewDestination);

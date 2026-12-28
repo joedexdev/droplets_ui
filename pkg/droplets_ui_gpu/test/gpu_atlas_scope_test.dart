@@ -53,14 +53,14 @@ void main() {
       final probeKey = GlobalKey<_StateProbeState>();
       var outerTaps = 0;
       Widget build(Size size) => _frame(
-        LiquidGpuAtlasScope(
+        DropletGpuAtlasScope(
           enabled: false,
-          source: LiquidImageSource(source),
+          source: DropletImageSource(source),
           onGpuError: (error, stack) =>
               fail('Disabled scope attempted GPU work: $error'),
-          child: LiquidGpuSurface(
+          child: DropletGpuSurface(
             size: size,
-            material: LiquidMaterial.clear,
+            material: DropletMaterial.clear,
             shape: const StadiumBorder(),
             child: _StateProbe(key: probeKey, onTap: () => outerTaps++),
           ),
@@ -69,10 +69,10 @@ void main() {
       try {
         await tester.pumpWidget(build(const Size(96, 64)));
         expect(
-          tester.widget<LiquidSurface>(find.byType(LiquidSurface)).renderer,
-          LiquidRenderMode.fallback,
+          tester.widget<DropletSurface>(find.byType(DropletSurface)).renderer,
+          DropletRenderMode.fallback,
         );
-        expect(find.byType(LiquidGpuFrame), findsNothing);
+        expect(find.byType(DropletGpuFrame), findsNothing);
         expect(find.byType(RawImage), findsNothing);
         await tester.tap(find.text('probe'));
         expect(probeKey.currentState!.taps, 1);
@@ -81,8 +81,8 @@ void main() {
         await tester.pumpWidget(build(const Size(120, 72)));
         expect(probeKey.currentState!.taps, 1);
         expect(
-          tester.widget<LiquidSurface>(find.byType(LiquidSurface)).renderer,
-          LiquidRenderMode.fallback,
+          tester.widget<DropletSurface>(find.byType(DropletSurface)).renderer,
+          DropletRenderMode.fallback,
         );
         await tester.tap(find.text('probe'));
         expect(probeKey.currentState!.taps, 2);
@@ -103,16 +103,16 @@ void main() {
       try {
         await tester.pumpWidget(
           _frame(
-            LiquidGpuAtlasScope(
-              source: LiquidImageSource(source),
+            DropletGpuAtlasScope(
+              source: DropletImageSource(source),
               onGpuError: (error, stack) => errors.add(error),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  LiquidGpuSurface(
+                  DropletGpuSurface(
                     size: const Size(64, 64),
                     shape: const CircleBorder(),
-                    material: LiquidMaterial.clear,
+                    material: DropletMaterial.clear,
                     onGpuError: _recordNothing,
                     child: const SizedBox.expand(),
                   ),
@@ -121,18 +121,18 @@ void main() {
                       devicePixelRatio: 1,
                       highContrast: true,
                     ),
-                    child: LiquidGpuSurface(
+                    child: DropletGpuSurface(
                       size: const Size(64, 64),
                       shape: const StadiumBorder(),
-                      material: LiquidMaterial.clear,
+                      material: DropletMaterial.clear,
                       onGpuError: _recordNothing,
                       child: const SizedBox.expand(),
                     ),
                   ),
-                  LiquidGpuSurface(
+                  DropletGpuSurface(
                     size: const Size(64, 64),
                     shape: const StadiumBorder(),
-                    material: const LiquidMaterial.solid(Color(0xFF112233)),
+                    material: const DropletMaterial.solid(Color(0xFF112233)),
                     onGpuError: _recordNothing,
                     child: const SizedBox.expand(),
                   ),
@@ -144,13 +144,13 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 20));
         expect(errors, isEmpty);
-        expect(find.byType(LiquidSurface), findsNWidgets(3));
-        expect(find.byType(LiquidGpuFrame), findsNothing);
+        expect(find.byType(DropletSurface), findsNWidgets(3));
+        expect(find.byType(DropletGpuFrame), findsNothing);
         expect(find.byType(RawImage), findsNothing);
-        for (final surface in tester.widgetList<LiquidSurface>(
-          find.byType(LiquidSurface),
+        for (final surface in tester.widgetList<DropletSurface>(
+          find.byType(DropletSurface),
         )) {
-          expect(surface.renderer, LiquidRenderMode.fallback);
+          expect(surface.renderer, DropletRenderMode.fallback);
         }
         expect(tester.takeException(), isNull);
       } finally {
@@ -167,22 +167,22 @@ void main() {
     try {
       await tester.pumpWidget(
         _frame(
-          LiquidGpuAtlasScope(
-            source: LiquidImageSource(scopeSource),
+          DropletGpuAtlasScope(
+            source: DropletImageSource(scopeSource),
             onGpuError: (error, stack) => scopeErrors++,
-            child: LiquidGpuSurface(
+            child: DropletGpuSurface(
               size: const Size(64, 64),
-              source: LiquidImageSource(memberSource),
+              source: DropletImageSource(memberSource),
               shape: const StadiumBorder(),
-              material: LiquidMaterial.clear,
+              material: DropletMaterial.clear,
               onGpuError: (error, stack) {},
               child: const SizedBox.expand(),
             ),
           ),
         ),
       );
-      final surface = tester.widget<LiquidSurface>(find.byType(LiquidSurface));
-      expect(surface.renderer, LiquidRenderMode.explicit);
+      final surface = tester.widget<DropletSurface>(find.byType(DropletSurface));
+      expect(surface.renderer, DropletRenderMode.explicit);
       expect(surface.source!.image.isCloneOf(memberSource), isTrue);
       expect(surface.source!.image.isCloneOf(scopeSource), isFalse);
       await tester.pump();
@@ -203,25 +203,25 @@ void main() {
     final source = await _solidImage(tester, const Color(0xFF224466));
     final errors = <Object>[];
     Widget scene(Key scopeKey, Key firstKey, Key secondKey) => _frame(
-      LiquidGpuAtlasScope(
+      DropletGpuAtlasScope(
         key: scopeKey,
-        source: LiquidImageSource(source),
+        source: DropletImageSource(source),
         onGpuError: (error, stack) => errors.add(error),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            LiquidGpuSurface(
+            DropletGpuSurface(
               key: firstKey,
               size: const Size(64, 48),
               shape: const StadiumBorder(),
-              material: LiquidMaterial.clear,
+              material: DropletMaterial.clear,
               child: const SizedBox.expand(),
             ),
-            LiquidGpuSurface(
+            DropletGpuSurface(
               key: secondKey,
               size: const Size(48, 64),
               shape: const StadiumBorder(),
-              material: LiquidMaterial.clear,
+              material: DropletMaterial.clear,
               child: const SizedBox.expand(),
             ),
           ],

@@ -9,7 +9,7 @@ class RangeDemo extends StatefulWidget {
 }
 
 class _RangeDemoState extends State<RangeDemo> {
-  LiquidRangeValues _values = const LiquidRangeValues(20, 70);
+  DropletRangeValues _values = const DropletRangeValues(20, 70);
   bool _rangeFocused = false;
 
   @override
@@ -39,12 +39,12 @@ class _RangeDemoState extends State<RangeDemo> {
               setState(() => _rangeFocused = focused);
             }
           },
-          child: LiquidRangeSlider(
+          child: DropletRangeSlider(
             values: _values,
             min: 0,
             max: 100,
             divisions: 20,
-            labels: LiquidRangeLabels(
+            labels: DropletRangeLabels(
               '${_values.start.round()}',
               '${_values.end.round()}',
             ),

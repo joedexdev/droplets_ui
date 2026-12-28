@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:flutter/widgets.dart';
 
-const _solid = LiquidMaterial.solid(Color(0xFFF8F8F8));
+const _solid = DropletMaterial.solid(Color(0xFFF8F8F8));
 
-LiquidToast _notice(String title, {Duration? duration, bool? persist}) =>
-    LiquidToast(
+DropletToast _notice(String title, {Duration? duration, bool? persist}) =>
+    DropletToast(
       title: Text(title),
       material: _solid,
       duration: duration ?? const Duration(seconds: 20),
@@ -15,7 +15,7 @@ LiquidToast _notice(String title, {Duration? duration, bool? persist}) =>
     );
 
 Widget _host(
-  LiquidToastController controller, {
+  DropletToastController controller, {
   int maxVisible = 3,
   bool tickerEnabled = true,
   TextDirection direction = TextDirection.ltr,
@@ -36,7 +36,7 @@ Widget _host(
           child: SizedBox(
             width: 420,
             height: 300,
-            child: LiquidToastScope(
+            child: DropletToastScope(
               controller: controller,
               gather: false,
               maxVisible: maxVisible,
@@ -53,7 +53,7 @@ void main() {
   testWidgets('pile opens, shows measured cards and clears pending items', (
     tester,
   ) async {
-    final controller = LiquidToastController();
+    final controller = DropletToastController();
     final semantics = tester.ensureSemantics();
     try {
       await tester.pumpWidget(_host(controller, maxVisible: 2));
@@ -61,7 +61,7 @@ void main() {
       final b = controller.show(_notice('Second notice'));
       final c = controller.show(_notice('Waiting notice'));
       await tester.pumpAndSettle();
-      final surfaces = find.byType(LiquidSurface);
+      final surfaces = find.byType(DropletSurface);
       expect(surfaces, findsNWidgets(2));
       expect(find.text('Waiting notice'), findsNothing);
       expect(find.text('Show less'), findsNothing);
@@ -85,9 +85,9 @@ void main() {
 
       controller.clear();
       await tester.pumpAndSettle();
-      expect(await a.closed, LiquidSnackBarClosedReason.dismiss);
-      expect(await b.closed, LiquidSnackBarClosedReason.dismiss);
-      expect(await c.closed, LiquidSnackBarClosedReason.dismiss);
+      expect(await a.closed, DropletSnackBarClosedReason.dismiss);
+      expect(await b.closed, DropletSnackBarClosedReason.dismiss);
+      expect(await c.closed, DropletSnackBarClosedReason.dismiss);
       expect(surfaces, findsNothing);
       expect(tester.takeException(), isNull);
     } finally {
@@ -99,7 +99,7 @@ void main() {
   testWidgets('waiting time does not count; hover pauses the visible timer', (
     tester,
   ) async {
-    final controller = LiquidToastController();
+    final controller = DropletToastController();
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     try {
       await tester.pumpWidget(_host(controller, maxVisible: 1));
@@ -113,7 +113,7 @@ void main() {
       expect(find.text('Temporary'), findsNothing);
       first.close();
       await tester.pumpAndSettle();
-      expect(await first.closed, LiquidSnackBarClosedReason.hide);
+      expect(await first.closed, DropletSnackBarClosedReason.hide);
       expect(find.text('Temporary'), findsOneWidget);
       await mouse.addPointer(
         location: tester.getCenter(find.text('Temporary')),
@@ -125,7 +125,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
-      expect(await second.closed, LiquidSnackBarClosedReason.timeout);
+      expect(await second.closed, DropletSnackBarClosedReason.timeout);
       expect(find.text('Temporary'), findsNothing);
       expect(tester.takeException(), isNull);
     } finally {
@@ -137,7 +137,7 @@ void main() {
   testWidgets('same handle replaces a persistent loading toast; action once', (
     tester,
   ) async {
-    final controller = LiquidToastController();
+    final controller = DropletToastController();
     var calls = 0;
     late BuildContext local;
     try {
@@ -156,19 +156,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Loading'), findsOneWidget);
       handle.replace(
-        LiquidToast(
+        DropletToast(
           title: const Text('Loaded'),
           material: _solid,
-          action: LiquidSnackBarAction(label: 'Undo', onPressed: () => calls++),
+          action: DropletSnackBarAction(
+            label: 'Undo',
+            onPressed: () => calls++,
+          ),
         ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Loading'), findsNothing);
       expect(find.text('Loaded'), findsOneWidget);
-      expect(find.byType(LiquidSurface), findsOneWidget);
+      expect(find.byType(DropletSurface), findsOneWidget);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      expect(await handle.closed, LiquidSnackBarClosedReason.action);
+      expect(await handle.closed, DropletSnackBarClosedReason.action);
       expect(calls, 1);
       handle.close();
       expect(calls, 1);
@@ -181,7 +184,7 @@ void main() {
   testWidgets('swipe dismisses the local toast; unmount completes its queue', (
     tester,
   ) async {
-    final controller = LiquidToastController();
+    final controller = DropletToastController();
     await tester.pumpWidget(_host(controller, maxVisible: 1));
     final first = controller.show(_notice('Swipe me', persist: true));
     final second = controller.show(_notice('Next', persist: true));
@@ -189,24 +192,24 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.text('Swipe me'), const Offset(-120, 0));
     await tester.pumpAndSettle();
-    expect(await first.closed, LiquidSnackBarClosedReason.swipe);
+    expect(await first.closed, DropletSnackBarClosedReason.swipe);
     expect(find.text('Next'), findsOneWidget);
     expect(find.text('Pending'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
-    expect(await second.closed, LiquidSnackBarClosedReason.remove);
-    expect(await third.closed, LiquidSnackBarClosedReason.remove);
+    expect(await second.closed, DropletSnackBarClosedReason.remove);
+    expect(await third.closed, DropletSnackBarClosedReason.remove);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('show and close before first layout completes the handle', (
     tester,
   ) async {
-    final controller = LiquidToastController();
+    final controller = DropletToastController();
     await tester.pumpWidget(_host(controller));
     final handle = controller.show(_notice('Instant'));
-    handle.close(LiquidSnackBarClosedReason.remove);
+    handle.close(DropletSnackBarClosedReason.remove);
     await tester.pumpAndSettle();
-    expect(await handle.closed, LiquidSnackBarClosedReason.remove);
+    expect(await handle.closed, DropletSnackBarClosedReason.remove);
     expect(find.text('Instant'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });

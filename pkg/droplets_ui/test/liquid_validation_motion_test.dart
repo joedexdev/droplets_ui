@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_validation_motion.dart';
+import 'package:droplets_ui/src/controls/droplet_validation_motion.dart';
 import 'package:droplets_ui/widgets.dart';
 
 void main() {
@@ -48,7 +48,7 @@ void main() {
       home: MediaQuery(
         data: MediaQueryData(disableAnimations: reduced),
         child: Center(
-          child: LiquidInputErrorPill(
+          child: DropletInputErrorPill(
             message,
             rejections: rejected,
             onDismissed: () => dismissed++,
@@ -60,7 +60,7 @@ void main() {
         .widget<Opacity>(
           find
               .descendant(
-                of: find.byType(LiquidInputErrorPill),
+                of: find.byType(DropletInputErrorPill),
                 matching: find.byType(Opacity),
               )
               .first,
@@ -111,7 +111,7 @@ void main() {
         child: Center(
           child: SizedBox(
             width: 280,
-            child: LiquidTextField(
+            child: DropletTextField(
               controller: controller,
               clearable: false,
               validationError: 'Try again',

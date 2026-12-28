@@ -207,7 +207,7 @@ class ActualBaselineTests(unittest.TestCase):
 
     def test_actual_button_constructor_and_field_delta(self):
         candidate = copy.deepcopy(self.baseline)
-        button = candidate["libraries"][ENTRY]["LiquidButton"]
+        button = candidate["libraries"][ENTRY]["DropletButton"]
         ctor = next(m for m in button["members"]
                     if m["kind"] == "constructor" and m["name"] == "")
         # Synthetic mutation of real generated data, not a generated
@@ -219,7 +219,7 @@ class ActualBaselineTests(unittest.TestCase):
 
     def test_actual_enum_reorder_and_addition(self):
         candidate = copy.deepcopy(self.baseline)
-        enum = candidate["libraries"][ENTRY]["LiquidQuality"]
+        enum = candidate["libraries"][ENTRY]["DropletQuality"]
         enum["enumOrder"].reverse()
         self.assertEqual(categories(self.baseline, candidate),
                          ["enum_exhaustiveness_index_hazard"])
@@ -233,12 +233,12 @@ class ActualBaselineTests(unittest.TestCase):
 
     def test_actual_reexport_review_is_entrypoint_scoped(self):
         candidate = copy.deepcopy(self.baseline)
-        del candidate["libraries"]["package:droplets_ui/advanced.dart"]["LiquidMaterial"]
+        del candidate["libraries"]["package:droplets_ui/advanced.dart"]["DropletMaterial"]
         changes = delta.compare(self.baseline, candidate)
         self.assertEqual(len(changes), 1)
         self.assertEqual(changes[0]["category"], "export_removal_hazard")
         self.assertEqual(changes[0]["location"],
-                         "package:droplets_ui/advanced.dart::LiquidMaterial")
+                         "package:droplets_ui/advanced.dart::DropletMaterial")
 
 
 if __name__ == "__main__":

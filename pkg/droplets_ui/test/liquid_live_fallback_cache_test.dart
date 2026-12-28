@@ -43,12 +43,12 @@ void main() {
       var label = 'first';
 
       Widget tree() => _host(
-        child: LiquidSurface(
-          material: LiquidMaterial(
+        child: DropletSurface(
+          material: DropletMaterial(
             tint: const Color(0x55FFFFFF),
             blurSigma: sigma,
           ),
-          renderer: LiquidRenderMode.fallback,
+          renderer: DropletRenderMode.fallback,
           child: SizedBox.expand(child: SizedBox.shrink(key: ValueKey(label))),
         ),
       );
@@ -95,13 +95,13 @@ void main() {
       var label = 'first';
 
       Widget tree() => _host(
-        child: LiquidSurface(
-          material: LiquidMaterial(
+        child: DropletSurface(
+          material: DropletMaterial(
             tint: const Color(0x55FFFFFF),
             blurSigma: sigma,
           ),
-          source: LiquidImageSource(image),
-          renderer: LiquidRenderMode.fallback,
+          source: DropletImageSource(image),
+          renderer: DropletRenderMode.fallback,
           child: SizedBox.expand(child: SizedBox.shrink(key: ValueKey(label))),
         ),
       );
@@ -109,7 +109,7 @@ void main() {
       CustomPaint fallbackPaint() => tester.widget<CustomPaint>(
         find
             .descendant(
-              of: find.byType(LiquidSurface),
+              of: find.byType(DropletSurface),
               matching: find.byType(CustomPaint),
             )
             .first,
@@ -156,11 +156,11 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() async {
-      await LiquidSurface.precache(
-        const LiquidMaterial(tint: Color(0x33FFFFFF)),
+      await DropletSurface.precache(
+        const DropletMaterial(tint: Color(0x33FFFFFF)),
       );
-      await LiquidSurface.precache(
-        const LiquidMaterial(tint: Color(0x55FFFFFF), blurSigma: 8),
+      await DropletSurface.precache(
+        const DropletMaterial(tint: Color(0x55FFFFFF), blurSigma: 8),
       );
     });
 
@@ -176,17 +176,17 @@ void main() {
             children: [
               SizedBox.fromSize(
                 size: size,
-                child: const LiquidSurface(
-                  renderer: LiquidRenderMode.backdrop,
-                  material: LiquidMaterial(tint: Color(0x33FFFFFF)),
+                child: const DropletSurface(
+                  renderer: DropletRenderMode.backdrop,
+                  material: DropletMaterial(tint: Color(0x33FFFFFF)),
                   child: SizedBox.expand(),
                 ),
               ),
               SizedBox.fromSize(
                 size: size,
-                child: const LiquidSurface(
-                  renderer: LiquidRenderMode.fallback,
-                  material: LiquidMaterial(
+                child: const DropletSurface(
+                  renderer: DropletRenderMode.fallback,
+                  material: DropletMaterial(
                     tint: Color(0x55FFFFFF),
                     blurSigma: 8,
                   ),
@@ -197,9 +197,9 @@ void main() {
                 size: size,
                 child: Transform.rotate(
                   angle: 0.3,
-                  child: const LiquidSurface(
-                    renderer: LiquidRenderMode.backdrop,
-                    material: LiquidMaterial(tint: Color(0x33FFFFFF)),
+                  child: const DropletSurface(
+                    renderer: DropletRenderMode.backdrop,
+                    material: DropletMaterial(tint: Color(0x33FFFFFF)),
                     child: SizedBox.expand(),
                   ),
                 ),

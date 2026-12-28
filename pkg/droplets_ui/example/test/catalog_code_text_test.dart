@@ -24,11 +24,11 @@ Widget _host(String raw, CatalogCodeLanguage lang, Brightness b) => WidgetsApp(
     settings: settings,
     pageBuilder: (context, _, _) => builder(context),
   ),
-  home: LiquidBrightness(
+  home: DropletBrightness(
     brightness: b,
     child: Center(
       child: SelectableRegion(
-        selectionControls: LiquidSelectionControls.instance,
+        selectionControls: DropletSelectionControls.instance,
         child: CatalogCodeText(raw, textKey: _key, language: lang),
       ),
     ),
@@ -222,7 +222,7 @@ void main() {
       await tester.pumpWidget(
         DefaultAssetBundle(
           bundle: _Bundle(main, pending),
-          child: const LiquidDocsApp(),
+          child: const DropletDocsApp(),
         ),
       );
       await tester.pumpAndSettle();

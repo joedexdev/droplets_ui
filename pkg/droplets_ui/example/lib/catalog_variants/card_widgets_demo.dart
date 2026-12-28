@@ -60,7 +60,7 @@ class CardWidgetsDemo extends StatelessWidget {
             color: color ?? ink.withValues(alpha: opacity),
           ),
         );
-        Widget card(Widget child, {bool music = false}) => LiquidCard(
+        Widget card(Widget child, {bool music = false}) => DropletCard(
           child: Padding(
             padding: EdgeInsets.all(
               music ? (compact ? 14 : 20) : (compact ? 12 : 16),
@@ -253,7 +253,7 @@ class CardWidgetsDemo extends StatelessWidget {
           height: height + padding * 2,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
-            child: LiquidScene(
+            child: DropletScene(
               maxPixels: 1200000,
               background: const CustomPaint(
                 painter: _Wallpaper(),

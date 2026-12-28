@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_reference_track.dart';
+import 'package:droplets_ui/src/controls/droplet_reference_track.dart';
 
 void main() {
   testWidgets('identical local track textures share one live source', (
@@ -16,7 +16,7 @@ void main() {
     const inactive = Color(0xffc6c5c9);
     const trackRect = Rect.fromLTWH(0, 18, 240, 12);
     const lensRect = Rect.fromLTWH(35, 4, 50, 40);
-    const material = LiquidMaterial.clear;
+    const material = DropletMaterial.clear;
     Widget host(
       int controls, {
       Color firstColor = active,
@@ -58,11 +58,11 @@ void main() {
         ),
       ),
     );
-    List<LiquidImageSource> sources() => tester
-        .widgetList<LiquidSurface>(find.byType(LiquidSurface))
+    List<DropletImageSource> sources() => tester
+        .widgetList<DropletSurface>(find.byType(DropletSurface))
         .map((surface) => surface.source!)
         .toList();
-    Future<int> sample(LiquidImageSource source) async {
+    Future<int> sample(DropletImageSource source) async {
       final bytes = await tester.runAsync(
         () => source.image.toByteData(format: ui.ImageByteFormat.rawRgba),
       );

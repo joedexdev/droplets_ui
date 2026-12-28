@@ -11,14 +11,14 @@ droplet add progress --dry-run
 droplet add progress
 ```
 
-The local entry is `lib/ui/liquid/progress.dart`. Use the package import printed for your app, not a relative internal implementation path.
+The local entry is `lib/ui/droplet/progress.dart`. Use the package import printed for your app, not a relative internal implementation path.
 
 ## Source and usage
 
-- [Dart implementation: liquid_progress_indicator.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/lib/src/controls/liquid_progress_indicator.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
+- [Dart implementation: droplet_progress_indicator.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/lib/src/controls/droplet_progress_indicator.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
 
 Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
 
-- [toast_types_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_remaining_variants/toast_types_demo.dart) — `droplet add toast progress button`.
+- [toast_types_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/toast_types_demo.dart) — `droplet add toast progress button`.
 
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

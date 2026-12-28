@@ -11,16 +11,16 @@ void main() {
   testWidgets('public typed theme and native state style precedence', (
     tester,
   ) async {
-    const general = LiquidMaterial.solid(Colors.blue);
-    const component = LiquidMaterial.solid(Colors.green);
-    const explicit = LiquidMaterial.solid(Colors.red);
+    const general = DropletMaterial.solid(Colors.blue);
+    const component = DropletMaterial.solid(Colors.green);
+    const explicit = DropletMaterial.solid(Colors.red);
     const EdgeInsets inset = .all(16);
-    const LiquidButtonStyle style = .new(
+    const DropletButtonStyle style = .new(
       padding: WidgetStatePropertyAll(inset),
       foregroundColor: WidgetStatePropertyAll(Colors.orange),
     );
     final states = WidgetStatesController();
-    final themedStyle = LiquidButtonStyle(
+    final themedStyle = DropletButtonStyle(
       shape: const WidgetStatePropertyAll(StadiumBorder()),
       foregroundColor: const WidgetStatePropertyAll(Colors.purple),
       overlayColor: WidgetStateProperty.resolveWith<Color?>(
@@ -29,7 +29,7 @@ void main() {
             : Colors.transparent,
       ),
     );
-    final theme = LiquidThemeData(
+    final theme = DropletThemeData(
       material: general,
       buttonMaterial: component,
       motion: .none,
@@ -37,9 +37,9 @@ void main() {
       buttonStyle: themedStyle,
     );
     final second = theme.copyWith(material: explicit, quality: .high);
-    expect(LiquidThemeData.lerp(theme, second, 0), same(theme));
-    expect(LiquidThemeData.lerp(theme, second, 1), same(second));
-    final middle = LiquidThemeData.lerp(theme, second, .5);
+    expect(DropletThemeData.lerp(theme, second, 0), same(theme));
+    expect(DropletThemeData.lerp(theme, second, 1), same(second));
+    final middle = DropletThemeData.lerp(theme, second, .5);
     expect(middle.material.tint, Color.lerp(general.tint, explicit.tint, .5));
     // Color.lerp produces a Color, not its input MaterialColor swatch.
     // Flutter Color equality includes runtimeType; interpolation promises
@@ -53,24 +53,24 @@ void main() {
     expect(interpolatedComponent.blurSigma, component.blurSigma);
     expect(interpolatedComponent.optics, component.optics);
     expect(interpolatedComponent.isSolid, component.isSolid);
-    expect(middle.quality, LiquidQuality.high);
+    expect(middle.quality, DropletQuality.high);
     final firstKey = const Key('explicit');
     final secondKey = const Key('component');
-    LiquidSurface surfaceFor(Key key) => tester.widget<LiquidSurface>(
+    DropletSurface surfaceFor(Key key) => tester.widget<DropletSurface>(
       find.descendant(
         of: find.byKey(key),
-        matching: find.byType(LiquidSurface),
+        matching: find.byType(DropletSurface),
       ),
     );
     var presses = 0;
     try {
       await tester.pumpWidget(
         MaterialApp(
-          builder: (context, child) => LiquidTheme(data: theme, child: child!),
+          builder: (context, child) => DropletTheme(data: theme, child: child!),
           home: Scaffold(
             body: Column(
               children: [
-                LiquidButton.icon(
+                DropletButton.icon(
                   key: firstKey,
                   material: explicit,
                   style: style,
@@ -79,19 +79,19 @@ void main() {
                   icon: const Icon(Icons.save),
                   label: const Text('Save'),
                 ),
-                LiquidOutlinedButton.icon(
+                DropletOutlinedButton.icon(
                   key: secondKey,
                   onPressed: () {},
                   icon: const Icon(Icons.edit),
                   label: const Text('Edit'),
                 ),
-                LiquidTheme(
-                  data: const LiquidThemeData(
+                DropletTheme(
+                  data: const DropletThemeData(
                     material: general,
-                    motion: LiquidMotion.none,
-                    quality: LiquidQuality.auto,
+                    motion: DropletMotion.none,
+                    quality: DropletQuality.auto,
                   ),
-                  child: LiquidTextButton.icon(
+                  child: DropletTextButton.icon(
                     // Text variant uses transparent material when idle.
                     // This explicit nested general surface is tested below.
                     onPressed: () {},
@@ -99,9 +99,9 @@ void main() {
                     label: const Text('Add'),
                   ),
                 ),
-                const LiquidTheme(
-                  data: LiquidThemeData(material: general, motion: .none),
-                  child: LiquidButton(
+                const DropletTheme(
+                  data: DropletThemeData(material: general, motion: .none),
+                  child: DropletButton(
                     key: Key('general-button'),
                     onPressed: null,
                     child: Text('Unavailable'),
@@ -118,9 +118,9 @@ void main() {
       expect(find.text('Add'), findsOneWidget);
       final native = find.descendant(
         of: find.byKey(firstKey),
-        matching: find.byType(LiquidActionTarget),
+        matching: find.byType(DropletActionTarget),
       );
-      final resolved = tester.widget<LiquidActionTarget>(native).style;
+      final resolved = tester.widget<DropletActionTarget>(native).style;
       expect(resolved.foregroundColor!.resolve({}), Colors.orange);
       expect(resolved.padding!.resolve({}), inset);
       expect(resolved.shape!.resolve({}), const StadiumBorder());
@@ -139,7 +139,7 @@ void main() {
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
       // The caller's controller must remain usable after the entire
-      // consumer subtree (including the native LiquidActionTarget) is removed.
+      // consumer subtree (including the native DropletActionTarget) is removed.
       var notifications = 0;
       states.addListener(() => notifications++);
       states.update(WidgetState.selected, true);
@@ -186,7 +186,7 @@ void main() {
                       children: [
                         FocusTraversalOrder(
                           order: const NumericFocusOrder(1),
-                          child: LiquidButton(
+                          child: DropletButton(
                             focusNode: firstFocus,
                             semanticLabel: firstLabel,
                             material: .clear,
@@ -198,7 +198,7 @@ void main() {
                         const SizedBox(height: 8),
                         FocusTraversalOrder(
                           order: const NumericFocusOrder(2),
-                          child: LiquidOutlinedButton(
+                          child: DropletOutlinedButton(
                             focusNode: secondFocus,
                             semanticLabel: secondLabel,
                             onPressed: () => activations.add(secondLabel),
@@ -206,7 +206,7 @@ void main() {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const LiquidFilledButton(
+                        const DropletFilledButton(
                           semanticLabel: disabledLabel,
                           onPressed: null,
                           child: Text(disabledLabel),
@@ -237,7 +237,7 @@ void main() {
           final text = find.text(label);
           final button = find.ancestor(
             of: text,
-            matching: find.byType(LiquidActionTarget),
+            matching: find.byType(DropletActionTarget),
           );
           final rect = tester.getRect(button);
           expect(rect.width, greaterThanOrEqualTo(48));

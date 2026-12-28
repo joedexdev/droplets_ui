@@ -10,12 +10,12 @@ targets. No production-default renderer or speed claim is implied.
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_gpu/droplets_ui_gpu.dart';
 
-LiquidGpuSurface(
+DropletGpuSurface(
   size: const Size(220, 120),
-  source: LiquidImageSource(capturedImage, rect: sourcePixelRect),
+  source: DropletImageSource(capturedImage, rect: sourcePixelRect),
   shape: const StadiumBorder(),
-  material: LiquidMaterial.clear,
-  quality: LiquidQuality.reference,
+  material: DropletMaterial.clear,
+  quality: DropletQuality.reference,
   child: const Center(child: Text('Continue')),
 )
 ```
@@ -38,7 +38,7 @@ uniform ring. Output surfaces are pooled, fully covered passes use
 `viewportClamp` (per-lens in `renderBatch` or a named parameter on
 `render`/`renderAtlas`) enables the GPU-only `pClamp`/`pViewport` uniform
 extension with a neutral default. On GLES, call
-`LiquidGpuRenderer.resolveForReadback(image)` before `ui.Image.toByteData()` so
+`DropletGpuRenderer.resolveForReadback(image)` before `ui.Image.toByteData()` so
 readback executes on the raster EGL context; zero-copy Canvas rendering remains
 available on all backends.
 
@@ -65,7 +65,7 @@ visible; no stale result is accepted merely to increase throughput.
 `renderAtlas` draws up to 64 independently positioned lenses with one style,
 one immutable source and one command submission. The returned tiles are in
 input order. Each tile's rectangle uses physical pixels in the output image.
-Place a `LiquidGpuFrame(image: atlas.image, tile: atlas.tiles[i], ...)` at the
+Place a `DropletGpuFrame(image: atlas.image, tile: atlas.tiles[i], ...)` at the
 corresponding pixel-aligned widget position at its requested logical size.
 The fidelity tests cover 1:1 device-pixel presentation. Rescaling a tile with
 bilinear filtering can sample across its atlas boundary. Use a standalone
@@ -77,7 +77,7 @@ side and four million pixels total, including unused padding. The GPU's maximum
 texture dimension also applies.
 
 ```dart
-final renderer = await LiquidGpuRenderer.load();
+final renderer = await DropletGpuRenderer.load();
 renderer.setSource(capturedImage);
 final atlas = await renderer.renderAtlas(
   lenses: [
@@ -86,13 +86,13 @@ final atlas = await renderer.renderAtlas(
   ],
   dpr: devicePixelRatio,
   shape: const StadiumBorder(),
-  material: LiquidMaterial.frosted,
-  quality: LiquidQuality.reference,
+  material: DropletMaterial.frosted,
+  quality: DropletQuality.reference,
   retain: true,
 );
 ```
 
-`renderBatch` is the heterogeneous form: it accepts `LiquidGpuLensRequest`
+`renderBatch` is the heterogeneous form: it accepts `DropletGpuLensRequest`
 entries with mixed shapes, materials, press states and qualities, renders them
 in one pass, and returns tiles in request order. Requests are sorted by
 `(program.name, blurId)` for submission while preserving request-order tiles:
@@ -104,8 +104,8 @@ final atlas = await renderer.renderBatch(
       region: leftSourcePixels,
       size: leftLogicalSize,
       shape: const StadiumBorder(),
-      material: LiquidMaterial.frosted,
-      quality: LiquidQuality.reference,
+      material: DropletMaterial.frosted,
+      quality: DropletQuality.reference,
       direction: TextDirection.ltr,
       viewportClamp: null,
     ),
@@ -115,8 +115,8 @@ final atlas = await renderer.renderBatch(
 );
 ```
 
-For multiple live `LiquidGpuSurface` widgets sharing one source, an opt-in
-`LiquidGpuAtlasScope(source: source, child: ...)` shares the renderer, source,
+For multiple live `DropletGpuSurface` widgets sharing one source, an opt-in
+`DropletGpuAtlasScope(source: source, child: ...)` shares the renderer, source,
 blur cache and a coalesced `renderBatch` across descendants. Eligible members
 join one atlas batch per frame and stay on portable fallback until that batch
 is published. A scope batch failure calls `onGpuError` and keeps members on the

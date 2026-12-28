@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_popup_primitives.dart'
-    show LiquidAnimatedGlassPanel;
+import 'package:droplets_ui/src/controls/droplet_popup_primitives.dart'
+    show DropletAnimatedGlassPanel;
 import 'package:droplets_ui_example/main.dart';
 
 const _output = String.fromEnvironment('LIQUID_RESULT_DIR');
@@ -42,20 +42,23 @@ void main() {
         await tester.tap(find.text('Components'));
         await tester.pumpAndSettle();
         await tester.runAsync(() async {
-          await LiquidSurface.precache(LiquidMaterial.clear);
-          await LiquidSurface.precache(LiquidMaterial.frosted);
+          await DropletSurface.precache(DropletMaterial.clear);
+          await DropletSurface.precache(DropletMaterial.frosted);
         });
         await tester.pumpAndSettle();
         expect(find.text('Plan a journey'), findsOneWidget);
-        expect(find.byType(LiquidAppBar), findsOneWidget);
-        expect(find.byType(LiquidNavigationBar), findsOneWidget);
-        expect(find.byType(LiquidSearchAnchor), findsOneWidget);
-        expect(find.byType(LiquidDropdownMenu<String>), findsOneWidget);
-        expect(find.byType(LiquidBadge), findsOneWidget);
+        expect(find.byType(DropletAppBar), findsOneWidget);
+        expect(find.byType(DropletNavigationBar), findsOneWidget);
+        expect(find.byType(DropletSearchAnchor), findsOneWidget);
+        expect(find.byType(DropletDropdownMenu<String>), findsOneWidget);
+        expect(find.byType(DropletBadge), findsOneWidget);
         final coverage = find.byKey(
           const ValueKey('components-filter-coverage'),
         );
-        expect(tester.widget<LiquidLinearProgressIndicator>(coverage).value, 1);
+        expect(
+          tester.widget<DropletLinearProgressIndicator>(coverage).value,
+          1,
+        );
 
         // Read actual rendered pixels at the requested physical resolution.
         // The sampled comparison is a change/blank-frame guard, not a
@@ -136,11 +139,11 @@ void main() {
         // Resolve the open pane itself. The renderer selects a live source
         // automatically when the preview has no explicit scene.
         final menuPanel = find.descendant(
-          of: find.byType(LiquidAnimatedGlassPanel),
+          of: find.byType(DropletAnimatedGlassPanel),
           matching: find.byWidgetPredicate(
             (w) =>
-                w is LiquidSurface &&
-                w.renderer == LiquidRenderMode.auto &&
+                w is DropletSurface &&
+                w.renderer == DropletRenderMode.auto &&
                 w.material?.blurSigma == 8,
           ),
         );
@@ -177,7 +180,7 @@ void main() {
         expect(find.text('Saint Catherine'), findsOneWidget);
         expect(find.text('Sharm El Sheikh'), findsNothing);
         expect(
-          tester.widget<LiquidLinearProgressIndicator>(coverage).value,
+          tester.widget<DropletLinearProgressIndicator>(coverage).value,
           .25,
         );
 
@@ -211,7 +214,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Selected destination preview'), findsOneWidget);
         // Nested navigation does not replace the gallery shell.
-        expect(find.byType(LiquidNavigationBar), findsOneWidget);
+        expect(find.byType(DropletNavigationBar), findsOneWidget);
         await capture('destination');
         await tester.tap(find.text('Back to workspace'));
         await tester.pumpAndSettle();

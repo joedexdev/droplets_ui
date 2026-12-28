@@ -18,14 +18,14 @@ class AccordionTilesDemo extends StatelessWidget {
     height: 480,
     rows: 11,
     // The reference tile stack takes its available width up to 28rem.
-    child: LiquidAccordion<String>(
-      variant: LiquidAccordionVariant.tiles,
+    child: DropletAccordion<String>(
+      variant: DropletAccordionVariant.tiles,
       initialValue: {_questions.keys.first},
       maxCardWidth: 448,
       showControls: false,
       items: [
         for (final entry in _questions.entries)
-          LiquidAccordionItem(
+          DropletAccordionItem(
             value: entry.key,
             title: Text(entry.key),
             content: Text(entry.value),

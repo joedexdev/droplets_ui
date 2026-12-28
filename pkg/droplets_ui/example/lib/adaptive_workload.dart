@@ -14,16 +14,16 @@ import 'package:droplets_ui/droplets_ui.dart';
 // independent glass surfaces followed by a light recovery stage. No injected
 // frame times, readbacks during measurement, or claim of ordered composition.
 const _size = Size(640, 360);
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Color(0x22ffffff),
   blurSigma: 7,
-  optics: LiquidOptics(magnify: .08),
+  optics: DropletOptics(magnify: .08),
 );
 const _shape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(24)),
 );
 late final String _output;
-late final LiquidQuality _quality;
+late final DropletQuality _quality;
 late final int _seconds;
 
 void main(List<String> args) {
@@ -34,9 +34,9 @@ void main(List<String> args) {
     exit(2);
   }
   _output = File(args[0]).absolute.path;
-  _quality = LiquidQuality.values.byName(args[1]);
+  _quality = DropletQuality.values.byName(args[1]);
   _seconds = int.parse(args[2]);
-  if (!{LiquidQuality.auto, LiquidQuality.high}.contains(_quality) ||
+  if (!{DropletQuality.auto, DropletQuality.high}.contains(_quality) ||
       _seconds < 5 ||
       File(_output).existsSync()) {
     throw ArgumentError('Invalid quality, duration or existing output');
@@ -57,7 +57,7 @@ class _State extends State<_App> {
   final _transitions = <Map<String, Object>>[];
   final _frames = <Map<String, Object>>[];
   final _cycles = <Map<String, Object>>[];
-  late final LiquidQualityController _controller;
+  late final DropletQualityController _controller;
   ui.Image? _image;
   Widget? _fixed;
   int _fixedBuilds = 0;
@@ -104,7 +104,7 @@ class _State extends State<_App> {
     }
   }
 
-  LiquidImageSource _region(Rect r) => LiquidImageSource(
+  DropletImageSource _region(Rect r) => DropletImageSource(
     _image!,
     rect: Rect.fromLTRB(
       r.left * _image!.width / _size.width,
@@ -244,7 +244,7 @@ class _State extends State<_App> {
         'physicalWidth': view.physicalSize.width,
         'physicalHeight': view.physicalSize.height,
       };
-      _controller = LiquidQualityController(
+      _controller = DropletQualityController(
         frameBudget: Duration(microseconds: budget),
         minimum: .efficient,
       )..addListener(_changed);
@@ -256,8 +256,8 @@ class _State extends State<_App> {
         'source': 'actual Flutter FrameTiming callbacks',
       };
       _image = await _source();
-      await LiquidSurface.precache(_material, explicitSource: true);
-      await LiquidCohesionSurface.precache(_material);
+      await DropletSurface.precache(_material, explicitSource: true);
+      await DropletCohesionSurface.precache(_material);
       const witness = Rect.fromLTWH(490, 242, 140, 104);
       _fixed = Positioned.fromRect(
         rect: witness,
@@ -266,7 +266,7 @@ class _State extends State<_App> {
           child: Builder(
             builder: (context) {
               _fixedBuilds++;
-              return LiquidSurface(
+              return DropletSurface(
                 material: _material,
                 shape: _shape,
                 quality: .reference,
@@ -356,7 +356,7 @@ class _State extends State<_App> {
     final rect = _bounds(i);
     return Positioned.fromRect(
       rect: rect,
-      child: LiquidSurface(
+      child: DropletSurface(
         shape: _shape,
         material: _material,
         renderer: .explicit,
@@ -368,18 +368,18 @@ class _State extends State<_App> {
   }
 
   Widget _cohesion() => Positioned.fill(
-    child: LiquidCohesionSurface(
+    child: DropletCohesionSurface(
       outputSize: _size,
-      source: LiquidImageSource(_image!),
+      source: DropletImageSource(_image!),
       quality: _quality,
       material: _material,
-      geometry: LiquidCohesionGeometry(
+      geometry: DropletCohesionGeometry(
         shapes: [
-          LiquidCohesionShape.roundedRect(
+          DropletCohesionShape.roundedRect(
             const Rect.fromLTWH(34, 280, 140, 52),
             corners: BorderRadius.circular(24),
           ),
-          LiquidCohesionShape.circle(
+          DropletCohesionShape.circle(
             center: Offset(178 + math.sin(_phase / 12) * 12, 306),
             radius: 24,
           ),
@@ -397,7 +397,7 @@ class _State extends State<_App> {
       child: !_initialized
           ? const SizedBox.expand()
           : Center(
-              child: LiquidAdaptiveQuality(
+              child: DropletAdaptiveQuality(
                 controller: _controller,
                 observeFrames: _observe,
                 child: RepaintBoundary(

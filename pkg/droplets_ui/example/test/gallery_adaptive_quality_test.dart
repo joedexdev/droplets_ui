@@ -8,9 +8,9 @@ import 'package:droplets_ui_example/motion_studio.dart';
 Widget _app(Widget page) => WidgetsApp(
   color: const Color(0xff15181b),
   pageRouteBuilder: catalogRouteFactory,
-  builder: (_, navigator) => LiquidBrightness(
+  builder: (_, navigator) => DropletBrightness(
     brightness: Brightness.dark,
-    child: LiquidNotificationHost(child: navigator!),
+    child: DropletNotificationHost(child: navigator!),
   ),
   home: page,
 );
@@ -22,12 +22,12 @@ void main() {
     tester.view.devicePixelRatio = 2.75;
     tester.view.physicalSize = const Size(1080, 2340);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_app(const LiquidGallery()));
+    await tester.pumpWidget(_app(const DropletGallery()));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Shared scene'));
     await tester.tap(find.text('Shared scene'));
     await tester.pumpAndSettle();
-    final scene = find.byType(LiquidScene);
+    final scene = find.byType(DropletScene);
     final wallpaper = find.descendant(
       of: scene,
       matching: find.byType(RawImage),
@@ -36,7 +36,7 @@ void main() {
     // 24 logical pixels of horizontal padding on both sides.
     expect(image.width, closeTo(1080 - 48 * 2.75, 1));
     expect(image.height, closeTo(948 * 420 / 720, 1));
-    expect(tester.widget<LiquidScene>(scene).controller!.captureCount, 0);
+    expect(tester.widget<DropletScene>(scene).controller!.captureCount, 0);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -48,29 +48,29 @@ void main() {
       tester.view.display.refreshRate = 120;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(_app(const LiquidGallery()));
+      await tester.pumpWidget(_app(const DropletGallery()));
       await tester.pump();
 
-      final adaptive = find.byType(LiquidAdaptiveQuality);
+      final adaptive = find.byType(DropletAdaptiveQuality);
       expect(adaptive, findsOneWidget);
       final controller = tester
-          .widget<LiquidAdaptiveQuality>(adaptive)
+          .widget<DropletAdaptiveQuality>(adaptive)
           .controller;
       expect(controller.shedEffectsFirst, isTrue);
       expect(controller.frameBudget, const Duration(microseconds: 8333));
       expect(
         tester
-            .widget<LiquidDropdownMenu<LiquidQuality>>(
-              find.byType(LiquidDropdownMenu<LiquidQuality>),
+            .widget<DropletDropdownMenu<DropletQuality>>(
+              find.byType(DropletDropdownMenu<DropletQuality>),
             )
             .initialSelection,
-        LiquidQuality.auto,
+        DropletQuality.auto,
       );
 
       tester.view.display.refreshRate = 90;
       await tester.pump();
       expect(controller.frameBudget, const Duration(microseconds: 11111));
-      expect(controller.quality, LiquidQuality.high);
+      expect(controller.quality, DropletQuality.high);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -88,10 +88,10 @@ void main() {
       await tester.pumpWidget(_app(const MotionStudio()));
       await tester.pump();
 
-      final adaptive = find.byType(LiquidAdaptiveQuality);
+      final adaptive = find.byType(DropletAdaptiveQuality);
       expect(adaptive, findsOneWidget);
       final controller = tester
-          .widget<LiquidAdaptiveQuality>(adaptive)
+          .widget<DropletAdaptiveQuality>(adaptive)
           .controller;
       expect(controller.shedEffectsFirst, isTrue);
       expect(controller.frameBudget, const Duration(microseconds: 8333));

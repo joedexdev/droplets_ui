@@ -85,7 +85,7 @@ class _InputBasicDemoState extends State<InputBasicDemo> {
                 ),
                 Semantics(
                   label: 'Email',
-                  child: LiquidEditableText(
+                  child: DropletEditableText(
                     clearable: false,
                     rejections: _rejections,
                     padding: const EdgeInsetsDirectional.fromSTEB(
@@ -118,8 +118,8 @@ class _InputBasicDemoState extends State<InputBasicDemo> {
                     editor: EditableText(
                       controller: _controller,
                       focusNode: _focus,
-                      selectionControls: LiquidSelectionControls.instance,
-                      contextMenuBuilder: LiquidSelectionControls.menu,
+                      selectionControls: DropletSelectionControls.instance,
+                      contextMenuBuilder: DropletSelectionControls.menu,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.done,
                       autocorrect: false,
@@ -155,7 +155,7 @@ class _InputBasicDemoState extends State<InputBasicDemo> {
                     child: FractionalTranslation(
                       translation: const Offset(0, 1),
                       child: IgnorePointer(
-                        child: LiquidInputErrorPill(
+                        child: DropletInputErrorPill(
                           _error!,
                           rejections: _rejections,
                           onDismissed: () => setState(() => _error = null),
@@ -165,10 +165,10 @@ class _InputBasicDemoState extends State<InputBasicDemo> {
                   ),
               ],
             );
-            final button = LiquidButton(
+            final button = DropletButton(
               onPressed: _submit,
-              material: LiquidMaterial.tinted(blue),
-              style: const LiquidButtonStyle(
+              material: DropletMaterial.tinted(blue),
+              style: const DropletButtonStyle(
                 foregroundColor: WidgetStatePropertyAll(
                   CatalogAppearance.white,
                 ),

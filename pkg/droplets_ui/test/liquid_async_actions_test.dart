@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/widgets.dart'
-    show LiquidButtonStyle, LiquidActionTarget;
-import 'package:droplets_ui/src/controls/liquid_action_button.dart';
-import 'package:droplets_ui/src/controls/liquid_slide_to_confirm.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
+    show DropletButtonStyle, DropletActionTarget;
+import 'package:droplets_ui/src/controls/droplet_action_button.dart';
+import 'package:droplets_ui/src/controls/droplet_slide_to_confirm.dart';
+import 'package:droplets_ui/src/controls/droplet_async_action.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _solid = LiquidMaterial.solid(Colors.blueGrey);
+const _solid = DropletMaterial.solid(Colors.blueGrey);
 const _thumb = ValueKey('slide-confirm-thumb');
 const _body = ValueKey('action-contour');
 
@@ -41,9 +42,12 @@ void main() {
       try {
         await tester.pumpWidget(
           _host(
-            LiquidActionButton(
-              pending: const Text('Deploying'),
-              success: const Text('Deployed'),
+            DropletActionButton(
+              contentBuilder: (context, state, child) => switch (state.phase) {
+                DropletActionPhase.running => const Text('Deploying'),
+                DropletActionPhase.completed => const Text('Deployed'),
+                _ => child,
+              },
               semanticLabel: 'Deploy project',
               focusNode: focus,
               material: _solid,
@@ -55,13 +59,13 @@ void main() {
             ),
           ),
         );
-        final native = find.byType(LiquidActionTarget);
+        final native = find.byType(DropletActionTarget);
         expect(find.byKey(_body), findsOneWidget);
         expect(find.bySemanticsLabel('Deploy project'), findsOneWidget);
         focus.requestFocus();
         await tester.pump();
         final staleCallback = tester
-            .widget<LiquidActionTarget>(native)
+            .widget<DropletActionTarget>(native)
             .onPressed!;
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         // Call the old native callback before its next rebuild.
@@ -70,14 +74,14 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Deploying'), findsOneWidget);
         expect(find.text('Deployed'), findsNothing);
-        expect(tester.widget<LiquidActionTarget>(native).onPressed, isNull);
+        expect(tester.widget<DropletActionTarget>(native).onPressed, isNull);
         expect(find.byKey(_body), findsOneWidget);
         await tester.tap(native);
         expect(calls, 1);
         pending.complete();
         await tester.pumpAndSettle();
         expect(find.text('Deployed'), findsOneWidget);
-        expect(tester.widget<LiquidActionTarget>(native).onPressed, isNull);
+        expect(tester.widget<DropletActionTarget>(native).onPressed, isNull);
         expect(calls, 1);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
@@ -98,13 +102,12 @@ void main() {
       var calls = 0;
       await tester.pumpWidget(
         _host(
-          LiquidActionButton(
-            pending: const Text('Sending'),
-            success: const Text('Sent'),
-            errorBuilder: (context, error, trace) {
-              expect(error, same(failure));
-              expect(trace, same(stack));
-              return const Text('Retry sending');
+          DropletActionButton(
+            contentBuilder: (context, state, child) => switch (state.phase) {
+              DropletActionPhase.running => const Text('Sending'),
+              DropletActionPhase.completed => const Text('Sent'),
+              DropletActionPhase.failed => const Text('Retry sending'),
+              _ => child,
             },
             onError: (error, trace) => errors.add((error, trace)),
             resetAfter: const Duration(milliseconds: 300),
@@ -147,7 +150,7 @@ void main() {
       var calls = 0;
       var errors = 0;
       Widget control(int key, {bool enabled = true}) => _host(
-        LiquidActionButton(
+        DropletActionButton(
           resetKey: key,
           material: _solid,
           onError: (_, _) => errors++,
@@ -165,18 +168,18 @@ void main() {
       expect(find.text('Working…'), findsOneWidget);
       expect(
         tester
-            .widget<LiquidActionTarget>(find.byType(LiquidActionTarget))
+            .widget<DropletActionTarget>(find.byType(DropletActionTarget))
             .onPressed,
         isNull,
       );
-      await tester.tap(find.byType(LiquidActionTarget));
+      await tester.tap(find.byType(DropletActionTarget));
       expect(calls, 1);
       first.completeError(StateError('Discarded'));
       await tester.pumpAndSettle();
       expect(find.text('Save'), findsOneWidget);
       expect(errors, 0);
       await tester.pumpWidget(control(2, enabled: false));
-      await tester.tap(find.byType(LiquidActionTarget));
+      await tester.tap(find.byType(DropletActionTarget));
       expect(calls, 1);
       await tester.pumpWidget(control(2));
       await tester.tap(find.text('Save'));
@@ -197,7 +200,7 @@ void main() {
     final errors = <Object>[];
     await tester.pumpWidget(
       _host(
-        LiquidActionButton(
+        DropletActionButton(
           material: _solid,
           onPressed: () => throw failure,
           onError: (error, _) => errors.add(error),
@@ -211,7 +214,7 @@ void main() {
     expect(find.text('Try again'), findsOneWidget);
     expect(
       tester
-          .widget<LiquidActionTarget>(find.byType(LiquidActionTarget))
+          .widget<DropletActionTarget>(find.byType(DropletActionTarget))
           .onPressed,
       isNotNull,
     );
@@ -223,11 +226,9 @@ void main() {
       final completion = Completer<void>();
       await tester.pumpWidget(
         _host(
-          LiquidActionButton(
-            pending: const Text('Running'),
-            success: const Text('Done'),
+          DropletActionButton(
             material: _solid,
-            style: const LiquidButtonStyle(
+            style: const DropletButtonStyle(
               fixedSize: WidgetStatePropertyAll(Size(240, 48)),
             ),
             onPressed: () => completion.future,
@@ -237,7 +238,7 @@ void main() {
         ),
       );
       final body = find.byKey(_body);
-      final native = find.byType(LiquidActionTarget);
+      final native = find.byType(DropletActionTarget);
       final original = tester.widget<CustomPaint>(body).painter!;
       final hitRect = tester.getRect(native);
       await tester.tap(native);
@@ -265,7 +266,7 @@ void main() {
         _host(
           SizedBox(
             width: 320,
-            child: LiquidSlideToConfirm(
+            child: DropletSlideToConfirm(
               material: _solid,
               onConfirm: () {
                 calls++;
@@ -277,7 +278,7 @@ void main() {
         ),
       );
       final thumb = find.byKey(_thumb);
-      final control = find.byType(LiquidSlideToConfirm);
+      final control = find.byType(DropletSlideToConfirm);
       final start = tester.getCenter(thumb);
       final travel =
           tester.getSize(control).width - tester.getSize(thumb).width - 8;
@@ -332,7 +333,7 @@ void main() {
       Widget control(int key, {bool enabled = true}) => _host(
         SizedBox(
           width: 320,
-          child: LiquidSlideToConfirm(
+          child: DropletSlideToConfirm(
             resetKey: key,
             semanticLabel: 'Confirm payment',
             focusNode: focus,
@@ -395,7 +396,7 @@ void main() {
       _host(
         SizedBox(
           width: 320,
-          child: LiquidSlideToConfirm(
+          child: DropletSlideToConfirm(
             material: _solid,
             onConfirm: () async {
               calls++;
@@ -416,7 +417,7 @@ void main() {
     expect(tester.getCenter(thumb).dx, greaterThan(start.dx));
     expect(tester.getCenter(thumb).dx, lessThan(start.dx + 230));
     final other = await tester.startGesture(
-      tester.getCenter(find.byType(LiquidSlideToConfirm)),
+      tester.getCenter(find.byType(DropletSlideToConfirm)),
       pointer: 2,
     );
     await first.moveTo(start + const Offset(264, 0));
@@ -439,8 +440,11 @@ void main() {
       _host(
         SizedBox(
           width: 320,
-          child: LiquidSlideToConfirm(
-            error: const Text('Slide again'),
+          child: DropletSlideToConfirm(
+            contentBuilder: (context, state, child) => switch (state.phase) {
+              DropletActionPhase.failed => const Text('Slide again'),
+              _ => child,
+            },
             material: _solid,
             onError: (error, trace) => errors.add((error, trace)),
             onConfirm: () {
@@ -464,6 +468,156 @@ void main() {
     expect(errors, [(failure, stack)]);
     expect(find.text('Slide again'), findsOneWidget);
     expect(tester.getCenter(thumb), start);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('delivers started then completed exactly once, in order', (
+    tester,
+  ) async {
+    final completion = Completer<void>();
+    final order = <String>[];
+    await tester.pumpWidget(
+      _host(
+        DropletActionButton(
+          material: _solid,
+          onPressed: () => completion.future,
+          onStarted: () => order.add('started'),
+          onCompleted: () => order.add('completed'),
+          onError: (_, _) => order.add('error'),
+          child: const Text('Run'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Run'));
+    await tester.pump();
+    expect(order, ['started']);
+    completion.complete();
+    await tester.pumpAndSettle();
+    expect(order, ['started', 'completed']);
+  });
+
+  testWidgets('contentBuilder receives the default phase child', (
+    tester,
+  ) async {
+    final completion = Completer<void>();
+    Widget? seen;
+    await tester.pumpWidget(
+      _host(
+        DropletActionButton(
+          material: _solid,
+          onPressed: () => completion.future,
+          contentBuilder: (context, state, child) {
+            seen = child;
+            return child;
+          },
+          child: const Text('Run'),
+        ),
+      ),
+    );
+    expect((seen! as Text).data, 'Run', reason: 'Idle child is the original.');
+    await tester.tap(find.text('Run'));
+    await tester.pump();
+    expect((seen! as Text).data, 'Working…');
+    completion.complete();
+    await tester.pumpAndSettle();
+    expect((seen! as Text).data, 'Done');
+  });
+
+  testWidgets('external controller drives the button and can be replaced', (
+    tester,
+  ) async {
+    final controller = DropletActionController();
+    final completion = Completer<void>();
+    await tester.pumpWidget(
+      _host(
+        DropletActionButton(
+          material: _solid,
+          controller: controller,
+          onPressed: () => completion.future,
+          child: const Text('Run'),
+        ),
+      ),
+    );
+    expect(controller.value.isIdle, isTrue);
+    await tester.tap(find.text('Run'));
+    await tester.pump();
+    expect(controller.value.isRunning, isTrue);
+    expect(find.text('Working…'), findsOneWidget);
+    completion.complete();
+    await tester.pumpAndSettle();
+    expect(controller.value.isCompleted, isTrue);
+    expect(find.text('Done'), findsOneWidget);
+
+    final second = DropletActionController();
+    await tester.pumpWidget(
+      _host(
+        DropletActionButton(
+          material: _solid,
+          controller: second,
+          onPressed: () async {},
+          child: const Text('Run'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Run'),
+      findsOneWidget,
+      reason: 'Fresh controller is idle.',
+    );
+    expect(second.value.isIdle, isTrue);
+    expect(
+      controller.value.isCompleted,
+      isTrue,
+      reason: 'Old controller is untouched.',
+    );
+    controller.dispose();
+    second.dispose();
+  });
+
+  testWidgets('a throwing onCompleted is reported without changing phase', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        DropletActionButton(
+          material: _solid,
+          onPressed: () async {},
+          onCompleted: () => throw StateError('observer'),
+          child: const Text('Run'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Run'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isA<StateError>());
+    expect(find.text('Done'), findsOneWidget);
+  });
+
+  testWidgets('material tint change during a press does not throw', (
+    tester,
+  ) async {
+    final completion = Completer<void>();
+    Widget control(Color tint) => _host(
+      DropletActionButton(
+        material: DropletMaterial.solid(tint),
+        onPressed: () => completion.future,
+        child: const Text('Run'),
+      ),
+      reduced: false,
+    );
+    await tester.pumpWidget(control(const Color(0xFF171717)));
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('Run')),
+    );
+    await tester.pump();
+    await tester.pumpWidget(control(const Color(0xFF30D158)));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 150));
+    await gesture.up();
+    await tester.pump();
+    completion.complete();
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 }

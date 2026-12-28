@@ -23,8 +23,8 @@ void main() {
               child: StatefulBuilder(
                 builder: (context, set) {
                   update = set;
-                  return LiquidButton(
-                    material: const LiquidMaterial.solid(Colors.white),
+                  return DropletButton(
+                    material: const DropletMaterial.solid(Colors.white),
                     focusNode: focus,
                     onPressed: () => set(() {
                       activations++;
@@ -40,7 +40,7 @@ void main() {
       );
       expect(_swap(tester).animation.value, 1);
       final original = tester.element(find.text('Save'));
-      final native = tester.element(find.byType(LiquidActionTarget));
+      final native = tester.element(find.byType(DropletActionTarget));
       focus.requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -48,7 +48,7 @@ void main() {
       expect(activations, 1);
       expect(find.text('Done'), findsOneWidget);
       expect(tester.element(find.text('Done')), same(original));
-      expect(tester.element(find.byType(LiquidActionTarget)), same(native));
+      expect(tester.element(find.byType(DropletActionTarget)), same(native));
       expect(focus.hasFocus, isTrue);
       expect(_swap(tester).baseMs, 400);
       expect(_swap(tester).letters, 4);
@@ -74,16 +74,16 @@ void main() {
     (tester) async {
       Widget host(
         String text, {
-        LiquidMotion motion = LiquidMotion.quick,
+        DropletMotion motion = DropletMotion.quick,
         bool reduced = false,
       }) => MaterialApp(
         home: Scaffold(
           body: Center(
             child: MediaQuery(
               data: MediaQueryData(disableAnimations: reduced),
-              child: LiquidButton(
+              child: DropletButton(
                 onPressed: () {},
-                material: const LiquidMaterial.solid(Colors.white),
+                material: const DropletMaterial.solid(Colors.white),
                 motion: motion,
                 child: Text(text),
               ),
@@ -102,7 +102,7 @@ void main() {
       expect(_swap(tester).letters, 0);
       expect(_swap(tester).reduced, isTrue);
       await tester.pumpAndSettle();
-      await tester.pumpWidget(host('Four', motion: LiquidMotion.none));
+      await tester.pumpWidget(host('Four', motion: DropletMotion.none));
       expect(_swap(tester).animation.value, 1);
       // The button's pre-existing geometry ticker processes its motion-policy
       // change on the next frame. The label itself must already be snapped.

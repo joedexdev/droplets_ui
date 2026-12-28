@@ -160,9 +160,9 @@ class _AlarmActionsState extends State<_AlarmActions> {
           child: SizedBox(
             width: double.infinity,
             height: 96,
-            child: LiquidActionTarget(
+            child: DropletActionTarget(
               onPressed: () {}, // The reference Snooze is a local no-op.
-              style: const LiquidButtonStyle(
+              style: const DropletButtonStyle(
                 backgroundColor: WidgetStatePropertyAll(orange),
                 foregroundColor: WidgetStatePropertyAll(
                   CatalogAppearance.white,
@@ -189,7 +189,7 @@ class _AlarmActionsState extends State<_AlarmActions> {
     return SizedBox(
       width: double.infinity,
       height: 204,
-      child: LiquidScene(
+      child: DropletScene(
         maxPixels: 600000,
         background: _backgroundFor(dark),
         child: Stack(
@@ -199,7 +199,7 @@ class _AlarmActionsState extends State<_AlarmActions> {
               left: 0,
               right: 0,
               top: 108,
-              child: LiquidSlideToConfirm(
+              child: DropletSlideToConfirm(
                 height: 96,
                 fill: false,
                 mirror: true,
@@ -213,7 +213,11 @@ class _AlarmActionsState extends State<_AlarmActions> {
                 onConfirm: () async {
                   setState(() => _stopConfirmations++);
                 },
-                success: const Text('Stopped'),
+                contentBuilder: (context, state, child) =>
+                    switch (state.phase) {
+                      DropletActionPhase.completed => const Text('Stopped'),
+                      _ => child,
+                    },
                 resetAfter: const Duration(milliseconds: 2600),
                 child: const Text('Slide to stop'),
               ),

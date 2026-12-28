@@ -33,10 +33,10 @@ void main() {
     () async {
       final image = await _source();
       final bytes = await _pixels(image);
-      final copy = await LiquidImageSource(image).cropToImage();
+      final copy = await DropletImageSource(image).cropToImage();
       expect(copy.isCloneOf(image), isTrue);
       const area = ui.Rect.fromLTRB(2, 1, 7, 5);
-      final crop = await LiquidImageSource(image, rect: area).cropToImage();
+      final crop = await DropletImageSource(image, rect: area).cropToImage();
       image.dispose();
       addTearDown(copy.dispose);
       addTearDown(crop.dispose);
@@ -63,7 +63,7 @@ void main() {
         const ui.Rect.fromLTRB(0, double.nan, 2, 2),
       ]) {
         await expectLater(
-          LiquidImageSource(image, rect: rect).cropToImage(),
+          DropletImageSource(image, rect: rect).cropToImage(),
           throwsArgumentError,
         );
       }

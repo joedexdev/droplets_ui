@@ -5,13 +5,13 @@ sets `accessibilityFeatures.accessibleNavigation` to `semanticsEnabled`.
 `platform_dispatcher.dart:1354–1373` separately maps browser reduced-motion
 preference to `reduceMotion` and `disableAnimations`. Framework
 `media_query.dart:317–324` inherits the accessibility flags. The package's
-`liquid_accessible_motion.dart` and the docs' preview semantics deliberately
+`droplet_accessible_motion.dart` and the docs' preview semantics deliberately
 respect either `accessibleNavigation` or `disableAnimations`. Therefore the
 existing AX-enabled functional matrix is not a standard-motion test. A CSS
 `no-preference` override alone does not make it one. Do not disable semantics
 after activating it, modify MediaQuery, alter the SDK, or force animation.
 
-This optional web-only target runs the same `LiquidDocsApp` with a read-only
+This optional web-only target runs the same `DropletDocsApp` with a read-only
 observer of the actual mounted `Live preview: <asset>` widget's render
 geometry, theme, inherited MediaQuery, dispatcher flags and semantics status.
 It does not mount a semantics handle, schedule a ticker, or expose an action.

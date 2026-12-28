@@ -8,9 +8,9 @@ import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Color(0x00000000),
-  optics: LiquidOptics(refraction: 2, magnify: .25, dispersion: 0, light: 0),
+  optics: DropletOptics(refraction: 2, magnify: .25, dispersion: 0, light: 0),
 );
 const _labels = <int, Widget>{
   0: Row(
@@ -69,8 +69,8 @@ class _Pixels {
   }
 }
 
-LiquidSurface _lens(WidgetTester tester) =>
-    tester.widget<LiquidSurface>(find.byType(LiquidSurface));
+DropletSurface _lens(WidgetTester tester) =>
+    tester.widget<DropletSurface>(find.byType(DropletSurface));
 
 Future<void> _until(
   WidgetTester tester,
@@ -96,7 +96,7 @@ void main() {
     'real captured labels and icons bend while the explicit lens moves',
     (tester) async {
       await tester.runAsync<void>(
-        () => LiquidSurface.precache(_material, explicitSource: true),
+        () => DropletSurface.precache(_material, explicitSource: true),
       );
       final key = GlobalKey();
       final calls = <int?>[];
@@ -117,7 +117,7 @@ void main() {
                   key: key,
                   child: ColoredBox(
                     color: Theme.of(context).colorScheme.surface,
-                    child: LiquidSlidingSegmentedControl<int>(
+                    child: DropletSlidingSegmentedControl<int>(
                       material: _material,
                       children: _labels,
                       groupValue: selected,
@@ -138,7 +138,7 @@ void main() {
       try {
         await tester.pumpWidget(tree());
         await tester.pumpAndSettle();
-        final surface = find.byType(LiquidSurface);
+        final surface = find.byType(DropletSurface);
         expect(_lens(tester).material!.isSolid, isTrue);
         final rest = tester.getRect(surface);
         expect(rest.height, 32);
@@ -158,7 +158,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 16));
         }
         final lens = _lens(tester);
-        expect(lens.renderer, LiquidRenderMode.explicit);
+        expect(lens.renderer, DropletRenderMode.explicit);
         expect(lens.source!.isValid, isTrue);
         expect(lens.material!.isSolid, isFalse);
         final source = lens.source!;

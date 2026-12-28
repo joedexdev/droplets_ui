@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_reference_track.dart';
+import 'package:droplets_ui/src/controls/droplet_reference_track.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _enabled = bool.fromEnvironment('LIQUID_REFERENCE_TRACK_NATIVE');
@@ -22,7 +22,7 @@ Future<Uint8List> _rgba(ui.Image image) async {
 Future<void> _checkSource(
   WidgetTester tester,
   ReferenceControlGlass glass,
-  LiquidImageSource source,
+  DropletImageSource source,
   bool slider,
 ) async {
   final image = source.image;
@@ -101,7 +101,7 @@ void main() {
       final boundary = GlobalKey();
       void changedBool(bool _) {}
       void changedDouble(double _) {}
-      Widget host(LiquidMaterial? material) => MaterialApp(
+      Widget host(DropletMaterial? material) => MaterialApp(
         theme: ThemeData.light(),
         home: Scaffold(
           body: Center(
@@ -116,17 +116,17 @@ void main() {
                     child: slider
                         ? SizedBox(
                             width: 240,
-                            child: LiquidSlider(
+                            child: DropletSlider(
                               value: .5,
                               onChanged: changedDouble,
-                              motion: LiquidMotion.none,
+                              motion: DropletMotion.none,
                               material: material,
                             ),
                           )
-                        : LiquidSwitch(
+                        : DropletSwitch(
                             value: true,
                             onChanged: changedBool,
-                            motion: LiquidMotion.none,
+                            motion: DropletMotion.none,
                             material: material,
                           ),
                   ),
@@ -140,8 +140,8 @@ void main() {
       await tester.pumpWidget(host(null));
       await tester.pumpAndSettle();
       final target = slider
-          ? find.byType(LiquidSlider)
-          : find.byType(LiquidSwitch);
+          ? find.byType(DropletSlider)
+          : find.byType(DropletSwitch);
       final gesture = await tester.startGesture(tester.getCenter(target));
       try {
         // Switch's tap-down recognizer has a deadline; keep the same pointer
@@ -154,13 +154,13 @@ void main() {
         expect(glass().press, closeTo(1, 1e-8));
         expect(glass().material.optics.refraction, greaterThan(0));
         await tester.runAsync(() async {
-          await LiquidSurface.precache(glass().material, explicitSource: true);
+          await DropletSurface.precache(glass().material, explicitSource: true);
         });
         await tester.pumpAndSettle();
-        final lensFinder = find.byType(LiquidSurface);
+        final lensFinder = find.byType(DropletSurface);
         expect(lensFinder, findsOneWidget);
-        final surface = tester.widget<LiquidSurface>(lensFinder);
-        expect(surface.renderer, LiquidRenderMode.explicit);
+        final surface = tester.widget<DropletSurface>(lensFinder);
+        expect(surface.renderer, DropletRenderMode.explicit);
         expect(surface.source, isNotNull);
         void requireShader() {
           expect(
@@ -198,7 +198,7 @@ void main() {
         requireShader();
         expect(glass().lens, pressed.lens);
         expect(glass().track, pressed.track);
-        final nextSource = tester.widget<LiquidSurface>(lensFinder).source!;
+        final nextSource = tester.widget<DropletSurface>(lensFinder).source!;
         expect(identical(nextSource.image, surface.source!.image), isTrue);
         await _checkSource(tester, glass(), nextSource, slider);
         final b = await _capture(tester, boundary, '$name-zero-bend');

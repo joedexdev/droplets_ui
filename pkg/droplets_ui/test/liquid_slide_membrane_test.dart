@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_slide_membrane.dart';
+import 'package:droplets_ui/src/controls/droplet_slide_membrane.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _thumb = ValueKey('slide-confirm-thumb');
@@ -41,10 +41,10 @@ Widget _host(
         textDirection: direction,
         child: SizedBox(
           width: 320,
-          child: LiquidSlideToConfirm(
+          child: DropletSlideToConfirm(
             onConfirm: confirm,
-            motion: reduced ? LiquidMotion.none : LiquidMotion.elastic,
-            material: const LiquidMaterial.solid(Colors.white),
+            motion: reduced ? DropletMotion.none : DropletMotion.elastic,
+            material: const DropletMaterial.solid(Colors.white),
             child: const Text('Confirm payment'),
           ),
         ),
@@ -161,7 +161,7 @@ void main() {
       expect(calls, 0);
       // A second pointer on passive paint must still cancel the gesture.
       final second = await tester.startGesture(
-        tester.getTopRight(find.byType(LiquidSlideToConfirm)) +
+        tester.getTopRight(find.byType(DropletSlideToConfirm)) +
             const Offset(-3, 3),
         pointer: 71,
       );

@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 // Internal render marker lets the regression measure the painted panel and not its menu-row label.
 // ignore: implementation_imports
-import 'package:droplets_ui/src/controls/liquid_popup_route.dart'
-    show LiquidPopupPanelMarker;
+import 'package:droplets_ui/src/controls/droplet_popup_route.dart'
+    show DropletPopupPanelMarker;
 import 'package:droplets_ui_example/catalog_remaining_variants/menu_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_remaining_variants/menu_options_demo.dart';
 import 'package:droplets_ui_example/catalog_remaining_variants/menu_sides_demo.dart';
@@ -36,17 +36,17 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(host(const MenuBasicDemo()));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(LiquidIconButton));
+      await tester.tap(find.byType(DropletIconButton));
       await tester.pumpAndSettle();
       final mainPanel = tester.getRect(
-        find.byType(LiquidPopupPanelMarker).first,
+        find.byType(DropletPopupPanelMarker).first,
       );
       expect(mainPanel.width, closeTo(176, 1));
       expect(mainPanel.center.dx, closeTo(340, 1));
       await tester.tap(find.text('Move to'));
       await tester.pumpAndSettle();
       expect(find.text('Favourites'), findsOneWidget);
-      final sidecar = tester.getRect(find.byType(LiquidPopupPanelMarker).last);
+      final sidecar = tester.getRect(find.byType(DropletPopupPanelMarker).last);
       expect(sidecar.width, closeTo(176, 1));
       expect(sidecar.left - mainPanel.right, closeTo(8, 1));
       expect(520 - sidecar.bottom, closeTo(8, 1));
@@ -61,7 +61,7 @@ void main() {
       await tester.pumpWidget(host(const MenuSidesDemo()));
       await tester.pumpAndSettle();
       for (var i = 0; i < 4; i++) {
-        final trigger = find.byType(LiquidIconButton).at(i),
+        final trigger = find.byType(DropletIconButton).at(i),
             a = tester.getRect(trigger);
         final arrow = find.descendant(
           of: trigger,
@@ -74,7 +74,7 @@ void main() {
         );
         await tester.tap(trigger);
         await tester.pumpAndSettle();
-        final p = tester.getRect(find.byType(LiquidPopupPanelMarker).first);
+        final p = tester.getRect(find.byType(DropletPopupPanelMarker).first);
         expect(p.width, closeTo(176, 1));
         expect(p.height, closeTo(132, 1));
         final (gap, centerError) = switch (i) {

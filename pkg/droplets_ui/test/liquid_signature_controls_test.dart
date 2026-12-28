@@ -1,14 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_button_group.dart';
-import 'package:droplets_ui/src/controls/liquid_lens.dart';
-import 'package:droplets_ui/src/controls/liquid_sliding_segmented_control.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
-import 'package:droplets_ui/src/foundation/liquid_surface.dart';
-import 'package:droplets_ui/src/physics/liquid_motion.dart';
+import 'package:droplets_ui/src/controls/droplet_button_group.dart';
+import 'package:droplets_ui/src/controls/droplet_lens.dart';
+import 'package:droplets_ui/src/controls/droplet_sliding_segmented_control.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
+import 'package:droplets_ui/src/foundation/droplet_surface.dart';
+import 'package:droplets_ui/src/physics/droplet_motion.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _solid = LiquidMaterial.solid(Colors.blueGrey);
+const _solid = DropletMaterial.solid(Colors.blueGrey);
 
 Widget _host(
   Widget child, {
@@ -36,13 +36,13 @@ void main() {
     const third = Rect.fromLTWH(64, 30, 54, 42);
     const face = SizedBox(width: 240, height: 100);
     Widget lens(Rect? rect, {bool reduced = false}) => _host(
-      LiquidLens(target: rect, material: _solid, child: face),
+      DropletAnimatedLens<dynamic>(target: rect, material: _solid, child: face),
       reduced: reduced,
     );
-    final surface = find.byType(LiquidSurface);
+    final surface = find.byType(DropletSurface);
     Rect localRect() => tester
         .getRect(surface)
-        .shift(-tester.getTopLeft(find.byType(LiquidLens)));
+        .shift(-tester.getTopLeft(find.byType(DropletAnimatedLens)));
     await tester.pumpWidget(lens(first));
     expect(localRect(), first);
     await tester.pumpWidget(lens(second));
@@ -67,24 +67,24 @@ void main() {
   ) async {
     const target = Rect.fromLTWH(20, 20, 64, 40);
     Widget lens(bool pressed) => _host(
-      LiquidLens(
+      DropletAnimatedLens<dynamic>(
         target: target,
-        material: LiquidMaterial.clear,
+        material: DropletMaterial.clear,
         restingColor: Colors.white,
         pressed: pressed,
         child: const SizedBox(width: 120, height: 100),
       ),
     );
-    final surface = find.byType(LiquidSurface);
+    final surface = find.byType(DropletSurface);
     await tester.pumpWidget(lens(false));
-    expect(tester.widget<LiquidSurface>(surface).material!.isSolid, isTrue);
+    expect(tester.widget<DropletSurface>(surface).material!.isSolid, isTrue);
     await tester.pumpWidget(lens(true));
     await tester.pumpAndSettle();
-    expect(tester.widget<LiquidSurface>(surface).material!.isSolid, isFalse);
+    expect(tester.widget<DropletSurface>(surface).material!.isSolid, isFalse);
     expect(tester.getSize(surface).height, closeTo(54, 0.01));
     await tester.pumpWidget(lens(false));
     await tester.pumpAndSettle();
-    expect(tester.widget<LiquidSurface>(surface).material!.isSolid, isTrue);
+    expect(tester.widget<DropletSurface>(surface).material!.isSolid, isTrue);
     expect(tester.getSize(surface), target.size);
   });
 
@@ -95,7 +95,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       Widget control(String? selected, {bool enabled = true}) => _host(
-        LiquidSlidingSegmentedControl<String>(
+        DropletSlidingSegmentedControl<String>(
           children: const {
             'a': Text('Alpha'),
             'b': Text('Beta'),
@@ -105,7 +105,7 @@ void main() {
           onValueChanged: enabled ? calls.add : null,
           disabledChildren: const {'c'},
           material: _solid,
-          motion: LiquidMotion.none,
+          motion: DropletMotion.none,
           semanticLabel: 'Period',
         ),
         direction: TextDirection.rtl,
@@ -118,12 +118,12 @@ void main() {
         tester.getCenter(find.text('Alpha')).dx,
         greaterThan(tester.getCenter(find.text('Beta')).dx),
       );
-      final selectedCenter = tester.getCenter(find.byType(LiquidSurface));
+      final selectedCenter = tester.getCenter(find.byType(DropletSurface));
       await tester.tap(find.text('Beta'));
       await tester.tap(find.text('Beta'));
       await tester.pumpAndSettle();
       expect(calls, ['b', 'b']);
-      expect(tester.getCenter(find.byType(LiquidSurface)), selectedCenter);
+      expect(tester.getCenter(find.byType(DropletSurface)), selectedCenter);
       await tester.tap(find.text('Gamma'));
       expect(calls.length, 2);
       final first = tester.widget<RawRadio<String>>(
@@ -137,7 +137,7 @@ void main() {
       await tester.pumpWidget(control('b'));
       await tester.pumpAndSettle();
       expect(
-        tester.getCenter(find.byType(LiquidSurface)).dx,
+        tester.getCenter(find.byType(DropletSurface)).dx,
         closeTo(tester.getCenter(find.text('Beta')).dx, 1),
       );
       await tester.pumpWidget(control('b', enabled: false));
@@ -156,19 +156,19 @@ void main() {
     final calls = <String?>[];
     await tester.pumpWidget(
       _host(
-        LiquidSlidingSegmentedControl<String>(
+        DropletSlidingSegmentedControl<String>(
           children: const {'a': Text('Alpha'), 'b': Text('Beta')},
           groupValue: 'a',
           onValueChanged: calls.add,
           material: _solid,
-          motion: LiquidMotion.none,
+          motion: DropletMotion.none,
         ),
       ),
     );
     await tester.pumpAndSettle();
     final a = tester.getCenter(find.text('Alpha'));
     final b = tester.getCenter(find.text('Beta'));
-    final surface = find.byType(LiquidSurface);
+    final surface = find.byType(DropletSurface);
     final selected = tester.getCenter(surface);
     final gesture = await tester.startGesture(a);
     await gesture.moveBy(const Offset(24, 0));
@@ -198,21 +198,21 @@ void main() {
       try {
         await tester.pumpWidget(
           _host(
-            LiquidButtonGroup(
+            DropletButtonGroup(
               material: _solid,
-              motion: LiquidMotion.none,
+              motion: DropletMotion.none,
               children: [
-                LiquidButtonGroupItem(
+                DropletButtonGroupItem(
                   focusNode: first,
                   onPressed: () => calls.add('a'),
                   child: const Text('Archive'),
                 ),
-                const LiquidButtonGroupSeparator(),
-                const LiquidButtonGroupItem(
+                const DropletButtonGroupSeparator(),
+                const DropletButtonGroupItem(
                   onPressed: null,
                   child: Text('Disabled'),
                 ),
-                LiquidButtonGroupItem(
+                DropletButtonGroupItem(
                   focusNode: second,
                   onPressed: () => calls.add('b'),
                   child: const Text('Report'),
@@ -222,7 +222,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.byType(LiquidSurface), findsOneWidget);
+        expect(find.byType(DropletSurface), findsOneWidget);
         first.requestFocus();
         await tester.pumpAndSettle();
         expect(first.skipTraversal, isFalse);
@@ -249,19 +249,19 @@ void main() {
   testWidgets('nested button groups paint distinct bodies', (tester) async {
     await tester.pumpWidget(
       _host(
-        const LiquidButtonGroup(
+        const DropletButtonGroup(
           material: _solid,
-          motion: LiquidMotion.none,
+          motion: DropletMotion.none,
           children: [
-            LiquidButtonGroup(
+            DropletButtonGroup(
               children: [
-                LiquidButtonGroupItem(onPressed: null, child: Text('One')),
+                DropletButtonGroupItem(onPressed: null, child: Text('One')),
               ],
             ),
-            LiquidButtonGroup(
+            DropletButtonGroup(
               children: [
-                LiquidButtonGroupItem(onPressed: null, child: Text('Two')),
-                LiquidButtonGroupItem(onPressed: null, child: Text('Three')),
+                DropletButtonGroupItem(onPressed: null, child: Text('Two')),
+                DropletButtonGroupItem(onPressed: null, child: Text('Three')),
               ],
             ),
           ],
@@ -269,6 +269,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(LiquidSurface), findsNWidgets(2));
+    expect(find.byType(DropletSurface), findsNWidgets(2));
   });
 }

@@ -5,7 +5,7 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'catalog_appearance.dart';
 
 /// Style tokens shared by documentation actions and diagnostic controls.
-LiquidButtonStyle catalogActionStyle({
+DropletButtonStyle catalogActionStyle({
   Color? foregroundColor,
   Color? disabledForegroundColor,
   Color? backgroundColor,
@@ -24,7 +24,7 @@ LiquidButtonStyle catalogActionStyle({
           (s) =>
               s.contains(WidgetState.disabled) ? disabled ?? enabled : enabled,
         );
-  return LiquidButtonStyle(
+  return DropletButtonStyle(
     foregroundColor: color(foregroundColor, disabledForegroundColor),
     backgroundColor: color(backgroundColor, disabledBackgroundColor),
     minimumSize: minimumSize == null
@@ -56,7 +56,7 @@ class CatalogChromeButton extends StatefulWidget {
     required VoidCallback? onPressed,
     required Widget icon,
     required Widget label,
-    LiquidButtonStyle? style,
+    DropletButtonStyle? style,
     bool bordered = true,
   }) : this(
          key: key,
@@ -75,7 +75,7 @@ class CatalogChromeButton extends StatefulWidget {
 
   final VoidCallback? onPressed;
   final Widget child;
-  final LiquidButtonStyle? style;
+  final DropletButtonStyle? style;
   final String? tooltip;
   final bool bordered, iconOnly;
 
@@ -214,7 +214,7 @@ class _CatalogChromeButtonState extends State<CatalogChromeButton> {
     );
     return widget.tooltip == null
         ? content
-        : LiquidTooltip(label: widget.tooltip!, child: content);
+        : DropletTooltip(label: widget.tooltip!, child: content);
   }
 }
 
@@ -322,7 +322,7 @@ class CatalogToggle extends StatelessWidget {
             children: [title, ?subtitle],
           ),
         ),
-        LiquidSwitch(value: value, onChanged: onChanged),
+        DropletSwitch(value: value, onChanged: onChanged),
       ],
     ),
   );

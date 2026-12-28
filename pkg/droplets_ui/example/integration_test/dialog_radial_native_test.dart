@@ -7,9 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart'
-    show LiquidSceneFrame;
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart'
+    show DropletSceneFrame;
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 import 'package:droplets_ui_example/catalog_remaining_variants/dialog_alert_demo.dart';
 import 'package:droplets_ui_example/catalog_remaining_variants/dialog_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_remaining_variants/dialog_inline_demo.dart';
@@ -21,7 +21,7 @@ const _bodySize = Size(320, 220);
 const _shape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(38)),
 );
-final _material = LiquidDialog.referenceMaterial(Brightness.light);
+final _material = DropletDialog.referenceMaterial(Brightness.light);
 const _asset = 'packages/droplets_ui/shaders/surface_radial_frost.frag';
 
 class _Source extends CustomPainter {
@@ -98,8 +98,8 @@ class _Sample {
 
 Finder _radialSurface() => find.byWidgetPredicate(
   (w) =>
-      w is LiquidSurface &&
-      w.material?.optics.bendMode == LiquidBendMode.radial,
+      w is DropletSurface &&
+      w.material?.optics.bendMode == DropletBendMode.radial,
 );
 
 Finder _scenePaint(Finder surface) => find.descendant(
@@ -109,8 +109,8 @@ Finder _scenePaint(Finder surface) => find.descendant(
     var radial = false;
     element.visitAncestorElements((ancestor) {
       final widget = ancestor.widget;
-      if (widget is! LiquidSurface) return true;
-      radial = widget.material?.optics.bendMode == LiquidBendMode.radial;
+      if (widget is! DropletSurface) return true;
+      radial = widget.material?.optics.bendMode == DropletBendMode.radial;
       return false;
     });
     return radial;
@@ -126,8 +126,8 @@ Finder _explicitPaint(Finder surface) => find.descendant(
   ),
 );
 
-LiquidSceneFrame? _frame(WidgetTester tester, Finder finder) =>
-    LiquidSceneFrame.maybeOf(tester.element(finder))?.value;
+DropletSceneFrame? _frame(WidgetTester tester, Finder finder) =>
+    DropletSceneFrame.maybeOf(tester.element(finder))?.value;
 
 bool _ready(WidgetTester tester, Finder surface) =>
     surface.evaluate().length == 1 &&
@@ -137,17 +137,17 @@ bool _ready(WidgetTester tester, Finder surface) =>
 Rect _expectMapped(
   WidgetTester tester,
   Finder surface,
-  LiquidSceneFrame frame,
+  DropletSceneFrame frame,
 ) {
   expect(
     _ready(tester, surface),
     isTrue,
     reason: 'real scene renderer required',
   );
-  final widget = tester.widget<LiquidSurface>(surface);
+  final widget = tester.widget<DropletSurface>(surface);
   expect(widget.source, isNull);
   expect(
-    LiquidShaderPrograms.assetFor(widget.material!, explicit: true),
+    DropletShaderPrograms.assetFor(widget.material!, explicit: true),
     _asset,
   );
   expect(_explicitPaint(surface), findsNothing);
@@ -203,8 +203,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
-Widget _pane({LiquidImageSource? source, LiquidMaterial? material}) =>
-    LiquidDialog(
+Widget _pane({DropletImageSource? source, DropletMaterial? material}) =>
+    DropletDialog(
       material: material,
       source: source,
       constraints: const BoxConstraints.tightFor(width: 320),
@@ -226,7 +226,7 @@ void _viewport(WidgetTester tester) {
 Future<_Sample> _sample(
   WidgetTester tester,
   GlobalKey stage,
-  LiquidSceneFrame frame,
+  DropletSceneFrame frame,
   String name,
 ) async {
   final surface = _radialSurface();
@@ -247,7 +247,7 @@ Future<_Sample> _sample(
   expect(rect.height / _bodySize.height, closeTo(scale, .00001));
   expect(rect.center.dx, closeTo(_size.width / 2, .01));
   expect(rect.center.dy, closeTo(_size.height / 2, .01));
-  final progress = ModalRoute.of(tester.element(find.byType(LiquidDialog)))!
+  final progress = ModalRoute.of(tester.element(find.byType(DropletDialog)))!
       .animation!
       .value;
   debugPrint(
@@ -308,7 +308,7 @@ void main() {
       _viewport(tester);
       final policy = binding.framePolicy;
       binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
-      final scene = LiquidSceneController();
+      final scene = DropletSceneController();
       final stage = GlobalKey();
       final probe = GlobalKey();
       final nav = GlobalKey<NavigatorState>();
@@ -318,7 +318,7 @@ void main() {
 
       try {
         await tester.runAsync(
-          () => LiquidSurface.precache(_material, explicitSource: true),
+          () => DropletSurface.precache(_material, explicitSource: true),
         );
         await tester.pumpWidget(
           _host(
@@ -326,7 +326,7 @@ void main() {
               key: stage,
               child: SizedBox.fromSize(
                 size: _size,
-                child: LiquidScene(
+                child: DropletScene(
                   controller: scene,
                   pixelRatio: 1,
                   background: const CustomPaint(
@@ -346,7 +346,7 @@ void main() {
                               child: TextButton(
                                 onPressed: () async {
                                   results.add(
-                                    await showLiquidDialog<String>(
+                                    await showDropletDialog<String>(
                                       context: context,
                                       useRootNavigator: false,
                                       builder: (_) => _pane(),
@@ -373,14 +373,14 @@ void main() {
           'scene capture missing',
         );
         await tester.pump();
-        final frame = LiquidSceneFrame.maybeOf(probe.currentContext!)!.value!;
+        final frame = DropletSceneFrame.maybeOf(probe.currentContext!)!.value!;
         final geometry = frame.geometryChanges!;
         var geometryNotifications = 0;
         void observeGeometry() => geometryNotifications++;
         geometry.addListener(observeGeometry);
         retained = frame.image.clone();
         expect((retained.width, retained.height), (576, 416));
-        expect(_material.optics.bendMode, LiquidBendMode.radial);
+        expect(_material.optics.bendMode, DropletBendMode.radial);
         expect(_material.blurSigma, 10.25);
         expect(_material.optics.frostMix, .89);
         expect(_material.optics.frostEdge, 1.15);
@@ -404,7 +404,7 @@ void main() {
             retainedRender ??= render;
             expect(render, same(retainedRender));
             final animation = ModalRoute.of(
-              tester.element(find.byType(LiquidDialog)),
+              tester.element(find.byType(DropletDialog)),
             )!.animation!;
             final rect = _expectMapped(tester, surface, frame);
             final scale = rect.width / _bodySize.width;
@@ -450,7 +450,7 @@ void main() {
         while (exitWatch.elapsed < const Duration(seconds: 2) &&
             _ready(tester, surface)) {
           final animation = ModalRoute.of(
-            tester.element(find.byType(LiquidDialog)),
+            tester.element(find.byType(DropletDialog)),
           )!.animation!;
           final rect = _expectMapped(tester, surface, frame);
           // Capture while the reversing pane still has enough opacity to
@@ -492,7 +492,7 @@ void main() {
           () => scene.captureCount == 2,
           'fresh scene frame missing',
         );
-        final refreshed = LiquidSceneFrame.maybeOf(probe.currentContext!)!
+        final refreshed = DropletSceneFrame.maybeOf(probe.currentContext!)!
             .value!;
         expect(refreshed, isNot(same(frame)));
         expect(refreshed.geometryChanges, same(geometry));
@@ -508,7 +508,7 @@ void main() {
         Future<_Pixels> oracle(
           _Sample sample,
           Rect sourceRect,
-          LiquidMaterial material,
+          DropletMaterial material,
         ) async {
           await tester.pumpWidget(
             _host(
@@ -530,7 +530,7 @@ void main() {
                         child: Transform.scale(
                           scale: sample.scale,
                           child: _pane(
-                            source: LiquidImageSource(
+                            source: DropletImageSource(
                               retained!,
                               rect: sourceRect,
                             ),
@@ -607,7 +607,7 @@ void main() {
     (tester) async {
       _viewport(tester);
       await tester.runAsync(
-        () => LiquidSurface.precache(_material, explicitSource: true),
+        () => DropletSurface.precache(_material, explicitSource: true),
       );
       final surface = _radialSurface();
       Future<void> mount(Widget demo) async {
@@ -616,7 +616,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             theme: ThemeData.light(),
-            builder: (context, navigator) => LiquidScene(
+            builder: (context, navigator) => DropletScene(
               pixelRatio: 1,
               background: const CustomPaint(
                 painter: _Source(),
@@ -647,7 +647,7 @@ void main() {
         final render = tester.renderObject<RenderBox>(_scenePaint(surface));
         expect(render.runtimeType.toString(), '_RenderScenePaint');
         expect(
-          tester.widget<LiquidSurface>(surface).material!.blurSigma,
+          tester.widget<DropletSurface>(surface).material!.blurSigma,
           10.25,
         );
         final rect = MatrixUtils.transformRect(
@@ -680,7 +680,7 @@ void main() {
         await mount(const DialogAlertDemo());
         await open(find.text('Empty Trash'));
         await tester.tapAt(
-          tester.getTopLeft(find.byType(LiquidScene).first) +
+          tester.getTopLeft(find.byType(DropletScene).first) +
               const Offset(8, 8),
         );
         await tester.pumpAndSettle();

@@ -11,16 +11,16 @@ import 'package:flutter/widgets.dart';
 import 'package:droplets_ui/widgets.dart';
 
 const _size = Size(240, 48);
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Color(0xbdffffff),
   blurSigma: 3.5,
-  optics: LiquidOptics(saturation: 2, light: .75, thickness: 20.16),
+  optics: DropletOptics(saturation: 2, light: .75, thickness: 20.16),
 );
 
 Future<void> main() async {
   if (!kProfileMode) throw StateError('Run this target in profile mode');
   WidgetsFlutterBinding.ensureInitialized();
-  await LiquidCohesionSurface.precache(_material);
+  await DropletCohesionSurface.precache(_material);
   final recorder = ui.PictureRecorder();
   final bounds = Offset.zero & _size;
   Canvas(recorder).drawRect(
@@ -37,14 +37,14 @@ Future<void> main() async {
   runApp(
     Directionality(
       textDirection: TextDirection.ltr,
-      child: _Fields(LiquidImageSource(image)),
+      child: _Fields(DropletImageSource(image)),
     ),
   );
 }
 
 class _Fields extends StatefulWidget {
   const _Fields(this.source);
-  final LiquidImageSource source;
+  final DropletImageSource source;
   @override
   State<_Fields> createState() => _FieldsState();
 }
@@ -126,13 +126,13 @@ class _FieldsState extends State<_Fields> with SingleTickerProviderStateMixin {
       animation: _clock,
       builder: (context, _) {
         final width = 210 + 30 * math.cos(_clock.value * math.pi * 2);
-        final geometry = LiquidCohesionGeometry(
+        final geometry = DropletCohesionGeometry(
           shapes: [
-            LiquidCohesionShape.roundedRect(
+            DropletCohesionShape.roundedRect(
               Rect.fromLTWH(0, 0, width, 48),
               corners: BorderRadius.circular(24),
             ),
-            LiquidCohesionShape.circle(
+            DropletCohesionShape.circle(
               center: const Offset(216, 24),
               radius: 24,
             ),
@@ -153,13 +153,13 @@ class _FieldsState extends State<_Fields> with SingleTickerProviderStateMixin {
                         horizontal: 12,
                         vertical: 16,
                       ),
-                      child: LiquidCohesionSurface(
+                      child: DropletCohesionSurface(
                         geometry: geometry,
                         material: _material,
                         source: widget.source,
                         outputSize: _size,
                         extendShadow: _extended,
-                        shadow: const LiquidMergedShadow(
+                        shadow: const DropletMergedShadow(
                           opacity: .11484,
                           softness: 34.0272,
                           offset: 8.008,

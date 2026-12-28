@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_auto_merge.dart';
+import 'package:droplets_ui/src/foundation/droplet_auto_merge.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -17,12 +17,12 @@ void main() {
         theme: ThemeData(visualDensity: VisualDensity.standard),
         home: Scaffold(
           body: Center(
-            child: LiquidGroup.merge(
+            child: DropletGroup.merge(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 4,
                 children: [
-                  LiquidSearchBar(
+                  DropletSearchBar(
                     glassId: 'search',
                     focusNode: searchFocus,
                     controller: editor,
@@ -36,7 +36,7 @@ void main() {
                   SizedBox(
                     width: 80,
                     height: 56,
-                    child: LiquidButton(
+                    child: DropletButton(
                       glassId: 'go',
                       shadows: shadows,
                       focusNode: buttonFocus,
@@ -52,12 +52,12 @@ void main() {
       );
       try {
         await tester.pumpWidget(tree());
-        final search = find.byType(LiquidSearchBar);
-        final button = find.byType(LiquidActionTarget);
+        final search = find.byType(DropletSearchBar);
+        final button = find.byType(DropletActionTarget);
         final nativeSearch = tester.state(find.byType(EditableText));
         final nativeButton = tester.element(button);
-        final paint = tester.renderObject<LiquidAutoMergeRenderBox>(
-          find.byType(LiquidAutoMergeHost),
+        final paint = tester.renderObject<DropletAutoMergeRenderBox>(
+          find.byType(DropletAutoMergeHost),
         );
         final a = tester.getRect(search);
         final b = tester.getRect(button);

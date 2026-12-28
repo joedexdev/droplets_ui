@@ -4,14 +4,14 @@ import 'package:flutter/rendering.dart'
     show MatrixUtils, SemanticsNode, SemanticsData;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/widgets.dart' show LiquidRangeSlider;
+import 'package:droplets_ui/widgets.dart' show DropletRangeSlider;
 import 'package:droplets_ui_example/catalog_demos/range_demo.dart';
 import 'package:material_ui/material_ui.dart';
 
 Map<String, SemanticsNode> _endpointNodes(WidgetTester tester) {
   final result = <String, SemanticsNode>{};
   final root = tester
-      .renderObject(find.byType(LiquidRangeSlider))
+      .renderObject(find.byType(DropletRangeSlider))
       .owner!
       .semanticsOwner!
       .rootSemanticsNode!;
@@ -124,7 +124,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final native = find.byType(LiquidRangeSlider);
+        final native = find.byType(DropletRangeSlider);
         for (final (before, after, other) in [
           ('20%', '25%', '70%'),
           ('70%', '75%', '25%'),

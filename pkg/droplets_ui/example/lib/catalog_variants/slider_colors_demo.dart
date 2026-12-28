@@ -26,7 +26,7 @@ class _SliderColorsDemoState extends State<SliderColorsDemo> {
             key: ValueKey('color-slider-${entry.key}'),
             child: Semantics(
               label: entry.key,
-              child: LiquidSlider(
+              child: DropletSlider(
                 activeColor: entry.value,
                 value: _values[entry.key]!,
                 max: 100,

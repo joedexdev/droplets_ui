@@ -4,7 +4,7 @@ import '../catalog_icons.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Pinned example: glass-button-corners. Native LiquidButtonStyle shapes drive
+/// Pinned example: glass-button-corners. Native DropletButtonStyle shapes drive
 /// the actual glass surface; no separate drawn mock button.
 class ButtonCornersDemo extends StatefulWidget {
   const ButtonCornersDemo({super.key});
@@ -31,7 +31,7 @@ class _ButtonCornersDemoState extends State<ButtonCornersDemo> {
         child: const SizedBox.expand(),
       );
     }
-    final style = LiquidButtonStyle(
+    final style = DropletButtonStyle(
       minimumSize: const WidgetStatePropertyAll(Size(0, 64)),
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: 32),
@@ -59,7 +59,7 @@ class _ButtonCornersDemoState extends State<ButtonCornersDemo> {
           child: SizedBox(
             width: double.infinity,
             height: 288, // The pinned h-72 ruled scene.
-            child: LiquidScene(
+            child: DropletScene(
               background: _rules!,
               child: Center(
                 child: Wrap(
@@ -67,19 +67,19 @@ class _ButtonCornersDemoState extends State<ButtonCornersDemo> {
                   spacing: 16,
                   runSpacing: 16,
                   children: [
-                    LiquidButton.icon(
+                    DropletButton.icon(
                       onPressed: () =>
                           setState(() => _last = 'Project created'),
                       style: style,
                       iconGap: 10,
-                      material: LiquidMaterial(
+                      material: DropletMaterial(
                         tint: CatalogAppearance.of(context).surface
                             .withValues(alpha: .3),
                       ),
                       icon: const Icon(CatalogIcons.add),
                       label: const Text('New project'),
                     ),
-                    LiquidButton(
+                    DropletButton(
                       onPressed: () => setState(() => _last = 'Project opened'),
                       style: style.copyWith(
                         foregroundColor: WidgetStatePropertyAll(
@@ -88,7 +88,7 @@ class _ButtonCornersDemoState extends State<ButtonCornersDemo> {
                               : CatalogAppearance.white,
                         ),
                       ),
-                      material: LiquidMaterial.tinted(
+                      material: DropletMaterial.tinted(
                         dark
                             ? CatalogAppearance.white
                             : const Color(0xFF171717),

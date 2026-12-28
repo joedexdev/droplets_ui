@@ -9,30 +9,30 @@ import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 // Internal scene test hooks (not exported publicly yet).
 // ignore: implementation_imports
-import 'package:droplets_ui/src/foundation/liquid_scene.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart';
 // ignore: implementation_imports
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 
 const _stage = Size(400, 320);
 const _lensSize = Size(84, 56);
-const _clear = LiquidMaterial(
+const _clear = DropletMaterial(
   tint: Color(0x22FFFFFF),
-  optics: LiquidOptics(refraction: 1.1, dispersion: .6, clearBlurEdge: 2),
+  optics: DropletOptics(refraction: 1.1, dispersion: .6, clearBlurEdge: 2),
 );
-const _frost = LiquidMaterial(
+const _frost = DropletMaterial(
   tint: Color(0x2255CCFF),
   blurSigma: 8,
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: 1.0,
     dispersion: .5,
     frostEdge: 1.35,
     frostMix: .65,
   ),
 );
-const _prefilterFrost = LiquidMaterial(
+const _prefilterFrost = DropletMaterial(
   tint: Color(0x2255CCFF),
   blurSigma: 6,
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: 1.0,
     dispersion: .4,
     frostEdge: 1.0,
@@ -94,19 +94,19 @@ class _PatternBackground extends CustomPainter {
 
 class _FrameProbe extends StatefulWidget {
   const _FrameProbe({required this.onFrame});
-  final void Function(LiquidSceneFrame? frame) onFrame;
+  final void Function(DropletSceneFrame? frame) onFrame;
 
   @override
   State<_FrameProbe> createState() => _FrameProbeState();
 }
 
 class _FrameProbeState extends State<_FrameProbe> {
-  ValueListenable<LiquidSceneFrame?>? _frames;
+  ValueListenable<DropletSceneFrame?>? _frames;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final next = LiquidSceneFrame.subscribeSurface(context)?.frames;
+    final next = DropletSceneFrame.subscribeSurface(context)?.frames;
     if (!identical(next, _frames)) {
       _frames?.removeListener(_emit);
       _frames = next;
@@ -215,7 +215,7 @@ Future<void> _until(WidgetTester tester, bool Function() ready) async {
     });
     await tester.pump();
   }
-  expect(ready(), isTrue, reason: 'Timed out waiting for LiquidScene');
+  expect(ready(), isTrue, reason: 'Timed out waiting for DropletScene');
 }
 
 void main() {
@@ -223,33 +223,33 @@ void main() {
 
   for (final ratio in [1.0, 1.25, 2.0]) {
     testWidgets(
-      'LiquidScene regional bucket32 matches full source at DPR $ratio',
+      'DropletScene regional bucket32 matches full source at DPR $ratio',
       (tester) async {
         tester.view.devicePixelRatio = ratio;
         tester.view.physicalSize = const Size(480, 400) * ratio;
         addTearDown(tester.view.reset);
 
         await tester.runAsync(() async {
-          await LiquidSurface.precache(_clear, explicitSource: true);
-          await LiquidSurface.precache(_frost, explicitSource: true);
-          await LiquidSurface.precache(_prefilterFrost, explicitSource: true);
+          await DropletSurface.precache(_clear, explicitSource: true);
+          await DropletSurface.precache(_frost, explicitSource: true);
+          await DropletSurface.precache(_prefilterFrost, explicitSource: true);
         });
         expect(
-          LiquidShaderPrograms.canPrefilter(_prefilterFrost, explicit: true),
+          DropletShaderPrograms.canPrefilter(_prefilterFrost, explicit: true),
           isTrue,
         );
 
-        Future<({Uint8List pixels, LiquidSceneFrame frame, int captures})>
+        Future<({Uint8List pixels, DropletSceneFrame frame, int captures})>
         renderScene({
           required bool regional,
-          required LiquidMaterial material,
+          required DropletMaterial material,
           required Offset origin,
           required int revision,
-          required LiquidSceneController controller,
+          required DropletSceneController controller,
           required GlobalKey outKey,
           int? minCaptures,
         }) async {
-          LiquidSceneFrame? frame;
+          DropletSceneFrame? frame;
           await tester.pumpWidget(
             Directionality(
               textDirection: TextDirection.ltr,
@@ -260,10 +260,10 @@ void main() {
                     key: outKey,
                     child: SizedBox.fromSize(
                       size: _stage,
-                      child: LiquidSceneRegionalConfig(
+                      child: DropletSceneRegionalConfig(
                         enabled: regional,
                         bucketPixels: 32,
-                        child: LiquidScene(
+                        child: DropletScene(
                           controller: controller,
                           pixelRatio: ratio,
                           background: revision == 0
@@ -277,7 +277,7 @@ void main() {
                                 top: origin.dy,
                                 width: _lensSize.width,
                                 height: _lensSize.height,
-                                child: LiquidSurface(
+                                child: DropletSurface(
                                   material: material,
                                   child: const SizedBox.expand(),
                                 ),
@@ -316,8 +316,8 @@ void main() {
           ('frost', _frost),
           ('prefilter-frost', _prefilterFrost),
         ]) {
-          final fullController = LiquidSceneController();
-          final regController = LiquidSceneController();
+          final fullController = DropletSceneController();
+          final regController = DropletSceneController();
           final outKey = GlobalKey();
           const origin = Offset(140.25, 110.5);
           try {
@@ -495,24 +495,24 @@ void main() {
     );
 
     testWidgets(
-      'public LiquidScene(regionalCapture: true) matches full source at DPR $ratio',
+      'public DropletScene(regionalCapture: true) matches full source at DPR $ratio',
       (tester) async {
         tester.view.devicePixelRatio = ratio;
         tester.view.physicalSize = const Size(480, 400) * ratio;
         addTearDown(tester.view.reset);
 
         await tester.runAsync(() async {
-          await LiquidSurface.precache(_prefilterFrost, explicitSource: true);
+          await DropletSurface.precache(_prefilterFrost, explicitSource: true);
         });
 
-        final fullController = LiquidSceneController();
-        final regController = LiquidSceneController();
+        final fullController = DropletSceneController();
+        final regController = DropletSceneController();
         final outKey = GlobalKey();
         const origin = Offset(140.25, 110.5);
 
-        Future<({Uint8List pixels, LiquidSceneFrame frame, Size? blurSize})>
-        renderPublic(bool regional, LiquidSceneController controller) async {
-          LiquidSceneFrame? frame;
+        Future<({Uint8List pixels, DropletSceneFrame frame, Size? blurSize})>
+        renderPublic(bool regional, DropletSceneController controller) async {
+          DropletSceneFrame? frame;
           await tester.pumpWidget(
             Directionality(
               textDirection: TextDirection.ltr,
@@ -523,7 +523,7 @@ void main() {
                     key: outKey,
                     child: SizedBox.fromSize(
                       size: _stage,
-                      child: LiquidScene(
+                      child: DropletScene(
                         controller: controller,
                         pixelRatio: ratio,
                         regionalCapture: regional,
@@ -536,7 +536,7 @@ void main() {
                               top: origin.dy,
                               width: _lensSize.width,
                               height: _lensSize.height,
-                              child: const LiquidSurface(
+                              child: const DropletSurface(
                                 material: _prefilterFrost,
                                 child: SizedBox.expand(),
                               ),

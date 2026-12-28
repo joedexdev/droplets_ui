@@ -24,13 +24,13 @@ void main() {
   testWidgets(
     'delayed routes ignore stale results, selection changes and late disposal',
     (tester) async {
-      final controller = LiquidSearchController();
+      final controller = DropletSearchController();
       final requests = <String, Completer<Iterable<Widget>>>{};
       var calls = 0;
       var closes = 0;
       await tester.pumpWidget(
         host(
-          LiquidSearchAnchor.bar(
+          DropletSearchAnchor.bar(
             isFullScreen: false,
             searchController: controller,
             viewOnClose: () => closes++,
@@ -75,9 +75,9 @@ void main() {
   testWidgets('controller replacement removes only its own route', (
     tester,
   ) async {
-    final first = LiquidSearchController(), second = LiquidSearchController();
-    Widget app(LiquidSearchController controller) => host(
-      LiquidSearchAnchor(
+    final first = DropletSearchController(), second = DropletSearchController();
+    Widget app(DropletSearchController controller) => host(
+      DropletSearchAnchor(
         searchController: controller,
         builder: (_, _) => const Text('Find'),
         suggestionsBuilder: (_, _) => [const Text('Available')],

@@ -6,26 +6,26 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart'
-    show LiquidSceneFrame;
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart'
+    show DropletSceneFrame;
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _stageSize = Size(440, 430);
 const _pixelBudget = 200000;
 const _keys = ['a', 'b', 'c'];
 const _items = [
-  LiquidAccordionItem(
+  DropletAccordionItem(
     value: 'a',
     title: Text('Alpha'),
     content: SizedBox(width: 236, height: 100, child: Text('Answer A')),
   ),
-  LiquidAccordionItem(
+  DropletAccordionItem(
     value: 'b',
     title: Text('Beta'),
     content: SizedBox(width: 240, height: 100, child: Text('Answer B')),
   ),
-  LiquidAccordionItem(
+  DropletAccordionItem(
     value: 'c',
     title: Text('Gamma'),
     content: SizedBox(width: 218, height: 100, child: Text('Answer C')),
@@ -73,8 +73,8 @@ Finder _scenePaint(String id) => find.descendant(
   ),
 );
 
-LiquidSceneFrame? _frame(WidgetTester tester, String id) =>
-    LiquidSceneFrame.maybeOf(tester.element(_item(id)))?.value;
+DropletSceneFrame? _frame(WidgetTester tester, String id) =>
+    DropletSceneFrame.maybeOf(tester.element(_item(id)))?.value;
 
 Future<void> _untilReady(WidgetTester tester) async {
   final watch = Stopwatch()..start();
@@ -106,17 +106,17 @@ Rect _mapped(WidgetTester tester, String id) {
 
 void _expectOptical(
   WidgetTester tester,
-  LiquidSceneFrame initial,
+  DropletSceneFrame initial,
   Map<String, RenderObject> identities,
 ) {
   for (final id in _keys) {
-    final surface = tester.widget<LiquidSurface>(_item(id));
+    final surface = tester.widget<DropletSurface>(_item(id));
     expect(surface.source, isNull);
     final material = surface.material!;
-    expect(material.optics.bendMode, LiquidBendMode.radial);
+    expect(material.optics.bendMode, DropletBendMode.radial);
     expect(material.blurSigma, 10.25);
     expect(
-      LiquidShaderPrograms.assetFor(material, explicit: true),
+      DropletShaderPrograms.assetFor(material, explicit: true),
       'packages/droplets_ui/shaders/surface_radial_frost.frag',
     );
     expect(_scenePaint(id), findsOneWidget);
@@ -195,7 +195,7 @@ Future<void> _frames(
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  for (final variant in LiquidAccordionVariant.values) {
+  for (final variant in DropletAccordionVariant.values) {
     testWidgets(
       'radial scene accordion reuses real source throughout $variant',
       (tester) async {
@@ -203,14 +203,14 @@ void main() {
         tester.view.physicalSize = const Size(640, 640);
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.view.resetPhysicalSize);
-        final controller = LiquidSceneController();
+        final controller = DropletSceneController();
         final stage = GlobalKey();
         final requests = <Set<String>>[];
         const background = CustomPaint(
           painter: _Grid(),
           child: SizedBox.expand(),
         );
-        Widget host(Set<String> value, {LiquidMaterial? material}) =>
+        Widget host(Set<String> value, {DropletMaterial? material}) =>
             MaterialApp(
               theme: ThemeData.light(),
               home: Scaffold(
@@ -219,7 +219,7 @@ void main() {
                     key: stage,
                     child: SizedBox.fromSize(
                       size: _stageSize,
-                      child: LiquidScene(
+                      child: DropletScene(
                         controller: controller,
                         background: background,
                         pixelRatio: 1,
@@ -230,7 +230,7 @@ void main() {
                               left: 44.375,
                               top: 28.625,
                               width: 320,
-                              child: LiquidAccordion<String>(
+                              child: DropletAccordion<String>(
                                 variant: variant,
                                 value: value,
                                 onValueChanged: requests.add,
@@ -261,7 +261,7 @@ void main() {
             for (final id in _keys) id: tester.renderObject(_scenePaint(id)),
           };
           _expectOptical(tester, initial, identities);
-          final material = tester.widget<LiquidSurface>(_item('b')).material!;
+          final material = tester.widget<DropletSurface>(_item('b')).material!;
           expect(material.optics.refraction, 1);
           final resting = _mapped(tester, 'b');
           final sibling = _mapped(tester, 'c');
@@ -286,13 +286,13 @@ void main() {
           final movingSibling = _mapped(tester, 'c');
           expect(mid.height, greaterThan(resting.height + 4));
           expect(movingSibling.top, greaterThan(sibling.top + 4));
-          if (variant == LiquidAccordionVariant.pills) {
+          if (variant == DropletAccordionVariant.pills) {
             expect(mid.width, greaterThan(resting.width + 4));
           } else {
             expect(mid.width, resting.width);
             expect(mid.top - _mapped(tester, 'a').bottom, greaterThan(0));
             final corners =
-                (tester.widget<LiquidSurface>(_item('a')).shape
+                (tester.widget<DropletSurface>(_item('a')).shape
                         as RoundedRectangleBorder)
                     .borderRadius
                     .resolve(TextDirection.ltr);
@@ -307,7 +307,7 @@ void main() {
             greaterThan(20),
             reason: 'The in-flight body must actually change rendered pixels',
           );
-          if (variant == LiquidAccordionVariant.tiles) {
+          if (variant == DropletAccordionVariant.tiles) {
             // Pinned glass-accordion.tsx:102–120: k=300, c=20,
             // approximately 11% panel-height overshoot around 220–240ms.
             // A live native pump also includes raster/host timing, so the
@@ -318,7 +318,7 @@ void main() {
           await tester.pumpAndSettle();
 
           final opened = _mapped(tester, 'b');
-          if (variant == LiquidAccordionVariant.pills) {
+          if (variant == DropletAccordionVariant.pills) {
             expect(opened.height, greaterThan(mid.height));
             expect(opened.width, greaterThan(mid.width));
           } else {
@@ -358,7 +358,7 @@ void main() {
           expect(_mapped(tester, 'b'), opened);
           final flat = await _capture(tester, stage);
           final shape =
-              tester.widget<LiquidSurface>(_item('b')).shape
+              tester.widget<DropletSurface>(_item('b')).shape
                   as RoundedRectangleBorder;
           final radius = shape.borderRadius.resolve(TextDirection.ltr);
           final actual = radius.toRRect(opened);

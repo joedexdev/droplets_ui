@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_input_geometry.dart';
+import 'package:droplets_ui/src/controls/droplet_input_geometry.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('input droplet pinches with a shared neck and mirrors in RTL', () {
-    LiquidInputGeometry at(double t, TextDirection direction) =>
-        LiquidInputGeometry(
+    DropletInputGeometry at(double t, TextDirection direction) =>
+        DropletInputGeometry(
           size: const Size(240, 40),
           apart: t,
           closing: 0,
@@ -46,7 +46,7 @@ void main() {
             width: 260,
             child: MediaQuery(
               data: const MediaQueryData(disableAnimations: true),
-              child: LiquidTextField(
+              child: DropletTextField(
                 controller: controller,
                 focusNode: focus,
                 readOnly: readOnly,
@@ -98,7 +98,7 @@ void main() {
                 data: const MediaQueryData(disableAnimations: true),
                 child: Form(
                   key: form,
-                  child: LiquidTextFormField(
+                  child: DropletTextFormField(
                     fieldKey: field,
                     initialValue: 'abc',
                     onChanged: changes.add,

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/foundation/liquid_page_optics.dart';
-import 'package:droplets_ui/src/foundation/liquid_page_optics_controller.dart';
+import 'package:droplets_ui/src/foundation/droplet_page_optics.dart';
+import 'package:droplets_ui/src/foundation/droplet_page_optics_controller.dart';
 
 const _origin = (x: 196.5, y: 426.0);
 PageGatherField _gather() =>

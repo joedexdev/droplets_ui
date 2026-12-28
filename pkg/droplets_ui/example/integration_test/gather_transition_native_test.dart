@@ -74,11 +74,11 @@ void main() {
   testWidgets(
     'controlled Gather paints reversible real pixels and retains source',
     (tester) async {
-      await tester.runAsync(LiquidGatherTransition.precache);
+      await tester.runAsync(DropletAnimatedGather.precache);
       final image = (await tester.runAsync(_pattern))!;
       final foreground = image.clone();
-      final source = LiquidGatherTransitionSource(
-        image: LiquidImageSource(image),
+      final source = DropletGatherTransitionSource(
+        image: DropletImageSource(image),
         metadata: PageOpticalSource(
           identity: Object(),
           logicalWidth: 320,
@@ -89,7 +89,7 @@ void main() {
       );
       final animation = AnimationController(
         vsync: tester,
-        duration: LiquidGatherTransition.referenceDuration,
+        duration: DropletAnimatedGather.referenceDuration,
       );
       final boundary = GlobalKey(), childKey = GlobalKey();
       var released = false, taps = 0;
@@ -98,12 +98,12 @@ void main() {
             textDirection: TextDirection.ltr,
             child: MediaQuery(
               data: MediaQueryData(disableAnimations: reduced),
-              child: LiquidTheme(
-                data: const LiquidThemeData(),
+              child: DropletTheme(
+                data: const DropletThemeData(),
                 child: Center(
                   child: RepaintBoundary(
                     key: boundary,
-                    child: LiquidGatherTransition(
+                    child: DropletAnimatedGather(
                       field: _field,
                       animation: animation,
                       source: hasSource ? source : null,

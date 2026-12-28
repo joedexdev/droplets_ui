@@ -20,6 +20,17 @@ class QuietFiles(http.server.SimpleHTTPRequestHandler):
 
 
 class AgentDocsTest(unittest.TestCase):
+    def test_registry_rejects_missing_and_cyclic_dependencies(self):
+        registry = docs.runpy.run_path(str(docs.CLI / "tool/build_registry.py"))
+        registry["validate_catalog"]()
+        deps = registry["DEPENDENCIES"]
+        deps["button"] = ["missing-widget"]
+        with self.assertRaisesRegex(ValueError, "missing-widget"):
+            registry["validate_catalog"]()
+        deps["button"] = ["settings-card"]
+        with self.assertRaisesRegex(ValueError, "Invalid registry dependency"):
+            registry["validate_catalog"]()
+
     def test_all_discovery_locations_match_and_cover_every_installer_id(self):
         expected = docs.build()
         index = expected[docs.WEB / "llms.txt"]
@@ -34,7 +45,10 @@ class AgentDocsTest(unittest.TestCase):
 
     def test_every_catalog_recipe_references_valid_sources_and_ids(self):
         recipes = json.loads((docs.CLI / "gallery_commands.json").read_text())
-        self.assertEqual(set().union(*[set(ids) for ids in recipes.values()]), set(docs.INTENT))
+        registry = docs.runpy.run_path(str(docs.CLI / "tool/build_registry.py"))
+        direct = set().union(*[set(ids) for ids in recipes.values()])
+        covered = set().union(*(registry["resolve_dependencies"](name) for name in direct))
+        self.assertEqual(covered, set(docs.INTENT))
         for source, ids in recipes.items():
             self.assertTrue((docs.GALLERY / source).is_file(), source)
             self.assertTrue(set(ids) <= set(docs.INTENT), source)

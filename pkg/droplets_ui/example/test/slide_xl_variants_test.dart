@@ -9,7 +9,7 @@ const _thumb = ValueKey('slide-confirm-thumb');
 
 Widget _host(Widget demo, double width, {bool dark = false}) => WidgetsApp(
   color: const Color(0xff171717),
-  builder: (context, _) => LiquidBrightness(
+  builder: (context, _) => DropletBrightness(
     brightness: dark ? Brightness.dark : Brightness.light,
     child: MediaQuery(
       data: MediaQuery.of(context).copyWith(disableAnimations: true),
@@ -24,8 +24,8 @@ void main() {
   testWidgets(
     'mirror alarm preserves pinned responsive dimensions and actual button',
     (tester) async {
-      final track = find.byType(LiquidSlideToConfirm);
-      final snooze = find.widgetWithText(LiquidActionTarget, 'Snooze');
+      final track = find.byType(DropletSlideToConfirm);
+      final snooze = find.widgetWithText(DropletActionTarget, 'Snooze');
       final clock = find.textContaining(RegExp(r'^\d{2}:\d{2}$'));
       await tester.pumpWidget(_host(const SlideToConfirmMirrorDemo(), 640));
       await tester.pumpAndSettle();
@@ -38,15 +38,15 @@ void main() {
       expect(tester.getSize(track), const Size(288, 96));
       expect(tester.getSize(find.byKey(_thumb)), const Size.square(88));
       expect(tester.getRect(track).top - tester.getRect(snooze).bottom, 12);
-      final widget = tester.widget<LiquidSlideToConfirm>(track);
+      final widget = tester.widget<DropletSlideToConfirm>(track);
       expect(widget.mirror, isTrue);
       expect(widget.fill, isFalse);
       expect(widget.fillColor, const Color(0xFF171717));
       expect(widget.resetAfter, const Duration(milliseconds: 2600));
       expect(widget.confirmOnReachEnd, isTrue);
       expect(widget.confirmOnFastFlick, isTrue);
-      expect(find.byType(LiquidScene), findsOneWidget);
-      expect(tester.widget<LiquidActionTarget>(snooze).onPressed, isNotNull);
+      expect(find.byType(DropletScene), findsOneWidget);
+      expect(tester.widget<DropletActionTarget>(snooze).onPressed, isNotNull);
       final identity = tester.element(track);
 
       // A width breakpoint changes the arrangement, not the local slide state.
@@ -65,7 +65,7 @@ void main() {
       );
       expect(tester.getSize(track), const Size(288, 96));
       expect(
-        tester.widget<LiquidSlideToConfirm>(track).fillColor,
+        tester.widget<DropletSlideToConfirm>(track).fillColor,
         const Color(0xffffffff),
       );
       expect(find.text('Reset alarm'), findsNothing);
@@ -118,14 +118,14 @@ void main() {
   testWidgets('compact is one XL control with the pinned async lifecycle', (
     tester,
   ) async {
-    final track = find.byType(LiquidSlideToConfirm);
+    final track = find.byType(DropletSlideToConfirm);
     await tester.pumpWidget(_host(const SlideToConfirmCompactDemo(), 256));
     await tester.pumpAndSettle();
     expect(tester.getSize(track), const Size(256, 96));
     expect(tester.getSize(find.byKey(_thumb)), const Size.square(88));
     expect(find.byType(CatalogChoice), findsNothing);
     expect(find.text('Send'), findsOneWidget);
-    final widget = tester.widget<LiquidSlideToConfirm>(track);
+    final widget = tester.widget<DropletSlideToConfirm>(track);
     expect(widget.fill, isTrue);
     expect(widget.mirror, isFalse);
     expect(widget.confirmOnReachEnd, isTrue);

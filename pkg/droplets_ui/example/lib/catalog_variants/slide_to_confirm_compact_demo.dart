@@ -12,7 +12,7 @@ class SlideToConfirmCompactDemo extends StatelessWidget {
     final dark = CatalogAppearance.of(context).isDark;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 256),
-      child: LiquidSlideToConfirm(
+      child: DropletSlideToConfirm(
         height: 96,
         surfaceColor: dark ? const Color(0xFF121315) : const Color(0xFFECECEE),
         confirmOnReachEnd: true,
@@ -20,8 +20,11 @@ class SlideToConfirmCompactDemo extends StatelessWidget {
         resetAfter: const Duration(milliseconds: 2600),
         onConfirm: () =>
             Future<void>.delayed(const Duration(milliseconds: 1400)),
-        pending: const Text('Sending'),
-        success: const Text('Sent'),
+        contentBuilder: (context, state, child) => switch (state.phase) {
+          DropletActionPhase.running => const Text('Sending'),
+          DropletActionPhase.completed => const Text('Sent'),
+          _ => child,
+        },
         child: const Text('Send'),
       ),
     );

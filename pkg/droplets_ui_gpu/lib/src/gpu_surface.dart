@@ -14,21 +14,21 @@ typedef _Request = ({
   Size size,
   double dpr,
   ShapeBorder shape,
-  LiquidMaterial material,
-  LiquidQuality quality,
+  DropletMaterial material,
+  DropletQuality quality,
   TextDirection direction,
 });
 
 /// Opt-in, bounded, explicit-source GPU surface. It never captures the
 /// compositor. While GPU work is pending, the current source is painted by
-/// the portable LiquidSurface; stale GPU results are never displayed.
+/// the portable DropletSurface; stale GPU results are never displayed.
 ///
 /// The requested logical [size] is constrained by the parent. GPU rendering
 /// is used only for integral physical extents and supported rounded shapes.
 /// The caller may dispose its source handle after this widget has received it,
 /// but must provide a fresh immutable image for each changed source generation.
-class LiquidGpuSurface extends StatefulWidget {
-  const LiquidGpuSurface({
+class DropletGpuSurface extends StatefulWidget {
+  const DropletGpuSurface({
     super.key,
     required this.size,
     required this.child,
@@ -43,11 +43,11 @@ class LiquidGpuSurface extends StatefulWidget {
 
   final Size size;
   final Widget child;
-  final LiquidImageSource? source;
+  final DropletImageSource? source;
   final ShapeBorder shape;
   final EdgeInsetsGeometry? padding;
-  final LiquidMaterial? material;
-  final LiquidQuality? quality;
+  final DropletMaterial? material;
+  final DropletQuality? quality;
   final bool enabled;
 
   /// Called asynchronously on actual load/import/render failure. The
@@ -57,11 +57,11 @@ class LiquidGpuSurface extends StatefulWidget {
   final void Function(Object error, StackTrace stack)? onGpuError;
 
   @override
-  State<LiquidGpuSurface> createState() => _LiquidGpuSurfaceState();
+  State<DropletGpuSurface> createState() => _DropletGpuSurfaceState();
 }
 
-class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
-    implements LiquidGpuAtlasMember {
+class _DropletGpuSurfaceState extends State<DropletGpuSurface>
+    implements DropletGpuAtlasMember {
   ui.Image? _source;
   Rect? _region;
   int _sourceRevision = 0;
@@ -70,15 +70,15 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
   _Request? _desired;
   _Request? _publishedRequest;
   ui.Image? _published;
-  LiquidGpuRenderer? _renderer;
+  DropletGpuRenderer? _renderer;
   bool _scheduled = false;
   bool _running = false;
   final _retry = GpuRetryGate();
-  LiquidGpuAtlasScopeController? _atlasController;
-  LiquidGpuLensRequest? _atlasRequest;
+  DropletGpuAtlasScopeController? _atlasController;
+  DropletGpuLensRequest? _atlasRequest;
   ui.Image? _atlasImage;
   Rect? _atlasTile;
-  LiquidGpuLensRequest? _atlasPublishedRequest;
+  DropletGpuLensRequest? _atlasPublishedRequest;
   int? _atlasPublishedRevision;
   int? _atlasPublishedGeneration;
 
@@ -98,7 +98,7 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
   }
 
   @override
-  void didUpdateWidget(LiquidGpuSurface oldWidget) {
+  void didUpdateWidget(DropletGpuSurface oldWidget) {
     super.didUpdateWidget(oldWidget);
     final next = widget.source?.image;
     if (!identical(oldWidget.source?.image, next) &&
@@ -174,7 +174,7 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
     ui.Image? result;
     var phase = GpuAttemptPhase.loading;
     try {
-      final renderer = _renderer ??= await LiquidGpuRenderer.load();
+      final renderer = _renderer ??= await DropletGpuRenderer.load();
       if (!mounted || generation != _generation) return;
       phase = GpuAttemptPhase.importing;
       if (_importedRevision != request.sourceRevision) {
@@ -255,7 +255,7 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
   void atlasPublish(
     ui.Image image,
     Rect tile,
-    LiquidGpuLensRequest request,
+    DropletGpuLensRequest request,
     int sourceRevision,
     int generation,
   ) {
@@ -295,16 +295,16 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
 
   @override
   Widget build(BuildContext context) {
-    final theme = LiquidTheme.of(context);
+    final theme = DropletTheme.of(context);
     final material = widget.material ?? theme.material;
-    final quality = LiquidAdaptiveQuality.resolve(
+    final quality = DropletAdaptiveQuality.resolve(
       context,
       widget.quality ?? theme.quality,
     );
     final direction = Directionality.of(context);
     final media = MediaQuery.maybeOf(context);
     final dpr = media?.devicePixelRatio ?? View.of(context).devicePixelRatio;
-    final atlasScope = LiquidGpuAtlasScopeController.maybeOf(context);
+    final atlasScope = DropletGpuAtlasScopeController.maybeOf(context);
     return SizedBox.fromSize(
       size: widget.size,
       child: LayoutBuilder(
@@ -313,8 +313,8 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
           final source = _source;
           final region = _region;
           var participating = false;
-          LiquidGpuAtlasScopeController? controller;
-          LiquidGpuLensRequest? lensRequest;
+          DropletGpuAtlasScopeController? controller;
+          DropletGpuLensRequest? lensRequest;
           Rect? lensRegion;
           if (atlasScope != null) {
             final scopeSource = atlasScope.sourceImage;
@@ -331,7 +331,7 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
                 widget.enabled &&
                 !_retry.blocked &&
                 !(media?.highContrast ?? false) &&
-                LiquidGpuRenderer.supportsRequest(
+                DropletGpuRenderer.supportsRequest(
                   source: scopeSource,
                   region: candidateRegion,
                   size: size,
@@ -377,13 +377,13 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
               _clearAtlasState();
             }
             final fallbackImage = source ?? scope.sourceImage!;
-            final fallbackSource = LiquidImageSource(
+            final fallbackSource = DropletImageSource(
               fallbackImage,
               rect: lensRegion,
             );
             final fallbackMode = widget.source == null
-                ? LiquidRenderMode.fallback
-                : LiquidRenderMode.explicit;
+                ? DropletRenderMode.fallback
+                : DropletRenderMode.explicit;
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -391,13 +391,13 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
                 // and GPU transitions, preserving focus, state, hit testing.
                 IgnorePointer(
                   child: published
-                      ? LiquidGpuFrame(
+                      ? DropletGpuFrame(
                           image: _atlasImage!,
                           tile: _atlasTile,
                           shape: widget.shape,
                           child: const SizedBox.expand(),
                         )
-                      : LiquidSurface(
+                      : DropletSurface(
                           source: fallbackSource,
                           renderer: fallbackMode,
                           material: material,
@@ -435,7 +435,7 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
               !(media?.highContrast ?? false) &&
               source != null &&
               region != null &&
-              LiquidGpuRenderer.supportsRequest(
+              DropletGpuRenderer.supportsRequest(
                 source: source,
                 region: region,
                 size: size,
@@ -462,12 +462,12 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
               : null;
           final fallbackSource = source == null
               ? null
-              : LiquidImageSource(source, rect: region);
-          // Do not silently opt into an enclosing LiquidScene or a live
+              : DropletImageSource(source, rect: region);
+          // Do not silently opt into an enclosing DropletScene or a live
           // optical compositor path when this explicit source is absent.
           final fallbackMode = fallbackSource?.isValid == true
-              ? LiquidRenderMode.explicit
-              : LiquidRenderMode.fallback;
+              ? DropletRenderMode.explicit
+              : DropletRenderMode.fallback;
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -475,7 +475,7 @@ class _LiquidGpuSurfaceState extends State<LiquidGpuSurface>
               // and GPU transitions, preserving focus, state, hit testing.
               IgnorePointer(
                 child: frame == null
-                    ? LiquidSurface(
+                    ? DropletSurface(
                         source: fallbackSource,
                         renderer: fallbackMode,
                         material: material,

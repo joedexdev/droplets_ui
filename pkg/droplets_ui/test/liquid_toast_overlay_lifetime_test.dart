@@ -2,19 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:flutter/widgets.dart';
 
-LiquidToast notice(String title) => LiquidToast(
+DropletToast notice(String title) => DropletToast(
   title: Text(title),
-  material: const LiquidMaterial.solid(Color(0xffeeeeee)),
+  material: const DropletMaterial.solid(Color(0xffeeeeee)),
   persist: true,
 );
 
 Widget scope(
   String id,
-  LiquidToastController controller, {
+  DropletToastController controller, {
   required bool overlay,
-  LiquidToastSide side = LiquidToastSide.top,
+  DropletToastSide side = DropletToastSide.top,
 }) => Expanded(
-  child: LiquidToastScope(
+  child: DropletToastScope(
     key: ValueKey(id),
     controller: controller,
     useOverlay: overlay,
@@ -38,7 +38,7 @@ void main() {
   testWidgets('a live inline toast remains visible when moved to the overlay', (
     tester,
   ) async {
-    final owner = LiquidToastController();
+    final owner = DropletToastController();
     await tester.pumpWidget(host([scope('owner', owner, overlay: false)]));
     final handle = owner.show(notice('Stay visible'));
     await tester.pumpAndSettle();
@@ -49,16 +49,16 @@ void main() {
     expect(find.text('Stay visible'), findsOneWidget);
     handle.close();
     await tester.pumpAndSettle();
-    expect(await handle.closed, LiquidSnackBarClosedReason.hide);
+    expect(await handle.closed, DropletSnackBarClosedReason.hide);
   });
 
   testWidgets('a former overlay queue is not cleared after returning inline', (
     tester,
   ) async {
-    final a = LiquidToastController(), b = LiquidToastController();
+    final a = DropletToastController(), b = DropletToastController();
     Widget app(bool overlay) => host([
       scope('first', a, overlay: overlay),
-      scope('second', b, overlay: true, side: LiquidToastSide.bottom),
+      scope('second', b, overlay: true, side: DropletToastSide.bottom),
     ]);
     await tester.pumpWidget(app(true));
     final first = a.show(notice('Inline survivor'));
@@ -71,19 +71,19 @@ void main() {
     expect(find.text('Second'), findsOneWidget);
     first.close();
     await tester.pumpAndSettle();
-    expect(await first.closed, LiquidSnackBarClosedReason.hide);
+    expect(await first.closed, DropletSnackBarClosedReason.hide);
   });
 
   testWidgets('overlay arrivals clear other corners, not their own corner', (
     tester,
   ) async {
-    final a = LiquidToastController(), b = LiquidToastController();
-    final c = LiquidToastController();
+    final a = DropletToastController(), b = DropletToastController();
+    final c = DropletToastController();
     await tester.pumpWidget(
       host([
         scope('first', a, overlay: true),
         scope('second', b, overlay: true),
-        scope('third', c, overlay: true, side: LiquidToastSide.bottom),
+        scope('third', c, overlay: true, side: DropletToastSide.bottom),
       ]),
     );
     final first = a.show(notice('First'));
@@ -94,18 +94,18 @@ void main() {
     expect(find.text('Second'), findsOneWidget);
     c.show(notice('Different corner'));
     await tester.pumpAndSettle();
-    expect(await first.closed, LiquidSnackBarClosedReason.dismiss);
-    expect(await second.closed, LiquidSnackBarClosedReason.dismiss);
+    expect(await first.closed, DropletSnackBarClosedReason.dismiss);
+    expect(await second.closed, DropletSnackBarClosedReason.dismiss);
     expect(find.text('Different corner'), findsOneWidget);
   });
   testWidgets('independent overlay viewports do not clear each other', (
     tester,
   ) async {
-    final a = LiquidToastController(), b = LiquidToastController();
+    final a = DropletToastController(), b = DropletToastController();
     Widget viewport(
       String id,
-      LiquidToastController controller,
-      LiquidToastSide side,
+      DropletToastController controller,
+      DropletToastSide side,
     ) => Expanded(
       child: Navigator(
         onGenerateRoute: (_) => PageRouteBuilder<void>(
@@ -116,8 +116,8 @@ void main() {
     );
     await tester.pumpWidget(
       host([
-        viewport('left', a, LiquidToastSide.top),
-        viewport('right', b, LiquidToastSide.bottom),
+        viewport('left', a, DropletToastSide.top),
+        viewport('right', b, DropletToastSide.bottom),
       ]),
     );
     final first = a.show(notice('Left viewport'));
@@ -138,6 +138,6 @@ void main() {
     );
     first.close();
     await tester.pumpAndSettle();
-    expect(await first.closed, LiquidSnackBarClosedReason.hide);
+    expect(await first.closed, DropletSnackBarClosedReason.hide);
   });
 }

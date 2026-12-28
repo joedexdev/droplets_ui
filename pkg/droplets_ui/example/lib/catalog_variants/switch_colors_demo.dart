@@ -24,7 +24,7 @@ class _SwitchColorsDemoState extends State<SwitchColorsDemo> {
       children: [
         for (final entry in controlColors.entries)
           ControlRow(
-            LiquidSwitch(
+            DropletSwitch(
               semanticLabel: entry.key,
               activeColor: entry.value,
               value: _enabled.contains(entry.key),

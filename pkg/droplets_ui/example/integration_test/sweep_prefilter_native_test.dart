@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_sweep_prefilter.dart';
+import 'package:droplets_ui/src/foundation/droplet_sweep_prefilter.dart';
 
 import '../../test/sweep_prefilter_oracle.dart';
 

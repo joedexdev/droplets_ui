@@ -7,11 +7,11 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/cohesion_painter_probe.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _material = LiquidMaterial(tint: Color(0x00FFFFFF));
+const _material = DropletMaterial(tint: Color(0x00FFFFFF));
 const _red = Color(0xFFFF0020);
 const _green = Color(0xFF00EF30);
 const _blue = Color(0xFF0020FF);
-final _glass = find.byType(LiquidCohesionSurface);
+final _glass = find.byType(DropletCohesionSurface);
 final _retained = find.byWidgetPredicate(
   (w) => w is RawImage && w.debugImageLabel == 'liquid-popup-foreground',
 );
@@ -84,7 +84,7 @@ Future<void> _until(
 
 Future<ui.Image> _source(WidgetTester tester) async =>
     (await tester.runAsync(() async {
-      await LiquidCohesionSurface.precache(_material);
+      await DropletCohesionSurface.precache(_material);
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
       for (var x = 0; x < 800; x += 16) {
@@ -140,7 +140,7 @@ void main() {
         Finder row(String text) => select
             ? find
                   .descendant(
-                    of: find.byType(LiquidMenuItemButton),
+                    of: find.byType(DropletMenuItemButton),
                     matching: find.text(text),
                   )
                   .hitTestable()
@@ -163,48 +163,54 @@ void main() {
 
         try {
           final control = select
-              ? LiquidDropdownMenu<int>(
-                  source: LiquidImageSource(image),
+              ? DropletDropdownMenu<int>(
+                  source: DropletImageSource(image),
                   material: _material,
                   menuController: menu,
                   selectOnly: true,
                   width: 240,
                   onSelected: values.add,
                   dropdownMenuEntries: [
-                    LiquidDropdownMenuEntry(
+                    DropletDropdownMenuEntry(
                       value: 1,
                       label: 'First',
                       labelWidget: _label('First', _red),
                       leadingIcon: _mark(_green, key: iconKey),
                     ),
-                    LiquidDropdownMenuEntry(
+                    DropletDropdownMenuEntry(
                       value: 2,
                       label: 'Disabled',
                       enabled: false,
                       labelWidget: _label('Disabled', _green),
                     ),
-                    LiquidDropdownMenuEntry(
+                    DropletDropdownMenuEntry(
                       value: 3,
                       label: 'Last',
                       labelWidget: _label('Last', _blue),
                     ),
                   ],
                 )
-              : LiquidPopupMenuButton<int>(
-                  source: LiquidImageSource(image),
+              : DropletPopupMenuButton<int>(
+                  source: DropletImageSource(image),
                   material: _material,
-                  position: LiquidPopupMenuPosition.under,
+                  position: DropletPopupMenuPosition.under,
                   offset: const Offset(0, 12),
                   onSelected: values.add,
                   child: const Text('Options'),
                   itemBuilder: (_) => [
-                    LiquidPopupMenuItem(value: 1, child: _label('First', _red)),
-                    LiquidPopupMenuItem(
+                    DropletPopupMenuItem(
+                      value: 1,
+                      child: _label('First', _red),
+                    ),
+                    DropletPopupMenuItem(
                       value: 2,
                       enabled: false,
                       child: _label('Disabled', _green),
                     ),
-                    LiquidPopupMenuItem(value: 3, child: _label('Last', _blue)),
+                    DropletPopupMenuItem(
+                      value: 3,
+                      child: _label('Last', _blue),
+                    ),
                   ],
                 );
           await tester.pumpWidget(
@@ -260,7 +266,7 @@ void main() {
           expect(sawIcon, isTrue);
           expect(_retained, findsNothing);
           final lease = tester
-              .widget<LiquidCohesionSurface>(_glass)
+              .widget<DropletCohesionSurface>(_glass)
               .source
               .image;
           await tester.tap(row('Disabled'), warnIfMissed: false);
@@ -305,7 +311,7 @@ void main() {
             witnesses.add(part.image!.clone());
           }
           expect(
-            tester.widget<LiquidCohesionSurface>(_glass).source.image,
+            tester.widget<DropletCohesionSurface>(_glass).source.image,
             same(lease),
           );
           // Interrupt while the exit images still have visible opacity. Their
@@ -315,7 +321,7 @@ void main() {
           await tester.pump();
           expect(_retained, findsNothing);
           expect(
-            tester.widget<LiquidCohesionSurface>(_glass).source.image,
+            tester.widget<DropletCohesionSurface>(_glass).source.image,
             same(lease),
           );
           await tester.pump();

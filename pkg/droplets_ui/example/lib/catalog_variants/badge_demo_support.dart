@@ -40,7 +40,7 @@ class BadgeDemoBackdrop extends StatefulWidget {
   final Object sampleKey;
   final Size badgeSize;
   final void Function(Canvas) paint;
-  final Widget Function(LiquidImageSource?) builder;
+  final Widget Function(DropletImageSource?) builder;
   @override
   State<BadgeDemoBackdrop> createState() => _BadgeDemoBackdropState();
 }
@@ -114,7 +114,7 @@ class _BadgeDemoBackdropState extends State<BadgeDemoBackdrop> {
     final sx = image.width / logicalW;
     final sy = image.height / logicalH;
     return widget.builder(
-      LiquidImageSource(
+      DropletImageSource(
         image,
         rect: Rect.fromLTWH(
           _pad * sx,

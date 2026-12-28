@@ -100,7 +100,7 @@ function buildFlutter(names) {
 import 'package:flutter/widgets.dart';
 import 'catalog_appearance.dart';
 import 'docs_main.dart';
-void main() => runApp(LiquidDocsApp(homeBuilder:(context) => ColoredBox(
+void main() => runApp(DropletDocsApp(homeBuilder:(context) => ColoredBox(
   color: CatalogAppearance.of(context).isDark
       ? const Color(0xff121315) : const Color(0xffececee),
   child: DefaultTextStyle.merge(

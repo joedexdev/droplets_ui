@@ -80,12 +80,18 @@ void main() {
     await tester.pumpWidget(_host(const TabsCustomDemo()));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel(r'$96'), findsOneWidget);
-    final before = tester.widget<LiquidLens>(find.byType(LiquidLens)).target;
+    final before = tester
+        .widget<DropletAnimatedLens<dynamic>>(find.byType(DropletAnimatedLens))
+        .target;
     await tester.tap(find.text('Monthly'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel(r'$12'), findsOneWidget);
     expect(
-      tester.widget<LiquidLens>(find.byType(LiquidLens)).target,
+      tester
+          .widget<DropletAnimatedLens<dynamic>>(
+            find.byType(DropletAnimatedLens),
+          )
+          .target,
       isNot(before),
     );
     expect(tester.takeException(), isNull);
@@ -101,8 +107,8 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('Zoom 5 of 5'), findsOneWidget);
-    final zoomIn = find.widgetWithIcon(LiquidButtonGroupItem, Icons.add);
-    expect(tester.widget<LiquidButtonGroupItem>(zoomIn).onPressed, isNull);
+    final zoomIn = find.widgetWithIcon(DropletButtonGroupItem, Icons.add);
+    expect(tester.widget<DropletButtonGroupItem>(zoomIn).onPressed, isNull);
     await tester.tap(find.byIcon(Icons.my_location));
     await tester.pumpAndSettle();
     expect(find.text('Zoom 3 of 5'), findsOneWidget);
@@ -117,22 +123,22 @@ void main() {
     await tester.pumpWidget(_host(const SwitchColorsDemo()));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('4 enabled'), findsOneWidget);
-    await tester.tap(find.byType(LiquidSwitch).first);
+    await tester.tap(find.byType(DropletSwitch).first);
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('3 enabled'), findsOneWidget);
     expect(
-      tester.widget<LiquidSwitch>(find.byType(LiquidSwitch).last).value,
+      tester.widget<DropletSwitch>(find.byType(DropletSwitch).last).value,
       isTrue,
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(_host(const CheckboxColorsDemo()));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('4 checked'), findsOneWidget);
-    await tester.tap(find.byType(LiquidCheckbox).first);
+    await tester.tap(find.byType(DropletCheckbox).first);
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('3 checked'), findsOneWidget);
     expect(
-      tester.widget<LiquidCheckbox>(find.byType(LiquidCheckbox).last).value,
+      tester.widget<DropletCheckbox>(find.byType(DropletCheckbox).last).value,
       isTrue,
     );
     expect(tester.takeException(), isNull);

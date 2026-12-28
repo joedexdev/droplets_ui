@@ -11,7 +11,7 @@ import 'catalog_text.dart';
 const _ink = Color(0xFF111923);
 const _muted = Color(0xFFBBC8D7);
 const _accent = Color(0xFF93E5DB);
-const _glass = LiquidMaterial(tint: Color(0x24FFFFFF));
+const _glass = DropletMaterial(tint: Color(0x24FFFFFF));
 
 /// A responsive, interactive gallery of the signature controls. All optical
 /// widgets here use the public package, rather than gallery-only simulations.
@@ -23,13 +23,13 @@ class MotionStudio extends StatefulWidget {
 }
 
 class _MotionStudioState extends State<MotionStudio> {
-  final _scene = LiquidSceneController();
-  final _policy = LiquidQualityController(shedEffectsFirst: true);
+  final _scene = DropletSceneController();
+  final _policy = DropletQualityController(shedEffectsFirst: true);
   // Stable identity: changing selection must not invalidate the retained scene.
   final Widget _background = const CustomPaint(painter: _StudioBackdrop());
   int _position = 1;
   bool _shared = true;
-  LiquidQuality _quality = LiquidQuality.auto;
+  DropletQuality _quality = DropletQuality.auto;
 
   @override
   void dispose() {
@@ -45,11 +45,11 @@ class _MotionStudioState extends State<MotionStudio> {
   }
 
   @override
-  Widget build(BuildContext context) => LiquidAdaptiveQuality(
+  Widget build(BuildContext context) => DropletAdaptiveQuality(
     controller: _policy,
     followDisplayRefreshRate: true,
-    child: LiquidTheme(
-      data: LiquidTheme.of(context)
+    child: DropletTheme(
+      data: DropletTheme.of(context)
           .copyWith(material: _glass, quality: _quality),
       child: ColoredBox(
         color: _ink,
@@ -62,7 +62,7 @@ class _MotionStudioState extends State<MotionStudio> {
                 constraints: const BoxConstraints(maxWidth: 1120),
                 child: Builder(
                   builder: (context) {
-                    final effective = LiquidAdaptiveQuality.resolve(
+                    final effective = DropletAdaptiveQuality.resolve(
                       context,
                       _quality,
                     );
@@ -188,7 +188,7 @@ class _MotionStudioState extends State<MotionStudio> {
                     SizedBox(
                       height: 112,
                       width: w,
-                      child: LiquidLens(
+                      child: DropletAnimatedLens<dynamic>(
                         key: const ValueKey('studio-lens'),
                         target: target,
                         material: _glass,
@@ -220,7 +220,7 @@ class _MotionStudioState extends State<MotionStudio> {
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: LiquidSlidingSegmentedControl<int>(
+                      child: DropletSlidingSegmentedControl<int>(
                         key: const ValueKey('studio-segments'),
                         children: const {
                           0: Text('Near'),
@@ -235,27 +235,27 @@ class _MotionStudioState extends State<MotionStudio> {
                         backgroundColor: const Color(0x4D08182C),
                       ),
                     ),
-                    LiquidButtonGroup(
+                    DropletButtonGroup(
                       key: const ValueKey('studio-toolbar'),
                       material: _glass,
                       semanticLabel: 'Lens actions',
                       children: [
-                        LiquidButtonGroupItem(
+                        DropletButtonGroupItem(
                           semanticLabel: 'Previous lens',
                           onPressed: _position > 0
                               ? () => _select(_position - 1)
                               : null,
                           child: const Icon(CatalogIcons.arrow_back),
                         ),
-                        const LiquidButtonGroupSeparator(),
-                        LiquidButtonGroupItem(
+                        const DropletButtonGroupSeparator(),
+                        DropletButtonGroupItem(
                           semanticLabel: 'Reset lens',
                           onPressed: () => _select(1),
                           reveal: w >= 360 ? 'Reset' : null,
                           child: const Icon(CatalogIcons.refresh),
                         ),
-                        const LiquidButtonGroupSeparator(),
-                        LiquidButtonGroupItem(
+                        const DropletButtonGroupSeparator(),
+                        DropletButtonGroupItem(
                           semanticLabel: 'Next lens',
                           onPressed: _position < 2
                               ? () => _select(_position + 1)
@@ -268,7 +268,7 @@ class _MotionStudioState extends State<MotionStudio> {
                   ],
                 );
                 return _shared
-                    ? LiquidScene(
+                    ? DropletScene(
                         controller: _scene,
                         background: _background,
                         child: foreground,
@@ -293,7 +293,7 @@ class _MotionStudioState extends State<MotionStudio> {
           subtitle: Text(
             _shared
                 ? 'Shared, static background'
-                : LiquidCapabilities.supportsBackdrop
+                : DropletCapabilities.supportsBackdrop
                 ? 'Standalone · live shader filter supported'
                 : 'Standalone · portable blur fallback',
           ),
@@ -312,8 +312,8 @@ class _StudioPolicy extends StatelessWidget {
     required this.onChanged,
   });
 
-  final LiquidQuality requested, effective;
-  final ValueChanged<LiquidQuality> onChanged;
+  final DropletQuality requested, effective;
+  final ValueChanged<DropletQuality> onChanged;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -346,13 +346,13 @@ class _StudioPolicy extends StatelessWidget {
               ),
             ],
           ),
-          LiquidDropdownMenu<LiquidQuality>(
+          DropletDropdownMenu<DropletQuality>(
             key: const ValueKey('studio-quality'),
             initialSelection: requested,
             selectOnly: true,
             dropdownMenuEntries: [
-              for (final quality in LiquidQuality.values)
-                LiquidDropdownMenuEntry(value: quality, label: quality.name),
+              for (final quality in DropletQuality.values)
+                DropletDropdownMenuEntry(value: quality, label: quality.name),
             ],
             onSelected: (value) {
               if (value != null) onChanged(value);
@@ -366,7 +366,7 @@ class _StudioPolicy extends StatelessWidget {
 
 class _CohesionPanel extends StatefulWidget {
   const _CohesionPanel({required this.quality});
-  final LiquidQuality quality;
+  final DropletQuality quality;
 
   @override
   State<_CohesionPanel> createState() => _CohesionPanelState();
@@ -396,7 +396,7 @@ class _CohesionPanelState extends State<_CohesionPanel> {
         picture.dispose();
       }
       // Preparation failure is shown honestly instead of a fake glass image.
-      await LiquidCohesionSurface.precache(_glass);
+      await DropletCohesionSurface.precache(_glass);
       if (!mounted) return;
       setState(() => _image = image);
       image = null;
@@ -438,14 +438,14 @@ class _CohesionPanelState extends State<_CohesionPanel> {
                   body.right + 13 + _separation * size.width * .15,
                   78,
                 );
-                final geometry = LiquidCohesionGeometry(
+                final geometry = DropletCohesionGeometry(
                   shapes: [
-                    LiquidCohesionShape.roundedRect(
+                    DropletCohesionShape.roundedRect(
                       body,
                       corners: BorderRadius.circular(30),
                     ),
-                    LiquidCohesionShape.circle(center: center, radius: 25),
-                    LiquidCohesionShape.circle(
+                    DropletCohesionShape.circle(center: center, radius: 25),
+                    DropletCohesionShape.circle(
                       center: center + Offset(31 + _separation * 13, 16),
                       radius: 19,
                     ),
@@ -462,14 +462,14 @@ class _CohesionPanelState extends State<_CohesionPanel> {
                     else
                       const CustomPaint(painter: _StudioBackdrop()),
                     if (image != null)
-                      LiquidCohesionSurface(
+                      DropletCohesionSurface(
                         key: const ValueKey('studio-cohesion-stage'),
                         outputSize: size,
                         geometry: geometry,
-                        source: LiquidImageSource(image),
+                        source: DropletImageSource(image),
                         material: _glass,
                         quality: widget.quality,
-                        shadow: const LiquidMergedShadow(
+                        shadow: const DropletMergedShadow(
                           opacity: .14,
                           softness: 10,
                           offset: 6,
@@ -539,7 +539,7 @@ class _CohesionPanelState extends State<_CohesionPanel> {
           ),
         ],
       ),
-      LiquidSlider(
+      DropletSlider(
         key: key,
         value: value,
         max: max,

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 Widget host(Widget child) => MaterialApp(
   theme: ThemeData.dark(),
-  home: LiquidBrightness(
+  home: DropletBrightness(
     brightness: Brightness.dark,
     child: Scaffold(body: Center(child: child)),
   ),
@@ -52,13 +52,13 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(
       MaterialApp(
-        home: LiquidPageOpticsHost(
+        home: DropletPageOpticsHost(
           child: Center(child: SizedBox(key: key, width: 120, height: 44)),
         ),
       ),
     );
     final context = key.currentContext!;
-    final host = LiquidPageOpticsHost.maybeOf(context)!;
+    final host = DropletPageOpticsHost.maybeOf(context)!;
     await tester.runAsync(() async {
       final started = Completer<void>();
       final pending = Completer<void>();
@@ -91,14 +91,14 @@ void main() {
   ) async {
     await tester.pumpWidget(
       host(
-        const LiquidPageOpticsHost(
-          motion: LiquidMotion.none,
+        const DropletPageOpticsHost(
+          motion: DropletMotion.none,
           child: Center(child: SweepBasicDemo()),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    final button = find.byType(LiquidActionButton);
+    final button = find.byType(DropletActionButton);
     final origin = tester.getCenter(button);
     await tester.tap(button);
     await tester.pump(const Duration(milliseconds: 650));
@@ -158,7 +158,7 @@ void main() {
     'select retains the label and supports another choice on reopen',
     (tester) async {
       await tester.pumpWidget(host(const SelectBasicDemo()));
-      final trigger = find.byType(LiquidDropdownMenu<String>);
+      final trigger = find.byType(DropletDropdownMenu<String>);
       for (final choice in ['Express', 'Same day']) {
         await tester.tap(trigger);
         await tester.pumpAndSettle();

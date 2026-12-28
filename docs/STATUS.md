@@ -4,6 +4,12 @@
 
 [droplets_ui **0.1.0-dev.2**](https://pub.dev/packages/droplets_ui) and [droplets_ui_cli **0.1.0-dev.3**](https://pub.dev/packages/droplets_ui_cli) are published development prereleases (not RC1). The public package manifests now use default pub.dev metadata; all other experimental/fixture packages retain publication guards. The original private history is preserved separately.
 
+## Droplet 0.2 source preview
+
+The runtime and CLI on this branch are being prepared together. See the [upgrade guide](migration-0.2.md) and [API guide](public-api.md). The Gallery has 31 component pages, including four motion demos and four editable workflows. The CLI registry contains 38 entries. The published packages still use the previous API.
+
+## Earlier verification
+
 - Flutter 3.50.4 / Dart 3.14.4; native Widgets-only runtime, 77 Gallery placements, Shiki syntax and 28 registry entries (22 component families).
 - Prior rename checkpoint: 336 runtime, 74 Gallery, 6 interop and 2 pure Widgets consumer tests, 9 CLI, 53 Node and 39 Python passed; analyzers and 26 snippets checked. The independent validation-motion change at that checkpoint adds 3 focused passing tests, regenerates the registry and preserves the API snapshot. Actual native Gallery walkthrough passed and produced the README capture.
 - Historical catalog proof: 56/56 identical resting-frame package-versus-source-install Flutter comparisons, 35 recipes, 37 shader programs loaded. Not React parity or physical device acceptance.

@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_auto_merge.dart';
+import 'package:droplets_ui/src/foundation/droplet_auto_merge.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _background = Color(0xFF203040);
@@ -18,13 +18,13 @@ Future<void> _prepare(WidgetTester tester) async {
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   await tester.runAsync(
-    () => LiquidCohesionSurface.precache(LiquidMaterial.clear),
+    () => DropletCohesionSurface.precache(DropletMaterial.clear),
   );
 }
 
 Widget _sceneShell({
   required GlobalKey boundary,
-  required LiquidSceneController controller,
+  required DropletSceneController controller,
   required Widget child,
   bool buttonCohesion = true,
   double width = 520,
@@ -37,7 +37,7 @@ Widget _sceneShell({
         child: SizedBox(
           width: width,
           height: height,
-          child: LiquidScene(
+          child: DropletScene(
             controller: controller,
             pixelRatio: 1,
             buttonCohesion: buttonCohesion,
@@ -51,7 +51,7 @@ Widget _sceneShell({
 );
 
 List<Widget> _capsules({
-  required List<LiquidMaterial> materials,
+  required List<DropletMaterial> materials,
   required List<int> taps,
   double Function(int index)? widthOf,
   double Function(int index)? heightOf,
@@ -61,7 +61,7 @@ List<Widget> _capsules({
       key: ValueKey('slot-$i'),
       width: widthOf?.call(i) ?? _capsuleWidth,
       height: heightOf?.call(i) ?? _capsuleHeight,
-      child: LiquidButton(
+      child: DropletButton(
         key: ValueKey('button-$i'),
         material: materials[i],
         onPressed: () => taps[i]++,
@@ -70,8 +70,8 @@ List<Widget> _capsules({
     ),
 ];
 
-LiquidAutoMergeRenderBox _paint(WidgetTester tester) => tester
-    .renderObject<LiquidAutoMergeRenderBox>(find.byType(LiquidAutoMergeHost));
+DropletAutoMergeRenderBox _paint(WidgetTester tester) => tester
+    .renderObject<DropletAutoMergeRenderBox>(find.byType(DropletAutoMergeHost));
 
 Future<void> _waitForMerge(WidgetTester tester, {required int count}) async {
   final paint = _paint(tester);
@@ -114,7 +114,7 @@ void _expectRectClose(Rect actual, Rect expected) {
 }
 
 Offset _gapBetween(WidgetTester tester, int leftIndex) {
-  final buttons = find.byType(LiquidActionTarget);
+  final buttons = find.byType(DropletActionTarget);
   final left = tester.getRect(buttons.at(leftIndex));
   final right = tester.getRect(buttons.at(leftIndex + 1));
   return Offset((left.right + right.left) / 2, left.center.dy);
@@ -125,7 +125,7 @@ void _expectMergedRow(WidgetTester tester, {required int count}) {
   final geometry = paint.lastDrawGeometry!;
   expect(geometry.shapes, hasLength(count));
   expect(geometry.smoothness, greaterThan(0));
-  final buttons = find.byType(LiquidActionTarget);
+  final buttons = find.byType(DropletActionTarget);
   expect(buttons, findsNWidgets(count));
   for (var i = 0; i < count; i++) {
     _expectRectClose(_drawnBody(tester, i), tester.getRect(buttons.at(i)));
@@ -171,15 +171,15 @@ void main() {
     tester,
   ) async {
     await _prepare(tester);
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     final boundary = GlobalKey();
     final semantics = tester.ensureSemantics();
     final taps = List<int>.filled(5, 0);
     try {
       for (final count in [2, 3, 5]) {
-        final materials = List<LiquidMaterial>.filled(
+        final materials = List<DropletMaterial>.filled(
           count,
-          LiquidMaterial.clear,
+          DropletMaterial.clear,
         );
         await tester.pumpWidget(
           _sceneShell(
@@ -199,7 +199,7 @@ void main() {
         expect(paint.lastDrawGeometry!.shapes, hasLength(count));
         expect(paint.lastDrawGeometry!.smoothness, 6);
         _expectMergedRow(tester, count: count);
-        expect(find.byType(LiquidSurface), findsNWidgets(count));
+        expect(find.byType(DropletSurface), findsNWidgets(count));
 
         final gap = _gapBetween(tester, 0);
         final before = List<int>.from(taps);
@@ -231,23 +231,23 @@ void main() {
     'optimized cohesion paints mixed clear and tinted members for 2, 3 and 5',
     (tester) async {
       await _prepare(tester);
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       final boundary = GlobalKey();
       final semantics = tester.ensureSemantics();
       final taps = List<int>.filled(5, 0);
-      const tables = <int, List<LiquidMaterial>>{
-        2: [LiquidMaterial.clear, LiquidMaterial.tinted(Color(0xff155dfc))],
+      const tables = <int, List<DropletMaterial>>{
+        2: [DropletMaterial.clear, DropletMaterial.tinted(Color(0xff155dfc))],
         3: [
-          LiquidMaterial(tint: Color(0x33ffffff)),
-          LiquidMaterial.tinted(Color(0xff155dfc)),
-          LiquidMaterial.clear,
+          DropletMaterial(tint: Color(0x33ffffff)),
+          DropletMaterial.tinted(Color(0xff155dfc)),
+          DropletMaterial.clear,
         ],
         5: [
-          LiquidMaterial(tint: Color(0x33ffffff)),
-          LiquidMaterial.tinted(Color(0xff155dfc)),
-          LiquidMaterial.tinted(Color(0xff171717)),
-          LiquidMaterial.clear,
-          LiquidMaterial.tinted(Color(0xffffaa33)),
+          DropletMaterial(tint: Color(0x33ffffff)),
+          DropletMaterial.tinted(Color(0xff155dfc)),
+          DropletMaterial.tinted(Color(0xff171717)),
+          DropletMaterial.clear,
+          DropletMaterial.tinted(Color(0xffffaa33)),
         ],
       };
       try {
@@ -277,10 +277,10 @@ void main() {
             (material) => material.isTinted,
           );
           expect(tintedIndex, greaterThanOrEqualTo(0));
-          final surface = tester.widget<LiquidSurface>(
+          final surface = tester.widget<DropletSurface>(
             find.descendant(
               of: find.byKey(ValueKey('button-$tintedIndex')),
-              matching: find.byType(LiquidSurface),
+              matching: find.byType(DropletSurface),
             ),
           );
           expect(surface.material!.isTinted, isTrue);
@@ -315,14 +315,14 @@ void main() {
     'inactive states',
     (tester) async {
       await _prepare(tester);
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       final boundary = GlobalKey();
       final semantics = tester.ensureSemantics();
       final taps = List<int>.filled(5, 0);
       const materials = [
-        LiquidMaterial.clear,
-        LiquidMaterial.tinted(Color(0xff155dfc)),
-        LiquidMaterial.clear,
+        DropletMaterial.clear,
+        DropletMaterial.tinted(Color(0xff155dfc)),
+        DropletMaterial.clear,
       ];
       Widget tree() => _sceneShell(
         boundary: boundary,
@@ -335,11 +335,11 @@ void main() {
           ),
         ),
       );
-      LiquidPressLight pressLightOf(int index) => tester
-          .widget<LiquidSurface>(
+      DropletPressLight pressLightOf(int index) => tester
+          .widget<DropletSurface>(
             find.descendant(
               of: find.byKey(ValueKey('button-$index')),
-              matching: find.byType(LiquidSurface),
+              matching: find.byType(DropletSurface),
             ),
           )
           .material!
@@ -358,7 +358,7 @@ void main() {
         ];
         final targetRects = [
           for (var i = 0; i < materials.length; i++)
-            tester.getRect(find.byType(LiquidActionTarget).at(i)),
+            tester.getRect(find.byType(DropletActionTarget).at(i)),
         ];
 
         final gesture = await tester.startGesture(
@@ -383,7 +383,7 @@ void main() {
               same(elements[i]),
             );
             expect(
-              tester.getRect(find.byType(LiquidActionTarget).at(i)),
+              tester.getRect(find.byType(DropletActionTarget).at(i)),
               targetRects[i],
             );
           }
@@ -433,14 +433,14 @@ void main() {
     'cohesion tracks layout movement and size changes and falls back safely',
     (tester) async {
       await _prepare(tester);
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       final boundary = GlobalKey();
       final semantics = tester.ensureSemantics();
       final taps = List<int>.filled(5, 0);
       const materials = [
-        LiquidMaterial.clear,
-        LiquidMaterial.clear,
-        LiquidMaterial.clear,
+        DropletMaterial.clear,
+        DropletMaterial.clear,
+        DropletMaterial.clear,
       ];
       Widget tree({
         double shiftX = 64,
@@ -478,13 +478,13 @@ void main() {
         _expectMergedRow(tester, count: 3);
         final initial = [
           for (var i = 0; i < materials.length; i++)
-            tester.getRect(find.byType(LiquidActionTarget).at(i)),
+            tester.getRect(find.byType(DropletActionTarget).at(i)),
         ];
 
         await tester.pumpWidget(tree(shiftX: 96, shiftY: 128));
         await _waitForMerge(tester, count: 3);
         for (var i = 0; i < materials.length; i++) {
-          final moved = tester.getRect(find.byType(LiquidActionTarget).at(i));
+          final moved = tester.getRect(find.byType(DropletActionTarget).at(i));
           _expectRectClose(moved, initial[i].shift(const Offset(32, 32)));
           _expectRectClose(_drawnBody(tester, i), moved);
         }
@@ -501,7 +501,7 @@ void main() {
           expect(resized.shapes[i].bounds.width, closeTo(96, 1e-6));
           expect(resized.shapes[i].bounds.height, closeTo(56, 1e-6));
           expect(
-            tester.getSize(find.byType(LiquidActionTarget).at(i)),
+            tester.getSize(find.byType(DropletActionTarget).at(i)),
             const Size(96, 56),
           );
         }
@@ -520,7 +520,7 @@ void main() {
         final fallback = _paint(tester);
         expect(fallback.lastDrawGeometry, isNull);
         expect(fallback.lastSuppressedMembers, 0);
-        expect(find.byType(LiquidSurface), findsNWidgets(3));
+        expect(find.byType(DropletSurface), findsNWidgets(3));
         for (var i = 0; i < materials.length; i++) {
           expect(
             tester.element(find.byKey(ValueKey('button-$i'))),
@@ -566,23 +566,23 @@ void main() {
     tester,
   ) async {
     await _prepare(tester);
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     final boundary = GlobalKey();
     final semantics = tester.ensureSemantics();
     final taps = List<int>.filled(5, 0);
-    const tables = <int, List<LiquidMaterial>>{
-      2: [LiquidMaterial.clear, LiquidMaterial.clear],
+    const tables = <int, List<DropletMaterial>>{
+      2: [DropletMaterial.clear, DropletMaterial.clear],
       3: [
-        LiquidMaterial.clear,
-        LiquidMaterial.tinted(Color(0xff155dfc)),
-        LiquidMaterial.clear,
+        DropletMaterial.clear,
+        DropletMaterial.tinted(Color(0xff155dfc)),
+        DropletMaterial.clear,
       ],
       5: [
-        LiquidMaterial(tint: Color(0x33ffffff)),
-        LiquidMaterial.tinted(Color(0xff155dfc)),
-        LiquidMaterial.clear,
-        LiquidMaterial.tinted(Color(0xff171717)),
-        LiquidMaterial.clear,
+        DropletMaterial(tint: Color(0x33ffffff)),
+        DropletMaterial.tinted(Color(0xff155dfc)),
+        DropletMaterial.clear,
+        DropletMaterial.tinted(Color(0xff171717)),
+        DropletMaterial.clear,
       ],
     };
     try {
@@ -643,14 +643,14 @@ void main() {
     tester,
   ) async {
     await _prepare(tester);
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     final boundary = GlobalKey();
     final semantics = tester.ensureSemantics();
     final taps = List<int>.filled(5, 0);
     const materials = [
-      LiquidMaterial.clear,
-      LiquidMaterial.clear,
-      LiquidMaterial.clear,
+      DropletMaterial.clear,
+      DropletMaterial.clear,
+      DropletMaterial.clear,
     ];
     var controllerDisposed = false;
     Widget tree({bool enabled = true}) => _sceneShell(
@@ -674,7 +674,7 @@ void main() {
       final disabled = _paint(tester);
       expect(disabled.lastDrawGeometry, isNull);
       expect(disabled.lastSuppressedMembers, 0);
-      expect(find.byType(LiquidSurface), findsNWidgets(3));
+      expect(find.byType(DropletSurface), findsNWidgets(3));
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(tree());
@@ -691,9 +691,9 @@ void main() {
       await gesture.cancel();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
-      expect(find.byType(LiquidScene), findsNothing);
-      expect(find.byType(LiquidAutoMergeHost), findsNothing);
-      expect(find.byType(LiquidSurface), findsNothing);
+      expect(find.byType(DropletScene), findsNothing);
+      expect(find.byType(DropletAutoMergeHost), findsNothing);
+      expect(find.byType(DropletSurface), findsNothing);
       controller.dispose();
       controllerDisposed = true;
       await tester.pump();

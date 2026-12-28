@@ -6,9 +6,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart'
-    show LiquidSceneFrame;
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart'
+    show DropletSceneFrame;
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Independent evaluation of the pinned single-body exterior formula in
@@ -91,7 +91,7 @@ void main() {
         tester.view.physicalSize = Size(760 * dpr, 720 * dpr);
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.view.resetPhysicalSize);
-        final controller = LiquidSceneController();
+        final controller = DropletSceneController();
         final key = GlobalKey();
         final background = const ColoredBox(color: Color(0xffeeeeee));
         var hits = 0;
@@ -106,7 +106,7 @@ void main() {
                     key: key,
                     child: SizedBox.fromSize(
                       size: stageSize,
-                      child: LiquidScene(
+                      child: DropletScene(
                         controller: controller,
                         pixelRatio: dpr,
                         background: background,
@@ -114,9 +114,9 @@ void main() {
                           children: [
                             Positioned.fromRect(
                               rect: body,
-                              child: LiquidButton(
+                              child: DropletButton(
                                 shadows: shadow,
-                                material: const LiquidMaterial(
+                                material: const DropletMaterial(
                                   tint: Colors.transparent,
                                 ),
                                 onPressed: () => hits++,
@@ -133,14 +133,14 @@ void main() {
             ),
           ),
         );
-        final surface = find.byType(LiquidSurface);
+        final surface = find.byType(DropletSurface);
         final painter = find.byWidgetPredicate(
           (w) =>
               w is CustomPaint &&
               w.painter.runtimeType.toString() == '_ButtonShadowPainter',
         );
         await tester.runAsync(
-          () => LiquidShaderPrograms.loadAsset(
+          () => DropletShaderPrograms.loadAsset(
             'packages/droplets_ui/shaders/button_shadow.frag',
           ),
         );
@@ -156,7 +156,7 @@ void main() {
             );
             if (scene.evaluate().length == 1 &&
                 (painter.evaluate().length == 1) == shadow &&
-                LiquidSceneFrame.maybeOf(tester.element(surface))?.value !=
+                DropletSceneFrame.maybeOf(tester.element(surface))?.value !=
                     null) {
               return;
             }
@@ -170,18 +170,18 @@ void main() {
         try {
           await tester.pumpWidget(host(false));
           await ready(false);
-          final frame = LiquidSceneFrame.maybeOf(tester.element(surface))!
+          final frame = DropletSceneFrame.maybeOf(tester.element(surface))!
               .value;
           final captureCount = controller.captureCount;
-          final bounds = tester.getRect(find.byType(LiquidActionTarget));
+          final bounds = tester.getRect(find.byType(DropletActionTarget));
           final plain = await pixels(tester, key, dpr);
           await tester.pumpWidget(host(true));
           await ready(true);
           final shaded = await pixels(tester, key, dpr);
-          expect(tester.getRect(find.byType(LiquidActionTarget)), bounds);
+          expect(tester.getRect(find.byType(DropletActionTarget)), bounds);
           expect(controller.captureCount, captureCount);
           expect(
-            LiquidSceneFrame.maybeOf(tester.element(surface))!.value,
+            DropletSceneFrame.maybeOf(tester.element(surface))!.value,
             same(frame),
           );
           var samples = 0, witnesses = 0, sum = 0.0, maxError = 0.0;
@@ -217,7 +217,7 @@ void main() {
           expect(maxError, lessThanOrEqualTo(4));
           expect(interior, 0);
           expect(distant, 0);
-          await tester.tap(find.byType(LiquidActionTarget));
+          await tester.tap(find.byType(DropletActionTarget));
           expect(hits, 1);
           await tester.pumpWidget(host(false));
           await ready(false);

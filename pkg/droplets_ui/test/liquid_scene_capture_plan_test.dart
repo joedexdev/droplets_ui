@@ -1,17 +1,17 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene_capture_plan.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene_capture_plan.dart';
 
-const _clear = LiquidMaterial(
+const _clear = DropletMaterial(
   tint: Color(0x1FFFFFFF),
-  optics: LiquidOptics.none,
+  optics: DropletOptics.none,
 );
 
 SceneCaptureDemand demand(
   Rect rect, {
-  LiquidMaterial material = _clear,
+  DropletMaterial material = _clear,
   Size size = const Size(100, 60),
   double dpr = 2,
 }) => SceneCaptureDemand(
@@ -189,10 +189,10 @@ void main() {
       ]) {
         final d = demand(
           rect,
-          material: const LiquidMaterial(
+          material: const DropletMaterial(
             tint: Color(0x66FFFFFF),
             blurSigma: 7,
-            optics: LiquidOptics(
+            optics: DropletOptics(
               refraction: .3,
               clearBlurEdge: 2,
               frostEdge: 1.5,
@@ -265,7 +265,7 @@ void main() {
     () {
       const rect = Rect.fromLTWH(300, 200, 100, 60);
       final clear = demand(rect);
-      const optics = LiquidOptics(
+      const optics = DropletOptics(
         refraction: 2,
         dispersion: 4,
         frostEdge: 4,
@@ -273,7 +273,7 @@ void main() {
       );
       final frosted = demand(
         rect,
-        material: const LiquidMaterial(
+        material: const DropletMaterial(
           tint: Color(0x66FFFFFF),
           blurSigma: 20,
           optics: optics,
@@ -285,7 +285,7 @@ void main() {
       expect(frosted.localReach, closeTo(.5 + 44 + 2.9 * 80, 1e-9));
       final sharp = demand(
         rect,
-        material: LiquidMaterial(
+        material: DropletMaterial(
           tint: const Color(0x66FFFFFF),
           blurSigma: 20,
           optics: optics.copyWith(frostMix: 0),
@@ -294,9 +294,9 @@ void main() {
       expect(sharp.localReach, closeTo(.5 + 44 * 2.4, 1e-9));
       final lod = demand(
         rect,
-        material: const LiquidMaterial(
+        material: const DropletMaterial(
           tint: Color(0x66FFFFFF),
-          optics: LiquidOptics(refraction: 0, clearBlur: 8),
+          optics: DropletOptics(refraction: 0, clearBlur: 8),
         ),
       );
       expect(lod.localReach, greaterThan(clear.localReach!));
@@ -309,16 +309,16 @@ void main() {
     final good = demand(rect);
     final radial = demand(
       rect,
-      material: const LiquidMaterial(
+      material: const DropletMaterial(
         tint: Color(0x1FFFFFFF),
-        optics: LiquidOptics(bendMode: LiquidBendMode.radial),
+        optics: DropletOptics(bendMode: DropletBendMode.radial),
       ),
     );
     final reflection = demand(
       rect,
-      material: const LiquidMaterial(
+      material: const DropletMaterial(
         tint: Color(0x1FFFFFFF),
-        optics: LiquidOptics(reflection: .1),
+        optics: DropletOptics(reflection: .1),
       ),
     );
     expect(SceneRegionalCapturePlan.tryCreate(g, [good, radial]), isNull);
@@ -371,7 +371,7 @@ void main() {
       expect(plan.regionFor(far), isNull);
       final expanded = demand(
         initial.sceneRect,
-        material: LiquidMaterial.frosted,
+        material: DropletMaterial.frosted,
       );
       expect(plan.covers([expanded]), isFalse);
       final ticket = SceneRegionalCaptureTicket(

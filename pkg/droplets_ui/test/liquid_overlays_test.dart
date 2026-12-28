@@ -1,18 +1,20 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_bottom_sheet.dart';
-import 'package:droplets_ui/src/controls/liquid_dialog.dart';
-import 'package:droplets_ui/src/controls/liquid_search_bar.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
-import 'package:droplets_ui/src/foundation/liquid_surface.dart';
-import 'package:droplets_ui/src/theme/liquid_theme.dart';
+import 'package:droplets_ui/src/controls/droplet_bottom_sheet.dart';
+import 'package:droplets_ui/src/controls/droplet_dialog.dart';
+import 'package:droplets_ui/src/controls/droplet_search_bar.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
+import 'package:droplets_ui/src/foundation/droplet_surface.dart';
+import 'package:droplets_ui/src/theme/droplet_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _theme = LiquidThemeData(material: LiquidMaterial.solid(Colors.blueGrey));
+const _theme = DropletThemeData(
+  material: DropletMaterial.solid(Colors.blueGrey),
+);
 
 Widget _host(Widget child) => MaterialApp(
   home: Scaffold(
-    body: LiquidTheme(
+    body: DropletTheme(
       data: _theme,
       child: Center(child: child),
     ),
@@ -25,7 +27,7 @@ void main() {
     (tester) async {
       int? result;
       bool completed = false;
-      LiquidThemeData? captured;
+      DropletThemeData? captured;
       ModalRoute<int>? route;
       final focus = FocusNode();
       final semantics = tester.ensureSemantics();
@@ -35,7 +37,7 @@ void main() {
             Builder(
               builder: (context) => TextButton(
                 onPressed: () async {
-                  result = await showLiquidDialog<int>(
+                  result = await showDropletDialog<int>(
                     context: context,
                     barrierDismissible: false,
                     barrierLabel: 'Confirmation barrier',
@@ -43,9 +45,9 @@ void main() {
                     requestFocus: true,
                     animationStyle: AnimationStyle.noAnimation,
                     builder: (context) {
-                      captured = LiquidTheme.of(context);
+                      captured = DropletTheme.of(context);
                       route = ModalRoute.of<int>(context);
-                      return LiquidAlertDialog(
+                      return DropletAlertDialog(
                         title: const Text('Confirm change'),
                         semanticLabel: 'Confirmation',
                         content: const Text('Keep this change?'),
@@ -74,8 +76,8 @@ void main() {
         expect(route!.barrierDismissible, isFalse);
         expect(route!.barrierLabel, 'Confirmation barrier');
         expect(focus.hasFocus, isTrue);
-        expect(find.byType(LiquidSurface), findsOneWidget);
-        final surface = tester.getRect(find.byType(LiquidSurface));
+        expect(find.byType(DropletSurface), findsOneWidget);
+        final surface = tester.getRect(find.byType(DropletSurface));
         expect(surface.contains(const Offset(5, 5)), isFalse);
         expect(find.text('Confirm change'), findsOneWidget);
         await tester.tapAt(const Offset(5, 5));
@@ -85,7 +87,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(completed, isTrue);
         expect(result, 42);
-        expect(find.byType(LiquidAlertDialog), findsNothing);
+        expect(find.byType(DropletAlertDialog), findsNothing);
       } finally {
         semantics.dispose();
         await tester.pumpWidget(const SizedBox.shrink());
@@ -106,19 +108,19 @@ void main() {
           key: innerNavigator,
           onGenerateRoute: (_) => MaterialPageRoute<void>(
             builder: (context) => Scaffold(
-              body: LiquidTheme(
+              body: DropletTheme(
                 data: _theme,
                 child: Builder(
                   builder: (context) => Center(
                     child: TextButton(
                       onPressed: () async {
-                        result = await showLiquidDialog<String>(
+                        result = await showDropletDialog<String>(
                           context: context,
                           useRootNavigator: false,
                           animationStyle: AnimationStyle.noAnimation,
                           builder: (context) {
                             routeNavigator = Navigator.of(context);
-                            return const LiquidDialog(
+                            return const DropletDialog(
                               child: Padding(
                                 padding: EdgeInsets.all(24),
                                 child: Text('Local dialog'),
@@ -144,7 +146,7 @@ void main() {
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     expect(result, isNull);
-    expect(find.byType(LiquidDialog), findsNothing);
+    expect(find.byType(DropletDialog), findsNothing);
   });
 
   testWidgets('modal sheet preserves typed result, focus and route options', (
@@ -152,8 +154,8 @@ void main() {
   ) async {
     String? result;
     bool completed = false;
-    LiquidThemeData? captured;
-    LiquidSheetRoute<String>? route;
+    DropletThemeData? captured;
+    DropletSheetRoute<String>? route;
     final focus = FocusNode();
     try {
       await tester.pumpWidget(
@@ -161,7 +163,7 @@ void main() {
           Builder(
             builder: (context) => TextButton(
               onPressed: () async {
-                result = await showLiquidModalBottomSheet<String>(
+                result = await showDropletModalBottomSheet<String>(
                   context: context,
                   isDismissible: false,
                   enableDrag: false,
@@ -173,10 +175,10 @@ void main() {
                   routeSettings: const RouteSettings(name: '/sheet'),
                   sheetAnimationStyle: AnimationStyle.noAnimation,
                   builder: (context) {
-                    captured = LiquidTheme.of(context);
+                    captured = DropletTheme.of(context);
                     route = ModalRoute.of<String>(
                       context,
-                    ) as LiquidSheetRoute<String>;
+                    ) as DropletSheetRoute<String>;
                     return SizedBox(
                       height: 200,
                       child: Center(
@@ -208,10 +210,10 @@ void main() {
       expect(route!.useSafeArea, isTrue);
       expect(route!.barrierLabel, 'Sheet barrier');
       expect(focus.hasFocus, isTrue);
-      expect(find.byType(LiquidBottomSheet), findsOneWidget);
+      expect(find.byType(DropletBottomSheet), findsOneWidget);
       await tester.tapAt(const Offset(5, 5));
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(LiquidBottomSheet), const Offset(0, 150));
+      await tester.drag(find.byType(DropletBottomSheet), const Offset(0, 150));
       await tester.pumpAndSettle();
       expect(completed, isFalse);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -237,7 +239,7 @@ void main() {
         Builder(
           builder: (context) => TextButton(
             onPressed: () async {
-              await showLiquidModalBottomSheet<void>(
+              await showDropletModalBottomSheet<void>(
                 context: context,
                 showDragHandle: true,
                 transitionAnimationController: animation,
@@ -254,7 +256,7 @@ void main() {
     );
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-    final sheet = find.byType(LiquidBottomSheet);
+    final sheet = find.byType(DropletBottomSheet);
     expect(tester.getSize(sheet).height, 300);
     await tester.timedDragFrom(
       tester.getCenter(sheet),
@@ -281,7 +283,7 @@ void main() {
         Builder(
           builder: (context) => TextButton(
             onPressed: () async {
-              result = await showLiquidModalBottomSheet<bool>(
+              result = await showDropletModalBottomSheet<bool>(
                 context: context,
                 sheetAnimationStyle: AnimationStyle.noAnimation,
                 builder: (_) => const SizedBox(
@@ -301,7 +303,7 @@ void main() {
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     expect(result, isNull);
-    expect(find.byType(LiquidBottomSheet), findsNothing);
+    expect(find.byType(DropletBottomSheet), findsNothing);
   });
 
   testWidgets('search bar retains native text editing and submission', (
@@ -316,7 +318,7 @@ void main() {
         _host(
           SizedBox(
             width: 320,
-            child: LiquidSearchBar(
+            child: DropletSearchBar(
               controller: controller,
               focusNode: focus,
               hintText: 'Search trips',
@@ -339,12 +341,12 @@ void main() {
         _host(
           SizedBox(
             width: 320,
-            child: LiquidSearchBar(controller: controller, enabled: false),
+            child: DropletSearchBar(controller: controller, enabled: false),
           ),
         ),
       );
       expect(
-        tester.widget<LiquidSearchBar>(find.byType(LiquidSearchBar)).enabled,
+        tester.widget<DropletSearchBar>(find.byType(DropletSearchBar)).enabled,
         isFalse,
       );
       expect(controller.text, 'Dahab');

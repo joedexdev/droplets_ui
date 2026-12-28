@@ -45,7 +45,7 @@ Widget _host({
   theme: ThemeData(brightness: brightness),
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(highContrast: highContrast),
-    child: LiquidBrightness(
+    child: DropletBrightness(
       brightness: Theme.of(context).brightness,
       child: child!,
     ),
@@ -57,7 +57,7 @@ Color _paintedBacker(WidgetTester tester) {
   final box = tester.widget<DecoratedBox>(
     find
         .descendant(
-          of: find.byType(LiquidSurface),
+          of: find.byType(DropletSurface),
           matching: find.byType(DecoratedBox),
         )
         .first,
@@ -117,7 +117,7 @@ void main() {
                   children: [
                     CustomPaint(painter: _Backdrop(mode)),
                     Center(
-                      child: LiquidTextButton(
+                      child: DropletTextButton(
                         onPressed: () => presses++,
                         focusNode: focus,
                         child: const Text('Save'),
@@ -131,7 +131,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         final text = find.text('Save');
-        final native = find.byType(LiquidActionTarget);
+        final native = find.byType(DropletActionTarget);
         final ink = DefaultTextStyle.of(tester.element(text)).style.color!;
         final backer = _paintedBacker(tester);
         expect(backer.a, 1);
@@ -154,7 +154,7 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pumpAndSettle();
         expect(focus.hasFocus, isTrue);
-        final style = tester.widget<LiquidActionTarget>(native).style;
+        final style = tester.widget<DropletActionTarget>(native).style;
         final side = style.side!.resolve({WidgetState.focused})!;
         expect(side.width, greaterThanOrEqualTo(2));
         expect(_contrast(side.color, backer), greaterThanOrEqualTo(3));
@@ -185,16 +185,16 @@ void main() {
   ) async {
     for (final brightness in Brightness.values) {
       for (final button in <Widget>[
-        LiquidButton(onPressed: () {}, child: const Text('Label')),
-        LiquidFilledButton(onPressed: () {}, child: const Text('Label')),
-        LiquidOutlinedButton(onPressed: () {}, child: const Text('Label')),
-        const LiquidFilledButton(onPressed: null, child: Text('Label')),
-        LiquidButton(
-          material: const LiquidMaterial.solid(Color(0xFF777777)),
+        DropletButton(onPressed: () {}, child: const Text('Label')),
+        DropletFilledButton(onPressed: () {}, child: const Text('Label')),
+        DropletOutlinedButton(onPressed: () {}, child: const Text('Label')),
+        const DropletFilledButton(onPressed: null, child: Text('Label')),
+        DropletButton(
+          material: const DropletMaterial.solid(Color(0xFF777777)),
           onPressed: () {},
           child: const Text('Label'),
         ),
-        LiquidIconButton(onPressed: () {}, icon: const Icon(Icons.add)),
+        DropletIconButton(onPressed: () {}, icon: const Icon(Icons.add)),
       ]) {
         await tester.pumpWidget(_host(brightness: brightness, child: button));
         await tester.pumpAndSettle();
@@ -214,7 +214,7 @@ void main() {
 
   testWidgets('explicit button paints remain authoritative', (tester) async {
     const side = BorderSide(color: Colors.yellow, width: 4);
-    const style = LiquidButtonStyle(
+    const style = DropletButtonStyle(
       foregroundColor: WidgetStatePropertyAll(Colors.purple),
       iconColor: WidgetStatePropertyAll(Colors.orange),
       backgroundColor: WidgetStatePropertyAll(Colors.green),
@@ -224,16 +224,16 @@ void main() {
     await tester.pumpWidget(
       _host(
         brightness: Brightness.light,
-        child: LiquidTextButton(
+        child: DropletTextButton(
           onPressed: () {},
-          material: const LiquidMaterial.solid(Colors.red),
+          material: const DropletMaterial.solid(Colors.red),
           style: style,
           child: const Text('Custom'),
         ),
       ),
     );
     final native = tester
-        .widget<LiquidActionTarget>(find.byType(LiquidActionTarget))
+        .widget<DropletActionTarget>(find.byType(DropletActionTarget))
         .style;
     const focused = {WidgetState.focused};
     expect(native.foregroundColor!.resolve(focused), Colors.purple);
@@ -253,8 +253,8 @@ void main() {
           _host(
             brightness: brightness,
             highContrast: highContrast,
-            child: const LiquidSurface(
-              material: LiquidMaterial.solid(Colors.transparent),
+            child: const DropletSurface(
+              material: DropletMaterial.solid(Colors.transparent),
               child: SizedBox(width: 48, height: 48),
             ),
           ),
@@ -279,7 +279,7 @@ void main() {
       _host(
         brightness: Brightness.light,
         highContrast: false,
-        child: LiquidTextButton(onPressed: () {}, child: const Text('Save')),
+        child: DropletTextButton(onPressed: () {}, child: const Text('Save')),
       ),
     );
     expect(_paintedBacker(tester), Colors.transparent);

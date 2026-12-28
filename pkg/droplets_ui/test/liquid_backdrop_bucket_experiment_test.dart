@@ -1,20 +1,20 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene_capture_plan.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene_capture_plan.dart';
 
 import '../../../tool/frost_optimization/backdrop_buckets.dart' as buckets;
 
-const _bench = LiquidMaterial(
+const _bench = DropletMaterial(
   tint: Color(0x28FFFFFF),
   blurSigma: 3,
-  optics: LiquidOptics(),
+  optics: DropletOptics(),
 );
-const _frost = LiquidMaterial(
+const _frost = DropletMaterial(
   tint: Color(0x2255CCFF),
   blurSigma: 8,
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: 1.1,
     dispersion: .75,
     magnify: .2,
@@ -24,7 +24,7 @@ const _frost = LiquidMaterial(
   ),
 );
 
-buckets.BucketExperimentMaterial _mirrorMaterial(LiquidMaterial material) =>
+buckets.BucketExperimentMaterial _mirrorMaterial(DropletMaterial material) =>
     buckets.BucketExperimentMaterial(
       isSolid: material.isSolid,
       blurSigma: material.blurSigma,
@@ -44,7 +44,7 @@ buckets.BucketExperimentMaterial _mirrorMaterial(LiquidMaterial material) =>
 
 ({SceneCaptureDemand real, buckets.BucketExperimentDemand tool}) _pair(
   Rect rect,
-  LiquidMaterial material, {
+  DropletMaterial material, {
   double dpr = 2,
   double? localWidth,
   double? localHeight,
@@ -87,7 +87,7 @@ _sceneDemands(
   buckets.BucketScene scene,
   int phase, {
   required double dpr,
-  required LiquidMaterial material,
+  required DropletMaterial material,
 }) => [
   for (var i = 0; i < scene.shapeCount; i++)
     () {

@@ -6,11 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/cohesion_painter_probe.dart';
-import 'package:droplets_ui/src/controls/liquid_input_geometry.dart';
+import 'package:droplets_ui/src/controls/droplet_input_geometry.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _size = Size(240, 48);
-const _material = LiquidMaterial(tint: Color(0x00FFFFFF));
+const _material = DropletMaterial(tint: Color(0x00FFFFFF));
 
 Future<ui.Image> _image(Color color) async {
   final recorder = ui.PictureRecorder();
@@ -52,11 +52,11 @@ void main() {
   testWidgets('native shared input neck responds to the actual source', (
     tester,
   ) async {
-    await tester.runAsync(() => LiquidCohesionSurface.precache(_material));
+    await tester.runAsync(() => DropletCohesionSurface.precache(_material));
     final warm = (await tester.runAsync(() => _image(Colors.red)))!;
     final cool = (await tester.runAsync(() => _image(Colors.blue)))!;
     final key = GlobalKey();
-    final g = LiquidInputGeometry(
+    final g = DropletInputGeometry(
       size: _size,
       apart: .85,
       closing: 0,
@@ -71,10 +71,10 @@ void main() {
             size: _size,
             child: ColoredBox(
               color: Colors.black,
-              child: LiquidCohesionSurface(
+              child: DropletCohesionSurface(
                 outputSize: _size,
                 geometry: g,
-                source: LiquidImageSource(image),
+                source: DropletImageSource(image),
                 material: _material,
               ),
             ),
@@ -111,7 +111,7 @@ void main() {
   testWidgets('native field uses one optical sampler across split and merge', (
     tester,
   ) async {
-    await tester.runAsync(() => LiquidCohesionSurface.precache(_material));
+    await tester.runAsync(() => DropletCohesionSurface.precache(_material));
     final image = (await tester.runAsync(() => _image(Colors.blue)))!;
     final controller = TextEditingController();
     Widget host() => MaterialApp(
@@ -121,8 +121,8 @@ void main() {
             width: 240,
             child: MediaQuery(
               data: const MediaQueryData(disableAnimations: true),
-              child: LiquidTextField(
-                source: LiquidImageSource(image),
+              child: DropletTextField(
+                source: DropletImageSource(image),
                 material: _material,
                 controller: controller,
               ),
@@ -131,8 +131,8 @@ void main() {
         ),
       ),
     );
-    LiquidCohesionSurface surface() => tester.widget<LiquidCohesionSurface>(
-      find.byType(LiquidCohesionSurface),
+    DropletCohesionSurface surface() => tester.widget<DropletCohesionSurface>(
+      find.byType(DropletCohesionSurface),
     );
     try {
       await tester.pumpWidget(host());
@@ -148,7 +148,7 @@ void main() {
       expect(drop.left - body.right, closeTo(drop.height * .25, .001));
       expect(
         find.descendant(
-          of: find.byType(LiquidCohesionSurface),
+          of: find.byType(DropletCohesionSurface),
           matching: find.byWidgetPredicate(
             (w) => w is CustomPaint && isActualCohesionPainter(w.painter),
           ),

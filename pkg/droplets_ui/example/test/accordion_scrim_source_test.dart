@@ -22,7 +22,7 @@ void main() {
         color: const Color(0xff121315),
         pageRouteBuilder: <T>(s, b) =>
             PageRouteBuilder<T>(settings: s, pageBuilder: (c, a, v) => b(c)),
-        home: LiquidBrightness(
+        home: DropletBrightness(
           brightness: brightness,
           child: Center(child: child),
         ),
@@ -42,7 +42,7 @@ void main() {
         expect(box.left, closeTo(width == 393 ? 0 : 116, .1));
         expect(box.width, closeTo(width == 393 ? 393 : 448, .1));
         final side =
-            (t.widget<LiquidSurface>(surface).shape as RoundedRectangleBorder)
+            (t.widget<DropletSurface>(surface).shape as RoundedRectangleBorder)
                 .side;
         expect(side.color.a, closeTo(.79, .003));
         await t.tap(find.text('Who may leave the fast?'));
@@ -61,7 +61,7 @@ void main() {
       final surface = find.byKey(const ValueKey('What is zakat al-fitr?'));
       final target = find.descendant(
         of: surface,
-        matching: find.byType(LiquidActionTarget),
+        matching: find.byType(DropletActionTarget),
       );
       final desktop = defaultTargetPlatform == TargetPlatform.macOS;
       expect(t.getSize(surface).height, desktop ? 46 : 48);
@@ -81,10 +81,10 @@ void main() {
       'Scrim actions take their dark glass tone from the painted scene in $brightness',
       (t) async {
         await mount(t, 393, const ButtonScrimDemo(), brightness: brightness);
-        final trip = find.widgetWithText(LiquidButton, 'Plan the trip');
-        final film = find.widgetWithText(LiquidButton, 'Watch the film');
+        final trip = find.widgetWithText(DropletButton, 'Plan the trip');
+        final film = find.widgetWithText(DropletButton, 'Watch the film');
         for (final entry in [(trip, .35), (film, .15)]) {
-          final tint = t.widget<LiquidButton>(entry.$1).material!.tint;
+          final tint = t.widget<DropletButton>(entry.$1).material!.tint;
           expect(
             tint.toARGB32() & 0x00ffffff,
             0,

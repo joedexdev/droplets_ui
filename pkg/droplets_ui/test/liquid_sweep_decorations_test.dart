@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_sweep_decorations.dart';
+import 'package:droplets_ui/src/foundation/droplet_sweep_decorations.dart';
 
 const _colors = [
   Color.from(alpha: 1, red: .3, green: .02, blue: .1),
@@ -190,11 +190,11 @@ void main() {
 
   test('legacy constructor and explicit bandColor retain their contract', () {
     final field = _field(.top);
-    LiquidSweepSurface build({
+    DropletSweepSurface build({
       List<Color>? palette,
       bool reference = false,
       Color? band,
-    }) => LiquidSweepSurface(
+    }) => DropletSweepSurface(
       field: field,
       textures: null,
       elapsed: null,

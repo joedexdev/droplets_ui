@@ -15,7 +15,7 @@ class _SwitchBasicDemoState extends State<SwitchBasicDemo> {
 
   @override
   Widget build(BuildContext context) => ControlRow(
-    LiquidSwitch(
+    DropletSwitch(
       semanticLabel: 'Sample notifications',
       value: _enabled,
       onChanged: (value) => setState(() => _enabled = value),

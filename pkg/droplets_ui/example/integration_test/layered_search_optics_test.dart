@@ -11,34 +11,34 @@ import 'package:material_ui/material_ui.dart';
 const _size = Size(380, 340);
 const _origin = Offset(24, 30);
 const _layers = [
-  LiquidSearchLayer(
+  DropletSearchLayer(
     value: 'apps',
     label: 'Apps',
     icon: Icon(Icons.apps),
-    items: [LiquidSearchItem(value: 'notes', label: 'Notes')],
+    items: [DropletSearchItem(value: 'notes', label: 'Notes')],
   ),
-  LiquidSearchLayer(
+  DropletSearchLayer(
     value: 'files',
     label: 'Files',
     icon: Icon(Icons.folder),
-    items: [LiquidSearchItem(value: 'file', label: 'Friday notes')],
+    items: [DropletSearchItem(value: 'file', label: 'Friday notes')],
   ),
-  LiquidSearchLayer(
+  DropletSearchLayer(
     value: 'people',
     label: 'People',
     icon: Icon(Icons.people),
-    items: [LiquidSearchItem(value: 'person', label: 'Noah')],
+    items: [DropletSearchItem(value: 'person', label: 'Noah')],
   ),
-  LiquidSearchLayer(
+  DropletSearchLayer(
     value: 'actions',
     label: 'Actions',
     icon: Icon(Icons.bolt),
-    items: [LiquidSearchItem(value: 'action', label: 'New note')],
+    items: [DropletSearchItem(value: 'action', label: 'New note')],
   ),
 ];
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Colors.transparent,
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: 1.6,
     dispersion: 0,
     magnify: 0,
@@ -47,9 +47,9 @@ const _material = LiquidMaterial(
   ),
 );
 
-Finder get _lens => find.byType(LiquidCohesionSurface);
-LiquidCohesionSurface _surface(WidgetTester tester) =>
-    tester.widget<LiquidCohesionSurface>(_lens);
+Finder get _lens => find.byType(DropletCohesionSurface);
+DropletCohesionSurface _surface(WidgetTester tester) =>
+    tester.widget<DropletCohesionSurface>(_lens);
 bool _actualShader() =>
     _lens.evaluate().length == 1 &&
     find
@@ -123,7 +123,7 @@ Future<Uint8List> _pixels(WidgetTester tester, GlobalKey stage) async =>
       }
     }))!;
 
-void _mapped(LiquidCohesionSurface lens) {
+void _mapped(DropletCohesionSurface lens) {
   final source = lens.source;
   final sx = source.image.width / _size.width,
       sy = source.image.height / _size.height;
@@ -145,7 +145,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
       await tester.runAsync<void>(
-        () => LiquidCohesionSurface.precache(_material),
+        () => DropletCohesionSurface.precache(_material),
       );
       final editor = TextEditingController(),
           focus = FocusNode(),
@@ -167,7 +167,7 @@ void main() {
           // pump's guarded scope, so WidgetTester.widget is not legal here.
           final elements = _lens.evaluate().toList(growable: false);
           final surface = elements.length == 1
-              ? elements.single.widget as LiquidCohesionSurface
+              ? elements.single.widget as DropletCohesionSurface
               : null;
           meltFrames.add((
             elapsed: elapsed,
@@ -190,7 +190,7 @@ void main() {
       }
 
       editor.addListener(observeQuery);
-      Widget host({LiquidMaterial material = _material, double scale = 1}) =>
+      Widget host({DropletMaterial material = _material, double scale = 1}) =>
           MaterialApp(
             home: Scaffold(
               body: Center(
@@ -198,7 +198,7 @@ void main() {
                   key: stage,
                   child: SizedBox.fromSize(
                     size: _size,
-                    child: LiquidScene(
+                    child: DropletScene(
                       maxPixels: 520000,
                       background: const CustomPaint(
                         painter: _GridPainter(),
@@ -213,7 +213,7 @@ void main() {
                             alignment: Alignment.topLeft,
                             child: SizedBox(
                               width: 320,
-                              child: LiquidSearchBar.layered(
+                              child: DropletSearchBar.layered(
                                 layers: _layers,
                                 controller: editor,
                                 focusNode: focus,
@@ -401,14 +401,14 @@ void main() {
     final stage = GlobalKey();
     final editor = TextEditingController();
     final focus = FocusNode();
-    Widget host(LiquidMaterial material) => MaterialApp(
+    Widget host(DropletMaterial material) => MaterialApp(
       home: Scaffold(
         body: Center(
           child: RepaintBoundary(
             key: stage,
             child: SizedBox.fromSize(
               size: _size,
-              child: LiquidScene(
+              child: DropletScene(
                 maxPixels: 520000,
                 background: const CustomPaint(
                   painter: _GridPainter(),
@@ -420,7 +420,7 @@ void main() {
                     padding: const EdgeInsets.only(left: 24, top: 30),
                     child: SizedBox(
                       width: 352,
-                      child: LiquidSearchBar.layered(
+                      child: DropletSearchBar.layered(
                         layers: _layers,
                         controller: editor,
                         focusNode: focus,

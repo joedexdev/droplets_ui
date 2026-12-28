@@ -71,8 +71,8 @@ void _configure(List<String> args) {
   final output = options['output']!;
   // Validate before creating the window or writing any report.
   final selectedMode = _Mode.values.byName(mode);
-  final selectedQuality = LiquidQuality.values.byName(quality);
-  if (selectedQuality == LiquidQuality.auto && selectedMode != _Mode.widget) {
+  final selectedQuality = DropletQuality.values.byName(quality);
+  if (selectedQuality == DropletQuality.auto && selectedMode != _Mode.widget) {
     throw ArgumentError(
       'Auto is diagnostic widget mode only; matched cohorts require fixed quality',
     );
@@ -150,12 +150,12 @@ const _cases = {
   'overlapRetained': _Case(640, 360, 4, false, overlap: true),
 };
 
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Color(0x28FFFFFF),
   blurSigma: 3,
-  optics: LiquidOptics(),
+  optics: DropletOptics(),
 );
-final _quality = LiquidQuality.values.byName(_qualityName);
+final _quality = DropletQuality.values.byName(_qualityName);
 const _shape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(24)),
 );
@@ -212,8 +212,8 @@ class _State extends State<_App> {
   final _captureKey = GlobalKey();
   final _displayKey = GlobalKey();
   final _scroll = ScrollController();
-  final _qualityController = LiquidQualityController(
-    minimum: LiquidQuality.efficient,
+  final _qualityController = DropletQualityController(
+    minimum: DropletQuality.efficient,
   );
   final _widgetKeys = List.generate(4, (_) => GlobalKey());
   final _widgetErrors = <String>[];
@@ -246,7 +246,7 @@ class _State extends State<_App> {
   int? _preparedPhase;
   int _sourceRevision = 0;
   int _sourcePhase = 0;
-  LiquidGpuRenderer? _gpuRenderer;
+  DropletGpuRenderer? _gpuRenderer;
   bool _gpuSourceSet = false;
   List<({ui.Image image, Rect? tile})> _gpuFrames = const [];
   int _phase = 0;
@@ -440,7 +440,7 @@ class _State extends State<_App> {
       _case.width * _dpr,
       _case.height * _dpr,
     );
-    return LiquidImageSource(_backing!, rect: viewport).cropToImage();
+    return DropletImageSource(_backing!, rect: viewport).cropToImage();
   }
 
   /// Publish the new source, lens positions and visible background together.
@@ -585,10 +585,10 @@ class _State extends State<_App> {
   }
 
   Future<void> _settleFrames() async {
-    // Allow each LiquidSurface's asynchronous packaged shader loading to
+    // Allow each DropletSurface's asynchronous packaged shader loading to
     // complete before checking real pixels. No timing samples are taken here.
     if (!_baseline && !_gpu) {
-      await LiquidSurface.precache(_material, explicitSource: true);
+      await DropletSurface.precache(_material, explicitSource: true);
     }
     for (var i = 0; i < 4; i++) {
       setState(() {});
@@ -649,7 +649,7 @@ class _State extends State<_App> {
       try {
         final ui.Image source;
         if (_zeroCopy) {
-          cropped = await LiquidImageSource(
+          cropped = await DropletImageSource(
             _backing!,
             rect: _viewportFor(phase),
           ).cropToImage();
@@ -761,17 +761,17 @@ class _State extends State<_App> {
         'widgetDiagnostic': _widget,
         'pixelSnappedGeometry': true,
       };
-      _report['supportsLive'] = LiquidCapabilities.supportsBackdrop;
+      _report['supportsLive'] = DropletCapabilities.supportsBackdrop;
       final startup = Stopwatch()..start();
       if (_gpu) {
         final setup = Stopwatch()..start();
         // A GPU trial must actually load the GPU context/pipeline. It never
         // silently falls back to runtime shader rendering.
-        _gpuRenderer = await LiquidGpuRenderer.load();
+        _gpuRenderer = await DropletGpuRenderer.load();
         _report['gpuSetupUs'] = setup.elapsedMicroseconds;
       } else if (!_baseline) {
         final setup = Stopwatch()..start();
-        await LiquidSurface.precache(_material, explicitSource: true);
+        await DropletSurface.precache(_material, explicitSource: true);
         _report['runtimePrecacheUs'] = setup.elapsedMicroseconds;
       }
       if (view.physicalSize.width / _dpr < _case.width ||
@@ -875,7 +875,7 @@ class _State extends State<_App> {
               .where((c) => c['gpuVisibleSurfaces'] == _case.count)
               .length,
           'qualityTierSamples': {
-            for (final tier in LiquidQuality.values)
+            for (final tier in DropletQuality.values)
               tier.name: cycles
                   .where((c) => c['requestedTier'] == tier.index)
                   .length,
@@ -1000,32 +1000,32 @@ class _State extends State<_App> {
       child: !_effect || _baseline || image == null
           ? child
           : _gpu
-          ? LiquidGpuFrame(
+          ? DropletGpuFrame(
               image: _gpuFrames[i].image,
               tile: _gpuFrames[i].tile,
               shape: _shape,
               child: child,
             )
           : _widget
-          ? LiquidGpuSurface(
+          ? DropletGpuSurface(
               key: _widgetKeys[i],
               size: rect.size,
               material: _material,
               quality: _quality,
               shape: _shape,
-              source: LiquidImageSource(
+              source: DropletImageSource(
                 image,
                 rect: _sourceRegion(image, rect, _phase),
               ),
               onGpuError: (error, stack) => _widgetErrors.add('$error'),
               child: child,
             )
-          : LiquidSurface(
-              renderer: LiquidRenderMode.explicit,
+          : DropletSurface(
+              renderer: DropletRenderMode.explicit,
               material: _material,
               quality: _quality,
               shape: _shape,
-              source: LiquidImageSource(
+              source: DropletImageSource(
                 image,
                 rect: _sourceRegion(image, rect, _phase),
               ),
@@ -1035,7 +1035,7 @@ class _State extends State<_App> {
   }
 
   @override
-  Widget build(BuildContext context) => LiquidAdaptiveQuality(
+  Widget build(BuildContext context) => DropletAdaptiveQuality(
     controller: _qualityController,
     observeFrames: _observeQuality,
     child: Directionality(

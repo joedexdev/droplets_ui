@@ -49,18 +49,18 @@ class _MenuSidesDemoState extends State<MenuSidesDemo> {
     return SizedBox(
       width: 48,
       height: 48,
-      child: LiquidMenuAnchor(
+      child: DropletMenuAnchor(
         semanticLabel: label,
-        style: LiquidMenuStyle(
+        style: DropletMenuStyle(
           alignment: anchor,
           panelAlignment: panel,
           constraints: const BoxConstraints(minWidth: 176),
         ),
         alignmentOffset: gap,
-        builder: (context, menu, child) => LiquidIconButton(
+        builder: (context, menu, child) => DropletIconButton(
           tooltip: label,
           // Upstream uses w-12 px-0 here, not the stage's text-button padding.
-          style: const LiquidButtonStyle(
+          style: const DropletButtonStyle(
             padding: WidgetStatePropertyAll(EdgeInsets.zero),
           ),
           // These labels describe a physical side, even in an RTL host.
@@ -75,7 +75,7 @@ class _MenuSidesDemoState extends State<MenuSidesDemo> {
         ),
         menuChildren: [
           for (final action in ['Rename', 'Duplicate', 'Archive'])
-            LiquidMenuItemButton(
+            DropletMenuItemButton(
               onPressed: () => setState(() => _last = '${side.name}: $action'),
               child: Text(action),
             ),

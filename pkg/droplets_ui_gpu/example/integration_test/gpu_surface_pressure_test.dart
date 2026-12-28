@@ -12,11 +12,11 @@ const _scene = Size(280, 200);
 const _shape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(20)),
 );
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Color(0x3DC2E5FF),
   blurSigma: 7,
   // Spatially varying frost exercises the quality-dependent sampling path.
-  optics: LiquidOptics(
+  optics: DropletOptics(
     frostEdge: 1.5,
     magnify: .12,
     saturation: 1.5,
@@ -93,7 +93,7 @@ Future<Uint8List> _rgba(ui.Image image) async {
 }
 
 Future<Uint8List> _rgbaGpu(ui.Image image) async {
-  final resolved = await LiquidGpuRenderer.resolveForReadback(image);
+  final resolved = await DropletGpuRenderer.resolveForReadback(image);
   try {
     return await _rgba(resolved);
   } finally {
@@ -109,7 +109,7 @@ void main() {
       final sources = (await tester.runAsync(
         () async => [await _source(0), await _source(1), await _source(2)],
       ))!;
-      final quality = LiquidQualityController(
+      final quality = DropletQualityController(
         minimum: .efficient,
         windowSize: 5,
         downWindows: 2,
@@ -121,7 +121,7 @@ void main() {
       var phase = 0;
       var dpr = 1.0;
       ui.Image current = sources.first;
-      LiquidGpuRenderer? direct;
+      DropletGpuRenderer? direct;
       final retained = <ui.Image>[];
       final initialBytes = <Uint8List>[];
 
@@ -129,7 +129,7 @@ void main() {
         textDirection: TextDirection.ltr,
         child: MediaQuery(
           data: MediaQueryData(devicePixelRatio: dpr),
-          child: LiquidAdaptiveQuality(
+          child: DropletAdaptiveQuality(
             controller: quality,
             observeFrames: false,
             child: Center(
@@ -149,11 +149,11 @@ void main() {
                         Positioned.fromRect(
                           rect: _bounds(i, phase),
                           child: expected == null
-                              ? LiquidGpuSurface(
+                              ? DropletGpuSurface(
                                   key: keys[i],
                                   // The parent rect must win over this larger preferred size.
                                   size: const Size(260, 180),
-                                  source: LiquidImageSource(
+                                  source: DropletImageSource(
                                     current,
                                     rect: _region(_bounds(i, phase)),
                                   ),
@@ -163,7 +163,7 @@ void main() {
                                   onGpuError: (e, _) => errors.add(e),
                                   child: _Counter(i == 0 ? 'A' : 'B'),
                                 )
-                              : LiquidGpuFrame(
+                              : DropletGpuFrame(
                                   image: expected[i],
                                   shape: _shape,
                                   child: Center(
@@ -233,7 +233,7 @@ void main() {
       Future<List<ui.Image>> compareCurrent() async {
         final frames = <ui.Image>[];
         try {
-          direct ??= (await tester.runAsync(LiquidGpuRenderer.load))!;
+          direct ??= (await tester.runAsync(DropletGpuRenderer.load))!;
           direct!.setSource(current);
           for (var i = 0; i < 2; i++) {
             final rect = _bounds(i, phase);
@@ -271,7 +271,7 @@ void main() {
 
       try {
         await tester.runAsync(
-          () => LiquidSurface.precache(_material, explicitSource: true),
+          () => DropletSurface.precache(_material, explicitSource: true),
         );
         await tester.pumpWidget(app());
         await settle();
@@ -326,7 +326,7 @@ void main() {
             }
           }
         }
-        expect(quality.quality, LiquidQuality.efficient);
+        expect(quality.quality, DropletQuality.efficient);
         await settle();
         final efficient = await compareCurrent();
         try {
@@ -341,7 +341,7 @@ void main() {
                 const Duration(milliseconds: 1),
               );
             }
-            expect(quality.quality, LiquidQuality.high);
+            expect(quality.quality, DropletQuality.high);
             await tester.pump();
             final now = mountedImage(0);
             if (now != null) expect(now.isCloneOf(oldAuto), isFalse);

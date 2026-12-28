@@ -18,7 +18,7 @@ def put(f,s):
 def make_app(app, package=False):
     put(app/'pubspec.yaml','name: catalog_owner\npublish_to: none\nenvironment:\n  sdk: ^3.14.4\ndependencies:\n  flutter:\n    sdk: flutter\n'+('  intl: ^0.20.3\n  droplets_ui:\n    path: '+json.dumps(str(CORE))+'\n' if package else '')+'dev_dependencies:\n  flutter_test:\n    sdk: flutter\n')
 def selected_source(app,mode,recipes):
-    mode_import= re.compile(r"package:droplets_ui/(?:droplets_ui|widgets|src/controls/liquid_optical_submenu)\.dart")
+    mode_import= re.compile(r"package:droplets_ui/(?:droplets_ui|widgets|src/controls/droplet_optical_submenu)\.dart")
     demos={}; by_path={p:c for _,p,c in gallery_routes()}
     for i,(path,ids) in enumerate(recipes.items()):
         key='r'+str(i)
@@ -110,7 +110,7 @@ def main(out,workspace=None):
     for i,recipe in enumerate(sorted(distinct)):
         app=tmp/f'isolated-{i}';make_app(app)
         run([exe,'add',*recipe,'--no-pub'],app,capture_output=True)
-        receipt=json.loads((app/'.liquid/registry.lock.json').read_text())
+        receipt=json.loads((app/'.droplet/registry.lock.json').read_text())
         expected=set().union(*(set(items[s]['files']) for s in recipe));assert set(receipt['files'])==expected
         assert all((app/f).is_file() for f in expected)
         # Rewritten local part/import/export targets must exist in this exact install.
@@ -125,11 +125,11 @@ def main(out,workspace=None):
         app=tmp/mode;make_app(app,mode=='package')
         if mode=='source':
             run([exe,'add',*ids,'--no-pub'],app,capture_output=True)
-            owned=app/'lib/ui/liquid/controls/liquid_button.dart'
+            owned=app/'lib/ui/droplet/controls/droplet_button.dart'
             owned.write_text(owned.read_text()+'\n// Private consumer edit.\n')
-            before=(owned.read_bytes(),(app/'pubspec.yaml').read_bytes(),(app/'.liquid/registry.lock.json').read_bytes())
+            before=(owned.read_bytes(),(app/'pubspec.yaml').read_bytes(),(app/'.droplet/registry.lock.json').read_bytes())
             msg=run([exe,'add',*reversed(ids),'--no-pub'],app,capture_output=True).stdout
-            assert '0 file change(s)' in msg and before==(owned.read_bytes(),(app/'pubspec.yaml').read_bytes(),(app/'.liquid/registry.lock.json').read_bytes())
+            assert '0 file change(s)' in msg and before==(owned.read_bytes(),(app/'pubspec.yaml').read_bytes(),(app/'.droplet/registry.lock.json').read_bytes())
         run(['flutter','pub','get','--offline'],app)
         if mode=='source':
             config=json.loads((app/'.dart_tool/package_config.json').read_text())
@@ -138,7 +138,7 @@ def main(out,workspace=None):
         selected_source(app,mode,recipes)
         dest=out/mode;dest.mkdir(exist_ok=True)
         shaders=sorted(set().union(*(set(v['shaders']) for v in items.values())))
-        if mode=='package': shaders=[s.replace('shaders/liquid/','packages/droplets_ui/shaders/') for s in shaders]
+        if mode=='package': shaders=[s.replace('shaders/droplet/','packages/droplets_ui/shaders/') for s in shaders]
         # Fixture-only assets: match the Gallery's explicit Geist families and icon
         # font. Without those, flutter_test substitutes Ahem rectangles. No font or
         # Material widget library is installed by the component CLI.

@@ -9,18 +9,18 @@ import 'package:droplets_ui/droplets_ui.dart';
 
 // The opt-in companion uses the portable package's exact program selection.
 // ignore: implementation_imports
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 
 import 'atlas_layout.dart';
 import 'generated_surface_binding.dart';
 import 'gpu_blur_kernel.dart';
 
-typedef LiquidGpuLensRequest = ({
+typedef DropletGpuLensRequest = ({
   Rect region,
   Size size,
   ShapeBorder shape,
-  LiquidMaterial material,
-  LiquidQuality quality,
+  DropletMaterial material,
+  DropletQuality quality,
   TextDirection direction,
   Rect? viewportClamp,
 });
@@ -31,8 +31,8 @@ typedef _RetainedLensKey = ({
   Rect region,
   Size size,
   BorderRadius radii,
-  LiquidMaterial material,
-  LiquidQuality quality,
+  DropletMaterial material,
+  DropletQuality quality,
   Rect? viewportClamp,
 });
 
@@ -114,9 +114,9 @@ typedef _PreparedLens = ({
 });
 
 /// Explicit-source, offscreen experimental transport for the full production
-/// optical shader. This is deliberately not a LiquidRenderMode or a fallback.
-final class LiquidGpuRenderer {
-  LiquidGpuRenderer._(this._shaders) : _context = gpu.gpuContext {
+/// optical shader. This is deliberately not a DropletRenderMode or a fallback.
+final class DropletGpuRenderer {
+  DropletGpuRenderer._(this._shaders) : _context = gpu.gpuContext {
     _program('surface_edge_clear');
     _vertices = _context.createDeviceBufferWithCopy(
       ByteData.sublistView(_quad),
@@ -155,10 +155,10 @@ final class LiquidGpuRenderer {
 
   /// Performs a real engine context/pipeline probe. An unsupported or disabled
   /// backend throws; callers must not infer GPU support from platform alone.
-  static Future<LiquidGpuRenderer> load() async {
+  static Future<DropletGpuRenderer> load() async {
     final future = _library ??= _loadLibrary();
     try {
-      return LiquidGpuRenderer._(await future);
+      return DropletGpuRenderer._(await future);
     } catch (_) {
       if (identical(_library, future)) _library = null;
       rethrow;
@@ -294,7 +294,7 @@ final class LiquidGpuRenderer {
       r.bottom <= source.height;
 
   static ({double x, double y}) _outwardBlurReach(
-    LiquidMaterial material,
+    DropletMaterial material,
     Size size,
     Rect region,
   ) {
@@ -303,7 +303,7 @@ final class LiquidGpuRenderer {
     final pxY = region.height / size.height;
     final unit = math.max(size.height / 120.0, 0.001);
     final refract = 44.0 * unit * o.refraction;
-    if (o.bendMode == LiquidBendMode.bezel) {
+    if (o.bendMode == DropletBendMode.bezel) {
       final pull = o.bezelDepth * refract / math.max(88.0 * unit, 0.001);
       final spread = pull.abs() * o.dispersion.abs() * 0.2 * 0.7778;
       final zoomOutX = o.bezelZoom < 1.0
@@ -383,7 +383,7 @@ final class LiquidGpuRenderer {
     required Size size,
     required double dpr,
     required ShapeBorder shape,
-    required LiquidMaterial material,
+    required DropletMaterial material,
     TextDirection direction = TextDirection.ltr,
     Rect? viewportClamp,
   }) {
@@ -438,8 +438,8 @@ final class LiquidGpuRenderer {
     required Size size,
     required double dpr,
     required ShapeBorder shape,
-    required LiquidMaterial material,
-    required LiquidQuality quality,
+    required DropletMaterial material,
+    required DropletQuality quality,
     TextDirection direction = TextDirection.ltr,
     Rect? viewportClamp,
   }) async {
@@ -470,8 +470,8 @@ final class LiquidGpuRenderer {
     required List<({Rect region, Size size})> lenses,
     required double dpr,
     required ShapeBorder shape,
-    required LiquidMaterial material,
-    required LiquidQuality quality,
+    required DropletMaterial material,
+    required DropletQuality quality,
     bool retain = false,
     TextDirection direction = TextDirection.ltr,
     Rect? viewportClamp,
@@ -611,7 +611,7 @@ final class LiquidGpuRenderer {
   /// The caller owns the returned image. Tiles are returned in request order
   /// and measured in image pixels.
   Future<({ui.Image image, List<Rect> tiles})> renderBatch({
-    required List<LiquidGpuLensRequest> lenses,
+    required List<DropletGpuLensRequest> lenses,
     required double dpr,
     bool retain = false,
   }) async {
@@ -694,8 +694,8 @@ final class LiquidGpuRenderer {
         );
       }
       final taps = switch (lens.quality) {
-        LiquidQuality.efficient => 12.0,
-        LiquidQuality.balanced => 24.0,
+        DropletQuality.efficient => 12.0,
+        DropletQuality.balanced => 24.0,
         _ => 32.0,
       };
       final params = packSurface(
@@ -713,11 +713,11 @@ final class LiquidGpuRenderer {
           throw ArgumentError('Nonfinite material');
         }
       }
-      final prefilter = LiquidShaderPrograms.canPrefilter(
+      final prefilter = DropletShaderPrograms.canPrefilter(
         material,
         explicit: true,
       );
-      final asset = LiquidShaderPrograms.assetFor(
+      final asset = DropletShaderPrograms.assetFor(
         material,
         explicit: true,
         prefiltered: prefilter,
@@ -746,7 +746,7 @@ final class LiquidGpuRenderer {
             material.blurSigma * (lens.region.height / lens.size.height);
         blurKeys.add((vpLeft, vpTop, vpRight, vpBottom, sigmaX, sigmaY));
         var canUseFull = false;
-        if (vp != null && material.optics.bendMode != LiquidBendMode.radial) {
+        if (vp != null && material.optics.bendMode != DropletBendMode.radial) {
           final reach = _outwardBlurReach(material, lens.size, lens.region);
           canUseFull = canReuseFullBackingBlur(
             backingWidth: source.width,
@@ -1231,10 +1231,10 @@ final class LiquidGpuRenderer {
 }
 
 /// Same shape clip and Flutter child composition as a standalone production
-/// LiquidSurface, but consuming an already completed explicit GPU frame.
+/// DropletSurface, but consuming an already completed explicit GPU frame.
 /// No asynchronous request or automatic renderer selection occurs here.
-class LiquidGpuFrame extends StatelessWidget {
-  const LiquidGpuFrame({
+class DropletGpuFrame extends StatelessWidget {
+  const DropletGpuFrame({
     super.key,
     required this.image,
     this.tile,
@@ -1244,8 +1244,8 @@ class LiquidGpuFrame extends StatelessWidget {
 
   final ui.Image image;
 
-  /// Physical source pixels for a tile returned by [LiquidGpuRenderer.renderAtlas]
-  /// or [LiquidGpuRenderer.renderBatch].
+  /// Physical source pixels for a tile returned by [DropletGpuRenderer.renderAtlas]
+  /// or [DropletGpuRenderer.renderBatch].
   final Rect? tile;
   final ShapeBorder shape;
   final Widget child;

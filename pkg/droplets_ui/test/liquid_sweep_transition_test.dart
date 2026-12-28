@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 Widget _host(
   Animation<double> animation,
   Widget child, {
-  LiquidSweepFrom from = .left,
+  DropletSweepFrom from = .left,
   AlignmentGeometry origin = Alignment.center,
   bool reduced = false,
   VoidCallback? onBackgroundTap,
@@ -25,7 +25,7 @@ Widget _host(
               onTap: onBackgroundTap,
               child: const ColoredBox(color: Color(0xFF000000)),
             ),
-            LiquidSweepTransition(
+            DropletAnimatedSweep(
               animation: animation,
               from: from,
               origin: origin,
@@ -41,7 +41,7 @@ Widget _host(
 Path _clip(WidgetTester tester) {
   final clip = tester.widget<ClipPath>(
     find.descendant(
-      of: find.byType(LiquidSweepTransition),
+      of: find.byType(DropletAnimatedSweep),
       matching: find.byType(ClipPath),
     ),
   );
@@ -54,10 +54,10 @@ void main() {
   ) async {
     const child = ColoredBox(color: Color(0xFFFFFFFF));
     for (final (direction, expected) in [
-      (LiquidSweepFrom.top, const Rect.fromLTWH(0, 0, 200, 50)),
-      (LiquidSweepFrom.bottom, const Rect.fromLTWH(0, 50, 200, 50)),
-      (LiquidSweepFrom.left, const Rect.fromLTWH(0, 0, 100, 100)),
-      (LiquidSweepFrom.right, const Rect.fromLTWH(100, 0, 100, 100)),
+      (DropletSweepFrom.top, const Rect.fromLTWH(0, 0, 200, 50)),
+      (DropletSweepFrom.bottom, const Rect.fromLTWH(0, 50, 200, 50)),
+      (DropletSweepFrom.left, const Rect.fromLTWH(0, 0, 100, 100)),
+      (DropletSweepFrom.right, const Rect.fromLTWH(100, 0, 100, 100)),
     ]) {
       await tester.pumpWidget(
         _host(const AlwaysStoppedAnimation(.5), child, from: direction),
@@ -154,9 +154,7 @@ void main() {
         );
         expect(_clip(tester).getBounds(), const Rect.fromLTWH(0, 0, 200, 100));
         expect(animation.value, .25);
-        await tester.tapAt(
-          tester.getCenter(find.byType(LiquidSweepTransition)),
-        );
+        await tester.tapAt(tester.getCenter(find.byType(DropletAnimatedSweep)));
         expect(taps, 1);
         animation.value = 0;
         await tester.pump();
@@ -189,7 +187,7 @@ void main() {
                       ),
                       transitionsBuilder:
                           (context, animation, secondaryAnimation, child) =>
-                              LiquidSweepTransition(
+                              DropletAnimatedSweep(
                                 animation: animation,
                                 child: child,
                               ),

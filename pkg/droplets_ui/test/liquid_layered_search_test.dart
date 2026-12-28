@@ -3,48 +3,56 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_search_geometry.dart';
+import 'package:droplets_ui/src/controls/droplet_search_geometry.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _layers = [
-  LiquidSearchLayer(
+  DropletSearchLayer(
     value: 'apps',
     label: 'Apps',
     icon: Icon(Icons.apps),
     items: [
-      LiquidSearchItem(value: 'notes', label: 'Notes'),
-      LiquidSearchItem(value: 'blocked', label: 'Notes locked', disabled: true),
-      LiquidSearchItem(
+      DropletSearchItem(value: 'notes', label: 'Notes'),
+      DropletSearchItem(
+        value: 'blocked',
+        label: 'Notes locked',
+        disabled: true,
+      ),
+      DropletSearchItem(
         value: 'calendar',
         label: 'Calendar',
         keywords: ['hijri'],
       ),
     ],
   ),
-  LiquidSearchLayer(
+  DropletSearchLayer(
     value: 'files',
     label: 'Files',
     icon: Icon(Icons.folder),
     items: [
-      LiquidSearchItem(
+      DropletSearchItem(
         value: 'file',
         label: 'Friday notes',
         description: 'Document',
       ),
     ],
   ),
-  LiquidSearchLayer(
+  DropletSearchLayer(
     value: 'people',
     label: 'People',
     icon: Icon(Icons.people),
-    items: [LiquidSearchItem(value: 'person', label: 'Şikâyet')],
+    items: [DropletSearchItem(value: 'person', label: 'Şikâyet')],
   ),
-  LiquidSearchLayer(
+  DropletSearchLayer(
     value: 'actions',
     label: 'Actions',
     icon: Icon(Icons.bolt),
     items: [
-      LiquidSearchItem(value: 'action', label: 'New note', keywords: ['write']),
+      DropletSearchItem(
+        value: 'action',
+        label: 'New note',
+        keywords: ['write'],
+      ),
     ],
   ),
 ];
@@ -72,36 +80,36 @@ void main() {
     'rank buckets keep ties, layer chips and the global result limit',
     (tester) async {
       const layers = [
-        LiquidSearchLayer(
+        DropletSearchLayer(
           value: 'a',
           label: 'Files',
           icon: Icon(Icons.folder),
           items: [
-            LiquidSearchItem(
+            DropletSearchItem(
               value: 'keyword',
               label: 'Folder',
               keywords: ['note'],
             ),
-            LiquidSearchItem(value: 'inside', label: 'Keynote'),
-            LiquidSearchItem(value: 'word', label: 'Voice-nóte'),
-            LiquidSearchItem(value: 'first', label: 'Note 1'),
-            LiquidSearchItem(value: 'second', label: 'Nóte 2'),
+            DropletSearchItem(value: 'inside', label: 'Keynote'),
+            DropletSearchItem(value: 'word', label: 'Voice-nóte'),
+            DropletSearchItem(value: 'first', label: 'Note 1'),
+            DropletSearchItem(value: 'second', label: 'Nóte 2'),
           ],
         ),
-        LiquidSearchLayer(
+        DropletSearchLayer(
           value: 'b',
           label: 'People',
           icon: Icon(Icons.people),
           items: [
-            LiquidSearchItem(value: 'third', label: 'Note 3'),
-            LiquidSearchItem(value: 'fourth', label: 'Note 4'),
-            LiquidSearchItem(value: 'fifth', label: 'Note 5'),
+            DropletSearchItem(value: 'third', label: 'Note 3'),
+            DropletSearchItem(value: 'fourth', label: 'Note 4'),
+            DropletSearchItem(value: 'fifth', label: 'Note 5'),
           ],
         ),
       ];
       final controller = TextEditingController(text: 'note');
       Widget host(int limit) => _host(
-        LiquidSearchBar.layered(
+        DropletSearchBar.layered(
           layers: layers,
           controller: controller,
           limit: limit,
@@ -135,14 +143,14 @@ void main() {
   test(
     'bounded pinned bud geometry, gap, shared neck, and mirrored centers',
     () {
-      expect(LiquidSearchGeometry.fit(231, 4), 0);
-      expect(LiquidSearchGeometry.fit(232, 4), 2);
-      expect(LiquidSearchGeometry.fit(288, 4), 3);
-      expect(LiquidSearchGeometry.fit(343, 4), 3);
-      expect(LiquidSearchGeometry.fit(344, 4), 4);
-      expect(LiquidSearchGeometry.fit(448, 4), 4);
-      expect(LiquidSearchGeometry.fit(448, 8), 4);
-      final four = LiquidSearchGeometry(
+      expect(DropletSearchGeometry.fit(231, 4), 0);
+      expect(DropletSearchGeometry.fit(232, 4), 2);
+      expect(DropletSearchGeometry.fit(288, 4), 3);
+      expect(DropletSearchGeometry.fit(343, 4), 3);
+      expect(DropletSearchGeometry.fit(344, 4), 4);
+      expect(DropletSearchGeometry.fit(448, 4), 4);
+      expect(DropletSearchGeometry.fit(448, 8), 4);
+      final four = DropletSearchGeometry(
         size: const Size(344, 48),
         count: 4,
         bodyProgress: 1,
@@ -155,8 +163,8 @@ void main() {
       expect(four.droplets.map((d) => d.center.dx), [152, 208, 264, 320]);
       expect(four.geometry.contains(const Offset(320, 24)), isTrue);
       expect(four.geometry.contains(const Offset(292, 24)), isFalse);
-      expect(LiquidSearchGeometry.fit(448, 1), 0);
-      final full = LiquidSearchGeometry(
+      expect(DropletSearchGeometry.fit(448, 1), 0);
+      final full = DropletSearchGeometry(
         size: const Size(320, 48),
         count: 3,
         bodyProgress: 1,
@@ -170,7 +178,7 @@ void main() {
       expect(full.droplets.map((d) => d.center.dx), [184, 240, 296]);
       expect(full.geometry.contains(const Offset(156, 24)), isFalse);
       expect(full.geometry.contains(const Offset(184, 24)), isTrue);
-      final budding = LiquidSearchGeometry(
+      final budding = DropletSearchGeometry(
         size: const Size(320, 48),
         count: 3,
         bodyProgress: .8,
@@ -181,7 +189,7 @@ void main() {
       expect(budding.geometry.shapes.length, 4);
       expect(budding.geometry.smoothness, greaterThan(0));
       expect(budding.contour().contains(const Offset(180, 24)), isTrue);
-      final rtl = LiquidSearchGeometry(
+      final rtl = DropletSearchGeometry(
         size: const Size(320, 48),
         count: 3,
         bodyProgress: 1,
@@ -191,12 +199,12 @@ void main() {
       );
       expect(rtl.droplets.map((d) => d.center.dx), [136, 80, 24]);
       expect(rtl.geometry.shapes.first.bounds.left, 168);
-      expect(LiquidSearchGeometry.delay(0), closeTo(.117, 1e-12));
-      expect(LiquidSearchGeometry.delay(1), closeTo(.167, 1e-12));
-      expect(LiquidSearchGeometry.delay(2), closeTo(.187, 1e-12));
-      expect(LiquidSearchGeometry.meltSeconds, .091);
+      expect(DropletSearchGeometry.delay(0), closeTo(.117, 1e-12));
+      expect(DropletSearchGeometry.delay(1), closeTo(.167, 1e-12));
+      expect(DropletSearchGeometry.delay(2), closeTo(.187, 1e-12));
+      expect(DropletSearchGeometry.meltSeconds, .091);
       expect(
-        LiquidSearchGeometry.meltDuration,
+        DropletSearchGeometry.meltDuration,
         const Duration(milliseconds: 91),
       );
     },
@@ -210,7 +218,7 @@ void main() {
     try {
       await tester.pumpWidget(
         _host(
-          LiquidSearchBar.layered(
+          DropletSearchBar.layered(
             controller: editor,
             focusNode: focus,
             layers: _layers,
@@ -261,19 +269,19 @@ void main() {
     'late providers and old action completion cannot overwrite a new query',
     (tester) async {
       final editor = TextEditingController();
-      final requested = <String, Completer<List<LiquidSearchItem>>>{};
-      final tokens = <String, LiquidSearchCancellation>{};
+      final requested = <String, Completer<List<DropletSearchItem>>>{};
+      final tokens = <String, DropletSearchCancellation>{};
       final action = Completer<void>();
       final actions = <String>[];
       final layers = [
         _layers.first,
-        LiquidSearchLayer(
+        DropletSearchLayer(
           value: 'remote',
           label: 'Remote',
           icon: const Icon(Icons.cloud),
           search: (query, token) {
             tokens[query] = token;
-            return (requested[query] = Completer<List<LiquidSearchItem>>())
+            return (requested[query] = Completer<List<DropletSearchItem>>())
                 .future;
           },
         ),
@@ -281,7 +289,7 @@ void main() {
       try {
         await tester.pumpWidget(
           _host(
-            LiquidSearchBar.layered(
+            DropletSearchBar.layered(
               controller: editor,
               layers: layers,
               onAction: (item, layer) {
@@ -299,12 +307,12 @@ void main() {
         await tester.pump();
         expect(tokens['n']!.isCancelled, isTrue);
         requested['n']!.complete(const [
-          LiquidSearchItem(value: 'stale', label: 'Stale'),
+          DropletSearchItem(value: 'stale', label: 'Stale'),
         ]);
         await tester.pump();
         expect(_result('remote', 'stale'), findsNothing);
         requested['no']!.complete(const [
-          LiquidSearchItem(value: 'matched', label: 'Provider matched'),
+          DropletSearchItem(value: 'matched', label: 'Provider matched'),
         ]);
         // Flush the provider before drawing. Reduced motion leaves no spinner
         // frames scheduled while this future is pending.
@@ -347,7 +355,7 @@ void main() {
       try {
         await tester.pumpWidget(
           _host(
-            LiquidSearchBar.layered(
+            DropletSearchBar.layered(
               layers: _layers,
               controller: editor,
               focusNode: focus,
@@ -359,7 +367,7 @@ void main() {
         );
         final field = find.byKey(_editorKey);
         final identity = tester.element(field);
-        final bar = find.byType(LiquidSearchBar);
+        final bar = find.byType(DropletSearchBar);
         focus.requestFocus();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 21));
@@ -408,7 +416,7 @@ void main() {
       try {
         await tester.pumpWidget(
           _host(
-            LiquidSearchBar.layered(
+            DropletSearchBar.layered(
               layers: _layers,
               controller: editor,
               focusNode: focus,
@@ -418,7 +426,7 @@ void main() {
             reduced: false,
           ),
         );
-        final bar = find.byType(LiquidSearchBar);
+        final bar = find.byType(DropletSearchBar);
         focus.requestFocus();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 1));

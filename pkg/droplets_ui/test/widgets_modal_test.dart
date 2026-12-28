@@ -17,18 +17,18 @@ void main() {
             settings: settings,
             pageBuilder: (context, _, _) => builder(context),
           ),
-          home: LiquidOverlayLabels(
+          home: DropletOverlayLabels(
             dismiss: 'Fermer',
             child: Builder(
               builder: (context) => Center(
-                child: LiquidActionTarget(
+                child: DropletActionTarget(
                   onPressed: () async {
-                    result = await showLiquidDialog<int>(
+                    result = await showDropletDialog<int>(
                       context: context,
                       barrierDismissible: false,
                       builder: (context) {
                         active = ModalRoute.of<int>(context);
-                        return LiquidAlertDialog(
+                        return DropletAlertDialog(
                           title: const Text('Détails'),
                           scrollable: true,
                           content: const SizedBox(
@@ -36,7 +36,7 @@ void main() {
                             child: Text('Contenu'),
                           ),
                           actions: [
-                            LiquidDialogAction(
+                            DropletDialogAction(
                               autofocus: true,
                               onPressed: () => Navigator.of(context).pop(7),
                               child: const Text('OK'),

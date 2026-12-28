@@ -3,8 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart'
-    show LiquidSceneFrame;
+import 'package:droplets_ui/src/foundation/droplet_scene.dart'
+    show DropletSceneFrame;
 
 class _Bands extends CustomPainter {
   _Bands(this.color) : super(repaint: color);
@@ -24,14 +24,14 @@ void main() {
   testWidgets('one painter update and one shared frost for two lenses', (
     tester,
   ) async {
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     addTearDown(controller.dispose);
     final color = ValueNotifier(const Color(0xff30a030));
     addTearDown(color.dispose);
     final bands = _Bands(color);
-    const frost = LiquidMaterial.frosted;
+    const frost = DropletMaterial.frosted;
     await tester.runAsync(
-      () => LiquidSurface.precache(frost, explicitSource: true),
+      () => DropletSurface.precache(frost, explicitSource: true),
     );
     final blurs = <ui.Image>[];
     final previous = ui.Image.onCreate;
@@ -42,7 +42,7 @@ void main() {
     addTearDown(() => ui.Image.onCreate = previous);
     const lens = SizedBox.square(
       dimension: 32,
-      child: LiquidSurface(material: frost, child: SizedBox.expand()),
+      child: DropletSurface(material: frost, child: SizedBox.expand()),
     );
     Widget tree(_Bands painter, {int budget = 8192}) => Directionality(
       textDirection: TextDirection.ltr,
@@ -50,7 +50,7 @@ void main() {
         child: SizedBox(
           width: 128,
           height: 64,
-          child: LiquidScene.painted(
+          child: DropletScene.painted(
             controller: controller,
             painter: painter,
             pixelRatio: 1,
@@ -63,8 +63,8 @@ void main() {
         ),
       ),
     );
-    LiquidSceneFrame frame() => LiquidSceneFrame.maybeOf(
-      tester.element(find.byType(LiquidSurface).first),
+    DropletSceneFrame frame() => DropletSceneFrame.maybeOf(
+      tester.element(find.byType(DropletSurface).first),
     )!.value!;
     await tester.pumpWidget(tree(bands));
     expect(bands.paints, 1);

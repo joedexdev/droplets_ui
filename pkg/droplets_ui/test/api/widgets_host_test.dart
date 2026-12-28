@@ -16,7 +16,7 @@ void main() {
         child: Center(
           child: SizedBox(
             width: 260,
-            child: LiquidSearchBar(
+            child: DropletSearchBar(
               hintText: 'Query',
               enabled: enabled,
               focusNode: focus,
@@ -85,7 +85,7 @@ void main() {
                 builder: (_) => Center(
                   child: SizedBox(
                     width: 260,
-                    child: LiquidEditableText(
+                    child: DropletEditableText(
                       hint: const Text('Email'),
                       editor: EditableText(
                         controller: controller,
@@ -129,9 +129,11 @@ void main() {
     late Brightness actual;
     final content = Builder(
       builder: (context) {
-        actual = LiquidTheme.brightnessOf(context);
+        actual = DropletTheme.brightnessOf(context);
         return const Center(
-          child: LiquidCard(child: LiquidSwitch(value: true, onChanged: null)),
+          child: DropletCard(
+            child: DropletSwitch(value: true, onChanged: null),
+          ),
         );
       },
     );
@@ -141,7 +143,7 @@ void main() {
         data: MediaQueryData(platformBrightness: system, highContrast: true),
         child: forced == null
             ? content
-            : LiquidBrightness(brightness: forced, child: content),
+            : DropletBrightness(brightness: forced, child: content),
       ),
     );
     await tester.pumpWidget(app(Brightness.light));
@@ -155,13 +157,13 @@ void main() {
   });
 
   test('button style interpolation retains widget states', () {
-    const small = LiquidButtonStyle(iconSize: WidgetStatePropertyAll(16));
-    final large = LiquidButtonStyle(
+    const small = DropletButtonStyle(iconSize: WidgetStatePropertyAll(16));
+    final large = DropletButtonStyle(
       iconSize: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.pressed) ? 32 : 24,
       ),
     );
-    final mid = LiquidButtonStyle.lerp(small, large, .5)!;
+    final mid = DropletButtonStyle.lerp(small, large, .5)!;
     expect(mid.iconSize!.resolve({}), 20);
     expect(mid.iconSize!.resolve({WidgetState.pressed}), 24);
     expect(mid.foregroundColor, isNull);

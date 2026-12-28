@@ -8,10 +8,20 @@ SRC = (CORE / 'lib/src').resolve()
 TARGET = CLI / 'lib/src/registry.g.dart'
 # Public Gallery ids; entries are actual canonical libraries, not wrappers
 # depending on package:droplets_ui. A part belongs to its declaring library.
-def controls(*names): return tuple('controls/liquid_'+name+'.dart' for name in names)
-def foundation(*names): return tuple('foundation/liquid_'+name+'.dart' for name in names)
+def controls(*names): return tuple('controls/droplet_'+name+'.dart' for name in names)
+def foundation(*names): return tuple('foundation/droplet_'+name+'.dart' for name in names)
 ROOTS = {
+    'animated-counter': controls('animated_counter'),
+    'animated-swap': controls('animated_swap'),
+    'animated-reveal': controls('animated_reveal'),
+    'animated-lens': controls('lens'),
+    'carousel': controls('carousel'),
+    'settings-card': ('blocks/settings_card.dart',),
+    'media-toolbar': ('blocks/media_toolbar.dart',),
+    'checkout-confirmation': ('blocks/checkout_confirmation.dart',),
+    'gallery-carousel': ('blocks/gallery_carousel.dart',),
     'button': controls('button'),
+    'surface': controls('button'),
     'date-reel': controls('date_reel'),
     'action-button': controls('action_button'),
     'tabs': controls('sliding_segmented_control', 'lens'),
@@ -41,32 +51,98 @@ ROOTS = {
     'tooltip': controls('control_action'),
     'glyph': controls('glyph'),
 }
+DEPENDENCIES = {
+    'settings-card': ['card', 'slider', 'dropdown-menu', 'action-button', 'button'],
+    'media-toolbar': ['button-group', 'dropdown-menu', 'animated-counter', 'animated-swap'],
+    'checkout-confirmation': ['animated-counter', 'slide-to-confirm', 'button'],
+    'gallery-carousel': ['carousel', 'animated-swap', 'button'],
+    'animated-lens': ['action-target'],
+}
+DESCRIPTIONS = {
+    'surface': 'Compare clear, frosted and hybrid materials.',
+    'animated-counter': 'Roll a formatted number through each digit.',
+    'animated-reveal': 'Reveal content with size and opacity transitions.',
+    'animated-swap': 'Animate between keyed children.',
+    'animated-lens': 'Follow selected items with a moving lens.',
+    'carousel': 'Build lazy, swipeable pages with optional autoplay.',
+    'settings-card': 'Edit a level, choose a preset and save with retry.',
+    'media-toolbar': 'Control playback, seek, speed and an animated clock.',
+    'checkout-confirmation': 'Confirm an animated order total with a slide.',
+    'gallery-carousel': 'Browse slides with controls and changing captions.',
+}
+def resolve_dependencies(slug, trail=()):
+    if slug in trail or slug not in ROOTS:
+        raise ValueError(f'Invalid registry dependency: {trail + (slug,)}')
+    result = {slug}
+    for child in DEPENDENCIES.get(slug, ()):
+        result.update(resolve_dependencies(child, trail + (slug,)))
+    return result
+
+def block_example(slug):
+    demo = slug.replace('-', '_') + '_demo.dart'
+    source = (CORE/'example/lib/catalog_demos'/demo).read_text()
+    source = source.replace('package:droplets_ui/droplets_ui.dart', 'package:__APP__/'+barrel(slug)[4:])
+    widget = slug.title().replace('-', '') + 'Demo'
+    return source + f'''
+void main() => runApp(WidgetsApp(
+  color: const Color(0xff182239),
+  pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+    settings: settings, pageBuilder: (context, _, _) => builder(context),
+  ),
+  home: const ColoredBox(
+    color: Color(0xff182239),
+    child: SafeArea(child: Center(child: Padding(
+      padding: EdgeInsets.all(16), child: {widget}(),
+    ))),
+  ),
+));
+'''
+
 # Preserve installed paths from the two-item pilot, including paths of its
 # shared dependencies, so adding other controls cannot split Dart type identity.
-PILOT_ENTRIES = {'controls/liquid_button.dart', 'controls/liquid_date_reel.dart'}
+PILOT_ENTRIES = {'controls/droplet_button.dart', 'controls/droplet_date_reel.dart'}
 # Public import is stable even when a component is internally organized as part files.
-def barrel(slug): return 'lib/ui/liquid/'+slug.replace('-', '_')+'.dart'
+def barrel(slug): return 'lib/ui/droplet/'+slug.replace('-', '_')+'.dart'
 DIRECTIVE = re.compile(r"^\s*(import|export|part of|part)\s+['\"]([^'\"]+)['\"]", re.M)
 PREFIX = "packages/droplets_ui/shaders/"
 
 def dart_target(rel):
     # The editable public component lives at the import that the CLI prints.
     # Package-private helpers stay under lib/src (required by Dart @internal).
-    prefix = 'lib/ui/liquid/' if rel in PILOT_ENTRIES else 'lib/src/liquid/'
+    if rel.startswith('blocks/'):
+        return 'lib/ui/droplet/' + rel
+    prefix = 'lib/ui/droplet/' if rel in PILOT_ENTRIES else 'lib/src/droplet/'
     return prefix + rel
 
+def validate_catalog():
+    destinations = {}
+    for slug, roots in ROOTS.items():
+        if not re.fullmatch(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*', slug):
+            raise ValueError(f'Invalid component ID: {slug}')
+        if not roots:
+            raise ValueError(f'No implementation for {slug}')
+        resolve_dependencies(slug)
+        for path, source in [(barrel(slug), slug), *((dart_target(p), p) for p in roots)]:
+            if destinations.setdefault(path, source) != source:
+                raise ValueError(f'Ambiguous destination: {path}')
+    unknown = (set(DEPENDENCIES) | set(DESCRIPTIONS)) - set(ROOTS)
+    if unknown:
+        raise ValueError(f'Unknown catalog IDs: {sorted(unknown)}')
+
+
 def make_registry():
+    validate_catalog()
     # All the current common shader variants are chosen dynamically. Explicit
     # families, not guessing literals like surface_${mode.name}_${frost}.frag.
     shader_groups = {
-        'liquid_shader_programs.dart': lambda n: n.startswith('surface'),
-        'liquid_auto_merge.dart': lambda n: n.startswith('cohesion_edge_'),
-        'liquid_cohesion_surface.dart': lambda n: n.startswith('cohesion_edge_'),
-        'liquid_merged_surface.dart': lambda n: n == 'merged_edge.frag',
-        'liquid_sweep_prefilter.dart': lambda n: n == 'page_sweep_prepare.frag',
-        'liquid_sweep_surface.dart': lambda n: n == 'page_sweep.frag',
-        'liquid_gather_surface.dart': lambda n: n == 'page_gather.frag',
-        'liquid_button_shadow.dart': lambda n: n == 'button_shadow.frag',
+        'droplet_shader_programs.dart': lambda n: n.startswith('surface'),
+        'droplet_auto_merge.dart': lambda n: n.startswith('cohesion_edge_'),
+        'droplet_cohesion_surface.dart': lambda n: n.startswith('cohesion_edge_'),
+        'droplet_merged_surface.dart': lambda n: n == 'merged_edge.frag',
+        'droplet_sweep_prefilter.dart': lambda n: n == 'page_sweep_prepare.frag',
+        'droplet_sweep_surface.dart': lambda n: n == 'page_sweep.frag',
+        'droplet_gather_surface.dart': lambda n: n == 'page_gather.frag',
+        'droplet_button_shadow.dart': lambda n: n == 'button_shadow.frag',
     }
     spec=(CORE/'pubspec.yaml').read_text()
     declared = set(re.findall(r'^    - shaders/([^\s]+\.frag)\s*$', spec, re.M))
@@ -75,9 +151,10 @@ def make_registry():
     # Only re-export the subset of the real public API present in this closure.
     # Preserve 'show' filters on canonical exports (do not leak internal APIs).
     exports = re.findall(r"^export 'src/([^']+)'([^;]*);", (CORE/'lib/widgets.dart').read_text(), re.M)
-    exports.append(('controls/liquid_optical_submenu.dart', ' show LiquidOpticalSubmenu'))
+    exports.append(('controls/droplet_optical_submenu.dart', ' show DropletOpticalSubmenu'))
     for slug, roots in ROOTS.items():
-        pending=[SRC/r for r in roots]; seen=set(); paths=set(); pub={}; shaders=set()
+        requires = resolve_dependencies(slug)
+        pending=[SRC/r for name in sorted(requires) for r in ROOTS[name]]; seen=set(); paths=set(); pub={}; shaders=set()
         while pending:
             f=pending.pop().resolve()
             if f in seen: continue
@@ -103,31 +180,47 @@ def make_registry():
                 dep=(f.parent/uri).resolve().relative_to(SRC).as_posix()
                 path=posixpath.relpath(dart_target(dep),posixpath.dirname(dest))
                 return match.group()[:match.start(2)-match.start()]+path+match.group()[match.end(2)-match.start():]
-            payload[dest]=DIRECTIVE.sub(rebase,source).replace(PREFIX,'shaders/liquid/')
+            rebased = DIRECTIVE.sub(rebase,source).replace(PREFIX,'shaders/droplet/')
+            if payload.setdefault(dest, rebased) != rebased:
+                raise ValueError(f'Conflicting sources for {dest}')
             paths.add(dest)
         # The featured Card example renders localized dates using intl, even
         # though the underlying visual primitive itself is language-agnostic.
         if slug=='card':
             pub['intl']=re.search(r'^  intl: (\S+)', spec, re.M).group(1)
         for n in shaders:
-            dest='shaders/liquid/'+n
+            dest='shaders/droplet/'+n
             payload[dest]=(CORE/'shaders'/n).read_text()
             paths.add(dest)
         for name in ('NOTICE.md', 'LICENSE', 'Credits.md'):
-            target='lib/ui/liquid/'+name
+            target='lib/ui/droplet/'+name
             payload[target]=(CORE/name).read_text(); paths.add(target)
         export_lines=[]
         for rel, suffix in exports:
             if SRC/rel not in seen: continue
-            target=posixpath.relpath(dart_target(rel), 'lib/ui/liquid')
+            target=posixpath.relpath(dart_target(rel), 'lib/ui/droplet')
             export_lines.append(f"export '{target}'{suffix};")
         entry=barrel(slug)
         payload[entry]='// Editable local API for the '+slug+' component.\n'+'\n'.join(export_lines)+'\n'
         paths.add(entry)
-        items[slug]={'entry':entry, 'files': sorted(paths), 'pub':pub,
-                     'shaders':sorted('shaders/liquid/'+n for n in shaders)}
+        block = roots[0].startswith('blocks/')
+        kind = 'block' if block else 'motion' if slug.startswith('animated-') else 'component'
+        items[slug]={'entry':entry, 'type':kind,
+                     'description':DESCRIPTIONS.get(slug, slug.replace('-', ' ').capitalize()),
+                     'dependencies':DEPENDENCIES.get(slug, []),
+                     'example':block_example(slug) if block else None, 'files': sorted(paths), 'pub':pub,
+                     'shaders':sorted('shaders/droplet/'+n for n in shaders)}
     manifest=json.loads((CORE.parents[1]/'reference/upstream_manifest.json').read_text())
-    return {'schema':1,'reference':manifest['sources'][0]['commit'],
+    for slug, item in items.items():
+        files = set(item['files'])
+        for dep in sorted(resolve_dependencies(slug) - {slug}):
+            files.add(items[dep]['entry'])
+            for name, constraint in items[dep]['pub'].items():
+                if item['pub'].setdefault(name, constraint) != constraint:
+                    raise ValueError(f'Conflicting {name} constraints for {slug}')
+        item['files'] = sorted(files)
+    renames = json.loads((CORE.parents[1]/'docs/droplet-migration.json').read_text())
+    return {'schema':2, 'renames':renames,'reference':manifest['sources'][0]['commit'],
             'items':items,'payload':payload}
 
 def encode(registry):

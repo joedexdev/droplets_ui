@@ -11,9 +11,9 @@ import 'package:droplets_ui_example/catalog_variants/button_group_vertical_demo.
 import 'package:material_ui/material_ui.dart';
 
 const _stageSize = Size(400, 320);
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Colors.transparent,
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: 1.6,
     dispersion: 0,
     magnify: 0,
@@ -68,10 +68,10 @@ Future<Uint8List> _capture(WidgetTester tester, GlobalKey key) async =>
       }
     }))!;
 
-final _lens = find.byType(LiquidCohesionSurface);
+final _lens = find.byType(DropletCohesionSurface);
 
-LiquidCohesionSurface _surface(WidgetTester tester) =>
-    tester.widget<LiquidCohesionSurface>(_lens);
+DropletCohesionSurface _surface(WidgetTester tester) =>
+    tester.widget<DropletCohesionSurface>(_lens);
 
 bool _actualShader() =>
     _lens.evaluate().length == 1 &&
@@ -90,7 +90,7 @@ bool _actualShader() =>
 
 Finder _demoLens(String label) => find.descendant(
   of: find.byWidgetPredicate(
-    (w) => w is LiquidButtonGroup && w.semanticLabel == label,
+    (w) => w is DropletButtonGroup && w.semanticLabel == label,
   ),
   matching: _lens,
 );
@@ -145,17 +145,17 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
       final stage = GlobalKey();
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       final first = GlobalKey();
       var calls = 0;
-      Widget host(LiquidMaterial material) => MaterialApp(
+      Widget host(DropletMaterial material) => MaterialApp(
         home: Scaffold(
           body: Center(
             child: RepaintBoundary(
               key: stage,
               child: SizedBox.fromSize(
                 size: _stageSize,
-                child: LiquidScene(
+                child: DropletScene(
                   controller: controller,
                   background: const CustomPaint(
                     painter: _Grid(),
@@ -166,20 +166,20 @@ void main() {
                       Positioned(
                         left: 84.375,
                         top: 70.625,
-                        child: LiquidButtonGroup(
+                        child: DropletButtonGroup(
                           direction: axis,
                           material: material,
                           children: [
-                            LiquidButtonGroupItem(
+                            DropletButtonGroupItem(
                               key: first,
                               onPressed: () => calls++,
                               child: const Text('One'),
                             ),
-                            LiquidButtonGroupItem(
+                            DropletButtonGroupItem(
                               onPressed: () => calls++,
                               child: const Text('Two'),
                             ),
-                            LiquidButtonGroupItem(
+                            DropletButtonGroupItem(
                               onPressed: () => calls++,
                               child: const Text('Three'),
                             ),
@@ -196,7 +196,7 @@ void main() {
       );
       try {
         await tester.runAsync<void>(
-          () => LiquidCohesionSurface.precache(_material),
+          () => DropletCohesionSurface.precache(_material),
         );
         await tester.pumpWidget(host(_material));
         await _until(tester, _actualShader, 'real shared group shader');
@@ -310,7 +310,7 @@ void main() {
     );
     final lens = _demoLens('Message actions');
     final item = find.byWidgetPredicate(
-      (w) => w is LiquidButtonGroupItem && w.semanticLabel == 'Archive',
+      (w) => w is DropletButtonGroupItem && w.semanticLabel == 'Archive',
     );
     try {
       await _until(
@@ -319,7 +319,7 @@ void main() {
         'actual message body shader',
       );
       await tester.pumpAndSettle();
-      final before = tester.widget<LiquidCohesionSurface>(lens);
+      final before = tester.widget<DropletCohesionSurface>(lens);
       final identity = tester.element(item);
       expect(before.geometry.shapes, hasLength(1));
       expect(before.source.isValid, isTrue);
@@ -331,14 +331,14 @@ void main() {
           () =>
               _demoShader(lens) &&
               tester
-                      .widget<LiquidCohesionSurface>(lens)
+                      .widget<DropletCohesionSurface>(lens)
                       .geometry
                       .rawBounds
                       .width >
                   before.geometry.rawBounds.width * 1.03,
           'actual message press grows one optical body',
         );
-        final during = tester.widget<LiquidCohesionSurface>(lens);
+        final during = tester.widget<DropletCohesionSurface>(lens);
         expect(during.geometry.shapes, hasLength(1));
         expect(during.source.image, same(before.source.image));
         expect(tester.element(item), same(identity));
@@ -375,15 +375,15 @@ void main() {
     );
     final lens = _demoLens('Map zoom');
     final controller = tester
-        .widget<LiquidScene>(find.byType(LiquidScene))
+        .widget<DropletScene>(find.byType(DropletScene))
         .controller!;
     try {
       await _until(tester, () => _demoShader(lens), 'actual map body shader');
       await tester.pumpAndSettle();
-      final before = tester.widget<LiquidCohesionSurface>(lens);
+      final before = tester.widget<DropletCohesionSurface>(lens);
       final pixels = await _sourceBytes(tester, before.source.image);
       final count = controller.captureCount;
-      final zoom = find.widgetWithIcon(LiquidButtonGroupItem, Icons.add);
+      final zoom = find.widgetWithIcon(DropletButtonGroupItem, Icons.add);
       final identity = tester.element(zoom);
       final pointer = await tester.startGesture(tester.getCenter(zoom));
       var held = true;
@@ -393,7 +393,7 @@ void main() {
           () =>
               _demoShader(lens) &&
               tester
-                      .widget<LiquidCohesionSurface>(lens)
+                      .widget<DropletCohesionSurface>(lens)
                       .geometry
                       .rawBounds
                       .height >
@@ -402,7 +402,7 @@ void main() {
         );
         expect(controller.captureCount, count);
         expect(
-          tester.widget<LiquidCohesionSurface>(lens).source.image,
+          tester.widget<DropletCohesionSurface>(lens).source.image,
           same(before.source.image),
         );
         await pointer.up();
@@ -416,7 +416,7 @@ void main() {
             _demoShader(lens) &&
             controller.captureCount > count &&
             !identical(
-              tester.widget<LiquidCohesionSurface>(lens).source.image,
+              tester.widget<DropletCohesionSurface>(lens).source.image,
               before.source.image,
             ),
         'new map source after zoom',
@@ -425,7 +425,7 @@ void main() {
       expect(controller.captureCount, count + 1);
       expect(find.text('Zoom 4 of 5'), findsOneWidget);
       expect(tester.element(zoom), same(identity));
-      final after = tester.widget<LiquidCohesionSurface>(lens);
+      final after = tester.widget<DropletCohesionSurface>(lens);
       expect(after.geometry.shapes, hasLength(1));
       final updated = await _sourceBytes(tester, after.source.image);
       expect(updated.length, pixels.length);

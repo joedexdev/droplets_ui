@@ -139,8 +139,8 @@ String generateSurfaceBinding(String binder) {
       writes.length != 42 ||
       writes.indexed.any((e) => int.parse(e.$2[1]!) != e.$1) ||
       !samplerTail.hasMatch(binder.substring(extension.end)) ||
-      !binder.contains('LiquidQuality.efficient => 12.0') ||
-      !binder.contains('LiquidQuality.balanced => 24.0') ||
+      !binder.contains('DropletQuality.efficient => 12.0') ||
+      !binder.contains('DropletQuality.balanced => 24.0') ||
       !binder.contains('_ => 32.0')) {
     throw StateError('Production binding or quality/sampling policy changed');
   }
@@ -151,7 +151,7 @@ import 'package:flutter/widgets.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
 Float32List packSurface(
-  LiquidMaterial material,
+  DropletMaterial material,
   BorderRadius radii,
   double dpr,
   double taps, {
@@ -223,7 +223,7 @@ Future<void> main(List<String> args) async {
   final root = candidate.parent.parent;
   final shaderDir = Directory('${root.path}/pkg/droplets_ui/shaders');
   final binder = File(
-    '${root.path}/pkg/droplets_ui/lib/src/foundation/liquid_surface.dart',
+    '${root.path}/pkg/droplets_ui/lib/src/foundation/droplet_surface.dart',
   ).readAsStringSync().replaceAll('\r\n', '\n');
 
   final output = adaptSurfaceShader(shaderDir, 'surface');

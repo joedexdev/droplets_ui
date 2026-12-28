@@ -22,9 +22,9 @@ void main() {
     final submitted = <String>[];
 
     Widget tree(bool expanded) => _host(
-      LiquidGroup(
+      DropletGroup(
         child: expanded
-            ? LiquidSearchBar(
+            ? DropletSearchBar(
                 glassId: 'search',
                 controller: controller,
                 focusNode: focus,
@@ -36,7 +36,7 @@ void main() {
                 ),
                 onSubmitted: submitted.add,
               )
-            : LiquidIconButton(
+            : DropletIconButton(
                 glassId: 'search',
                 shadows: false,
                 semanticLabel: 'Expand search',
@@ -48,20 +48,20 @@ void main() {
 
     try {
       await tester.pumpWidget(tree(false));
-      expect(find.byType(LiquidSurface), findsOneWidget);
+      expect(find.byType(DropletSurface), findsOneWidget);
       expect(
-        tester.widget<LiquidIconButton>(find.byType(LiquidIconButton)).glassId,
+        tester.widget<DropletIconButton>(find.byType(DropletIconButton)).glassId,
         'search',
       );
-      await tester.tap(find.byType(LiquidActionTarget));
+      await tester.tap(find.byType(DropletActionTarget));
       expect(expansions, 1);
       await tester.pumpWidget(tree(true));
-      expect(find.byType(LiquidActionTarget), findsNothing);
-      expect(find.byType(LiquidSurface), findsOneWidget);
-      final search = find.byType(LiquidSearchBar);
+      expect(find.byType(DropletActionTarget), findsNothing);
+      expect(find.byType(DropletSurface), findsOneWidget);
+      final search = find.byType(DropletSearchBar);
       expect(tester.getSize(search), const Size(180, 56));
       expect(
-        tester.widget<LiquidSearchBar>(find.byType(LiquidSearchBar)).glassId,
+        tester.widget<DropletSearchBar>(find.byType(DropletSearchBar)).glassId,
         'search',
       );
       final native = tester.state(find.byType(EditableText));
@@ -75,10 +75,10 @@ void main() {
       expect(submitted, ['Dahab']);
       expect(tester.state(find.byType(EditableText)), same(native));
       await tester.pumpWidget(tree(false));
-      expect(find.byType(LiquidSearchBar), findsNothing);
-      expect(find.byType(LiquidSurface), findsOneWidget);
+      expect(find.byType(DropletSearchBar), findsNothing);
+      expect(find.byType(DropletSurface), findsOneWidget);
       expect(controller.text, 'Dahab');
-      await tester.tap(find.byType(LiquidActionTarget));
+      await tester.tap(find.byType(DropletActionTarget));
       expect(expansions, 2);
       expect(tester.takeException(), isNull);
     } finally {
@@ -99,7 +99,7 @@ void main() {
     try {
       await tester.pumpWidget(
         _host(
-          LiquidGroup.merge(
+          DropletGroup.merge(
             cohesion: 18,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -108,7 +108,7 @@ void main() {
                 SizedBox(
                   width: 120,
                   height: 48,
-                  child: LiquidButton(
+                  child: DropletButton(
                     glassId: 'create',
                     shadows: false,
                     focusNode: focus,
@@ -119,7 +119,7 @@ void main() {
                 SizedBox(
                   width: 48,
                   height: 48,
-                  child: LiquidIconButton(
+                  child: DropletIconButton(
                     glassId: 'add',
                     shadows: false,
                     semanticLabel: 'Add',
@@ -132,15 +132,15 @@ void main() {
           ),
         ),
       );
-      final top = find.byType(LiquidActionTarget).first;
-      final bottom = find.byType(LiquidActionTarget).last;
+      final top = find.byType(DropletActionTarget).first;
+      final bottom = find.byType(DropletActionTarget).last;
       final upper = tester.getRect(top);
       final lower = tester.getRect(bottom);
       expect(upper.size, const Size(120, 48));
       expect(lower.size, const Size(48, 48));
       expect(upper.center.dx, lower.center.dx);
       expect(lower.top - upper.bottom, 4);
-      expect(find.byType(LiquidSurface), findsNWidgets(2));
+      expect(find.byType(DropletSurface), findsNWidgets(2));
       expect(find.bySemanticsLabel('Create'), findsOneWidget);
       expect(find.bySemanticsLabel('Add'), findsOneWidget);
       await tester.tapAt(

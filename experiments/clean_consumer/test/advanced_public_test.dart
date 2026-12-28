@@ -11,15 +11,15 @@ void main() {
   testWidgets(
     'public tagged scene exposes real capture and owner freshness results',
     (tester) async {
-      final scene = LiquidSceneController();
+      final scene = DropletSceneController();
       final focus = FocusNode();
       var taps = 0;
-      late LiquidBackdropResult observed;
+      late DropletBackdropResult observed;
 
       Widget tree({
         int? sceneGeneration = 7,
         int? wanted = 7,
-        LiquidBackdropFreshness policy = LiquidBackdropFreshness.current,
+        DropletBackdropFreshness policy = DropletBackdropFreshness.current,
         Object requestedId = _sourceId,
       }) => MaterialApp(
         builder: (context, child) => MediaQuery(
@@ -30,7 +30,7 @@ void main() {
           body: Center(
             child: SizedBox.fromSize(
               size: _coverage.size,
-              child: LiquidScene(
+              child: DropletScene(
                 controller: scene,
                 pixelRatio: 1,
                 sourceId: sceneGeneration == null ? null : _sourceId,
@@ -38,14 +38,14 @@ void main() {
                 background: const ColoredBox(color: Color(0xFF315579)),
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: LiquidBackdrop(
-                    source: LiquidBackdropSource.scene(id: requestedId),
-                    request: LiquidBackdropRequest(
+                  child: DropletBackdrop(
+                    source: DropletBackdropSource.scene(id: requestedId),
+                    request: DropletBackdropRequest(
                       sourceId: requestedId,
                       outputBounds: _output,
                       contentGeneration: wanted,
                       freshness: policy,
-                      quality: LiquidQuality.reference,
+                      quality: DropletQuality.reference,
                     ),
                     builder: (context, result, child) {
                       observed = result;
@@ -82,20 +82,20 @@ void main() {
       }
 
       void expectCapture(
-        LiquidBackdropActualFreshness freshness,
+        DropletBackdropActualFreshness freshness,
         int? contentGeneration,
       ) {
         expect(observed.isAvailable, isTrue);
-        expect(observed.availability, LiquidBackdropAvailability.available);
-        expect(observed.kind, LiquidBackdropKind.scene);
+        expect(observed.availability, DropletBackdropAvailability.available);
+        expect(observed.kind, DropletBackdropKind.scene);
         expect(observed.sourceId, _sourceId);
-        expect(observed.ownership, LiquidBackdropOwnership.sceneImage);
+        expect(observed.ownership, DropletBackdropOwnership.sceneImage);
         expect(observed.actualFreshness, freshness);
         expect(observed.contentGeneration, contentGeneration);
         expect(observed.coverage, _coverage);
         expect(observed.pixelRegion, _output);
-        expect(observed.requestedQuality, LiquidQuality.reference);
-        expect(observed.selectedQuality, LiquidQuality.reference);
+        expect(observed.requestedQuality, DropletQuality.reference);
+        expect(observed.selectedQuality, DropletQuality.reference);
         expect(observed.imageColorSpace, isNotNull);
         expect(observed.sceneCaptureGeneration, greaterThan(0));
         expect(observed.sceneCaptureRequestedAt, isNotNull);
@@ -112,7 +112,7 @@ void main() {
         expect(scene.captureCount, greaterThan(0));
       }
 
-      void expectUnavailable(LiquidBackdropAvailability reason) {
+      void expectUnavailable(DropletBackdropAvailability reason) {
         expect(observed.availability, reason);
         expect(observed.isAvailable, isFalse);
         expect(observed.actualFreshness, isNull);
@@ -124,7 +124,7 @@ void main() {
         await tester.pumpWidget(tree());
         await waitFor(() => observed.isAvailable);
         expectCapture(
-          LiquidBackdropActualFreshness.declaredCurrentGeneration,
+          DropletBackdropActualFreshness.declaredCurrentGeneration,
           7,
         );
         final firstCapture = observed.sceneCaptureGeneration!;
@@ -140,17 +140,17 @@ void main() {
         await tester.pumpWidget(
           tree(
             wanted: null,
-            policy: LiquidBackdropFreshness.allowUnverifiedRetained,
+            policy: DropletBackdropFreshness.allowUnverifiedRetained,
           ),
         );
-        expectCapture(LiquidBackdropActualFreshness.unverifiedRetained, 7);
+        expectCapture(DropletBackdropActualFreshness.unverifiedRetained, 7);
         expect(observed.sceneCaptureGeneration, firstCapture);
         expect(scene.captureCount, captureCount);
 
         await tester.pumpWidget(tree(wanted: 6));
-        expectUnavailable(LiquidBackdropAvailability.freshnessUnavailable);
+        expectUnavailable(DropletBackdropAvailability.freshnessUnavailable);
         await tester.pumpWidget(tree(requestedId: 'other-background'));
-        expectUnavailable(LiquidBackdropAvailability.sourceMismatch);
+        expectUnavailable(DropletBackdropAvailability.sourceMismatch);
         expect(tester.element(native), same(element));
         expect(focus.hasFocus, isTrue);
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -158,13 +158,13 @@ void main() {
 
         await tester.pumpWidget(tree());
         expectCapture(
-          LiquidBackdropActualFreshness.declaredCurrentGeneration,
+          DropletBackdropActualFreshness.declaredCurrentGeneration,
           7,
         );
         // A controller-only invalidation revokes numbered freshness.
         scene.invalidate();
         await tester.pump();
-        expectUnavailable(LiquidBackdropAvailability.freshnessUnavailable);
+        expectUnavailable(DropletBackdropAvailability.freshnessUnavailable);
         expect(tester.element(native), same(element));
         expect(focus.hasFocus, isTrue);
         await tester.tap(native);
@@ -173,7 +173,7 @@ void main() {
         await tester.pumpWidget(
           tree(
             wanted: null,
-            policy: LiquidBackdropFreshness.allowUnverifiedRetained,
+            policy: DropletBackdropFreshness.allowUnverifiedRetained,
           ),
         );
         await waitFor(
@@ -182,7 +182,7 @@ void main() {
               (observed.sceneCaptureGeneration ?? 0) > firstCapture &&
               observed.contentGeneration == null,
         );
-        expectCapture(LiquidBackdropActualFreshness.unverifiedRetained, null);
+        expectCapture(DropletBackdropActualFreshness.unverifiedRetained, null);
         final revokedCapture = observed.sceneCaptureGeneration!;
 
         // Only a distinct owner declaration restores numbered freshness.
@@ -191,7 +191,7 @@ void main() {
           () => observed.isAvailable && observed.contentGeneration == 8,
         );
         expectCapture(
-          LiquidBackdropActualFreshness.declaredCurrentGeneration,
+          DropletBackdropActualFreshness.declaredCurrentGeneration,
           8,
         );
         expect(observed.sceneCaptureGeneration, greaterThan(revokedCapture));
@@ -200,16 +200,16 @@ void main() {
 
         // An untagged actual scene also requires explicit unverified policy.
         await tester.pumpWidget(tree(sceneGeneration: null));
-        expectUnavailable(LiquidBackdropAvailability.freshnessUnavailable);
+        expectUnavailable(DropletBackdropAvailability.freshnessUnavailable);
         await tester.pumpWidget(
           tree(
             sceneGeneration: null,
             wanted: null,
-            policy: LiquidBackdropFreshness.allowUnverifiedRetained,
+            policy: DropletBackdropFreshness.allowUnverifiedRetained,
           ),
         );
         await waitFor(() => observed.isAvailable);
-        expectCapture(LiquidBackdropActualFreshness.unverifiedRetained, null);
+        expectCapture(DropletBackdropActualFreshness.unverifiedRetained, null);
         expect(tester.element(native), same(element));
         await tester.tap(native);
         expect(taps, 3);

@@ -30,14 +30,14 @@ class _Grid extends StatefulWidget {
 
 class _GridState extends State<_Grid> with SingleTickerProviderStateMixin {
   final _states = List.generate(64, (_) => WidgetStatesController());
-  final _scene = LiquidSceneController();
+  final _scene = DropletSceneController();
   int _count = 1;
   bool _cohere = false;
   final _row = GlobalKey();
 
   int get _joined {
     final row = _row.currentContext;
-    return row == null ? 0 : LiquidRenderDiagnostics.joinedBodiesOf(row);
+    return row == null ? 0 : DropletRenderDiagnostics.joinedBodiesOf(row);
   }
 
   void _update() {
@@ -161,7 +161,7 @@ class _GridState extends State<_Grid> with SingleTickerProviderStateMixin {
     child: SizedBox(
       width: 608,
       height: 432,
-      child: LiquidScene(
+      child: DropletScene(
         controller: _scene,
         buttonCohesion: _cohere,
         background: const DecoratedBox(
@@ -182,7 +182,7 @@ class _GridState extends State<_Grid> with SingleTickerProviderStateMixin {
                       SizedBox(
                         width: 80,
                         height: 48,
-                        child: LiquidButton(
+                        child: DropletButton(
                           statesController: _states[i],
                           onPressed: () {},
                           child: Text('$i'),
@@ -199,7 +199,7 @@ class _GridState extends State<_Grid> with SingleTickerProviderStateMixin {
                     SizedBox(
                       width: 72,
                       height: 48,
-                      child: LiquidButton(
+                      child: DropletButton(
                         statesController: _states[i],
                         onPressed: () {},
                         child: Text('$i'),

@@ -11,9 +11,9 @@ import 'package:droplets_ui_example/gallery.dart';
 Widget _app(Widget page) => WidgetsApp(
   color: const Color(0xff15181b),
   pageRouteBuilder: catalogRouteFactory,
-  builder: (_, navigator) => LiquidBrightness(
+  builder: (_, navigator) => DropletBrightness(
     brightness: Brightness.dark,
-    child: LiquidNotificationHost(child: navigator!),
+    child: DropletNotificationHost(child: navigator!),
   ),
   home: page,
 );
@@ -57,7 +57,7 @@ void main() {
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(1000, 1000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(_app(const LiquidGallery()));
+      await tester.pumpWidget(_app(const DropletGallery()));
       final fallback = find.text('Blur fallback');
       await tester.ensureVisible(fallback);
       await tester.tap(fallback);
@@ -68,16 +68,18 @@ void main() {
           .flagsCollection
           .isSelected;
       expect(state, ui.Tristate.isTrue);
-      final select = find.byType(LiquidDropdownMenu<LiquidQuality>);
+      final select = find.byType(DropletDropdownMenu<DropletQuality>);
       await tester.ensureVisible(select);
       await tester.tap(select);
       await tester.pumpAndSettle();
-      final q = LiquidQuality.values.firstWhere((e) => e != LiquidQuality.high);
+      final q = DropletQuality.values.firstWhere(
+        (e) => e != DropletQuality.high,
+      );
       await tester.tap(find.text(q.name).last);
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<LiquidDropdownMenu<LiquidQuality>>(select)
+            .widget<DropletDropdownMenu<DropletQuality>>(select)
             .initialSelection,
         q,
       );

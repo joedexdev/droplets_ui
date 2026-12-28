@@ -9,21 +9,21 @@ import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 // The experimental planner is intentionally not a public or integrated API.
 // ignore: implementation_imports
-import 'package:droplets_ui/src/foundation/liquid_scene_capture_plan.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene_capture_plan.dart';
 // ignore: implementation_imports
-import 'package:droplets_ui/src/foundation/liquid_scene_regional_capture.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene_regional_capture.dart';
 
 // Independent native pixel gate. From pkg/droplets_ui/example:
 // flutter test integration_test/regional_capture_pixels_test.dart -d windows
 //   --dart-define=LIQUID_REGION_CAPTURE_EXPERIMENT=true --reporter expanded
 // Use a serial native debug run; painter identity is a debug witness.
-// No LiquidScene integration, publication, performance, or GPU claims.
+// No DropletScene integration, publication, performance, or GPU claims.
 const _enabled = bool.fromEnvironment('LIQUID_REGION_CAPTURE_EXPERIMENT');
 const _stage = Size(320, 224);
 const _body = Size(80, 56);
-const _edge = LiquidMaterial(
+const _edge = DropletMaterial(
   tint: Color(0x1660B9E0),
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: .9,
     dispersion: .45,
     magnify: .15,
@@ -106,7 +106,7 @@ Rect _pixels(Rect logical, double ratio) => Rect.fromLTRB(
   logical.bottom * ratio,
 );
 
-// Same budget calculation used by LiquidScene._capture (scene.dart:251–262).
+// Same budget calculation used by DropletScene._capture (scene.dart:251–262).
 // The planner rejects allocations that cannot retain the exact texel grid.
 double _effectiveRatio(double requested, int budget) {
   final candidate = math.min(
@@ -241,8 +241,8 @@ void main() {
 
       Future<void> mount({
         SceneCaptureDemand? demand,
-        LiquidImageSource? source,
-        LiquidMaterial material = _edge,
+        DropletImageSource? source,
+        DropletMaterial material = _edge,
       }) async {
         await tester.pumpWidget(
           Directionality(
@@ -274,13 +274,13 @@ void main() {
                           if (demand != null)
                             Positioned.fromRect(
                               rect: demand.sceneRect,
-                              child: LiquidSurface(
+                              child: DropletSurface(
                                 key: surfaceKey,
                                 source: source,
                                 material: material,
                                 shape: _shape,
-                                renderer: LiquidRenderMode.explicit,
-                                quality: LiquidQuality.reference,
+                                renderer: DropletRenderMode.explicit,
+                                quality: DropletQuality.reference,
                                 child: const SizedBox.expand(),
                               ),
                             ),
@@ -318,11 +318,11 @@ void main() {
         SceneCaptureDemand demand,
         ui.Image image,
         Rect rect, {
-        LiquidMaterial material = _edge,
+        DropletMaterial material = _edge,
       }) async {
         await mount(
           demand: demand,
-          source: LiquidImageSource(image, rect: rect),
+          source: DropletImageSource(image, rect: rect),
           material: material,
         );
         return (await tester.runAsync(() async {
@@ -340,7 +340,7 @@ void main() {
       final mismatches = <String>[];
       try {
         await tester.runAsync(
-          () => LiquidSurface.precache(_edge, explicitSource: true),
+          () => DropletSurface.precache(_edge, explicitSource: true),
         );
         for (final origin in [
           const Offset(81.375, 55.625),
@@ -377,7 +377,7 @@ void main() {
               owned.add(full);
               final directCrop = await captureOffsetLayerRegion(layer, plan);
               owned.add(directCrop);
-              final copyCrop = await LiquidImageSource(
+              final copyCrop = await DropletImageSource(
                 full,
                 rect: plan.pixelCrop,
               ).cropToImage();
@@ -552,20 +552,20 @@ void main() {
       (
         'radial',
         _edge.copyWith(
-          optics: _edge.optics.copyWith(bendMode: LiquidBendMode.radial),
+          optics: _edge.optics.copyWith(bendMode: DropletBendMode.radial),
         ),
       ),
       (
         'bezel',
         _edge.copyWith(
-          optics: _edge.optics.copyWith(bendMode: LiquidBendMode.bezel),
+          optics: _edge.optics.copyWith(bendMode: DropletBendMode.bezel),
         ),
       ),
       (
         'reflection',
         _edge.copyWith(optics: _edge.optics.copyWith(reflection: .5)),
       ),
-      ('solid', const LiquidMaterial.solid(Color(0xFFFFFFFF))),
+      ('solid', const DropletMaterial.solid(Color(0xFFFFFFFF))),
     ]) {
       final demand = SceneCaptureDemand(
         localSize: _body,

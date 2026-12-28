@@ -52,7 +52,7 @@ void main() {
           key: key,
           child: DefaultAssetBundle(
             bundle: _Sources(src),
-            child: const LiquidDocsApp(),
+            child: const DropletDocsApp(),
           ),
         ),
       );

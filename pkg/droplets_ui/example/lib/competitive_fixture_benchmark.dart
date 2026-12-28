@@ -83,7 +83,7 @@ class _Config {
     }
     id = options['fixture']!;
     freshness = options['freshness']!;
-    quality = LiquidQuality.values.byName(options['quality']!);
+    quality = DropletQuality.values.byName(options['quality']!);
     seconds = int.parse(options['seconds']!);
     warmup = int.parse(options['warmup']!);
     crossArm = options['cross-arm']!;
@@ -123,7 +123,7 @@ class _Config {
     }
   }
   late final String id, freshness, crossArm, motion;
-  late final LiquidQuality quality;
+  late final DropletQuality quality;
   late final int seconds, warmup;
   late final String manifest, output;
   bool get scroll => freshness == 'scroll';
@@ -188,17 +188,17 @@ class _Fixture {
         radius;
   }
 
-  LiquidMaterial get material {
+  DropletMaterial get material {
     // Same manifest-to-material expressions as integration_test/profile_test.dart.
     final color = _v(values['uColor']),
         bezel = _v(values['uBezel']),
         radial = _v(values['uRadial']);
     final mirror = _v(values['uMirror']);
     final mode = bezel[0] > 0
-        ? LiquidBendMode.bezel
+        ? DropletBendMode.bezel
         : radial.any((v) => v != 0)
-        ? LiquidBendMode.radial
-        : LiquidBendMode.edge;
+        ? DropletBendMode.radial
+        : DropletBendMode.edge;
     final refraction = switch (mode) {
       .bezel => 2 * bezel[1] / bezel[0],
       .radial => radial[0] * unit / (width / dpr * .065),
@@ -208,7 +208,7 @@ class _Fixture {
         (radial[1] * unit - height / dpr * .065 * refraction).abs() > 1e-6) {
       throw StateError('Unsupported anisotropic radial fixture');
     }
-    return LiquidMaterial(
+    return DropletMaterial(
       tint: Color.from(
         alpha: _n(values['uFrost']),
         red: color[0],
@@ -216,7 +216,7 @@ class _Fixture {
         blue: color[2],
       ),
       blurSigma: _n(values['uFrostBlur']) * unit,
-      optics: LiquidOptics(
+      optics: DropletOptics(
         bendMode: mode,
         refraction: refraction,
         dispersion: mode == .bezel ? bezel[3] / .2 : _n(values['uDisp']),
@@ -369,10 +369,10 @@ class _State extends State<_App> {
   final _report = <String, Object?>{
     'schema': 1,
     'status': 'failed',
-    'scope': 'Synthetic explicit-source LiquidSurface, no foreground; not full upstream application, no presentation or GPU-time equivalence.',
+    'scope': 'Synthetic explicit-source DropletSurface, no foreground; not full upstream application, no presentation or GPU-time equivalence.',
   };
   late _Fixture _fixture;
-  late LiquidMaterial _material;
+  late DropletMaterial _material;
   late Size _windowPhysical;
   ui.Image? _base, _current;
   Uint8List? _baseBytes;
@@ -388,7 +388,7 @@ class _State extends State<_App> {
   };
 
   Map<String, int> _idleSnapshot() {
-    final counts = LiquidRenderDiagnostics.snapshot()['counts'] as Map;
+    final counts = DropletRenderDiagnostics.snapshot()['counts'] as Map;
     return {
       ..._work,
       for (final name in [
@@ -571,7 +571,7 @@ class _State extends State<_App> {
   }
 
   int _explicitPaints() =>
-      ((LiquidRenderDiagnostics.snapshot()['counts'] as Map?)?['explicitPaint']
+      ((DropletRenderDiagnostics.snapshot()['counts'] as Map?)?['explicitPaint']
           as int?) ??
       0;
 
@@ -639,7 +639,7 @@ class _State extends State<_App> {
       if (kIsWeb ? !kReleaseMode : !kProfileMode) {
         throw StateError('Run with native profile AOT or browser release');
       }
-      if ((c.cross || c.idle) && !LiquidRenderDiagnostics.enabled) {
+      if ((c.cross || c.idle) && !DropletRenderDiagnostics.enabled) {
         throw StateError(
           'Cross-runtime/static requires LIQUID_PROFILE_DIAGNOSTICS=true',
         );
@@ -680,13 +680,13 @@ class _State extends State<_App> {
         'measurementSeconds': c.seconds,
         'warmupSeconds': c.warmup,
         'profile': kProfileMode,
-        if (c.idle) 'diagnosticsEnabled': LiquidRenderDiagnostics.enabled,
+        if (c.idle) 'diagnosticsEnabled': DropletRenderDiagnostics.enabled,
         ...fixtureEnvironment(),
         if (c.cross) ...{
           'crossArm': c.crossArm,
           'web': kIsWeb,
           'release': kReleaseMode,
-          'diagnosticsEnabled': LiquidRenderDiagnostics.enabled,
+          'diagnosticsEnabled': DropletRenderDiagnostics.enabled,
           'rankingAllowed': false,
           'scope': c.idle
               ? 'B01 web release retained phase-zero optical idle; actual work counters and passive timing boundaries.'
@@ -703,7 +703,7 @@ class _State extends State<_App> {
             : 'one immutable ui.Image',
         'timingScope': 'endOfFrame is framework commit, not GPU completion or actual presentation. Decode/texture upload may be asynchronous. FrameTiming is engine wall-time, not WebGL query time.',
         'upstreamShadow': _fixture.values['uShadow'],
-        'shadowPolicy': 'LiquidSurface has no upstream exterior shader shadow; compare interior separately, do not claim full-frame equivalence.',
+        'shadowPolicy': 'DropletSurface has no upstream exterior shader shadow; compare interior separately, do not claim full-frame equivalence.',
         'startedUtc': DateTime.now().toUtc().toIso8601String(),
       });
       final sourcePath = (_fixture.entry['source'] as Map)['file'] as String;
@@ -723,15 +723,15 @@ class _State extends State<_App> {
         throw StateError('Pinned source pixels differ from reference driver');
       }
       if (!c.forcedFallback) {
-        await LiquidSurface.precache(_material, explicitSource: true);
+        await DropletSurface.precache(_material, explicitSource: true);
       }
-      if (c.cross || c.idle) LiquidRenderDiagnostics.reset();
+      if (c.cross || c.idle) DropletRenderDiagnostics.reset();
       setState(() {
         _current = _base;
         _ready = true;
       });
       if (c.idle) {
-        // precache caches the program Future; LiquidSurface still publishes
+        // precache caches the program Future; DropletSurface still publishes
         // its loaded program asynchronously. Wait passively for that actual
         // first explicit paint before the one-time phase-zero readbacks.
         final settle = Stopwatch()..start();
@@ -764,7 +764,7 @@ class _State extends State<_App> {
       if (c.cross && !c.idle) {
         final counterfactual = await _crossCounterfactual();
         _report['counterfactual'] = counterfactual;
-        _report['preflightDiagnostics'] = LiquidRenderDiagnostics.snapshot();
+        _report['preflightDiagnostics'] = DropletRenderDiagnostics.snapshot();
         await _saveReport();
         if (counterfactual['passed'] != true) {
           throw StateError(
@@ -812,7 +812,7 @@ class _State extends State<_App> {
       }
 
       scheduler.addTimingsCallback(timing);
-      if (c.cross) LiquidRenderDiagnostics.reset();
+      if (c.cross) DropletRenderDiagnostics.reset();
       final idleStart = c.idle ? _idleSnapshot() : null;
       fixtureMeasurementStart();
       final trial = Stopwatch()..start();
@@ -847,7 +847,7 @@ class _State extends State<_App> {
           }
         }
         if (c.cross) {
-          measurementDiagnostics = LiquidRenderDiagnostics.snapshot();
+          measurementDiagnostics = DropletRenderDiagnostics.snapshot();
         }
         fixtureMeasurementEnd();
         measurementEnded = true;
@@ -976,14 +976,14 @@ class _State extends State<_App> {
                     children: [
                       Positioned.fromRect(
                         rect: rect,
-                        child: LiquidSurface(
+                        child: DropletSurface(
                           renderer: c.forcedFallback ? .fallback : .explicit,
                           quality: c.quality,
                           material: _material,
                           shape: RoundedRectangleBorder(
                             borderRadius: _fixture.radii,
                           ),
-                          source: LiquidImageSource(
+                          source: DropletImageSource(
                             image,
                             rect: Rect.fromLTRB(
                               rect.left * d,

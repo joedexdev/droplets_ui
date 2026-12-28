@@ -8,9 +8,9 @@ void main() {
   testWidgets(
     'explicit siblings filter once and release after the last paint',
     (tester) async {
-      const frost = LiquidMaterial(tint: Color(0x33FFFFFF), blurSigma: 8);
+      const frost = DropletMaterial(tint: Color(0x33FFFFFF), blurSigma: 8);
       await tester.runAsync(
-        () => LiquidSurface.precache(frost, explicitSource: true),
+        () => DropletSurface.precache(frost, explicitSource: true),
       );
       final recorder = ui.PictureRecorder();
       Canvas(recorder).drawColor(const Color(0xFF778899), BlendMode.src);
@@ -42,8 +42,8 @@ void main() {
                   SizedBox.square(
                     key: ValueKey(id),
                     dimension: 32,
-                    child: LiquidSurface(
-                      source: LiquidImageSource(input),
+                    child: DropletSurface(
+                      source: DropletImageSource(input),
                       renderer: .explicit,
                       material: frost,
                       child: const SizedBox.expand(),
@@ -72,15 +72,15 @@ void main() {
   testWidgets('auto sheds reflection and releases the blur on recovery', (
     tester,
   ) async {
-    const reflective = LiquidMaterial(
+    const reflective = DropletMaterial(
       tint: Color(0x33FFFFFF),
       blurSigma: 8,
-      optics: LiquidOptics(reflection: .5, reflectionReach: 6),
+      optics: DropletOptics(reflection: .5, reflectionReach: 6),
     );
-    const simple = LiquidMaterial(tint: Color(0x33FFFFFF), blurSigma: 8);
+    const simple = DropletMaterial(tint: Color(0x33FFFFFF), blurSigma: 8);
     await tester.runAsync(() async {
-      await LiquidSurface.precache(reflective, explicitSource: true);
-      await LiquidSurface.precache(simple, explicitSource: true);
+      await DropletSurface.precache(reflective, explicitSource: true);
+      await DropletSurface.precache(simple, explicitSource: true);
     });
     final recorder = ui.PictureRecorder();
     Canvas(recorder).drawColor(const Color(0xFF778899), BlendMode.src);
@@ -88,7 +88,7 @@ void main() {
     final source = picture.toImageSync(64, 64);
     picture.dispose();
     addTearDown(source.dispose);
-    final controller = LiquidQualityController(
+    final controller = DropletQualityController(
       shedEffectsFirst: true,
       windowSize: 5,
       downWindows: 1,
@@ -102,20 +102,20 @@ void main() {
       if (image.width == 32 && image.height == 32) blurs.add(image);
     };
     addTearDown(() => ui.Image.onCreate = previous);
-    Future<void> show(LiquidQuality quality) => tester.pumpWidget(
+    Future<void> show(DropletQuality quality) => tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: LiquidAdaptiveQuality(
+        child: DropletAdaptiveQuality(
           controller: controller,
           observeFrames: false,
           child: Center(
             child: SizedBox.square(
               dimension: 32,
-              child: LiquidSurface(
+              child: DropletSurface(
                 material: reflective,
                 quality: quality,
                 renderer: .explicit,
-                source: LiquidImageSource(source),
+                source: DropletImageSource(source),
                 child: const SizedBox.expand(),
               ),
             ),

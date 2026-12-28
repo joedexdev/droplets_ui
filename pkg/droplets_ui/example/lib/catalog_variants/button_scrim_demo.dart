@@ -96,7 +96,7 @@ class _ButtonScrimDemoState extends State<ButtonScrimDemo> {
           builder: (context, constraints) => SizedBox(
             width: double.infinity,
             height: _sceneHeight(context, constraints.maxWidth),
-            child: LiquidScene(
+            child: DropletScene(
               background: _background,
               child: Align(
                 alignment: Alignment.bottomLeft,
@@ -123,13 +123,13 @@ class _ButtonScrimDemoState extends State<ButtonScrimDemo> {
                         spacing: 12,
                         runSpacing: 12,
                         children: [
-                          LiquidButton(
-                            material: const LiquidMaterial(
+                          DropletButton(
+                            material: const DropletMaterial(
                               // The fixed scene is dark in both document themes. The
                               // reference glass samples it and chooses black, not white.
                               tint: Color(0x59000000),
                             ),
-                            style: const LiquidButtonStyle(
+                            style: const DropletButtonStyle(
                               minimumSize: WidgetStatePropertyAll(Size(0, 48)),
                               padding: WidgetStatePropertyAll(
                                 EdgeInsets.symmetric(horizontal: 24),
@@ -155,11 +155,11 @@ class _ButtonScrimDemoState extends State<ButtonScrimDemo> {
                               ],
                             ),
                           ),
-                          LiquidButton.icon(
-                            material: const LiquidMaterial(
+                          DropletButton.icon(
+                            material: const DropletMaterial(
                               tint: Color(0x26000000),
                             ),
-                            style: const LiquidButtonStyle(
+                            style: const DropletButtonStyle(
                               minimumSize: WidgetStatePropertyAll(Size(0, 48)),
                               padding: WidgetStatePropertyAll(
                                 EdgeInsets.symmetric(horizontal: 24),

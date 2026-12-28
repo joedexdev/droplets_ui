@@ -61,7 +61,7 @@ class _TabsIconsDemoState extends State<TabsIconsDemo> {
             ),
           ),
           const SizedBox(height: 32),
-          LiquidSlidingSegmentedControl<String>(
+          DropletSlidingSegmentedControl<String>(
             backgroundColor: dark
                 ? const Color(0xff27282a)
                 : const Color(0xffdedee0),

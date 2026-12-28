@@ -7,23 +7,23 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_page_optics.dart'
+import 'package:droplets_ui/src/foundation/droplet_page_optics.dart'
     show PageWaveSample;
-import 'package:droplets_ui/src/foundation/liquid_sweep_decorations.dart';
+import 'package:droplets_ui/src/foundation/droplet_sweep_decorations.dart';
 import 'package:droplets_ui_example/catalog_choice.dart';
 import 'package:droplets_ui_example/catalog_remaining_variants/sweep_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_remaining_variants/sweep_options_demo.dart';
 import 'package:flutter/widgets.dart';
 
-final _waveFinder = find.byType(LiquidSweepSurface);
-LiquidSweepSurface _wave(WidgetTester tester) =>
-    tester.widget<LiquidSweepSurface>(_waveFinder);
+final _waveFinder = find.byType(DropletSweepSurface);
+DropletSweepSurface _wave(WidgetTester tester) =>
+    tester.widget<DropletSweepSurface>(_waveFinder);
 
-LiquidGatherSurface? _gather(WidgetTester tester) {
-  final finder = find.byType(LiquidGatherSurface);
+DropletGatherSurface? _gather(WidgetTester tester) {
+  final finder = find.byType(DropletGatherSurface);
   return finder.evaluate().isEmpty
       ? null
-      : tester.widget<LiquidGatherSurface>(finder);
+      : tester.widget<DropletGatherSurface>(finder);
 }
 
 bool _painter(String name) => find
@@ -47,7 +47,7 @@ bool _status(String value) =>
 
 void _noError(WidgetTester tester) {
   expect(tester.takeException(), isNull);
-  expect(find.byType(LiquidSweepTransition), findsNothing);
+  expect(find.byType(DropletAnimatedSweep), findsNothing);
   expect(find.textContaining('Optics unavailable'), findsNothing);
 }
 
@@ -242,7 +242,7 @@ class _PaletteSide {
 Future<void> _verifySpatialOptions(
   WidgetTester tester,
   _Host host,
-  LiquidSweepSurface wave,
+  DropletSweepSurface wave,
 ) async {
   final front = wave.field.at(wave.elapsed!);
   final field = wave.field, lease = wave.textures!;
@@ -260,7 +260,7 @@ Future<void> _verifySpatialOptions(
   final swatch =
       tester.getCenter(
         find.byWidgetPredicate(
-          (w) => w is LiquidTooltip && w.label == 'Colour 1: #ab1234',
+          (w) => w is DropletTooltip && w.label == 'Colour 1: #ab1234',
         ),
       ) -
       stage.topLeft;
@@ -359,8 +359,8 @@ Future<void> _verifySpatialOptions(
 }
 
 Future<void> _prepare(WidgetTester tester) async {
-  await tester.runAsync<void>(LiquidGatherSurface.precache);
-  await tester.runAsync<void>(LiquidSweepSurface.precache);
+  await tester.runAsync<void>(DropletGatherSurface.precache);
+  await tester.runAsync<void>(DropletSweepSurface.precache);
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(500, 850);
   addTearDown(tester.view.resetPhysicalSize);
@@ -407,7 +407,7 @@ void main() {
         final route = ModalRoute.of(
           tester.element(find.byType(SweepBasicDemo)),
         );
-        final action = find.byType(LiquidActionButton);
+        final action = find.byType(DropletActionButton);
         final identity = tester.element(action);
         final stage = tester.getRect(_waveFinder);
         final control = tester.getRect(action).shift(-stage.topLeft);
@@ -417,7 +417,7 @@ void main() {
         await tester.tap(find.text('Pay now'));
         await tester.pump();
         expect(find.text('Paying'), findsOneWidget);
-        expect(tester.widget<LiquidActionButton>(action).onPressed, isNull);
+        expect(tester.widget<DropletActionButton>(action).onPressed, isNull);
         await _waitGather(tester);
         final gather = _gather(tester)!;
         expect(gather.source.isValid, isTrue);
@@ -548,7 +548,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(
           find.byWidgetPredicate(
-            (w) => w is LiquidTooltip && w.label == 'Colour 1: #0d4d1e',
+            (w) => w is DropletTooltip && w.label == 'Colour 1: #0d4d1e',
           ),
         );
         await tester.pumpAndSettle();
@@ -557,7 +557,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           find.byWidgetPredicate(
-            (w) => w is LiquidTooltip && w.label == 'Colour 1: #ab1234',
+            (w) => w is DropletTooltip && w.label == 'Colour 1: #ab1234',
           ),
           findsOneWidget,
         );
@@ -618,7 +618,7 @@ void main() {
         expect(find.text('Play it back'), findsOneWidget);
         expect(
           find.byWidgetPredicate(
-            (w) => w is LiquidTooltip && w.label == 'Colour 1: #ab1234',
+            (w) => w is DropletTooltip && w.label == 'Colour 1: #ab1234',
           ),
           findsOneWidget,
         );
@@ -632,7 +632,7 @@ void main() {
         expect(find.text('Play'), findsOneWidget);
         expect(
           find.byWidgetPredicate(
-            (w) => w is LiquidTooltip && w.label == 'Colour 1: #ab1234',
+            (w) => w is DropletTooltip && w.label == 'Colour 1: #ab1234',
           ),
           findsOneWidget,
         );

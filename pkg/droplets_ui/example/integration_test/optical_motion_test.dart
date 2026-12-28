@@ -15,19 +15,23 @@ const _stage = Size(320, 224);
 const _output = String.fromEnvironment('LIQUID_RESULT_DIR');
 const _start = Rect.fromLTRB(51, 64, 239, 160);
 const _end = Rect.fromLTRB(58, 58, 268, 166);
-const _press = LiquidPressLight(
+const _press = DropletPressLight(
   direction: Offset(-.8, -.6),
   directionalMix: 1,
-  glow: LiquidLightSpot(center: Offset(-40.5, -7.2), radius: 85.5, amount: .35),
-  white: LiquidLightSpot(center: Offset(-40.5, -7.2), radius: 99, amount: .22),
+  glow: DropletLightSpot(
+    center: Offset(-40.5, -7.2),
+    radius: 85.5,
+    amount: .35,
+  ),
+  white: DropletLightSpot(center: Offset(-40.5, -7.2), radius: 99, amount: .22),
 );
-final _rest = LiquidMaterial(
+final _rest = DropletMaterial(
   tint: const Color(0x26ffffff),
-  optics: LiquidOptics(pressLight: _press.unlit, thickness: 40.32),
+  optics: DropletOptics(pressLight: _press.unlit, thickness: 40.32),
 );
-const _active = LiquidMaterial(
+const _active = DropletMaterial(
   tint: Color(0x26ffffff),
-  optics: LiquidOptics(
+  optics: DropletOptics(
     pressLight: _press,
     thickness: 53.19,
     refraction: 38.75 / 44,
@@ -68,7 +72,7 @@ Widget _frame(
   ui.Image image,
   Rect rect,
   double radius,
-  LiquidMaterial material,
+  DropletMaterial material,
 ) => Directionality(
   textDirection: TextDirection.ltr,
   child: MediaQuery(
@@ -83,7 +87,7 @@ Widget _frame(
             children: [
               Positioned.fromRect(
                 rect: rect,
-                child: LiquidSurface(
+                child: DropletSurface(
                   key: surfaceKey,
                   renderer: .explicit,
                   quality: .reference,
@@ -91,7 +95,7 @@ Widget _frame(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(radius),
                   ),
-                  source: LiquidImageSource(
+                  source: DropletImageSource(
                     image,
                     rect: Rect.fromLTRB(
                       rect.left * dpr,
@@ -245,11 +249,11 @@ void main() {
         final motionRows = <Map<String, Object>>[];
         Rect rect(double t) => Rect.lerp(_start, _end, t)!;
         double radius(double t) => ui.lerpDouble(47.5, 53.5, t)!;
-        LiquidMaterial material(double t) =>
-            LiquidMaterial.lerp(_rest, _active, t);
+        DropletMaterial material(double t) =>
+            DropletMaterial.lerp(_rest, _active, t);
         try {
           await tester.runAsync(
-            () => LiquidSurface.precache(_rest, explicitSource: true),
+            () => DropletSurface.precache(_rest, explicitSource: true),
           );
           await tester.pumpWidget(
             _frame(
@@ -391,9 +395,9 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       const rect = Rect.fromLTRB(50, 52, 270, 172);
-      const material = LiquidMaterial(
+      const material = DropletMaterial(
         tint: Color(0x00000000),
-        optics: LiquidOptics(
+        optics: DropletOptics(
           refraction: 1,
           dispersion: 0,
           light: 0,
@@ -409,7 +413,7 @@ void main() {
         final key = GlobalKey(), surface = GlobalKey();
         try {
           await tester.runAsync(
-            () => LiquidSurface.precache(material, explicitSource: true),
+            () => DropletSurface.precache(material, explicitSource: true),
           );
           await tester.pumpWidget(
             _frame(key, surface, dpr, source, rect, 32, material),

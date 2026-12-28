@@ -7,13 +7,13 @@ from pathlib import Path
 from build_registry import CLI, CORE, SRC, ROOTS, DIRECTIVE, barrel, make_registry
 GALLERY = CORE/'example'
 DEST = CLI/'gallery_commands.json'
-SYMBOL = re.compile(r'\b(?:Liquid[A-Z]\w*|Page(?:Point|Rect|Gather\w*|Optical\w*|Sweep\w*|Wave\w*)|showLiquid\w*)\b')
+SYMBOL = re.compile(r'\b(?:Droplet[A-Z]\w*|Page(?:Point|Rect|Gather\w*|Optical\w*|Sweep\w*|Wave\w*)|showDroplet\w*)\b')
 def cleaned(s):
     return re.sub(r'^\s*//[^\n]*|/\*.*?\*/','',s,flags=re.M|re.S)
 @functools.lru_cache(None)
 def api(path:Path):
     src=cleaned(path.read_text())
-    names=set(re.findall(r'^(?:(?:abstract |final |base |sealed |interface )*(?:class|typedef|enum|mixin|extension(?: type)?)\s+(\w+)|[\w<>?, ]+\s+(showLiquid\w+)\s*[(<])',src,re.M))
+    names=set(re.findall(r'^(?:(?:abstract |final |base |sealed |interface )*(?:class|typedef|enum|mixin|extension(?: type)?)\s+(\w+)|[\w<>?, ]+\s+(showDroplet\w+)\s*[(<])',src,re.M))
     result={a or b for a,b in names}
     for verb,uri,tail in re.findall(r"^\s*(export|part)\s+['\"]([^'\"]+)['\"]([^;]*);",src,re.M):
         if ':' in uri: continue
@@ -29,7 +29,7 @@ def gallery_routes():
         title=m[0].split('\n')[1].strip()[1:-2]
         if indent=='  ': parent=title.lower().replace(' ','-')
         result.append((parent if title!='Menu · Button group' else 'button-group',path or 'lib/catalog_demos/'+slug+'.dart',widget))
-    assert len(result)>=70 and len({s for s,_,_ in result})==22, result
+    assert len(result)>=70 and len({s for s,_,_ in result})==31, result
     return result
 def demo_files(path):
     paths=set(); stack=[(GALLERY/path).resolve()]
@@ -44,7 +44,7 @@ def demo_files(path):
 def resolve():
     items=make_registry()['items']
     exports=re.findall(r"^export 'src/([^']+)'([^;]*);", (CORE/'lib/widgets.dart').read_text(),re.M)
-    exports.append(('controls/liquid_optical_submenu.dart', ' show LiquidOpticalSubmenu'))
+    exports.append(('controls/droplet_optical_submenu.dart', ' show DropletOpticalSubmenu'))
     libraries={}
     for rel,tail in exports:
         classes=api((SRC/rel).resolve())
@@ -59,7 +59,7 @@ def resolve():
         need=set().union(*(set(SYMBOL.findall(cleaned(p.read_text()))) for p in demo_files(path))) & universe
         left=need-ids[slug]; extras=[]
         while left:
-            candidates=[s for s in ids if ids[s]&left]
+            candidates=[s for s in ids if ids[s]&left and items[s]['type']!='block']
             if not candidates: raise ValueError(f'{path}: missing {left}')
             # Prefer owning library over incidentally available transitive APIs.
             def score(s):

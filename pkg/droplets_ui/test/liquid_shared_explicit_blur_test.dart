@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_prefilter.dart';
+import 'package:droplets_ui/src/foundation/droplet_prefilter.dart';
 
 Future<ui.Image> _image(
   WidgetTester tester, {
@@ -33,13 +33,13 @@ Widget _host(Widget surface) => Directionality(
   ),
 );
 
-Widget _surface({required Key key, required LiquidImageSource? source}) =>
+Widget _surface({required Key key, required DropletImageSource? source}) =>
     SizedBox.fromSize(
       key: key,
       size: const Size(32, 32),
-      child: LiquidSurface(
+      child: DropletSurface(
         source: source,
-        material: const LiquidMaterial(tint: Color(0x60FFFFFF), blurSigma: 8),
+        material: const DropletMaterial(tint: Color(0x60FFFFFF), blurSigma: 8),
         renderer: .fallback,
         child: const SizedBox.expand(),
       ),
@@ -174,7 +174,7 @@ void main() {
     }
   });
 
-  testWidgets('LiquidSurface tolerates clone and replacement source updates', (
+  testWidgets('DropletSurface tolerates clone and replacement source updates', (
     tester,
   ) async {
     final source = await _image(tester);
@@ -183,21 +183,21 @@ void main() {
     final key = const ValueKey(0);
     try {
       await tester.pumpWidget(
-        _host(_surface(key: key, source: LiquidImageSource(source))),
+        _host(_surface(key: key, source: DropletImageSource(source))),
       );
       expect(tester.takeException(), isNull);
 
       // A clone-of update names the same underlying image and must not throw
       // or dispose either caller-owned handle.
       await tester.pumpWidget(
-        _host(_surface(key: key, source: LiquidImageSource(clone))),
+        _host(_surface(key: key, source: DropletImageSource(clone))),
       );
       expect(tester.takeException(), isNull);
       expect(source.debugDisposed, isFalse);
       expect(clone.debugDisposed, isFalse);
 
       await tester.pumpWidget(
-        _host(_surface(key: key, source: LiquidImageSource(otherSource))),
+        _host(_surface(key: key, source: DropletImageSource(otherSource))),
       );
       expect(tester.takeException(), isNull);
 

@@ -18,8 +18,10 @@ void main() {
           home: const Center(
             child: SizedBox(
               width: 280,
-              child: LiquidTextField(
-                decoration: LiquidInputDecoration(hintText: 'Find a component'),
+              child: DropletTextField(
+                decoration: DropletInputDecoration(
+                  hintText: 'Find a component',
+                ),
               ),
             ),
           ),

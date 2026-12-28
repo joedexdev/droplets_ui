@@ -39,7 +39,7 @@ class _TabsBasicDemoState extends State<TabsBasicDemo> {
                 height: 1,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -1.5,
-                color: LiquidTheme.brightnessOf(context) == Brightness.dark
+                color: DropletTheme.brightnessOf(context) == Brightness.dark
                     ? const Color(0xffffffff)
                     : const Color(0xff171717),
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -66,14 +66,14 @@ class _TabsBasicDemoState extends State<TabsBasicDemo> {
           style: TextStyle(
             fontSize: 14,
             height: 20 / 14,
-            color: LiquidTheme.brightnessOf(context) == Brightness.dark
+            color: DropletTheme.brightnessOf(context) == Brightness.dark
                 ? const Color(0xffa1a1a1)
                 : const Color(0xff525252),
           ),
         ),
         const SizedBox(height: 32),
-        LiquidSlidingSegmentedControl<String>(
-          backgroundColor: LiquidTheme.brightnessOf(context) == Brightness.dark
+        DropletSlidingSegmentedControl<String>(
+          backgroundColor: DropletTheme.brightnessOf(context) == Brightness.dark
               ? const Color(0xff27282a)
               : const Color(0xffdedee0),
           semanticLabel: 'Distance period',

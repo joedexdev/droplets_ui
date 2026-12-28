@@ -47,7 +47,7 @@ packages:
       path: "../../droplets_ui"
       relative: true
     source: path
-    version: "0.1.0-dev.2"
+    version: "0.2.0-dev.1"
   droplets_ui_gpu:
     dependency: "direct main"
     description:

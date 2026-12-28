@@ -1,19 +1,19 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_auto_merge.dart';
+import 'package:droplets_ui/src/foundation/droplet_auto_merge.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('pull reach and bridge formation match engine.ts cohere', () {
     double softness(double gap) =>
-        LiquidAutoMergeRenderBox.pullSoftness(gap, 48, 18);
+        DropletAutoMergeRenderBox.pullSoftness(gap, 48, 18);
     expect(softness(16), 0);
     expect(softness(6), 0);
     expect(softness(4.5), 3);
     expect(softness(3), 6);
     expect(softness(-2), 6);
-    expect(LiquidAutoMergeRenderBox.pullSoftness(0, 48, 0), 0);
+    expect(DropletAutoMergeRenderBox.pullSoftness(0, 48, 0), 0);
   });
 
   testWidgets('scoped glassId without scene retains native editing and input', (
@@ -25,9 +25,9 @@ void main() {
     Widget tree(bool expanded) => MaterialApp(
       home: Scaffold(
         body: Center(
-          child: LiquidGroup(
+          child: DropletGroup(
             child: expanded
-                ? LiquidSearchBar(
+                ? DropletSearchBar(
                     glassId: 'search',
                     focusNode: focus,
                     controller: controller,
@@ -36,7 +36,7 @@ void main() {
                       height: 56,
                     ),
                   )
-                : LiquidIconButton(
+                : DropletIconButton(
                     glassId: 'search',
                     shadows: false,
                     onPressed: () => actions++,
@@ -47,18 +47,18 @@ void main() {
       ),
     );
     void independent() {
-      final paint = tester.renderObject<LiquidAutoMergeRenderBox>(
-        find.byType(LiquidAutoMergeHost),
+      final paint = tester.renderObject<DropletAutoMergeRenderBox>(
+        find.byType(DropletAutoMergeHost),
       );
       expect(paint.lastDrawGeometry, isNull);
       expect(paint.lastSuppressedMembers, 0);
-      expect(find.byType(LiquidSurface), findsOneWidget);
+      expect(find.byType(DropletSurface), findsOneWidget);
     }
 
     try {
       await tester.pumpWidget(tree(false));
       independent();
-      await tester.tap(find.byType(LiquidActionTarget));
+      await tester.tap(find.byType(DropletActionTarget));
       expect(actions, 1);
       await tester.pumpWidget(tree(true));
       independent();
@@ -93,19 +93,19 @@ void main() {
         ),
         home: Scaffold(
           body: Center(
-            child: LiquidGroup.merge(
+            child: DropletGroup.merge(
               cohesion: 18,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 6,
                 children: [
-                  LiquidButton(
+                  DropletButton(
                     focusNode: focus,
                     onPressed: () => creates++,
                     onLongPress: () => longPresses++,
                     child: const Text('Create'),
                   ),
-                  LiquidIconButton(
+                  DropletIconButton(
                     semanticLabel: 'Add',
                     onPressed: () => adds++,
                     icon: const Icon(Icons.add),
@@ -119,12 +119,12 @@ void main() {
       );
 
       void expectIndependent() {
-        final paint = tester.renderObject<LiquidAutoMergeRenderBox>(
-          find.byType(LiquidAutoMergeHost),
+        final paint = tester.renderObject<DropletAutoMergeRenderBox>(
+          find.byType(DropletAutoMergeHost),
         );
         expect(paint.lastDrawGeometry, isNull);
         expect(paint.lastSuppressedMembers, 0);
-        expect(find.byType(LiquidSurface), findsNWidgets(2));
+        expect(find.byType(DropletSurface), findsNWidgets(2));
       }
 
       try {
@@ -135,8 +135,8 @@ void main() {
         expectIndependent();
         expect(find.bySemanticsLabel('Create'), findsOneWidget);
         expect(find.bySemanticsLabel('Add'), findsOneWidget);
-        final left = find.byType(LiquidActionTarget).first;
-        final right = find.byType(LiquidActionTarget).last;
+        final left = find.byType(DropletActionTarget).first;
+        final right = find.byType(DropletActionTarget).last;
         final leftElement = tester.element(left);
         final rightElement = tester.element(right);
         final leftRect = tester.getRect(left);

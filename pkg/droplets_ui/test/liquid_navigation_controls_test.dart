@@ -1,16 +1,16 @@
-import 'package:droplets_ui/widgets.dart' show LiquidActionTarget;
+import 'package:droplets_ui/widgets.dart' show DropletActionTarget;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_dropdown_menu.dart';
-import 'package:droplets_ui/src/controls/liquid_expansion_tile.dart';
-import 'package:droplets_ui/src/controls/liquid_menu_anchor.dart';
-import 'package:droplets_ui/src/controls/liquid_popup_menu_button.dart';
-import 'package:droplets_ui/src/controls/liquid_search_anchor.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
-import 'package:droplets_ui/src/foundation/liquid_surface.dart';
+import 'package:droplets_ui/src/controls/droplet_dropdown_menu.dart';
+import 'package:droplets_ui/src/controls/droplet_expansion_tile.dart';
+import 'package:droplets_ui/src/controls/droplet_menu_anchor.dart';
+import 'package:droplets_ui/src/controls/droplet_popup_menu_button.dart';
+import 'package:droplets_ui/src/controls/droplet_search_anchor.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
+import 'package:droplets_ui/src/foundation/droplet_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _solid = LiquidMaterial.solid(Colors.blueGrey);
+const _solid = DropletMaterial.solid(Colors.blueGrey);
 
 Widget _host(Widget child, {TextDirection direction = TextDirection.ltr}) =>
     MaterialApp(
@@ -40,23 +40,23 @@ void main() {
     try {
       await tester.pumpWidget(
         _host(
-          LiquidMenuAnchor(
+          DropletMenuAnchor(
             controller: controller,
             childFocusNode: anchor,
             material: _solid,
             onOpen: () => lifecycle.add('open'),
             onClose: () => lifecycle.add('close'),
             menuChildren: [
-              LiquidMenuItemButton(
+              DropletMenuItemButton(
                 focusNode: first,
                 onPressed: () => values.add('first'),
                 child: const Text('First action'),
               ),
-              const LiquidMenuItemButton(
+              const DropletMenuItemButton(
                 onPressed: null,
                 child: Text('Unavailable action'),
               ),
-              LiquidMenuItemButton(
+              DropletMenuItemButton(
                 focusNode: second,
                 onPressed: () => values.add('second'),
                 child: const Text('Second action'),
@@ -73,7 +73,7 @@ void main() {
       await tester.tap(find.text('Open menu'));
       await tester.pumpAndSettle();
       expect(controller.isOpen, isTrue);
-      expect(find.byType(LiquidSurface), findsOneWidget);
+      expect(find.byType(DropletSurface), findsOneWidget);
       expect(find.bySemanticsLabel('First action'), findsOneWidget);
       first.requestFocus();
       await tester.pump();
@@ -114,7 +114,7 @@ void main() {
         home: Scaffold(
           body: Align(
             alignment: Alignment.bottomRight,
-            child: LiquidPopover(
+            child: DropletPopover(
               controller: controller,
               material: _solid,
               onClose: () => closed++,
@@ -131,7 +131,7 @@ void main() {
     );
     await tester.tap(find.text('Open popover'));
     await tester.pumpAndSettle();
-    final panel = find.byType(LiquidSurface);
+    final panel = find.byType(DropletSurface);
     expect(panel, findsOneWidget);
     final bounds = tester.getRect(panel);
     final screen = tester.getRect(find.byType(Scaffold));
@@ -155,11 +155,15 @@ void main() {
       try {
         await tester.pumpWidget(
           _host(
-            LiquidDropdownMenu<int>(
+            DropletDropdownMenu<int>(
               dropdownMenuEntries: const [
-                LiquidDropdownMenuEntry(value: 1, label: 'One'),
-                LiquidDropdownMenuEntry(value: 2, label: 'Two', enabled: false),
-                LiquidDropdownMenuEntry(value: 3, label: 'Three'),
+                DropletDropdownMenuEntry(value: 1, label: 'One'),
+                DropletDropdownMenuEntry(
+                  value: 2,
+                  label: 'Two',
+                  enabled: false,
+                ),
+                DropletDropdownMenuEntry(value: 3, label: 'Three'),
               ],
               initialSelection: 1,
               width: 220,
@@ -174,13 +178,13 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(text.text, 'One');
-        expect(find.byType(LiquidDropdownMenu<int>), findsOneWidget);
-        expect(find.byType(LiquidSurface), findsOneWidget);
+        expect(find.byType(DropletDropdownMenu<int>), findsOneWidget);
+        expect(find.byType(DropletSurface), findsOneWidget);
         menu.open();
         await tester.pumpAndSettle();
         Finder entry(String label) => find
             .descendant(
-              of: find.byType(LiquidMenuItemButton),
+              of: find.byType(DropletMenuItemButton),
               matching: find.text(label),
             )
             .hitTestable();
@@ -207,13 +211,13 @@ void main() {
     var opened = 0;
     var canceled = 0;
     Widget control({bool enabled = true}) => _host(
-      LiquidPopupMenuButton<int>(
+      DropletPopupMenuButton<int>(
         tooltip: 'Options',
         material: _solid,
         enabled: enabled,
         itemBuilder: (context) => const [
-          LiquidPopupMenuItem(value: 7, child: Text('Seven')),
-          LiquidPopupMenuItem(value: 9, child: Text('Nine')),
+          DropletPopupMenuItem(value: 7, child: Text('Seven')),
+          DropletPopupMenuItem(value: 9, child: Text('Nine')),
         ],
         onOpened: () => opened++,
         onSelected: selected.add,
@@ -221,21 +225,21 @@ void main() {
       ),
     );
     await tester.pumpWidget(control());
-    await tester.tap(find.byType(LiquidPopupMenuButton<int>));
+    await tester.tap(find.byType(DropletPopupMenuButton<int>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nine'));
     await tester.pumpAndSettle();
     expect(selected, [9]);
     expect(opened, 1);
     expect(canceled, 0);
-    await tester.tap(find.byType(LiquidPopupMenuButton<int>));
+    await tester.tap(find.byType(DropletPopupMenuButton<int>));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     expect(canceled, 1);
     expect(selected, [9]);
     await tester.pumpWidget(control(enabled: false));
-    await tester.tap(find.byType(LiquidPopupMenuButton<int>));
+    await tester.tap(find.byType(DropletPopupMenuButton<int>));
     await tester.pumpAndSettle();
     expect(opened, 2);
   });
@@ -243,14 +247,14 @@ void main() {
   testWidgets(
     'search anchor owns a local route, editing and async suggestions',
     (tester) async {
-      final controller = LiquidSearchController();
+      final controller = DropletSearchController();
       final lifecycle = <String>[];
       try {
         await tester.pumpWidget(
           _host(
             SizedBox(
               width: 300,
-              child: LiquidSearchAnchor.bar(
+              child: DropletSearchAnchor.bar(
                 searchController: controller,
                 barHintText: 'Find place',
                 isFullScreen: true,
@@ -262,7 +266,7 @@ void main() {
                     if (city.toLowerCase().contains(
                       controller.text.toLowerCase(),
                     ))
-                      LiquidActionTarget(
+                      DropletActionTarget(
                         child: Text(city),
                         onPressed: () => controller.closeView(city),
                       ),
@@ -271,7 +275,7 @@ void main() {
             ),
           ),
         );
-        expect(find.byType(LiquidSearchAnchor), findsOneWidget);
+        expect(find.byType(DropletSearchAnchor), findsOneWidget);
         await tester.tap(find.byType(EditableText));
         await tester.pumpAndSettle();
         expect(controller.isOpen, isTrue);
@@ -303,7 +307,7 @@ void main() {
         _host(
           SizedBox(
             width: 300,
-            child: LiquidExpansionTile(
+            child: DropletExpansionTile(
               controller: controller,
               maintainState: true,
               material: _solid,
@@ -314,7 +318,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byType(LiquidSurface), findsOneWidget);
+      expect(find.byType(DropletSurface), findsOneWidget);
       expect(controller.isExpanded, isFalse);
       controller.expand();
       await tester.pumpAndSettle();
@@ -328,7 +332,7 @@ void main() {
       expect(text.text, 'retained');
       expect(find.text('retained'), findsOneWidget);
       expect(expanded, [true, false, true]);
-      expect(find.byType(LiquidSurface), findsOneWidget);
+      expect(find.byType(DropletSurface), findsOneWidget);
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
       controller.dispose();

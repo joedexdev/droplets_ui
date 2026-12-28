@@ -22,29 +22,29 @@ class _ButtonPullDemoState extends State<ButtonPullDemo> {
   @override
   Widget build(BuildContext context) {
     final dark = CatalogAppearance.of(context).isDark;
-    final clear = LiquidMaterial(
+    final clear = DropletMaterial(
       tint: dark ? const Color(0x33000000) : const Color(0x33FFFFFF),
     );
-    final buttons = LiquidGroup.merge(
+    final buttons = DropletGroup.merge(
       cohesion: 6,
       child: Wrap(
         alignment: WrapAlignment.center,
         spacing: 16,
         runSpacing: 12,
         children: [
-          LiquidIconButton(
+          DropletIconButton(
             semanticLabel: 'Add',
             onPressed: _activate,
             icon: const ReferenceButtonIcon.add(),
-            style: const LiquidButtonStyle(
+            style: const DropletButtonStyle(
               iconSize: WidgetStatePropertyAll(18),
             ),
             material: clear,
           ),
-          LiquidButton(
+          DropletButton(
             onPressed: _activate,
             material: clear,
-            style: const LiquidButtonStyle(
+            style: const DropletButtonStyle(
               padding: WidgetStatePropertyAll(
                 EdgeInsets.symmetric(horizontal: 24),
               ),
@@ -59,13 +59,13 @@ class _ButtonPullDemoState extends State<ButtonPullDemo> {
             ),
             child: const Text('Hold and drag'),
           ),
-          LiquidIconButton(
+          DropletIconButton(
             semanticLabel: 'Record',
             onPressed: _activate,
-            material: LiquidMaterial(
+            material: DropletMaterial(
               tint: dark ? const Color(0xFFFFFFFF) : const Color(0xFF171717),
             ),
-            style: LiquidButtonStyle(
+            style: DropletButtonStyle(
               iconSize: const WidgetStatePropertyAll(18),
               foregroundColor: WidgetStatePropertyAll(
                 CatalogAppearance.of(context).surface,

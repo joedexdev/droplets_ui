@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/advanced.dart';
-import 'package:droplets_ui/droplets_ui.dart' show LiquidSurface;
+import 'package:droplets_ui/droplets_ui.dart' show DropletSurface;
 import 'package:material_ui/material_ui.dart';
 
 const _coverage = Rect.fromLTWH(10, 20, 100, 50);
@@ -33,18 +33,18 @@ void main() {
       final image = await _image(tester);
       final focus = FocusNode();
       var taps = 0;
-      late LiquidBackdropResult observed;
-      final descriptor = LiquidBackdropSource.local(
+      late DropletBackdropResult observed;
+      final descriptor = DropletBackdropSource.local(
         id: 'local',
-        image: LiquidImageSource(image, rect: _region),
+        image: DropletImageSource(image, rect: _region),
         coverage: _coverage,
         contentGeneration: 7,
       );
-      Widget tree(LiquidBackdropRequest request) => _host(
-        LiquidBackdrop(
+      Widget tree(DropletBackdropRequest request) => _host(
+        DropletBackdrop(
           source: descriptor,
           request: request,
-          material: LiquidMaterial.clear,
+          material: DropletMaterial.clear,
           builder: (context, result, child) {
             observed = result;
             return child;
@@ -61,39 +61,39 @@ void main() {
           ),
         ),
       );
-      LiquidBackdropRequest request({
+      DropletBackdropRequest request({
         int generation = 7,
         Rect input = _input,
         Object id = 'local',
         int? viewId,
         List<Object> ancestry = const [],
-      }) => LiquidBackdropRequest(
+      }) => DropletBackdropRequest(
         sourceId: id,
         outputBounds: _output,
         inputBounds: input,
         contentGeneration: generation,
-        quality: LiquidQuality.reference,
+        quality: DropletQuality.reference,
         viewId: viewId,
         compositionAncestry: ancestry,
       );
       try {
         await tester.pumpWidget(tree(request()));
         expect(observed.isAvailable, isTrue);
-        expect(observed.kind, LiquidBackdropKind.local);
+        expect(observed.kind, DropletBackdropKind.local);
         expect(observed.coverage, _coverage);
         expect(observed.pixelRegion, const Rect.fromLTWH(30, 15, 40, 20));
         expect(observed.contentGeneration, 7);
         expect(
           observed.actualFreshness,
-          LiquidBackdropActualFreshness.declaredCurrentGeneration,
+          DropletBackdropActualFreshness.declaredCurrentGeneration,
         );
-        expect(observed.ownership, LiquidBackdropOwnership.callerImage);
+        expect(observed.ownership, DropletBackdropOwnership.callerImage);
         expect(observed.imageColorSpace, image.colorSpace);
-        expect(observed.selectedQuality, LiquidQuality.reference);
-        final surface = tester.widget<LiquidSurface>(
-          find.byType(LiquidSurface),
+        expect(observed.selectedQuality, DropletQuality.reference);
+        final surface = tester.widget<DropletSurface>(
+          find.byType(DropletSurface),
         );
-        expect(surface.renderer, LiquidRenderMode.explicit);
+        expect(surface.renderer, DropletRenderMode.explicit);
         expect(surface.source!.image, same(image));
         expect(surface.source!.region, observed.pixelRegion);
         final element = tester.element(find.byType(TextButton));
@@ -102,25 +102,28 @@ void main() {
         for (final item in [
           (
             request(generation: 8),
-            LiquidBackdropAvailability.freshnessUnavailable,
+            DropletBackdropAvailability.freshnessUnavailable,
           ),
           (
             request(input: const Rect.fromLTWH(0, 0, 100, 100)),
-            LiquidBackdropAvailability.insufficientCoverage,
+            DropletBackdropAvailability.insufficientCoverage,
           ),
-          (request(id: 'different'), LiquidBackdropAvailability.sourceMismatch),
+          (
+            request(id: 'different'),
+            DropletBackdropAvailability.sourceMismatch,
+          ),
           (
             request(viewId: observed.viewId + 1),
-            LiquidBackdropAvailability.viewMismatch,
+            DropletBackdropAvailability.viewMismatch,
           ),
           (
             request(ancestry: ['parent']),
-            LiquidBackdropAvailability.unsupportedAncestry,
+            DropletBackdropAvailability.unsupportedAncestry,
           ),
         ]) {
           await tester.pumpWidget(tree(item.$1));
           expect(observed.availability, item.$2);
-          expect(find.byType(LiquidSurface), findsNothing);
+          expect(find.byType(DropletSurface), findsNothing);
           expect(tester.element(find.byType(TextButton)), same(element));
           expect(focus.hasFocus, isTrue);
         }
@@ -145,17 +148,17 @@ void main() {
     (tester) async {
       final image = await _image(tester);
       final capturedAt = DateTime.utc(2026, 12, 9);
-      late LiquidBackdropResult observed;
-      Widget tree(int? wanted, LiquidBackdropFreshness policy) => _host(
-        LiquidBackdrop(
-          source: LiquidBackdropSource.retained(
+      late DropletBackdropResult observed;
+      Widget tree(int? wanted, DropletBackdropFreshness policy) => _host(
+        DropletBackdrop(
+          source: DropletBackdropSource.retained(
             id: 1,
-            image: LiquidImageSource(image),
+            image: DropletImageSource(image),
             coverage: _coverage,
             contentGeneration: 7,
             capturedAt: capturedAt,
           ),
-          request: LiquidBackdropRequest(
+          request: DropletBackdropRequest(
             sourceId: 1,
             outputBounds: _output,
             contentGeneration: wanted,
@@ -170,35 +173,35 @@ void main() {
       );
       try {
         await tester.pumpWidget(
-          tree(8, LiquidBackdropFreshness.allowPreviousGeneration),
+          tree(8, DropletBackdropFreshness.allowPreviousGeneration),
         );
         expect(
           observed.actualFreshness,
-          LiquidBackdropActualFreshness.declaredPreviousGeneration,
+          DropletBackdropActualFreshness.declaredPreviousGeneration,
         );
         expect(observed.contentGeneration, 7);
         expect(observed.capturedAt, capturedAt);
         for (final item in [
-          (9, LiquidBackdropFreshness.allowPreviousGeneration),
-          (6, LiquidBackdropFreshness.allowPreviousGeneration),
-          (8, LiquidBackdropFreshness.current),
-          (null, LiquidBackdropFreshness.current),
+          (9, DropletBackdropFreshness.allowPreviousGeneration),
+          (6, DropletBackdropFreshness.allowPreviousGeneration),
+          (8, DropletBackdropFreshness.current),
+          (null, DropletBackdropFreshness.current),
         ]) {
           await tester.pumpWidget(tree(item.$1, item.$2));
           expect(
             observed.availability,
-            LiquidBackdropAvailability.freshnessUnavailable,
+            DropletBackdropAvailability.freshnessUnavailable,
           );
-          expect(find.byType(LiquidSurface), findsNothing);
+          expect(find.byType(DropletSurface), findsNothing);
         }
         await tester.pumpWidget(
-          tree(null, LiquidBackdropFreshness.allowUnverifiedRetained),
+          tree(null, DropletBackdropFreshness.allowUnverifiedRetained),
         );
         expect(
           observed.actualFreshness,
-          LiquidBackdropActualFreshness.unverifiedRetained,
+          DropletBackdropActualFreshness.unverifiedRetained,
         );
-        expect(find.byType(LiquidSurface), findsOneWidget);
+        expect(find.byType(DropletSurface), findsOneWidget);
         expect(tester.takeException(), isNull);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
@@ -210,11 +213,11 @@ void main() {
   testWidgets(
     'compositor descriptor never produces an image or numbered frame',
     (tester) async {
-      late LiquidBackdropResult observed;
+      late DropletBackdropResult observed;
       Widget tree({Rect? input, int? generation}) => _host(
-        LiquidBackdrop(
-          source: const LiquidBackdropSource.compositor(id: 'live'),
-          request: LiquidBackdropRequest(
+        DropletBackdrop(
+          source: const DropletBackdropSource.compositor(id: 'live'),
+          request: DropletBackdropRequest(
             sourceId: 'live',
             outputBounds: const Rect.fromLTWH(0, 0, 40, 20),
             inputBounds: input,
@@ -228,39 +231,39 @@ void main() {
         ),
       );
       await tester.pumpWidget(tree());
-      expect(observed.supportsCompositor, LiquidCapabilities.supportsBackdrop);
+      expect(observed.supportsCompositor, DropletCapabilities.supportsBackdrop);
       expect(observed.pixelRegion, isNull);
       expect(observed.coverage, isNull);
       expect(observed.contentGeneration, isNull);
       expect(observed.imageColorSpace, isNull);
-      if (LiquidCapabilities.supportsBackdrop) {
+      if (DropletCapabilities.supportsBackdrop) {
         expect(
           observed.actualFreshness,
-          LiquidBackdropActualFreshness.compositorAtPaint,
+          DropletBackdropActualFreshness.compositorAtPaint,
         );
-        expect(observed.ownership, LiquidBackdropOwnership.implicitCompositor);
-        final surface = tester.widget<LiquidSurface>(
-          find.byType(LiquidSurface),
+        expect(observed.ownership, DropletBackdropOwnership.implicitCompositor);
+        final surface = tester.widget<DropletSurface>(
+          find.byType(DropletSurface),
         );
-        expect(surface.renderer, LiquidRenderMode.backdrop);
+        expect(surface.renderer, DropletRenderMode.backdrop);
         expect(surface.source, isNull);
         await tester.pumpWidget(tree(input: const Rect.fromLTWH(0, 0, 50, 30)));
         expect(
           observed.availability,
-          LiquidBackdropAvailability.unverifiedCompositorCoverage,
+          DropletBackdropAvailability.unverifiedCompositorCoverage,
         );
         await tester.pumpWidget(tree(generation: 1));
         expect(
           observed.availability,
-          LiquidBackdropAvailability.freshnessUnavailable,
+          DropletBackdropAvailability.freshnessUnavailable,
         );
       } else {
         expect(
           observed.availability,
-          LiquidBackdropAvailability.unsupportedCompositor,
+          DropletBackdropAvailability.unsupportedCompositor,
         );
       }
-      expect(find.byType(LiquidSurface), findsNothing);
+      expect(find.byType(DropletSurface), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -268,11 +271,11 @@ void main() {
   testWidgets('nearest retained scene must opt into unknown freshness', (
     tester,
   ) async {
-    final controller = LiquidSceneController();
-    late LiquidBackdropResult observed;
-    Widget backdrop(LiquidBackdropFreshness policy) => LiquidBackdrop(
-      source: const LiquidBackdropSource.scene(id: 'scene'),
-      request: LiquidBackdropRequest(
+    final controller = DropletSceneController();
+    late DropletBackdropResult observed;
+    Widget backdrop(DropletBackdropFreshness policy) => DropletBackdrop(
+      source: const DropletBackdropSource.scene(id: 'scene'),
+      request: DropletBackdropRequest(
         sourceId: 'scene',
         outputBounds: const Rect.fromLTWH(0, 0, 40, 20),
         freshness: policy,
@@ -283,11 +286,11 @@ void main() {
       },
       child: const SizedBox.expand(),
     );
-    Widget tree(LiquidBackdropFreshness policy) => _host(
+    Widget tree(DropletBackdropFreshness policy) => _host(
       SizedBox(
         width: 100,
         height: 50,
-        child: LiquidScene(
+        child: DropletScene(
           controller: controller,
           pixelRatio: 1,
           background: const ColoredBox(color: Color(0xFF315579)),
@@ -296,22 +299,24 @@ void main() {
       ),
     );
     try {
-      await tester.pumpWidget(_host(backdrop(LiquidBackdropFreshness.current)));
-      expect(
-        observed.availability,
-        LiquidBackdropAvailability.freshnessUnavailable,
-      );
       await tester.pumpWidget(
-        _host(backdrop(LiquidBackdropFreshness.allowUnverifiedRetained)),
+        _host(backdrop(DropletBackdropFreshness.current)),
       );
       expect(
         observed.availability,
-        LiquidBackdropAvailability.unavailableScene,
+        DropletBackdropAvailability.freshnessUnavailable,
       );
       await tester.pumpWidget(
-        tree(LiquidBackdropFreshness.allowUnverifiedRetained),
+        _host(backdrop(DropletBackdropFreshness.allowUnverifiedRetained)),
       );
-      // Actual LiquidScene calls toImage asynchronously; poll with real
+      expect(
+        observed.availability,
+        DropletBackdropAvailability.unavailableScene,
+      );
+      await tester.pumpWidget(
+        tree(DropletBackdropFreshness.allowUnverifiedRetained),
+      );
+      // Actual DropletScene calls toImage asynchronously; poll with real
       // event-loop turns and normal widget pumps, bounded for test failure.
       for (var i = 0; i < 50 && !observed.isAvailable; i++) {
         await tester.runAsync(() async {
@@ -321,23 +326,25 @@ void main() {
       }
       expect(controller.captureCount, greaterThan(0));
       expect(observed.isAvailable, isTrue);
-      expect(observed.ownership, LiquidBackdropOwnership.sceneImage);
+      expect(observed.ownership, DropletBackdropOwnership.sceneImage);
       expect(
         observed.actualFreshness,
-        LiquidBackdropActualFreshness.unverifiedRetained,
+        DropletBackdropActualFreshness.unverifiedRetained,
       );
       expect(observed.contentGeneration, isNull);
       expect(observed.coverage, const Rect.fromLTWH(0, 0, 100, 50));
       expect(observed.pixelRegion, const Rect.fromLTWH(0, 0, 40, 20));
-      final surface = tester.widget<LiquidSurface>(find.byType(LiquidSurface));
-      expect(surface.renderer, LiquidRenderMode.explicit);
+      final surface = tester.widget<DropletSurface>(
+        find.byType(DropletSurface),
+      );
+      expect(surface.renderer, DropletRenderMode.explicit);
       expect(surface.source!.isValid, isTrue);
-      await tester.pumpWidget(tree(LiquidBackdropFreshness.current));
+      await tester.pumpWidget(tree(DropletBackdropFreshness.current));
       expect(
         observed.availability,
-        LiquidBackdropAvailability.freshnessUnavailable,
+        DropletBackdropAvailability.freshnessUnavailable,
       );
-      expect(find.byType(LiquidSurface), findsNothing);
+      expect(find.byType(DropletSurface), findsNothing);
       expect(tester.takeException(), isNull);
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());

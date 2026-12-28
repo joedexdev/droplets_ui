@@ -85,18 +85,259 @@ class CatalogReferenceGuide {
 
 /// The ordinary import uses Flutter Widgets; legacy interoperability tests
 /// have a Material dependency but consumers and gallery controls do not.
-const catalogReferenceDependency = "dependencies:\n  droplets_ui: ^0.1.0-dev.2";
+const catalogReferenceDependency =
+    "dependencies:\n  droplets_ui:\n    path: /absolute/path/to/droplets_ui/pkg/droplets_ui";
 const catalogReferenceInstall =
     "import 'package:flutter/widgets.dart';\nimport 'package:droplets_ui/droplets_ui.dart';";
 const catalogReferencePackageNote =
-    'The droplets_ui 0.1.0-dev.2 development prerelease requires '
+    'The droplets_ui 0.2.0-dev.1 development prerelease requires '
     'Dart ^3.14.4 and Flutter >=3.50.4; its runtime dependencies are Flutter '
     'and intl. No Material UI package is required.';
 
 const Map<String, CatalogReferenceContent> catalogReferenceContent = {
+  "surface_demo": CatalogReferenceContent(
+    upstreamSlug: null,
+    apiName: "DropletMaterial",
+    description: "Compare clear, frosted and hybrid glass.",
+    useFor: [
+      "Apply the same appearance across related controls with DropletThemeData.",
+    ],
+    notFor: ["Overriding renderer quality or enabling a GPU backend."],
+    notes: [
+      CatalogReferenceSection(
+        "Composition",
+        "Choose a visual preset independently of rendering quality.",
+      ),
+    ],
+    usage: "DropletButton(material: DropletMaterial.hybrid, onPressed: onPlay, child: const Text(\"Hybrid\"))",
+    properties: [
+      CatalogReferenceProperty(
+        "tint / blurSigma",
+        "Inputs",
+        "Choose a visual preset independently of rendering quality.",
+      ),
+    ],
+    accessibility: [
+      "Check text contrast over both bright and dark parts of the backdrop.",
+    ],
+    limitations: ["Colors and blur vary with the backdrop."],
+  ),
+  "animated_counter_demo": CatalogReferenceContent(
+    upstreamSlug: null,
+    apiName: "DropletAnimatedCounter",
+    description: "Roll a formatted number through each digit.",
+    useFor: ["Show changing totals, quantities and scores."],
+    notFor: ["Animating a paragraph or a complete form."],
+    notes: [
+      CatalogReferenceSection(
+        "Composition",
+        "Supply the number and an optional formatter.",
+      ),
+    ],
+    usage: "DropletAnimatedCounter(value: 99)",
+    properties: [
+      CatalogReferenceProperty(
+        "value / formatter",
+        "Inputs",
+        "Supply the number and an optional formatter.",
+      ),
+    ],
+    accessibility: [
+      "The formatted value is announced once. Avoid a live counter for a rapidly changing clock.",
+    ],
+    limitations: ["Use a localized formatter to display currency."],
+  ),
+  "animated_swap_demo": CatalogReferenceContent(
+    upstreamSlug: null,
+    apiName: "DropletAnimatedSwap",
+    description: "Transition between keyed children.",
+    useFor: ["Exchange a keyed label, icon or custom child."],
+    notFor: [
+      "Changing continuously formatted numbers. Use Animated Counter for digits.",
+    ],
+    notes: [
+      CatalogReferenceSection(
+        "Composition",
+        "Give each visual state a distinct key.",
+      ),
+    ],
+    usage: "DropletAnimatedSwap(child: const Text(\"Play\"))",
+    properties: [
+      CatalogReferenceProperty(
+        "child / duration",
+        "Inputs",
+        "Give each visual state a distinct key.",
+      ),
+    ],
+    accessibility: [
+      "The outgoing child cannot take focus or receive pointer events.",
+    ],
+    limitations: ["Keep the interactive target outside the swap."],
+  ),
+  "animated_reveal_demo": CatalogReferenceContent(
+    upstreamSlug: null,
+    apiName: "DropletAnimatedReveal",
+    description: "Reveal additional content inside a control.",
+    useFor: ["Expand a label or disclose supporting information."],
+    notFor: ["Keeping an invisible control in the focus order."],
+    notes: [
+      CatalogReferenceSection(
+        "Composition",
+        "Keep the parent button stable during the change.",
+      ),
+    ],
+    usage:
+        "DropletAnimatedReveal(visible: true, child: const Text(\"Library\"))",
+    properties: [
+      CatalogReferenceProperty(
+        "visible / maintainState",
+        "Inputs",
+        "Keep the parent button stable during the change.",
+      ),
+    ],
+    accessibility: [
+      "Hidden children cannot take focus, even with maintainState enabled.",
+    ],
+    limitations: ["Retaining state keeps the hidden subtree allocated."],
+  ),
+  "animated_lens_demo": CatalogReferenceContent(
+    upstreamSlug: null,
+    apiName: "DropletAnimatedLens",
+    description: "Follow a selected value across unequal targets.",
+    useFor: ["Track an active filter in a row with uneven label widths."],
+    notFor: [
+      "Choosing a tab or handling gestures. Each target still needs an interactive control.",
+    ],
+    notes: [
+      CatalogReferenceSection(
+        "Composition",
+        "Register each target once and update the selected value.",
+      ),
+    ],
+    usage: "DropletAnimatedLens<int>.follow(value: 1, child: const DropletLensTarget<int>(value: 1, child: Text(\"One\")))",
+    properties: [
+      CatalogReferenceProperty(
+        "value / child",
+        "Inputs",
+        "Register each target once and update the selected value.",
+      ),
+    ],
+    accessibility: [
+      "Expose selection on the underlying target and verify keyboard navigation in both directions.",
+    ],
+    limitations: [
+      "Supply unique IDs and let the underlying controls handle input.",
+    ],
+  ),
+  "settings_card_demo": CatalogReferenceContent(
+    upstreamSlug: null,
+    apiName: "DropletSettingsCard",
+    description: "Edit a level, select a preset and save the draft.",
+    useFor: ["Save one normalized setting and retry without losing edits."],
+    notFor: [
+      "Coordinating an entire multi-field form. Use a shared action controller for that.",
+    ],
+    notes: [
+      CatalogReferenceSection(
+        "Composition",
+        "The card owns the draft. Supply a save operation and listen to onCompleted.",
+      ),
+    ],
+    usage: "DropletSettingsCard(onSave: (level) async => deploy())",
+    properties: [
+      CatalogReferenceProperty(
+        "initialValue / onSave",
+        "Inputs",
+        "The card owns the draft. Supply a save operation and listen to onCompleted.",
+      ),
+    ],
+    accessibility: [
+      "Use Tab to reach the slider and arrow keys to adjust it. Saving temporarily locks both editors.",
+    ],
+    limitations: [
+      "The preview simulates storage. Connect onSave to your own service.",
+    ],
+  ),
+  "media_toolbar_demo": CatalogReferenceContent(
+    upstreamSlug: null,
+    apiName: "DropletMediaToolbar",
+    description: "Group playback controls with an animated clock.",
+    useFor: ["Control an existing player from a compact toolbar."],
+    notFor: ["Loading media or managing audio sessions."],
+    notes: [
+      CatalogReferenceSection(
+        "Composition",
+        "Pass the current player position and handle seek requests.",
+      ),
+    ],
+    usage: "DropletMediaToolbar(playing: false, position: Duration.zero, onPlayPause: onPlay, onSeek: (time) {})",
+    properties: [
+      CatalogReferenceProperty(
+        "playing / position / onSeek",
+        "Inputs",
+        "Pass the current player position and handle seek requests.",
+      ),
+    ],
+    accessibility: [
+      "Use arrow keys in the button group. The play action announces the next command.",
+    ],
+    limitations: ["The example clock runs without audio."],
+  ),
+  "checkout_confirmation_demo": CatalogReferenceContent(
+    upstreamSlug: null,
+    apiName: "DropletCheckoutConfirmation",
+    description: "Confirm a formatted total with a deliberate slide.",
+    useFor: ["Collect deliberate confirmation before starting an order."],
+    notFor: ["Processing a payment or validating an order total."],
+    notes: [
+      CatalogReferenceSection(
+        "Composition",
+        "Use minor currency units and provide a formatter and an order ID.",
+      ),
+    ],
+    usage: "DropletCheckoutConfirmation(amount: 1250, formatter: (n) => n.toString(), onConfirm: (amount) async => deploy())",
+    properties: [
+      CatalogReferenceProperty(
+        "amount / formatter / onConfirm",
+        "Inputs",
+        "Use minor currency units and provide a formatter and an order ID.",
+      ),
+    ],
+    accessibility: [
+      "Retain the accessible activation action for people who cannot drag.",
+    ],
+    limitations: [
+      "The demo never charges a payment method. Validate the final amount on your server.",
+    ],
+  ),
+  "gallery_carousel_demo": CatalogReferenceContent(
+    upstreamSlug: null,
+    apiName: "DropletGalleryCarousel",
+    description: "Browse lazy slides with animated captions.",
+    useFor: ["Browse lazy pages with captions and optional playback."],
+    notFor: ["Automatically advancing mandatory steps in a form."],
+    notes: [
+      CatalogReferenceSection(
+        "Composition",
+        "Build slide content and its caption from the same index.",
+      ),
+    ],
+    usage: "DropletGalleryCarousel(itemCount: 3, itemBuilder: (_, i) => Text(\"\$i\"), captionBuilder: (_, i) => Text(\"Slide \$i\"))",
+    properties: [
+      CatalogReferenceProperty(
+        "itemCount / itemBuilder / captionBuilder",
+        "Inputs",
+        "Build slide content and its caption from the same index.",
+      ),
+    ],
+    accessibility: [
+      "Use Previous and Next to step through slides. Autoplay stays off under reduced motion.",
+    ],
+    limitations: ["Autoplay starts off. Keep captions useful without motion."],
+  ),
   "press_demo": CatalogReferenceContent(
     upstreamSlug: "button",
-    apiName: "LiquidButton",
+    apiName: "DropletButton",
     description: "A clear or tinted glass button that swells under the pointer and bends a visible backdrop.",
     useFor: [
       "One immediate action, such as Play, Save, or a toolbar command.",
@@ -110,19 +351,24 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
     notes: [
       CatalogReferenceSection(
         "Material and source",
-        "The reference uses clear glass to bend surrounding color and tinted glass to carry a solid color. Put the Flutter control over a separately painted LiquidScene when optical sampling is needed; use LiquidMaterial.tinted for a flat background.",
+        "The reference uses clear glass to bend surrounding color and tinted glass to carry a solid color. Put the Flutter control over a separately painted DropletScene when optical sampling is needed; use DropletMaterial.tinted for a flat background.",
       ),
       CatalogReferenceSection(
         "Shape, density and pull",
-        "Use LiquidButtonStyle to set the shape and minimum size. The reference heights are 32, 40, 48 and 64 px. Holding the reference button pulls it along a bounded rubber-band trajectory, then returns it; pull can be disabled.",
+        "Use DropletButtonStyle to set the shape and minimum size. The reference heights are 32, 40, 48 and 64 px. Holding the reference button pulls it along a bounded rubber-band trajectory, then returns it; pull can be disabled.",
       ),
       CatalogReferenceSection(
         "Adjacent glass",
-        "The upstream buttons begin to join when their gap is less than 6 px and form a bridge at closer distances. The shared-body toolbar is available through LiquidButtonGroup.",
+        "The upstream buttons begin to join when their gap is less than 6 px and form a bridge at closer distances. The shared-body toolbar is available through DropletButtonGroup.",
       ),
     ],
-    usage: "LiquidButton(\n  onPressed: onPlay,\n  material: const LiquidMaterial.tinted(Color(0xff3291ff)),\n  child: const Text('Play'),\n)",
+    usage: "DropletButton(\n  onPressed: onPlay,\n  size: DropletSize.large,\n  variant: DropletButtonVariant.prominent,\n  style: DropletButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 24)),\n  child: const Text('Play'),\n)",
     properties: [
+      CatalogReferenceProperty(
+        "size / variant",
+        "DropletSize? / DropletButtonVariant?",
+        "Start with a preset. Use styleFrom for constant overrides and WidgetStateProperty for state-dependent fields. For a custom face, DropletActionTarget.builder passes the current states and a stable child to your builder.",
+      ),
       CatalogReferenceProperty(
         "onPressed",
         "VoidCallback?",
@@ -131,12 +377,12 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       CatalogReferenceProperty("child", "Widget", "Required visible content."),
       CatalogReferenceProperty(
         "style",
-        "LiquidButtonStyle?",
+        "DropletButtonStyle?",
         "Shape, size and Flutter state styling.",
       ),
       CatalogReferenceProperty(
         "material / motion",
-        "LiquidMaterial? / LiquidMotion?",
+        "DropletMaterial? / DropletMotion?",
         "Optional optical and motion overrides.",
       ),
       CatalogReferenceProperty(
@@ -166,7 +412,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "action_demo": CatalogReferenceContent(
     upstreamSlug: "action-button",
-    apiName: "LiquidActionButton",
+    apiName: "DropletActionButton",
     description: "An asynchronous action whose separate arrow droplet joins the button and stays merged when the action succeeds.",
     useFor: [
       "A primary commit, such as deploy, publish or subscribe.",
@@ -191,7 +437,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "The reference can gather the page while a request runs and release a wave on success. In Flutter, coordinate the explicit page source and Sweep separately; the callback alone does not activate Sweep.",
       ),
     ],
-    usage: "LiquidActionButton(\n  onPressed: deploy,\n  child: const Text('Deploy'),\n  pending: const Text('Deploying'),\n  success: const Text('Deployed'),\n  error: const Text('Retry'),\n  resetAfter: const Duration(seconds: 3),\n)",
+    usage: "DropletActionButton(\n  onPressed: deploy,\n  child: const Text('Deploy'),\n  onCompleted: showDeployed,\n  resetAfter: const Duration(seconds: 3),\n)",
     properties: [
       CatalogReferenceProperty(
         "onPressed",
@@ -199,8 +445,8 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Required; asynchronous work, or null to disable.",
       ),
       CatalogReferenceProperty(
-        "child / pending / success / error",
-        "Widget / Widget?",
+        "child / contentBuilder",
+        "Widget / builder",
         "Content for each action phase.",
       ),
       CatalogReferenceProperty("icon", "Widget?", "Idle droplet content."),
@@ -210,9 +456,9 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Reset on changed token or after success.",
       ),
       CatalogReferenceProperty(
-        "onError / errorBuilder",
+        "onStarted / onCompleted / onError",
         "Callbacks",
-        "Report failures or build failure content from the error and stack.",
+        "Observe work starting, completion or a failure with its original stack.",
       ),
       CatalogReferenceProperty(
         "material / motion / source / quality",
@@ -231,7 +477,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "selection_demo": CatalogReferenceContent(
     upstreamSlug: "tabs",
-    apiName: "LiquidSlidingSegmentedControl<T>",
+    apiName: "DropletSlidingSegmentedControl<T>",
     description: "A segmented control whose selection travels through its options as a glass lens.",
     useFor: [
       "Two to five short options such as Day, Week and Month.",
@@ -248,7 +494,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Use short labels, optionally icons with names. Keep a caller-owned value; disabled choices must remain unavailable.",
       ),
     ],
-    usage: "LiquidSlidingSegmentedControl<String>(\n  groupValue: period,\n  onValueChanged: onPeriodChanged,\n  children: const {\n    'day': Text('Day'),\n    'week': Text('Week'),\n    'month': Text('Month'),\n  },\n)",
+    usage: "DropletSlidingSegmentedControl<String>(\n  groupValue: period,\n  onValueChanged: onPeriodChanged,\n  children: const {\n    'day': Text('Day'),\n    'week': Text('Week'),\n    'month': Text('Month'),\n  },\n)",
     properties: [
       CatalogReferenceProperty(
         "children",
@@ -292,12 +538,12 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       "Reduced motion should avoid traveling lens animation.",
     ],
     limitations: [
-      "Use this widget for the traveling segmented lens; LiquidTabBar is a different public control. Exact phase and selected-text recoloring remain separate acceptance work.",
+      "Use this widget for the traveling segmented lens; DropletTabBar is a different public control. Exact phase and selected-text recoloring remain separate acceptance work.",
     ],
   ),
   "badge_demo": CatalogReferenceContent(
     upstreamSlug: "badge",
-    apiName: "LiquidBadge.marquee",
+    apiName: "DropletBadge.marquee",
     description:
         "A compact glass badge with a short word moving under its lens.",
     useFor: [
@@ -318,7 +564,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Lower tint exposes more of a supplied backdrop; choose a contrasting text color and optional dot. A badge can sit in a line or on an anchored child.",
       ),
     ],
-    usage: "const LiquidBadge.marquee(\n  text: 'New',\n  width: 64,\n  height: 22,\n  tint: .82,\n)",
+    usage: "const DropletBadge.marquee(\n  text: 'New',\n  width: 64,\n  height: 22,\n  tint: .82,\n)",
     properties: [
       CatalogReferenceProperty("text", "String", "Required short word."),
       CatalogReferenceProperty(
@@ -339,7 +585,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "backdrop / backdropColor",
-        "LiquidImageSource? / Color?",
+        "DropletImageSource? / Color?",
         "Local caller-supplied background or color.",
       ),
       CatalogReferenceProperty(
@@ -356,7 +602,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
     accessibility: [
       "The full string is announced once even if visually shortened.",
       "Reduced motion or animate: false gives centered static text.",
-      "Use LiquidBadge.count or static LiquidBadge for important counts.",
+      "Use DropletBadge.count or static DropletBadge for important counts.",
     ],
     limitations: [
       "The marquee does not automatically capture arbitrary surrounding widgets. Exact low-tint rim and reflection parity are unestablished.",
@@ -364,7 +610,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "slide_demo": CatalogReferenceContent(
     upstreamSlug: "slide-to-confirm",
-    apiName: "LiquidSlideToConfirm",
+    apiName: "DropletSlideToConfirm",
     description: "A deliberate horizontal confirmation gesture with a glass thumb, trailing fill and asynchronous result.",
     useFor: [
       "A consequential routine action where stray taps must not confirm, such as paying or unlocking.",
@@ -388,7 +634,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "The upstream confirms at the far end without waiting for release. Flutter makes endpoint and fast-flick behavior explicit opt-ins; keep the default threshold or choose the appropriate policy.",
       ),
     ],
-    usage: "LiquidSlideToConfirm(\n  onConfirm: stopAlarm,\n  child: const Text('Slide to stop'),\n  success: const Text('Stopped'),\n  confirmOnReachEnd: true,\n  resetAfter: const Duration(seconds: 2),\n  height: 56,\n)",
+    usage: "DropletSlideToConfirm(\n  onConfirm: stopAlarm,\n  child: const Text('Slide to stop'),\n  onCompleted: showStopped,\n  confirmOnReachEnd: true,\n  resetAfter: const Duration(seconds: 2),\n  height: 56,\n)",
     properties: [
       CatalogReferenceProperty(
         "onConfirm",
@@ -396,8 +642,8 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Required deliberate action; null disables it.",
       ),
       CatalogReferenceProperty(
-        "child / pending / success / error",
-        "Widget / Widget?",
+        "child / contentBuilder",
+        "Widget / builder",
         "Instruction and async state content.",
       ),
       CatalogReferenceProperty(
@@ -442,7 +688,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "card_demo": CatalogReferenceContent(
     upstreamSlug: "card",
-    apiName: "LiquidCard",
+    apiName: "DropletCard",
     description: "A stationary frosted surface for content, with a rim that bends the backdrop.",
     useFor: [
       "A small content surface, such as a weather widget, summary or now-playing card.",
@@ -459,10 +705,10 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceSection(
         "Moving content",
-        "On dev.2, share a LiquidScene and invalidate it when the background changes. In the GitHub preview, LiquidScene.painted lets a decorative painter update the background and all lenses together.",
+        "Share a DropletScene and invalidate it when the background changes. DropletScene.painted lets a decorative painter update the background and all lenses together.",
       ),
     ],
-    usage: "LiquidCard(\n  child: const Padding(\n    padding: EdgeInsets.all(24),\n    child: Text('Now playing'),\n  ),\n)",
+    usage: "DropletCard(\n  child: const Padding(\n    padding: EdgeInsets.all(24),\n    child: Text('Now playing'),\n  ),\n)",
     properties: [
       CatalogReferenceProperty(
         "child",
@@ -481,17 +727,17 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "material",
-        "LiquidMaterial?",
+        "DropletMaterial?",
         "Override brightness-dependent reference material.",
       ),
       CatalogReferenceProperty(
         "source",
-        "LiquidImageSource?",
+        "DropletImageSource?",
         "Explicit background image region.",
       ),
       CatalogReferenceProperty(
         "renderer / quality",
-        "LiquidRenderMode / LiquidQuality?",
+        "DropletRenderMode / DropletQuality?",
         "Renderer selection and quality override.",
       ),
       CatalogReferenceProperty("shadows", "bool", "Defaults to true."),
@@ -502,12 +748,12 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       "Pause decorative moving backdrops for reduced motion.",
     ],
     limitations: [
-      "No upstream live, blur or tint props exist directly on LiquidCard. Configure the material and source; capture only owned background content.",
+      "No upstream live, blur or tint props exist directly on DropletCard. Configure the material and source; capture only owned background content.",
     ],
   ),
   "slider_demo": CatalogReferenceContent(
     upstreamSlug: "slider",
-    apiName: "LiquidSlider",
+    apiName: "DropletSlider",
     description: "A single-value range control whose small thumb opens into a clear lens while held.",
     useFor: [
       "Continuous settings such as volume, brightness and opacity.",
@@ -528,7 +774,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Update value in onChanged; use divisions for discrete settings and native start/end callbacks for costly commits.",
       ),
     ],
-    usage: "LiquidSlider(\n  value: brightness,\n  onChanged: onBrightnessChanged,\n  min: 0,\n  max: 100,\n  divisions: 100,\n  label: '\$brightness%',\n)",
+    usage: "DropletSlider(\n  value: brightness,\n  onChanged: onBrightnessChanged,\n  min: 0,\n  max: 100,\n  divisions: 100,\n  label: '\$brightness%',\n)",
     properties: [
       CatalogReferenceProperty(
         "value / onChanged",
@@ -564,12 +810,12 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       "Null onChanged disables input.",
     ],
     limitations: [
-      "The upstream export is named RangeSlider but has one thumb. Flutter's LiquidRangeSlider is a separate two-thumb control. Matched trajectory and frost remain independent gates.",
+      "The upstream export is named RangeSlider but has one thumb. Flutter's DropletRangeSlider is a separate two-thumb control. Matched trajectory and frost remain independent gates.",
     ],
   ),
   "switch_demo": CatalogReferenceContent(
     upstreamSlug: "switch",
-    apiName: "LiquidSwitch",
+    apiName: "DropletSwitch",
     description: "An on/off setting with an elastic knob that opens into clear glass as it crosses its track.",
     useFor: [
       "A binary setting applied immediately.",
@@ -589,7 +835,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Update the value on the caller's side; keep null onChanged for an unavailable setting.",
       ),
     ],
-    usage: "LiquidSwitch(\n  value: notifications,\n  onChanged: onNotificationsChanged,\n  semanticLabel: 'Notifications',\n)",
+    usage: "DropletSwitch(\n  value: notifications,\n  onChanged: onNotificationsChanged,\n  semanticLabel: 'Notifications',\n)",
     properties: [
       CatalogReferenceProperty(
         "value / onChanged",
@@ -610,7 +856,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       CatalogReferenceProperty("semanticLabel", "String?", "Accessible name."),
       CatalogReferenceProperty(
         "material / motion",
-        "LiquidMaterial? / LiquidMotion?",
+        "DropletMaterial? / DropletMotion?",
         "Optional optics and motion.",
       ),
     ],
@@ -625,7 +871,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "checkbox_demo": CatalogReferenceContent(
     upstreamSlug: "checkbox",
-    apiName: "LiquidCheckbox",
+    apiName: "DropletCheckbox",
     description: "A checked or mixed mark beneath a cap of clear glass.",
     useFor: [
       "Independent choices or a set of items in a form.",
@@ -645,7 +891,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Configure an OutlinedBorder for square or circular appearance. Flutter supports a controlled nullable value when tristate is true.",
       ),
     ],
-    usage: "LiquidCheckbox(\n  value: agreed,\n  onChanged: onAgreementChanged,\n  semanticLabel: 'Accept terms',\n)",
+    usage: "DropletCheckbox(\n  value: agreed,\n  onChanged: onAgreementChanged,\n  semanticLabel: 'Accept terms',\n)",
     properties: [
       CatalogReferenceProperty(
         "value / onChanged",
@@ -679,7 +925,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "material / motion",
-        "LiquidMaterial? / LiquidMotion?",
+        "DropletMaterial? / DropletMotion?",
         "Optional optical and motion overrides.",
       ),
     ],
@@ -694,7 +940,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "select_demo": CatalogReferenceContent(
     upstreamSlug: "select",
-    apiName: "LiquidDropdownMenu<T>",
+    apiName: "DropletDropdownMenu<T>",
     description: "A typed choice whose list stretches out of its trigger as a body of glass.",
     useFor: [
       "A short list of values that stays out of the way until requested.",
@@ -711,14 +957,14 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceSection(
         "Typed selection",
-        "Use LiquidDropdownMenuEntry<T> values, selectOnly: true for a choice without an editable field, and the onSelected callback. Keep source coverage around the actual menu bounds.",
+        "Use DropletDropdownMenuEntry<T> values, selectOnly: true for a choice without an editable field, and the onSelected callback. Keep source coverage around the actual menu bounds.",
       ),
     ],
-    usage: "LiquidDropdownMenu<String>(\n  selectOnly: true,\n  initialSelection: 'standard',\n  onSelected: onDeliverySelected,\n  dropdownMenuEntries: const [\n    LiquidDropdownMenuEntry(value: 'standard', label: 'Standard'),\n    LiquidDropdownMenuEntry(value: 'express', label: 'Express'),\n  ],\n)",
+    usage: "DropletDropdownMenu<String>(\n  selectOnly: true,\n  initialSelection: 'standard',\n  onSelected: onDeliverySelected,\n  dropdownMenuEntries: const [\n    DropletDropdownMenuEntry(value: 'standard', label: 'Standard'),\n    DropletDropdownMenuEntry(value: 'express', label: 'Express'),\n  ],\n)",
     properties: [
       CatalogReferenceProperty(
         "dropdownMenuEntries",
-        "List<LiquidDropdownMenuEntry<T>>",
+        "List<DropletDropdownMenuEntry<T>>",
         "Required typed choices, including disabled entries.",
       ),
       CatalogReferenceProperty(
@@ -753,7 +999,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "material / source",
-        "LiquidMaterial? / LiquidImageSource?",
+        "DropletMaterial? / DropletImageSource?",
         "Optical styling and explicit backdrop.",
       ),
     ],
@@ -768,7 +1014,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "group_demo": CatalogReferenceContent(
     upstreamSlug: "button-group",
-    apiName: "LiquidButtonGroup",
+    apiName: "DropletButtonGroup",
     description:
         "A toolbar of related actions sharing one glass body and separators.",
     useFor: [
@@ -793,12 +1039,12 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Use a menu trigger on one group item for overflow; the relevant leaf group supplies the optical anchor.",
       ),
     ],
-    usage: "LiquidButtonGroup(\n  semanticLabel: 'Transport',\n  children: [\n    LiquidButtonGroupItem(\n      onPressed: onPlay,\n      semanticLabel: 'Play',\n      child: const Text('▶'),\n    ),\n    const LiquidButtonGroupSeparator(),\n    LiquidButtonGroupItem(\n      onPressed: onPause,\n      semanticLabel: 'Pause',\n      child: const Text('Ⅱ'),\n    ),\n  ],\n)",
+    usage: "DropletButtonGroup(\n  semanticLabel: 'Transport',\n  children: [\n    const DropletButtonGroupText('Audio'),\n    DropletButtonGroupItem(\n      onPressed: onPlay,\n      semanticLabel: 'Play',\n      child: const Text('▶'),\n    ),\n    const DropletButtonGroupSeparator(),\n    DropletButtonGroupItem(\n      onPressed: onPause,\n      semanticLabel: 'Pause',\n      child: const Text('Ⅱ'),\n    ),\n  ],\n)",
     properties: [
       CatalogReferenceProperty(
         "children",
         "List<Widget>",
-        "Required items, separators or nested groups.",
+        "Combine actionable items, passive DropletButtonGroupText labels, separators and nested groups. Arrow keys skip passive labels.",
       ),
       CatalogReferenceProperty(
         "direction",
@@ -817,12 +1063,12 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty("semanticLabel", "String?", "Toolbar name."),
       CatalogReferenceProperty(
-        "LiquidButtonGroupItem.onPressed / child",
+        "DropletButtonGroupItem.onPressed / child",
         "VoidCallback? / Widget",
         "Individual command and content.",
       ),
       CatalogReferenceProperty(
-        "LiquidButtonGroupItem.reveal",
+        "DropletButtonGroupItem.reveal",
         "String?",
         "Optional revealed word.",
       ),
@@ -843,7 +1089,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "dropdown_demo": CatalogReferenceContent(
     upstreamSlug: "dropdown-menu",
-    apiName: "LiquidPopupMenuButton<T>",
+    apiName: "DropletPopupMenuButton<T>",
     description: "A typed menu of commands which opens from a trigger or a shared button group.",
     useFor: [
       "A few commands on one object: Rename, Duplicate or Delete.",
@@ -864,11 +1110,11 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "When the menu belongs to a leaf toolbar group, the shared body can supply its anchor. Keep other groups outside the transfer.",
       ),
     ],
-    usage: "LiquidPopupMenuButton<String>(\n  tooltip: 'Options',\n  onSelected: onAction,\n  itemBuilder: (context) => const [\n    LiquidPopupMenuItem(value: 'rename', child: Text('Rename')),\n    LiquidPopupMenuItem(value: 'duplicate', child: Text('Duplicate')),\n  ],\n  child: const Text('Options'),\n)",
+    usage: "DropletPopupMenuButton<String>(\n  tooltip: 'Options',\n  onSelected: onAction,\n  itemBuilder: (context) => const [\n    DropletPopupMenuItem(value: 'rename', child: Text('Rename')),\n    DropletPopupMenuItem(value: 'duplicate', child: Text('Duplicate')),\n  ],\n  child: const Text('Options'),\n)",
     properties: [
       CatalogReferenceProperty(
         "itemBuilder",
-        "List<LiquidPopupMenuEntry<T>> Function(BuildContext)",
+        "List<DropletPopupMenuEntry<T>> Function(BuildContext)",
         "Required builder for native popup entries.",
       ),
       CatalogReferenceProperty(
@@ -889,7 +1135,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       CatalogReferenceProperty("enabled", "bool", "Defaults true."),
       CatalogReferenceProperty(
         "position / offset / constraints",
-        "LiquidPopupMenuPosition? / Offset / BoxConstraints?",
+        "DropletPopupMenuPosition? / Offset / BoxConstraints?",
         "Native route placement.",
       ),
       CatalogReferenceProperty(
@@ -909,7 +1155,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "popover_demo": CatalogReferenceContent(
     upstreamSlug: "popover",
-    apiName: "LiquidPopover",
+    apiName: "DropletPopover",
     description:
         "A small contextual surface that unfolds from its own control.",
     useFor: [
@@ -931,7 +1177,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Use a MenuController in the builder for opening and closing. Keep the panel bounded and the backdrop region large enough to cover the actual native placement.",
       ),
     ],
-    usage: "LiquidPopover(\n  builder: (context, controller, child) => LiquidButton(\n    onPressed: controller.open,\n    child: const Text('Remind me'),\n  ),\n  content: const Text('Tomorrow morning'),\n)",
+    usage: "DropletPopover(\n  builder: (context, controller, child) => DropletButton(\n    onPressed: controller.open,\n    child: const Text('Remind me'),\n  ),\n  content: const Text('Tomorrow morning'),\n)",
     properties: [
       CatalogReferenceProperty(
         "builder",
@@ -972,7 +1218,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "menu_demo": CatalogReferenceContent(
     upstreamSlug: "menu",
-    apiName: "LiquidMenuAnchor",
+    apiName: "DropletMenuAnchor",
     description: "A structured anchored menu for grouped commands, options and nested submenus.",
     useFor: [
       "A menu with headings, checkable options, radio choices or submenus.",
@@ -990,14 +1236,14 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceSection(
         "Options, groups and submenus",
-        "Flutter uses Widgets-based LiquidMenuItemButton and LiquidSubmenuButton. Keep a caller-owned value for checkable settings, and use menu style for native alignment.",
+        "Flutter uses Widgets-based DropletMenuItemButton and DropletSubmenuButton. Keep a caller-owned value for checkable settings, and use menu style for native alignment.",
       ),
       CatalogReferenceSection(
         "From a group",
         "A menu may originate from a leaf group; the source must cover the actual nested panel.",
       ),
     ],
-    usage: "LiquidMenuAnchor(\n  builder: (context, controller, child) => LiquidButton(\n    onPressed: controller.open,\n    child: const Text('More'),\n  ),\n  menuChildren: [\n    LiquidMenuItemButton(onPressed: onRename, child: const Text('Rename')),\n    LiquidSubmenuButton(\n      menuChildren: [\n        LiquidMenuItemButton(onPressed: onMove, child: const Text('Archive')),\n      ],\n      child: const Text('Move to'),\n    ),\n  ],\n)",
+    usage: "DropletMenuAnchor(\n  builder: (context, controller, child) => DropletButton(\n    onPressed: controller.open,\n    child: const Text('More'),\n  ),\n  menuChildren: [\n    DropletMenuItemButton(onPressed: onRename, child: const Text('Rename')),\n    DropletSubmenuButton(\n      menuChildren: [\n        DropletMenuItemButton(onPressed: onMove, child: const Text('Archive')),\n      ],\n      child: const Text('Move to'),\n    ),\n  ],\n)",
     properties: [
       CatalogReferenceProperty(
         "menuChildren",
@@ -1016,7 +1262,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "style / alignmentOffset",
-        "LiquidMenuStyle? / Offset",
+        "DropletMenuStyle? / Offset",
         "Native layout and styling.",
       ),
       CatalogReferenceProperty(
@@ -1046,7 +1292,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "search_demo": CatalogReferenceContent(
     upstreamSlug: "search",
-    apiName: "LiquidSearchBar.layered",
+    apiName: "DropletSearchBar.layered",
     description: "A search field that looks through several kinds of content, buds into layer droplets and expands into results.",
     useFor: [
       "Apps, files, people and commands in one search.",
@@ -1069,16 +1315,16 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "The Flutter layered variant can sample an explicit image covering its maximum laid-out viewport or a published scene background; it retains native editing.",
       ),
     ],
-    usage: "LiquidSearchBar.layered(\n  layers: const [\n    LiquidSearchLayer(\n      value: 'apps',\n      label: 'Apps',\n      icon: Text('▦'),\n      items: [LiquidSearchItem(value: 'mail', label: 'Mail')],\n    ),\n  ],\n  onAction: (item, layer) => openResult(item.value),\n)",
+    usage: "DropletSearchBar.layered(\n  layers: const [\n    DropletSearchLayer(\n      value: 'apps',\n      label: 'Apps',\n      icon: Text('▦'),\n      items: [DropletSearchItem(value: 'mail', label: 'Mail')],\n    ),\n  ],\n  onAction: (item, layer) => openResult(item.value),\n)",
     properties: [
       CatalogReferenceProperty(
         "layers",
-        "List<LiquidSearchLayer>",
+        "List<DropletSearchLayer>",
         "Required named layers, each with value, label, icon and items or search.",
       ),
       CatalogReferenceProperty(
         "onAction",
-        "FutureOr<void> Function(LiquidSearchItem, LiquidSearchLayer)?",
+        "FutureOr<void> Function(DropletSearchItem, DropletSearchLayer)?",
         "Run a selected result.",
       ),
       CatalogReferenceProperty(
@@ -1103,7 +1349,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "quick / motion / source",
-        "bool / LiquidMotion? / LiquidImageSource?",
+        "bool / DropletMotion? / DropletImageSource?",
         "Optional pacing, motion and image source.",
       ),
       CatalogReferenceProperty(
@@ -1118,12 +1364,12 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       "Do not make a melted-away decorative droplet a focus target.",
     ],
     limitations: [
-      "The ordinary LiquidSearchBar is an editor, not the layered result surface. Only up to four droplets appear at idle when there is room; all layers remain searchable.",
+      "The ordinary DropletSearchBar is an editor, not the layered result surface. Only up to four droplets appear at idle when there is room; all layers remain searchable.",
     ],
   ),
   "input_demo": CatalogReferenceContent(
     upstreamSlug: "input",
-    apiName: "LiquidEditableText / LiquidTextField / LiquidTextFormField",
+    apiName: "DropletEditableText / DropletTextField / DropletTextFormField",
     description: "A frosted text field whose clear action buds out as text appears and returns when cleared.",
     useFor: [
       "Short names, email addresses, reference codes and ordinary form fields.",
@@ -1145,10 +1391,10 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceSection(
         "Editing and decorations",
-        "LiquidEditableText wraps a Flutter EditableText with a hint, leading widget and optional clear action. LiquidTextField and LiquidTextFormField accept LiquidInputDecoration.",
+        "DropletEditableText wraps a Flutter EditableText with a hint, leading widget and optional clear action. DropletTextField and DropletTextFormField accept DropletInputDecoration.",
       ),
     ],
-    usage: "LiquidTextFormField(\n  controller: emailController,\n  decoration: const LiquidInputDecoration(labelText: 'Email'),\n  keyboardType: TextInputType.emailAddress,\n  clearable: true,\n  validator: validateEmail,\n)",
+    usage: "DropletTextFormField(\n  controller: emailController,\n  decoration: const DropletInputDecoration(labelText: 'Email'),\n  keyboardType: TextInputType.emailAddress,\n  clearable: true,\n  validator: validateEmail,\n)",
     properties: [
       CatalogReferenceProperty(
         "controller / focusNode",
@@ -1157,7 +1403,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "decoration",
-        "LiquidInputDecoration?",
+        "DropletInputDecoration?",
         "Labels, hints and other native decoration.",
       ),
       CatalogReferenceProperty(
@@ -1176,12 +1422,12 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Value callback.",
       ),
       CatalogReferenceProperty(
-        "LiquidTextFormField.validator / onSaved",
+        "DropletTextFormField.validator / onSaved",
         "FormFieldValidator<String>? / FormFieldSetter<String>?",
         "Validation and form submission.",
       ),
       CatalogReferenceProperty(
-        "LiquidTextFormField.forceErrorText",
+        "DropletTextFormField.forceErrorText",
         "String?",
         "External error text.",
       ),
@@ -1202,7 +1448,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "dialog_demo": CatalogReferenceContent(
     upstreamSlug: "dialog",
-    apiName: "showLiquidDialog<T> / LiquidDialog / LiquidAlertDialog",
+    apiName: "showDropletDialog<T> / DropletDialog / DropletAlertDialog",
     description: "A frosted pane that rises while the rest of the page waits, returning a typed result.",
     useFor: [
       "A short modal task: rename, confirm or complete a focused form.",
@@ -1224,13 +1470,13 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceSection(
         "Forms and typed results",
-        "Use a native Form inside LiquidDialog or LiquidAlertDialog. Close via Navigator.pop with a typed result. For a question that should not dismiss outside, explicitly set barrierDismissible: false.",
+        "Use a native Form inside DropletDialog or DropletAlertDialog. Close via Navigator.pop with a typed result. For a question that should not dismiss outside, explicitly set barrierDismissible: false.",
       ),
     ],
-    usage: "final confirmed = await showLiquidDialog<bool>(\n  context: context,\n  barrierDismissible: false,\n  builder: (dialogContext) => LiquidAlertDialog(\n    title: const Text('Delete draft?'),\n    content: const Text('This cannot be undone.'),\n    actions: [\n      LiquidDialogAction(\n        onPressed: () => Navigator.pop(dialogContext, false),\n        child: const Text('Cancel'),\n      ),\n      LiquidButton(\n        onPressed: () => Navigator.pop(dialogContext, true),\n        child: const Text('Delete'),\n      ),\n    ],\n  ),\n);",
+    usage: "final confirmed = await showDropletDialog<bool>(\n  context: context,\n  barrierDismissible: false,\n  builder: (dialogContext) => DropletAlertDialog(\n    title: const Text('Delete draft?'),\n    content: const Text('This cannot be undone.'),\n    actions: [\n      DropletDialogAction(\n        onPressed: () => Navigator.pop(dialogContext, false),\n        child: const Text('Cancel'),\n      ),\n      DropletButton(\n        onPressed: () => Navigator.pop(dialogContext, true),\n        child: const Text('Delete'),\n      ),\n    ],\n  ),\n);",
     properties: [
       CatalogReferenceProperty(
-        "showLiquidDialog.context / builder",
+        "showDropletDialog.context / builder",
         "BuildContext / WidgetBuilder",
         "Required native route context and pane builder.",
       ),
@@ -1255,18 +1501,18 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Override native route animation.",
       ),
       CatalogReferenceProperty(
-        "LiquidDialog.child",
+        "DropletDialog.child",
         "Widget?",
         "Custom pane content.",
       ),
       CatalogReferenceProperty(
-        "LiquidAlertDialog.title / content / actions",
+        "DropletAlertDialog.title / content / actions",
         "Widget? / Widget? / List<Widget>?",
         "Alert-style layout.",
       ),
       CatalogReferenceProperty(
         "material / source",
-        "LiquidMaterial? / LiquidImageSource?",
+        "DropletMaterial? / DropletImageSource?",
         "Optional explicit pane optics.",
       ),
     ],
@@ -1276,12 +1522,12 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       "Return focus appropriately and respect reduced motion.",
     ],
     limitations: [
-      "The upstream inline/frame and createConfirm APIs are not exposed by showLiquidDialog. Use a native route or the appropriate bounded layout; no parity claim for inline or all alert motion.",
+      "The upstream inline/frame and createConfirm APIs are not exposed by showDropletDialog. Use a native route or the appropriate bounded layout; no parity claim for inline or all alert motion.",
     ],
   ),
   "accordion_demo": CatalogReferenceContent(
     upstreamSlug: "accordion",
-    apiName: "LiquidAccordion<T>",
+    apiName: "DropletAccordion<T>",
     description: "A list of glass pills that grow into cards, or a block of expandable glass tiles.",
     useFor: [
       "A small set of features or sections to view one at a time.",
@@ -1305,11 +1551,11 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Use a Set<T> for controlled open items or initialValue for local state. multiple allows several; collapsible controls whether the last one can close.",
       ),
     ],
-    usage: "LiquidAccordion<String>(\n  variant: LiquidAccordionVariant.tiles,\n  items: const [\n    LiquidAccordionItem(\n      value: 'delivery',\n      title: Text('Delivery'),\n      content: Text('Ships tomorrow.'),\n    ),\n  ],\n)",
+    usage: "DropletAccordion<String>(\n  variant: DropletAccordionVariant.tiles,\n  items: const [\n    DropletAccordionItem(\n      value: 'delivery',\n      title: Text('Delivery'),\n      content: Text('Ships tomorrow.'),\n    ),\n  ],\n)",
     properties: [
       CatalogReferenceProperty(
         "items",
-        "List<LiquidAccordionItem<T>>",
+        "List<DropletAccordionItem<T>>",
         "Required typed items with title, content and enabled state.",
       ),
       CatalogReferenceProperty(
@@ -1324,7 +1570,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "variant",
-        "LiquidAccordionVariant",
+        "DropletAccordionVariant",
         "Defaults pills; tiles also available.",
       ),
       CatalogReferenceProperty(
@@ -1359,7 +1605,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "toast_demo": CatalogReferenceContent(
     upstreamSlug: "toast",
-    apiName: "LiquidToastScope / LiquidToastController / LiquidToast",
+    apiName: "DropletToastScope / DropletToastController / DropletToast",
     description: "Brief frosted notifications that gather into a stack and can be expanded or dismissed.",
     useFor: [
       "A saved, sent or copied result that needs no reply.",
@@ -1385,16 +1631,16 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Mount one scope around its actual finite page. Set side and align for placement; gather can be disabled for frequent notices.",
       ),
     ],
-    usage: "LiquidToastScope(\n  child: Builder(\n    builder: (context) => LiquidButton(\n      onPressed: () => LiquidToastScope.of(context).show(\n        const LiquidToast(title: Text('Saved')),\n      ),\n      child: const Text('Notify'),\n    ),\n  ),\n)",
+    usage: "DropletToastScope(\n  child: Builder(\n    builder: (context) => DropletButton(\n      onPressed: () => DropletToastScope.of(context).show(\n        const DropletToast(title: Text('Saved')),\n      ),\n      child: const Text('Notify'),\n    ),\n  ),\n)",
     properties: [
       CatalogReferenceProperty(
-        "LiquidToastScope.child / controller",
-        "Widget / LiquidToastController?",
+        "DropletToastScope.child / controller",
+        "Widget / DropletToastController?",
         "Required bounded content; optional stack owner.",
       ),
       CatalogReferenceProperty(
         "side / align",
-        "LiquidToastSide / LiquidToastAlign",
+        "DropletToastSide / DropletToastAlign",
         "Defaults top / end.",
       ),
       CatalogReferenceProperty(
@@ -1408,17 +1654,17 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Defaults false / true.",
       ),
       CatalogReferenceProperty(
-        "LiquidToast.title / description / icon",
-        "Widget / Widget? / Widget?",
+        "DropletToast.title / description / icon",
+        "Widget / builder / Widget?",
         "Notification content.",
       ),
       CatalogReferenceProperty(
-        "LiquidToast.action / duration / persist",
+        "DropletToast.action / duration / persist",
         "SnackBarAction? / Duration / bool?",
         "Optional action; duration defaults 4 seconds; persistence override.",
       ),
       CatalogReferenceProperty(
-        "LiquidToastHandle.replace / close",
+        "DropletToastHandle.replace / close",
         "Methods",
         "Update in place or dismiss an existing notification.",
       ),
@@ -1434,7 +1680,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "date_reel_demo": CatalogReferenceContent(
     upstreamSlug: "date-reel",
-    apiName: "LiquidDateReel",
+    apiName: "DropletDateReel",
     description: "Date and time wheels that glide when flicked and settle onto a chosen entry.",
     useFor: [
       "A nearby date or time such as a reminder or appointment.",
@@ -1454,7 +1700,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Use a DateTime value and caller-owned callback. Choose date, time or both, with minute intervals and minimum/maximum dates; configure the 24-hour format or let the inherited locale decide.",
       ),
     ],
-    usage: "LiquidDateReel(\n  value: appointment,\n  onChanged: onAppointmentChanged,\n  mode: LiquidDateReelMode.dateAndTime,\n  minuteInterval: 5,\n)",
+    usage: "DropletDateReel(\n  value: appointment,\n  onChanged: onAppointmentChanged,\n  mode: DropletDateReelMode.dateAndTime,\n  minuteInterval: 5,\n)",
     properties: [
       CatalogReferenceProperty(
         "value / onChanged",
@@ -1463,7 +1709,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "mode",
-        "LiquidDateReelMode",
+        "DropletDateReelMode",
         "Defaults dateAndTime; date and time also available.",
       ),
       CatalogReferenceProperty(
@@ -1478,7 +1724,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "use24HourFormat / dateOrder",
-        "bool? / LiquidDateOrder?",
+        "bool? / DropletDateOrder?",
         "Clock and date segment arrangement.",
       ),
       CatalogReferenceProperty(
@@ -1488,7 +1734,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "semanticsLabel / fieldLabels",
-        "String? / Map<LiquidDateReelField, String>",
+        "String? / Map<DropletDateReelField, String>",
         "Group and segment labels.",
       ),
     ],
@@ -1503,7 +1749,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "optical_page_demo": CatalogReferenceContent(
     upstreamSlug: "sweep",
-    apiName: "LiquidSweepSurface / PageSweepController",
+    apiName: "DropletSweepSurface / PageSweepController",
     description: "A page turn under a wave of color that bends and blurs old and new page pixels.",
     useFor: [
       "A rare transition after signing in, paying or completing a primary task.",
@@ -1521,7 +1767,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceSection(
         "Direction and colors",
-        "The reference supports top, bottom, left, right and center; four colors move from deep to pale through its front. Flutter PageWaveField defines the real geometry and LiquidSweepSurface accepts referencePalette or four colors.",
+        "The reference supports top, bottom, left, right and center; four colors move from deep to pale through its front. Flutter PageWaveField defines the real geometry and DropletSweepSurface accepts referencePalette or four colors.",
       ),
       CatalogReferenceSection(
         "Explicit source ownership",
@@ -1532,7 +1778,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
         "Use a suitable caller-owned transition and motion configuration. If capture or shader rendering is unavailable, continue the navigation normally.",
       ),
     ],
-    usage: "LiquidSweepSurface(\n  field: waveField,\n  textures: preparedTextures,\n  elapsed: elapsed,\n  referencePalette: true,\n  child: nextPage,\n)",
+    usage: "DropletSweepSurface(\n  field: waveField,\n  textures: preparedTextures,\n  elapsed: elapsed,\n  referencePalette: true,\n  child: nextPage,\n)",
     properties: [
       CatalogReferenceProperty(
         "field",
@@ -1571,7 +1817,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "motion",
-        "LiquidMotion?",
+        "DropletMotion?",
         "Optional motion override.",
       ),
     ],
@@ -1586,7 +1832,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "range_demo": CatalogReferenceContent(
     upstreamSlug: null,
-    apiName: "LiquidRangeSlider",
+    apiName: "DropletRangeSlider",
     description: "A Flutter range selection with two native thumbs and a shared sampled interval track.",
     useFor: [
       "Choosing a lower and upper bound, such as a price or time interval.",
@@ -1603,25 +1849,25 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceSection(
         "Controlled interval",
-        "Use LiquidRangeValues and update the caller state on each change. Optional divisions and LiquidRangeLabels describe the two endpoints.",
+        "Use DropletRangeValues and update the caller state on each change. Optional divisions and DropletRangeLabels describe the two endpoints.",
       ),
     ],
-    usage: "LiquidRangeSlider(\n  values: priceRange,\n  min: 0,\n  max: 1000,\n  divisions: 20,\n  onChanged: onPriceRangeChanged,\n)",
+    usage: "DropletRangeSlider(\n  values: priceRange,\n  min: 0,\n  max: 1000,\n  divisions: 20,\n  onChanged: onPriceRangeChanged,\n)",
     properties: [
       CatalogReferenceProperty(
         "values / onChanged",
-        "LiquidRangeValues / ValueChanged<LiquidRangeValues>?",
+        "DropletRangeValues / ValueChanged<DropletRangeValues>?",
         "Required controlled interval and callback.",
       ),
       CatalogReferenceProperty("min / max", "double", "Defaults 0 / 1."),
       CatalogReferenceProperty(
         "divisions / labels",
-        "int? / LiquidRangeLabels?",
+        "int? / DropletRangeLabels?",
         "Optional step count and endpoint labels.",
       ),
       CatalogReferenceProperty(
         "onChangeStart / onChangeEnd",
-        "ValueChanged<LiquidRangeValues>?",
+        "ValueChanged<DropletRangeValues>?",
         "Native gesture callbacks.",
       ),
       CatalogReferenceProperty(
@@ -1641,7 +1887,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "material / motion",
-        "LiquidMaterial? / LiquidMotion?",
+        "DropletMaterial? / DropletMotion?",
         "Optional optics and motion.",
       ),
     ],
@@ -1667,8 +1913,8 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "Render with the right source",
-        "Use LiquidImageSource for an image you own. Share a LiquidScene for a widget background. The GitHub preview adds regionalCapture for small lenses over changing content. Keep full capture for a static background when lenses travel widely.",
-        code: "LiquidScene(\n  background: const ColoredBox(color: Color(0xffececee)),\n  child: Center(\n    child: LiquidButton(\n      onPressed: onPlay,\n      child: const Text('Play'),\n    ),\n  ),\n)",
+        "Use DropletImageSource for an image you own. Share a DropletScene for a widget background. The GitHub preview adds regionalCapture for small lenses over changing content. Keep full capture for a static background when lenses travel widely.",
+        code: "DropletScene(\n  background: const ColoredBox(color: Color(0xffececee)),\n  child: Center(\n    child: DropletButton(\n      onPressed: onPlay,\n      child: const Text('Play'),\n    ),\n  ),\n)",
       ),
       CatalogReferenceSection(
         "Support and reduced motion",
@@ -1691,7 +1937,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       CatalogReferenceSection("Requirements", catalogReferencePackageNote),
       CatalogReferenceSection(
         "Add the package",
-        "Add the published development prerelease to your app’s dependencies and run flutter pub get. You can also use flutter pub add 'droplets_ui:^0.1.0-dev.2'.",
+        "For this source preview set the path to the local checkout and run flutter pub get.",
         language: CatalogCodeLanguage.yaml,
         code: catalogReferenceDependency,
       ),
@@ -1699,13 +1945,14 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
         "Use a control",
         "Import the public library. The runtime shader assets are declared by the package, so do not copy the original WebGL renderer.",
         code:
-            "$catalogReferenceInstall\n\nLiquidButton(\n  onPressed: onStart,\n  child: const Text('Get started'),\n)",
+            "$catalogReferenceInstall\n\nDropletButton(\n  onPressed: onStart,\n  child: const Text('Get started'),\n)",
       ),
       CatalogReferenceSection(
         "Install the source CLI (optional)",
-        "Prefer to edit a widget directly? Install the published source CLI once and follow Dart’s PATH hint if needed. This is an alternative to the package import, not a required step.",
+        "Prefer to edit a widget directly? Install the matching source CLI once and follow Dart’s PATH hint if needed. This is an alternative to the package import, not a required step.",
         language: CatalogCodeLanguage.shell,
-        code: r'dart install droplets_ui_cli@0.1.0-dev.3',
+        code:
+            r'dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"',
       ),
       CatalogReferenceSection(
         "Add editable widgets",
@@ -1719,8 +1966,8 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "Dark mode",
-        "Use inherited LiquidBrightness for foreground contrast and LiquidThemeData for optical and motion overrides. Give clear surfaces a visible owned backdrop.",
-        code: "LiquidTheme(\n  data: const LiquidThemeData(material: LiquidMaterial.clear),\n  child: yourScreen,\n)",
+        "Use inherited DropletBrightness for foreground contrast and DropletThemeData for optical and motion overrides. Give clear surfaces a visible owned backdrop.",
+        code: "DropletTheme(\n  data: const DropletThemeData(material: DropletMaterial.clear),\n  child: yourScreen,\n)",
       ),
       CatalogReferenceSection(
         "Run the documentation",
@@ -1737,9 +1984,10 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
     sections: [
       CatalogReferenceSection(
         "Install once",
-        "Install the published development prerelease. For a working-tree development build, use a local package descriptor instead.",
+        "Install the matching development prerelease. For a working-tree development build, use a local package descriptor instead.",
         language: CatalogCodeLanguage.shell,
-        code: r'dart install droplets_ui_cli@0.1.0-dev.3',
+        code:
+            r'dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"',
       ),
       CatalogReferenceSection(
         "Choose a component",
@@ -1749,15 +1997,21 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "Install editable source",
-        "The installer copies the editable controls and registers their shaders. Use the imports it prints for your app (for example, package:my_app/ui/liquid/button.dart). The Code tab shows the running example using normal package imports; its Gallery-only stage, layout and artwork are browsable there, not copied by the CLI. There is no manual shader step; running the same command again preserves your edits or reports a conflict.",
+        "The installer copies the editable controls and registers their shaders. Use the imports it prints for your app (for example, package:my_app/ui/droplet/button.dart). The Code tab shows the running example using normal package imports; its Gallery-only stage, layout and artwork are browsable there, not copied by the CLI. There is no manual shader step; running the same command again preserves your edits or reports a conflict.",
         language: CatalogCodeLanguage.shell,
         code: "droplet add button date-reel",
+      ),
+      CatalogReferenceSection(
+        "Run an editable block",
+        "Install a settings workflow and a separate demo entry point. The app supplies persistence. A block shares its dependencies with other installed components.",
+        language: CatalogCodeLanguage.shell,
+        code: "droplet list --type block\ndroplet add settings-card --example\nflutter run -t lib/ui/droplet/examples/settings_card.dart",
       ),
       CatalogReferenceSection(
         "Preview or compare changes",
         "Inspect the planned writes or compare the installed sources before updating. These commands do not edit your component.",
         language: CatalogCodeLanguage.shell,
-        code: "droplet add button --dry-run\nliquid diff button",
+        code: "droplet add button --dry-run\ndroplet diff button",
       ),
     ],
   ),
@@ -1889,7 +2143,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
     sections: [
       CatalogReferenceSection(
         "Glass on the controls, plain panels",
-        "Keep sidebars, inspectors and layout grids plain. LiquidCard is a bounded content surface over color or imagery. Reserve one LiquidActionButton for the screen's primary async commit.",
+        "Keep sidebars, inspectors and layout grids plain. DropletCard is a bounded content surface over color or imagery. Reserve one DropletActionButton for the screen's primary async commit.",
       ),
       CatalogReferenceSection(
         "Give glass something to bend",
@@ -1905,7 +2159,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "Group with space, on one scale",
-        "Start with 8 logical px between independent controls, 12 between rows and 16 inside panels; use your app's spacing tokens. Place related commands inside one LiquidButtonGroup.",
+        "Start with 8 logical px between independent controls, 12 between rows and 16 inside panels; use your app's spacing tokens. Place related commands inside one DropletButtonGroup.",
       ),
       CatalogReferenceSection(
         "Fill the screen",
@@ -1913,8 +2167,8 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "One word in a badge",
-        "A reference marquee is about 64 × 22; keep it to one short word. Use static text or LiquidBadge.count for important counts.",
-        code: "const LiquidBadge.marquee(text: 'New', width: 64, height: 22)",
+        "A reference marquee is about 64 × 22; keep it to one short word. Use static text or DropletBadge.count for important counts.",
+        code: "const DropletBadge.marquee(text: 'New', width: 64, height: 22)",
       ),
       CatalogReferenceSection(
         "Pick the surface by what it holds",
@@ -1922,7 +2176,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "Share the backdrop carefully",
-        "Keep the LiquidSceneController stable and dispose it with the owning widget. Invalidate pixels on actual source changes or geometry alone on retained movement. Scope background pixels separately from the effect; do not capture arbitrary protected or externally composed content.",
+        "Keep the DropletSceneController stable and dispose it with the owning widget. Invalidate pixels on actual source changes or geometry alone on retained movement. Scope background pixels separately from the effect; do not capture arbitrary protected or externally composed content.",
       ),
       CatalogReferenceSection(
         "Check what you built",
@@ -1949,7 +2203,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
         "A prompt that works",
         "Describe the intended action and which public control should be used; ask the agent to preserve native editing, focus and state.",
         language: CatalogCodeLanguage.plain,
-        code: "Add a Deploy button using LiquidActionButton from package:droplets_ui/droplets_ui.dart.\nShow Deploying and Deployed; retain the real async callback, accessible activation and reset semantics.\nVerify the behavior and the native optical path using the existing tests.",
+        code: "Add a Deploy button using DropletActionButton from package:droplets_ui/droplets_ui.dart.\nShow Deploying and Deployed; retain the real async callback, accessible activation and reset semantics.\nVerify the behavior and the native optical path using the existing tests.",
       ),
       CatalogReferenceSection(
         "Customize through public APIs",

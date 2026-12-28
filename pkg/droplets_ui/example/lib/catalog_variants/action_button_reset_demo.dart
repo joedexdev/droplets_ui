@@ -33,10 +33,10 @@ class _ActionButtonResetDemoState extends State<ActionButtonResetDemo> {
             spacing: 32,
             runSpacing: 20,
             children: [
-              LiquidActionButton(
+              DropletActionButton(
                 source: source,
-                material: const LiquidMaterial.tinted(Color(0xff155dfc)),
-                style: const LiquidButtonStyle(
+                material: const DropletMaterial.tinted(Color(0xff155dfc)),
+                style: const DropletButtonStyle(
                   foregroundColor: WidgetStatePropertyAll(
                     CatalogAppearance.white,
                   ),
@@ -51,17 +51,21 @@ class _ActionButtonResetDemoState extends State<ActionButtonResetDemo> {
                   ),
                 ),
                 icon: const ReferenceIcon(CatalogIcons.add),
-                pending: const Text('Adding'),
-                success: const Text('Added'),
+                contentBuilder: (context, state, child) =>
+                    switch (state.phase) {
+                      DropletActionPhase.running => const Text('Adding'),
+                      DropletActionPhase.completed => const Text('Added'),
+                      _ => child,
+                    },
                 resetAfter: const Duration(milliseconds: 2400),
                 onPressed: () =>
                     Future<void>.delayed(const Duration(milliseconds: 900)),
                 child: const Text('Add to cart'),
               ),
-              LiquidActionButton(
+              DropletActionButton(
                 source: source,
-                material: const LiquidMaterial.tinted(Color(0xffec003f)),
-                style: const LiquidButtonStyle(
+                material: const DropletMaterial.tinted(Color(0xffec003f)),
+                style: const DropletButtonStyle(
                   foregroundColor: WidgetStatePropertyAll(
                     CatalogAppearance.white,
                   ),
@@ -75,9 +79,15 @@ class _ActionButtonResetDemoState extends State<ActionButtonResetDemo> {
                     ),
                   ),
                 ),
-                pending: const Text('Sending'),
-                success: const Text('Sent'),
-                error: const Text('Not sent, retry'),
+                contentBuilder: (context, state, child) =>
+                    switch (state.phase) {
+                      DropletActionPhase.running => const Text('Sending'),
+                      DropletActionPhase.completed => const Text('Sent'),
+                      DropletActionPhase.failed => const Text(
+                        'Not sent, retry',
+                      ),
+                      _ => child,
+                    },
                 onPressed: () async {
                   await Future<void>.delayed(const Duration(milliseconds: 900));
                   throw StateError('Offline');

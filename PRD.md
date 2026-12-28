@@ -119,7 +119,7 @@ At specification time, runtime fragment shaders are documented for Skia and Impe
 
 ```mermaid
 flowchart TD
-  W[Flutter widgets and primitives] --> S[LiquidScene coordinator]
+  W[Flutter widgets and primitives] --> S[DropletScene coordinator]
   S --> P[Physics and interaction state]
   S --> G[Geometry and material model]
   P --> R[Dependency-driven render planner]
@@ -172,8 +172,8 @@ One set of geometry equations, material definitions, motion parameters, coordina
 
 A Flutter developer should be able to predict the class name and argument names without studying our renderer. For a known Flutter widget, prefix its familiar name with `Liquid` and retain the relevant constructor semantics. Do not arbitrarily rename `onChanged`, `onPressed`, `selectedIndex`, `onDestinationSelected`, `controller`, `focusNode`, `child`, `children`, `builder`, `padding`, `shape`, `style`, `key`, `enabled`, `value` or `semanticLabel`. Use the original Flutter parameter name when that reference widget supports it; do not add meaningless flags just for symmetry. A `null` callback disables controls where Flutter uses that convention. Public constructors use named parameters, `required` where appropriate, `super.key`, sound null safety and `const` where configuration permits. State belongs to the caller by default, not a new state-management framework.
 
-- One canonical naming scheme, no parallel unprefixed/aliased widget family, no `Glass*` public aliases for a new API. `LiquidSurface`, `LiquidLens`, `LiquidGroup`, `LiquidMorph` and original-specific controls are justified new concepts, not wrappers for generic layout widgets.
-- Use `Row`, `Column`, `Stack`, `Padding`, `Align`, `Text`, `Icon`, `Image`, `Container`, `ListView`, `Scaffold`, `MaterialApp`, `CupertinoApp`, `Navigator`, existing routes and input controllers directly. Do not build `LiquidRow`, `LiquidText`, `LiquidApp`, `LiquidScaffold` or a mandatory navigation system. No required extension methods or fluent chains on every `Widget`.
+- One canonical naming scheme, no parallel unprefixed/aliased widget family, no `Glass*` public aliases for a new API. `DropletSurface`, `DropletAnimatedLens`, `DropletGroup`, `DropletAnimatedMorph` and original-specific controls are justified new concepts, not wrappers for generic layout widgets.
+- Use `Row`, `Column`, `Stack`, `Padding`, `Align`, `Text`, `Icon`, `Image`, `Container`, `ListView`, `Scaffold`, `MaterialApp`, `CupertinoApp`, `Navigator`, existing routes and input controllers directly. Do not build `DropletRow`, `DropletText`, `DropletApp`, `DropletScaffold` or a mandatory navigation system. No required extension methods or fluent chains on every `Widget`.
 - Reuse Flutter's `Color`, `ColorScheme`, `ShapeBorder`, `OutlinedBorder`, `BorderRadiusGeometry`, `EdgeInsetsGeometry`, `AlignmentGeometry`, `Size`, `BoxConstraints`, `TextStyle`, `ButtonStyle`, `WidgetState`, `WidgetStateProperty<T>`, `WidgetStatesController`, `FocusNode`, `TextEditingController`, `TabController`, `RangeValues`, `ButtonSegment<T>`, `NavigationDestination` and existing route/menu descriptors where semantically suitable. Reuse rather than re-export Flutter wholesale. New types only for liquid-specific concepts. Do not clone Flutter's `ButtonStyle` or controller classes.
 - For corresponding controls, preserve relevant modern Flutter constructor arguments and callbacks; the pinned SDK signature is authoritative. If an argument is inapplicable to an optical component (e.g. Material ink painting), record the difference and rationale in a compatibility table. Never accept a parameter and silently ignore it. No blanket promise of source-identical constructors for every optional property. Support standard keys, const constructors, form validation and theme conventions where applicable.
 - Separate behavior, layout and semantics from optical paint. Reuse Flutter's public behaviors and widgets when possible, suppress or adapt conflicting opaque backgrounds only via supported properties. Avoid rebuilding or re-layout on shader-only changes. Do not hide input from assistive technologies or impose external state dependencies.
@@ -204,61 +204,61 @@ Official references (verify locally against pinned SDK):
 
 ### 4.3 API-03 — Canonical widget catalog and compatibility map (P0/P1)
 
-Implement the following names as the product contract, with signatures derived from the Flutter counterpart (not the original React prop spelling). Core primitives are P0; remaining controls follow §9 and the parity audit. `LiquidButton` is the original's default elastic glass action, not a generic replacement for every button style. `LiquidFilledButton`, `LiquidOutlinedButton`, `LiquidTextButton` are familiar semantic/style variants sharing the same internal button implementation. Use actual public widgets, not a duplicated renderer or a confusing set of typedef aliases. Extra named constructors only when useful, not a second competing set of names.
+Implement the following names as the product contract, with signatures derived from the Flutter counterpart (not the original React prop spelling). Core primitives are P0; remaining controls follow §9 and the parity audit. `DropletButton` is the original's default elastic glass action, not a generic replacement for every button style. `DropletFilledButton`, `DropletOutlinedButton`, `DropletTextButton` are familiar semantic/style variants sharing the same internal button implementation. Use actual public widgets, not a duplicated renderer or a confusing set of typedef aliases. Extra named constructors only when useful, not a second competing set of names.
 
 | Existing Flutter concept | Canonical Liquid API | Required familiar contract / notes |
 |---|---|---|
-| Material/surface composition | `LiquidSurface` | `child`, `shape: ShapeBorder?`, `padding: EdgeInsetsGeometry?`, `material: LiquidMaterial?`, `motion: LiquidMotion?`; passive by default |
-| Custom moving effect | `LiquidLens` | Reusable lens with `child` and geometry/animation contract; no implicit button semantics |
-| BackdropGroup / SwiftUI effect container | `LiquidGroup`, `LiquidGroup.merge` | `child`, scoped batching vs explicit cohesion, optional shared material, identity namespace |
-| Button family | `LiquidButton`, `LiquidFilledButton`, `LiquidOutlinedButton`, `LiquidTextButton` | `onPressed: VoidCallback?`, `child`, `style: ButtonStyle?`, focus/hover/long-press options where applicable, `.icon` constructors; filled/tonal variant where meaningful |
-| IconButton | `LiquidIconButton` | `icon`, `onPressed`, `tooltip`, `iconSize`, `style`, `isSelected`, `selectedIcon` where applicable |
-| Switch | `LiquidSwitch` | `value: bool`, `onChanged: ValueChanged<bool>?`; controlled state and dragging |
-| Checkbox | `LiquidCheckbox` | `value: bool?`, `tristate`, `onChanged: ValueChanged<bool?>?` |
-| Radio + RadioGroup | `LiquidRadio<T>` | `value: T`, enabled/optional toggleability; works with standard `RadioGroup<T>(groupValue:, onChanged:, child:)`; verify native registration/semantics via public API; no legacy radio API |
-| Slider | `LiquidSlider` | `value`, `onChanged`, `min`, `max`, `divisions`, `label`, `onChangeStart`, `onChangeEnd` |
-| RangeSlider | `LiquidRangeSlider` | Flutter `RangeValues`, `RangeLabels`, `onChanged`, bounds and divisions |
-| SegmentedButton | `LiquidSegmentedButton<T>` | `segments: List<ButtonSegment<T>>`, `selected: Set<T>`, `onSelectionChanged: ValueChanged<Set<T>>?`, multi/empty selection rules and indicators |
-| CupertinoSlidingSegmentedControl | `LiquidSlidingSegmentedControl<T>` | `children: Map<T, Widget>`, `groupValue: T?`, `onValueChanged: ValueChanged<T?>`, traveling selection lens |
-| TabBar | `LiquidTabBar`, `LiquidTabBar.secondary` where appropriate | `tabs: List<Widget>`, `controller: TabController?`, `onTap`, `isScrollable`; works with `DefaultTabController` and normal `TabBarView` |
-| NavigationBar | `LiquidNavigationBar` | `destinations: List<Widget>` using ordinary `NavigationDestination`, `selectedIndex`, `onDestinationSelected`, label and safe-area conventions |
-| AppBar | `LiquidAppBar` | `PreferredSizeWidget`, `title`, `leading`, `actions`, `bottom`, `automaticallyImplyLeading`, `toolbarHeight`; plugs into `Scaffold.appBar` |
-| Card | `LiquidCard` | `child`, `margin`, `shape`, `clipBehavior`, familiar sizing; do not silently add padding |
-| TextField | `LiquidTextField` | `controller`, `focusNode`, `decoration: InputDecoration?`, `onChanged`, `onSubmitted`, `keyboardType`, `obscureText`, selection/IME |
-| TextFormField | `LiquidTextFormField` | `validator`, `onSaved`, `autovalidateMode`, `initialValue`/`controller` rules, standard `Form`/`FormState` integration |
-| SearchBar / SearchAnchor | `LiquidSearchBar`, `LiquidSearchAnchor` | `SearchController` where relevant, `suggestionsBuilder`, search lifecycle; original expand/morph behavior |
-| DropdownMenu / MenuAnchor / PopupMenuButton | `LiquidDropdownMenu<T>`, `LiquidMenuAnchor`, `LiquidPopupMenuButton<T>` | Existing entries/controllers/builders/items where meaningful; standard selection callbacks, overlay lifecycle |
-| ExpansionTile | `LiquidExpansionTile` | `title`, `children`, `initiallyExpanded`, `onExpansionChanged`, native controller when compatible |
-| Dialog / AlertDialog | `LiquidDialog`, `LiquidAlertDialog`, `showLiquidDialog<T>` | `child` or `title`/`content`/`actions`; standard typed route result, barrier, focus, Navigator integration |
-| BottomSheet | `LiquidBottomSheet`, `showLiquidModalBottomSheet<T>` | `builder`/`child` as appropriate; route result and dismissal, keyboard/safe area; `isScrollControlled` |
-| Badge / SnackBar / progress | `LiquidBadge`, `LiquidSnackBar`, `LiquidLinearProgressIndicator`, `LiquidCircularProgressIndicator` | Match meaningful SDK properties; use normal `ScaffoldMessenger` via compatible composition or documented helper, no claim of subtype compatibility until tested |
-| Original action/gesture primitives | `LiquidActionButton`, `LiquidButtonGroup`, `LiquidSlideToConfirm`, `LiquidPopover`, `LiquidToast` | Distinct upstream behavior, only introduce custom callbacks when Flutter has no equivalent |
-| Original liquid transitions | `LiquidMorph`, `LiquidGatherTransition`, `LiquidSweepTransition` | Standard `Animation<double>`/route composition where appropriate; scoped identity continuity and interruption |
+| Material/surface composition | `DropletSurface` | `child`, `shape: ShapeBorder?`, `padding: EdgeInsetsGeometry?`, `material: DropletMaterial?`, `motion: DropletMotion?`; passive by default |
+| Custom moving effect | `DropletAnimatedLens` | Reusable lens with `child` and geometry/animation contract; no implicit button semantics |
+| BackdropGroup / SwiftUI effect container | `DropletGroup`, `DropletGroup.merge` | `child`, scoped batching vs explicit cohesion, optional shared material, identity namespace |
+| Button family | `DropletButton`, `DropletFilledButton`, `DropletOutlinedButton`, `DropletTextButton` | `onPressed: VoidCallback?`, `child`, `style: ButtonStyle?`, focus/hover/long-press options where applicable, `.icon` constructors; filled/tonal variant where meaningful |
+| IconButton | `DropletIconButton` | `icon`, `onPressed`, `tooltip`, `iconSize`, `style`, `isSelected`, `selectedIcon` where applicable |
+| Switch | `DropletSwitch` | `value: bool`, `onChanged: ValueChanged<bool>?`; controlled state and dragging |
+| Checkbox | `DropletCheckbox` | `value: bool?`, `tristate`, `onChanged: ValueChanged<bool?>?` |
+| Radio + RadioGroup | `DropletRadio<T>` | `value: T`, enabled/optional toggleability; works with standard `RadioGroup<T>(groupValue:, onChanged:, child:)`; verify native registration/semantics via public API; no legacy radio API |
+| Slider | `DropletSlider` | `value`, `onChanged`, `min`, `max`, `divisions`, `label`, `onChangeStart`, `onChangeEnd` |
+| RangeSlider | `DropletRangeSlider` | Flutter `RangeValues`, `RangeLabels`, `onChanged`, bounds and divisions |
+| SegmentedButton | `DropletSegmentedButton<T>` | `segments: List<ButtonSegment<T>>`, `selected: Set<T>`, `onSelectionChanged: ValueChanged<Set<T>>?`, multi/empty selection rules and indicators |
+| CupertinoSlidingSegmentedControl | `DropletSlidingSegmentedControl<T>` | `children: Map<T, Widget>`, `groupValue: T?`, `onValueChanged: ValueChanged<T?>`, traveling selection lens |
+| TabBar | `DropletTabBar`, `DropletTabBar.secondary` where appropriate | `tabs: List<Widget>`, `controller: TabController?`, `onTap`, `isScrollable`; works with `DefaultTabController` and normal `TabBarView` |
+| NavigationBar | `DropletNavigationBar` | `destinations: List<Widget>` using ordinary `NavigationDestination`, `selectedIndex`, `onDestinationSelected`, label and safe-area conventions |
+| AppBar | `DropletAppBar` | `PreferredSizeWidget`, `title`, `leading`, `actions`, `bottom`, `automaticallyImplyLeading`, `toolbarHeight`; plugs into `Scaffold.appBar` |
+| Card | `DropletCard` | `child`, `margin`, `shape`, `clipBehavior`, familiar sizing; do not silently add padding |
+| TextField | `DropletTextField` | `controller`, `focusNode`, `decoration: InputDecoration?`, `onChanged`, `onSubmitted`, `keyboardType`, `obscureText`, selection/IME |
+| TextFormField | `DropletTextFormField` | `validator`, `onSaved`, `autovalidateMode`, `initialValue`/`controller` rules, standard `Form`/`FormState` integration |
+| SearchBar / SearchAnchor | `DropletSearchBar`, `DropletSearchAnchor` | `SearchController` where relevant, `suggestionsBuilder`, search lifecycle; original expand/morph behavior |
+| DropdownMenu / MenuAnchor / PopupMenuButton | `DropletDropdownMenu<T>`, `DropletMenuAnchor`, `DropletPopupMenuButton<T>` | Existing entries/controllers/builders/items where meaningful; standard selection callbacks, overlay lifecycle |
+| ExpansionTile | `DropletExpansionTile` | `title`, `children`, `initiallyExpanded`, `onExpansionChanged`, native controller when compatible |
+| Dialog / AlertDialog | `DropletDialog`, `DropletAlertDialog`, `showDropletDialog<T>` | `child` or `title`/`content`/`actions`; standard typed route result, barrier, focus, Navigator integration |
+| BottomSheet | `DropletBottomSheet`, `showDropletModalBottomSheet<T>` | `builder`/`child` as appropriate; route result and dismissal, keyboard/safe area; `isScrollControlled` |
+| Badge / SnackBar / progress | `DropletBadge`, `DropletSnackBar`, `DropletLinearProgressIndicator`, `DropletCircularProgressIndicator` | Match meaningful SDK properties; use normal `ScaffoldMessenger` via compatible composition or documented helper, no claim of subtype compatibility until tested |
+| Original action/gesture primitives | `DropletActionButton`, `DropletButtonGroup`, `DropletSlideToConfirm`, `DropletPopover`, `DropletToast` | Distinct upstream behavior, only introduce custom callbacks when Flutter has no equivalent |
+| Original liquid transitions | `DropletAnimatedMorph`, `DropletAnimatedGather`, `DropletAnimatedSweep` | Standard `Animation<double>`/route composition where appropriate; scoped identity continuity and interruption |
 
 A conventional counterpart is not a reason to reproduce every framework widget. Keep catalog purposeful; every component above maps to a required interaction or a useful surface. Phase 0 records any additional actual upstream behaviors and §9 gates them. Do not silently drop an existing PRD requirement: a broader upstream accordion/panel/menu maps to composition or explicit controls as appropriate, with evidence.
 
 ### 4.4 API-04 — Zero-configuration usage and dot shorthand examples (P0)
 
-All snippets below are **normative target examples**, not claims of implemented code. Agent must make these compile as fixtures using only normal Flutter imports and `droplets_ui.dart`, with missing application state/callbacks defined in fixtures. A standalone surface/control works without `LiquidTheme`, `LiquidScene`, init calls, texture acquisition or manual shaders. The engine safely chooses standalone resource ownership; a shared scope enables more optimizations but never changes intended appearance. Startup must avoid repeated shader loads, blank controls and unhandled errors.
+All snippets below are **normative target examples**, not claims of implemented code. Agent must make these compile as fixtures using only normal Flutter imports and `droplets_ui.dart`, with missing application state/callbacks defined in fixtures. A standalone surface/control works without `DropletTheme`, `DropletScene`, init calls, texture acquisition or manual shaders. The engine safely chooses standalone resource ownership; a shared scope enables more optimizations but never changes intended appearance. Startup must avoid repeated shader loads, blank controls and unhandled errors.
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
-LiquidFilledButton(
+DropletFilledButton(
   onPressed: save,
   child: const Text('Save'),
 )
 
-LiquidSwitch(value: enabled, onChanged: setEnabled)
+DropletSwitch(value: enabled, onChanged: setEnabled)
 
-LiquidSlider(
+DropletSlider(
   value: volume,
   onChanged: setVolume,
   divisions: 10,
 )
 
-LiquidSurface(
+DropletSurface(
   material: .clear,
   shape: const StadiumBorder(),
   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -277,7 +277,7 @@ LiquidSurface(
 `padding` is typed `EdgeInsetsGeometry?`, which does not declare `.symmetric`; the example therefore uses explicit `const EdgeInsets.symmetric(...)` for that parameter. The shorthand is intentionally valid for `EdgeInsets`-typed local variables (e.g. `const EdgeInsets inset = .symmetric(horizontal: 16, vertical: 12);`). Preserve the more flexible geometry type instead of narrowing the API just to enable syntactic sugar. Likewise use `const EdgeInsets.all(16)` for `EdgeInsetsGeometry?` properties. All other shorthand is checked in context, never guessed.
 
 ```dart
-LiquidButton(
+DropletButton(
   material: .tinted(Colors.blue),
   motion: .elastic,
   style: const ButtonStyle(
@@ -287,7 +287,7 @@ LiquidButton(
   child: const Text('Save'),
 )
 
-LiquidSurface(
+DropletSurface(
   material: .frosted,
   child: ListTile(
     leading: const Icon(Icons.person),
@@ -296,20 +296,20 @@ LiquidSurface(
   ),
 )
 
-LiquidGroup.merge(
+DropletGroup.merge(
   cohesion: 18,
   child: Row(
     mainAxisSize: .min,
     children: [
-      LiquidButton(onPressed: create, child: const Text('Create')),
-      LiquidIconButton(onPressed: add, icon: const Icon(Icons.add)),
+      DropletButton(onPressed: create, child: const Text('Create')),
+      DropletIconButton(onPressed: add, icon: const Icon(Icons.add)),
     ],
   ),
 )
 ```
 
 ```dart
-LiquidSlidingSegmentedControl<String>(
+DropletSlidingSegmentedControl<String>(
   groupValue: range,
   onValueChanged: setRange,
   children: const {
@@ -319,7 +319,7 @@ LiquidSlidingSegmentedControl<String>(
   },
 )
 
-LiquidSegmentedButton<String>(
+DropletSegmentedButton<String>(
   segments: const [
     ButtonSegment(value: 'day', label: Text('Day')),
     ButtonSegment(value: 'week', label: Text('Week')),
@@ -332,20 +332,20 @@ RadioGroup<String>(
   groupValue: plan,
   onChanged: setPlan,
   child: const Row(children: [
-    LiquidRadio<String>(value: 'basic'),
-    LiquidRadio<String>(value: 'pro'),
+    DropletRadio<String>(value: 'basic'),
+    DropletRadio<String>(value: 'pro'),
   ]),
 )
 ```
 
 ### 4.5 API-05 — Theming, materials, motion and style (P0)
 
-`LiquidTheme` is an inherited, subtree-scoped theme with `LiquidThemeData` (`of`, `maybeOf`, `copyWith`, `lerp`, equality, diagnostics); resolve defaults from ordinary Flutter theme, brightness, platform and accessibility settings. The original calibrated optical profile is default. Optional reference profiles are independently calibrated, never changed implicitly for performance. `LiquidScene` is optional advanced resource/scheduling scope, separate from inherited appearance; a `LiquidTheme` at app root may establish an appropriate per-view coordinator automatically, and nested theme overrides must reuse a compatible scene. No global mutable singleton. A route/overlay must see the relevant theme and scene or establish a documented safe boundary; ensure `MaterialApp.builder` placement covers navigator overlays. No duplicate automatic scene per control when a compatible scope exists.
+`DropletTheme` is an inherited, subtree-scoped theme with `DropletThemeData` (`of`, `maybeOf`, `copyWith`, `lerp`, equality, diagnostics); resolve defaults from ordinary Flutter theme, brightness, platform and accessibility settings. The original calibrated optical profile is default. Optional reference profiles are independently calibrated, never changed implicitly for performance. `DropletScene` is optional advanced resource/scheduling scope, separate from inherited appearance; a `DropletTheme` at app root may establish an appropriate per-view coordinator automatically, and nested theme overrides must reuse a compatible scene. No global mutable singleton. A route/overlay must see the relevant theme and scene or establish a documented safe boundary; ensure `MaterialApp.builder` placement covers navigator overlays. No duplicate automatic scene per control when a compatible scope exists.
 
 ```dart
 MaterialApp(
-  builder: (context, child) => LiquidTheme(
-    data: const LiquidThemeData(
+  builder: (context, child) => DropletTheme(
+    data: const DropletThemeData(
       material: .clear,
       motion: .elastic,
       quality: .auto,
@@ -356,13 +356,13 @@ MaterialApp(
 )
 ```
 
-Three configuration levels: zero-config sensible defaults; ordinary Flutter `style`/shape/padding plus liquid material and motion presets; advanced `LiquidOptics` tuning via `LiquidMaterial.copyWith`. Do not require `LiquidStyle` as another style object for every control. Use `ButtonStyle` for button properties and appropriate native properties for other controls, with liquid-specific theme data only for genuinely new parameters. Resolve precedence deterministically: explicit widget values > component-specific Liquid theme defaults > general Liquid theme > SDK-derived defaults. System accessibility constraints and truthful capability/freshness limits override decorative preferences when needed; document exceptions. State-dependent style resolution follows `WidgetStateProperty`; callers may use `WidgetStatePropertyAll` and `resolveWith`, not a proprietary state resolver. Shape in button style and surface geometry must agree; avoid nested incompatible clips or duplicate paint. Custom unsupported ShapeBorder types may use validated path/distance representation or documented fallback, not a pretend analytic SDF.
+Three configuration levels: zero-config sensible defaults; ordinary Flutter `style`/shape/padding plus liquid material and motion presets; advanced `DropletOptics` tuning via `DropletMaterial.copyWith`. Do not require `DropletStyle` as another style object for every control. Use `ButtonStyle` for button properties and appropriate native properties for other controls, with liquid-specific theme data only for genuinely new parameters. Resolve precedence deterministically: explicit widget values > component-specific Liquid theme defaults > general Liquid theme > SDK-derived defaults. System accessibility constraints and truthful capability/freshness limits override decorative preferences when needed; document exceptions. State-dependent style resolution follows `WidgetStateProperty`; callers may use `WidgetStatePropertyAll` and `resolveWith`, not a proprietary state resolver. Shape in button style and surface geometry must agree; avoid nested incompatible clips or duplicate paint. Custom unsupported ShapeBorder types may use validated path/distance representation or documented fallback, not a pretend analytic SDF.
 
 ```dart
-LiquidCard(
-  material: LiquidMaterial.clear.copyWith(
+DropletCard(
+  material: DropletMaterial.clear.copyWith(
     tint: Colors.teal.withValues(alpha: 0.12),
-    optics: const LiquidOptics(
+    optics: const DropletOptics(
       refraction: 1.2,
       dispersion: 0.6,
       thickness: 12,
@@ -380,19 +380,19 @@ LiquidCard(
 ```dart
 Scaffold(
   extendBody: true,
-  appBar: LiquidAppBar(title: const Text('Explore')),
+  appBar: DropletAppBar(title: const Text('Explore')),
   body: Stack(
     fit: .expand,
     children: [
       Image.asset('assets/wallpaper.jpg', fit: .cover),
       Center(
-        child: LiquidCard(
-          child: LiquidSwitch(value: enabled, onChanged: setEnabled),
+        child: DropletCard(
+          child: DropletSwitch(value: enabled, onChanged: setEnabled),
         ),
       ),
     ],
   ),
-  bottomNavigationBar: LiquidNavigationBar(
+  bottomNavigationBar: DropletNavigationBar(
     selectedIndex: selectedIndex,
     onDestinationSelected: selectDestination,
     destinations: const [
@@ -405,17 +405,17 @@ Scaffold(
 ```
 
 ```dart
-final confirmed = await showLiquidDialog<bool>(
+final confirmed = await showDropletDialog<bool>(
   context: context,
-  builder: (context) => LiquidAlertDialog(
+  builder: (context) => DropletAlertDialog(
     title: const Text('Delete item?'),
     content: const Text('This action cannot be undone.'),
     actions: [
-      LiquidTextButton(
+      DropletTextButton(
         onPressed: () => Navigator.pop(context, false),
         child: const Text('Cancel'),
       ),
-      LiquidFilledButton(
+      DropletFilledButton(
         onPressed: () => Navigator.pop(context, true),
         child: const Text('Delete'),
       ),
@@ -424,10 +424,10 @@ final confirmed = await showLiquidDialog<bool>(
 );
 ```
 
-Use standard `Future<T?>` route results, route focus/barrier/safe-area controls, restoration where supported, and existing Navigator APIs. Modal helpers do not need a `LiquidApp`. Pass background paint order correctly; transparent bars require real backdrop content and must not promise refraction through an opaque layer. Use standard TabBarView, Form, SearchController and existing focus infrastructure. Examples must include MaterialApp and CupertinoApp coexistence and a nested Navigator/overlay.
+Use standard `Future<T?>` route results, route focus/barrier/safe-area controls, restoration where supported, and existing Navigator APIs. Modal helpers do not need a `DropletApp`. Pass background paint order correctly; transparent bars require real backdrop content and must not promise refraction through an opaque layer. Use standard TabBarView, Form, SearchController and existing focus infrastructure. Examples must include MaterialApp and CupertinoApp coexistence and a nested Navigator/overlay.
 
 ```dart
-LiquidActionButton(
+DropletActionButton(
   onPressed: deploy, // Future<void> Function()?; null disables.
   pending: const Text('Deploying…'),
   success: const Text('Deployed'),
@@ -435,15 +435,15 @@ LiquidActionButton(
 )
 ```
 
-This deliberately distinct upstream behavior has a typed async callback rather than ordinary synchronous `VoidCallback`. Require a documented error/retry contract (e.g. `onError` with stack trace and optional error builder), duplicate-action prevention, no fake success, mounted/lifecycle checks, and cancellation semantics that do not pretend to cancel an arbitrary Future. `LiquidSlideToConfirm` must support accessible equivalent activation, cancellation/threshold/RTL and no accidental confirmations. Use the ordinary Flutter callbacks for ordinary controls.
+This deliberately distinct upstream behavior has a typed async callback rather than ordinary synchronous `VoidCallback`. Require a documented error/retry contract (e.g. `onError` with stack trace and optional error builder), duplicate-action prevention, no fake success, mounted/lifecycle checks, and cancellation semantics that do not pretend to cancel an arbitrary Future. `DropletSlideToConfirm` must support accessible equivalent activation, cancellation/threshold/RTL and no accidental confirmations. Use the ordinary Flutter callbacks for ordinary controls.
 
-Identity morphing: `LiquidGroup` scopes optional `glassId: Object?` on participating surfaces, lenses and controls; separate from widget `Key`. The public `LiquidMorph` primitive may provide an explicit transition scope. Duplicate identities, interrupted transitions, disappearance, group change, transforms, overlays and focus must be deterministic. Only paired surfaces under compatible ownership may share geometry/morph state; no implicit global registry. Match visual surface identity while preserving Flutter's normal Element/State lifecycle.
+Identity morphing: `DropletGroup` scopes optional `glassId: Object?` on participating surfaces, lenses and controls; separate from widget `Key`. The public `DropletAnimatedMorph` primitive may provide an explicit transition scope. Duplicate identities, interrupted transitions, disappearance, group change, transforms, overlays and focus must be deterministic. Only paired surfaces under compatible ownership may share geometry/morph state; no implicit global registry. Match visual surface identity while preserving Flutter's normal Element/State lifecycle.
 
 ```dart
-LiquidGroup(
+DropletGroup(
   child: expanded
-      ? LiquidSearchBar(glassId: 'search', controller: searchController)
-      : LiquidIconButton(
+      ? DropletSearchBar(glassId: 'search', controller: searchController)
+      : DropletIconButton(
           glassId: 'search',
           onPressed: expand,
           icon: const Icon(Icons.search),
@@ -455,16 +455,16 @@ LiquidGroup(
 
 | Symbol | Contract | Priority / entry point |
 |---|---|---|
-| `LiquidSurface`, `LiquidLens`, `LiquidGroup` | Shared passive surface, traveling/deforming lens, batching or true SDF merging | P0 / main |
-| `LiquidTheme`, `LiquidThemeData` | Inherited theme and typed defaults | P0 / main |
-| `LiquidMaterial`, `LiquidOptics` | Immutable validated optical presets (`clear`, `frosted`, `tinted(Color)`, `solid(Color)`), custom optics, copyWith; typed concrete contextual arguments | P0 / main |
-| `LiquidMotion` | Immutable motion spec/presets `standard`, `elastic`, `none`; reduced-motion contract | P0 / main |
-| `LiquidQuality` | Enum `auto`, `efficient`, `balanced`, `high`, `reference`; no hidden profile switch | P0 / main |
-| `LiquidScene` | Optional resource ownership, scheduling, capabilities/quality policy; normal app usage needs no explicit scene | P0 / advanced |
-| `LiquidBackdrop`, `LiquidBackdropSource` | Explicit local/retained source boundary, capabilities and freshness; implicit compositor bindings not fake images | P0 source contract/P1 capture boundary / advanced |
-| `LiquidController` | Optional liquid-specific motion/geometry control only, never replaces normal Flutter controllers | P1 / advanced |
-| `LiquidCapabilities`, `LiquidDiagnostics` | Actual backend, source freshness, quality, fallback reason and counters; read-only | P0 / advanced |
-| `LiquidMorph` and catalog in §4.3 | Accessible controls and transitions built on shared primitives | P1/P2 as §9 / main |
+| `DropletSurface`, `DropletAnimatedLens`, `DropletGroup` | Shared passive surface, traveling/deforming lens, batching or true SDF merging | P0 / main |
+| `DropletTheme`, `DropletThemeData` | Inherited theme and typed defaults | P0 / main |
+| `DropletMaterial`, `DropletOptics` | Immutable validated optical presets (`clear`, `frosted`, `tinted(Color)`, `solid(Color)`), custom optics, copyWith; typed concrete contextual arguments | P0 / main |
+| `DropletMotion` | Immutable motion spec/presets `standard`, `elastic`, `none`; reduced-motion contract | P0 / main |
+| `DropletQuality` | Enum `auto`, `efficient`, `balanced`, `high`, `reference`; no hidden profile switch | P0 / main |
+| `DropletScene` | Optional resource ownership, scheduling, capabilities/quality policy; normal app usage needs no explicit scene | P0 / advanced |
+| `DropletBackdrop`, `DropletBackdropSource` | Explicit local/retained source boundary, capabilities and freshness; implicit compositor bindings not fake images | P0 source contract/P1 capture boundary / advanced |
+| `DropletController` | Optional liquid-specific motion/geometry control only, never replaces normal Flutter controllers | P1 / advanced |
+| `DropletCapabilities`, `DropletDiagnostics` | Actual backend, source freshness, quality, fallback reason and counters; read-only | P0 / advanced |
+| `DropletAnimatedMorph` and catalog in §4.3 | Accessible controls and transitions built on shared primitives | P1/P2 as §9 / main |
 
 Import `package:droplets_ui/droplets_ui.dart` for all regular UI. `package:droplets_ui/advanced.dart` exports only intentional advanced public capabilities, not internal implementation files or unstable Flutter GPU handles. Flutter GPU extension remains a separate optional workspace package. Shared engine types exposed in signatures are re-exported narrowly; no duplicated wrapper value types with conversion allocations, no dependency cycle. Low-level geometry descriptors remain internal unless genuinely necessary for advanced users; public `ShapeBorder` is the default. No `src/` imports by consumers. Package names for internal engine/GPU may remain provisional, but the requested `pkg/droplets_ui` path and `droplets_ui` package identity are fixed for development; verify pub.dev availability before authorized publication.
 
@@ -472,7 +472,7 @@ Import `package:droplets_ui/droplets_ui.dart` for all regular UI. `package:dropl
 
 - Create `pkg/droplets_ui/test/api/` compile/analyze fixtures for every documented example, both dot-shorthand and fully-qualified spelling, all constructors, generic inference and nullability. In particular validate `const` construction, `style` contextual type, callback assignability, controller/focus ownership and `PreferredSizeWidget` compatibility. Intentionally invalid examples belong only in analyzer negative fixtures. Use public entry points, never internal imports. Compile a separate clean consumer with standard Flutter imports and `droplets_ui` only, no `advanced.dart`, no optional GPU and no manual initialization.
 - Add compatibility table `docs/flutter-api-compatibility.md` mapping each public widget to the pinned SDK counterpart, preserved arguments/types, deliberate differences and rationale. Include exact version, API source URL, and executable tests. Validate migration by replacing the familiar widget name with its `Liquid` counterpart in representative real snippets, keeping behavior/state logic intact wherever supported. Do not claim mechanical substitution where differences exist.
-- Test app-wide and nested theme inheritance, overlay/navigator boundaries, `RadioGroup` keyboard/semantics, `TabController`/`DefaultTabController`, standard `FormState`, callback disabled/controlled state, generic segmented selection, standard range types, user-provided controllers surviving widget disposal, focus traversal, RTL, text scaling, reduced motion, identity morph and group batching. Include standard widget wrapped in LiquidSurface to prove composition without duplicating semantics.
+- Test app-wide and nested theme inheritance, overlay/navigator boundaries, `RadioGroup` keyboard/semantics, `TabController`/`DefaultTabController`, standard `FormState`, callback disabled/controlled state, generic segmented selection, standard range types, user-provided controllers surviving widget disposal, focus traversal, RTL, text scaling, reduced motion, identity morph and group batching. Include standard widget wrapped in DropletSurface to prove composition without duplicating semantics.
 - Keep exported API snapshot (public classes, constructors, parameter names/types/defaults, return types and export library) under version control, review changes as API diffs. Changes to public names require a documented ADR and user approval before stable freeze; after 1.0 follow semantic versioning and deprecation/migration policy. Update API docs, examples and tests together. No public aliases for the earlier draft `Glass*` naming.
 - Provide a real widget preview/gallery for each control and important state (idle, pressed, hover, disabled, focus, light/dark, RTL, text scaling, reduce motion, fallback). Previews/goldens are not rendering performance evidence. Compare UI code complexity with normal Flutter examples: one import, no manual shader setup, no required scene and ordinary callbacks. Every component must satisfy V3 render planner, optical fidelity, resource ownership and performance constraints; naming simplification does not change rendering architecture.
 - Validate invalid optical values, excessive shape counts, clipping/geometry fallback, hot reload and multi-view lifecycle. Preserve crisp foreground unless explicit label warp requested. Never mask unsupported optical capability with a claim of full fidelity. No per-frame shader compile, CPU readback, broad layout or widget rebuild just to satisfy the new API.
@@ -663,22 +663,22 @@ All controls use the same primitives, shared material and motion model. The cano
 
 | ID | Component | Required behavior and variants | Priority |
 |---|---|---|---|
-| CMP-01 | LiquidSurface | Passive arbitrary child; clear/frosted/tinted; shape and source configuration; crisp content | P0 |
-| CMP-02 | LiquidLens | Movable lens with interpolated geometry, stretch, material coupling and clipping | P0 |
-| CMP-03 | LiquidGroup | Batch vs merge; z-order and shared material; separated/connected shape transitions | P0 |
-| CMP-04 | LiquidButton / LiquidFilledButton / LiquidOutlinedButton / LiquidTextButton / LiquidIconButton | Tap, press/release, hover, focus, disabled, loading, accessible label, icon/text variants | P1 (button used in P0 demo) |
-| CMP-05 | LiquidSwitch | Controlled boolean, drag/tap, lens over track, disabled, keyboard toggle, semantics | P1 |
-| CMP-06 | LiquidSlider / LiquidRangeSlider | Controlled values, continuous/discrete, min/max, thumb drag, RTL, labels and keyboard | P1 |
-| CMP-07 | LiquidCheckbox / LiquidRadio (standard RadioGroup) | Boolean/tristate where applicable, modern RadioGroup registration/selection/keyboard, disabled, semantics | P1 |
-| CMP-08 | LiquidSegmentedButton / LiquidSlidingSegmentedControl / LiquidTabBar | Controlled selection, traveling lens, resizing/reordering, disabled items, keyboard navigation | P1 |
-| CMP-09 | LiquidNavigationBar / LiquidAppBar | Standard NavigationDestination, travel lens, PreferredSizeWidget app bar, safe areas, nested glass and scrolling body | P1 |
-| CMP-10 | LiquidCard / LiquidSurface (panel composition) | Passive surfaces, optional interaction, responsive child, clipping | P1 |
-| CMP-11 | LiquidActionButton / LiquidButtonGroup / LiquidSlideToConfirm / LiquidMorph | Typed async action with pending/success/error, duplicate prevention and lifecycle; slide threshold/cancel; cohesive group/morph geometry, interruptions, focus restore | P1 |
-| CMP-12 | LiquidPopover / LiquidDropdownMenu / LiquidMenuAnchor / LiquidPopupMenuButton | Anchor, viewport collision, overlay z-order, keyboard, dismiss, semantics and selectable items | P1 |
-| CMP-13 | LiquidDialog / LiquidAlertDialog / LiquidBottomSheet / typed modal helpers | Route lifecycle, focus trap, barrier, keyboard/safe areas, reduced motion | P1 |
-| CMP-14 | LiquidTextField / LiquidTextFormField / LiquidSearchBar / LiquidSearchAnchor | Real Flutter text editing, selection, IME, validation, focus, accessible label and error | P1 |
-| CMP-15 | LiquidExpansionTile / LiquidToast / LiquidSnackBar / LiquidBadge / LiquidLinearProgressIndicator / LiquidCircularProgressIndicator | Standard behavior and appropriate semantics; optical effects not forced on passive content | P1 |
-| CMP-16 | LiquidGatherTransition / LiquidSweepTransition | Preserve upstream page-level optical distortion and interruption; route-safe, no input capture leak | P2, promote to P1 if upstream parity audit requires it |
+| CMP-01 | DropletSurface | Passive arbitrary child; clear/frosted/tinted; shape and source configuration; crisp content | P0 |
+| CMP-02 | DropletAnimatedLens | Movable lens with interpolated geometry, stretch, material coupling and clipping | P0 |
+| CMP-03 | DropletGroup | Batch vs merge; z-order and shared material; separated/connected shape transitions | P0 |
+| CMP-04 | DropletButton / DropletFilledButton / DropletOutlinedButton / DropletTextButton / DropletIconButton | Tap, press/release, hover, focus, disabled, loading, accessible label, icon/text variants | P1 (button used in P0 demo) |
+| CMP-05 | DropletSwitch | Controlled boolean, drag/tap, lens over track, disabled, keyboard toggle, semantics | P1 |
+| CMP-06 | DropletSlider / DropletRangeSlider | Controlled values, continuous/discrete, min/max, thumb drag, RTL, labels and keyboard | P1 |
+| CMP-07 | DropletCheckbox / DropletRadio (standard RadioGroup) | Boolean/tristate where applicable, modern RadioGroup registration/selection/keyboard, disabled, semantics | P1 |
+| CMP-08 | DropletSegmentedButton / DropletSlidingSegmentedControl / DropletTabBar | Controlled selection, traveling lens, resizing/reordering, disabled items, keyboard navigation | P1 |
+| CMP-09 | DropletNavigationBar / DropletAppBar | Standard NavigationDestination, travel lens, PreferredSizeWidget app bar, safe areas, nested glass and scrolling body | P1 |
+| CMP-10 | DropletCard / DropletSurface (panel composition) | Passive surfaces, optional interaction, responsive child, clipping | P1 |
+| CMP-11 | DropletActionButton / DropletButtonGroup / DropletSlideToConfirm / DropletAnimatedMorph | Typed async action with pending/success/error, duplicate prevention and lifecycle; slide threshold/cancel; cohesive group/morph geometry, interruptions, focus restore | P1 |
+| CMP-12 | DropletPopover / DropletDropdownMenu / DropletMenuAnchor / DropletPopupMenuButton | Anchor, viewport collision, overlay z-order, keyboard, dismiss, semantics and selectable items | P1 |
+| CMP-13 | DropletDialog / DropletAlertDialog / DropletBottomSheet / typed modal helpers | Route lifecycle, focus trap, barrier, keyboard/safe areas, reduced motion | P1 |
+| CMP-14 | DropletTextField / DropletTextFormField / DropletSearchBar / DropletSearchAnchor | Real Flutter text editing, selection, IME, validation, focus, accessible label and error | P1 |
+| CMP-15 | DropletExpansionTile / DropletToast / DropletSnackBar / DropletBadge / DropletLinearProgressIndicator / DropletCircularProgressIndicator | Standard behavior and appropriate semantics; optical effects not forced on passive content | P1 |
+| CMP-16 | DropletAnimatedGather / DropletAnimatedSweep | Preserve upstream page-level optical distortion and interruption; route-safe, no input capture leak | P2, promote to P1 if upstream parity audit requires it |
 
 The phase-0 upstream inventory is authoritative for full parity. Add every actual upstream exported control/behavior to `docs/parity-matrix.md` with mapped Flutter API, source SHA, reference test and release priority; do not silently omit a control absent from this initial list. Explicitly document features that depend on unavailable APIs. All components must expose a builder or conventional child/slot interface where practical, with sensible default theme tokens. No separate shader per widget unless entry point specialization is genuinely required.
 
@@ -700,8 +700,8 @@ The phase-0 upstream inventory is authoritative for full parity. Add every actua
 | US-12 | Developer supplies an external image or platform-view backdrop | Explicit supported source used where possible; unsupported capture is disclosed; protected content not bypassed |
 | US-13 | Developer replaces a familiar Flutter button/switch/slider with its Liquid counterpart | Standard controlled state and callbacks continue working; no engine setup or additional layout framework |
 | US-14 | Developer writes dot-shorthand or fully qualified configuration | Both compile and resolve equivalent typed values; normal analyzer completion works |
-| US-15 | Developer uses LiquidAppBar, LiquidTabBar, LiquidRadio and LiquidTextFormField with standard Flutter infrastructure | Scaffold, TabController, RadioGroup and FormState contracts work with keyboard and semantics |
-| US-16 | Developer combines LiquidTheme and regular Flutter navigation, including modal routes | Inheritance, scope, lifecycle and typed route results are correct, no duplicate scene or focus leaks |
+| US-15 | Developer uses DropletAppBar, DropletTabBar, DropletRadio and DropletTextFormField with standard Flutter infrastructure | Scaffold, TabController, RadioGroup and FormState contracts work with keyboard and semantics |
+| US-16 | Developer combines DropletTheme and regular Flutter navigation, including modal routes | Inheritance, scope, lifecycle and typed route results are correct, no duplicate scene or focus leaks |
 
 ## 10. Platform and SDK support
 
@@ -964,7 +964,7 @@ Implement immutable material/shape/motion/source specs, units and validation, an
 
 ### Phase 2 — Production live renderer and core primitives
 
-Build `LiquidSurface`, `LiquidLens`, `LiquidGroup`, `LiquidTheme` / `LiquidThemeData`, optional advanced `LiquidScene`, custom paint/render/layer integration, geometry bounds, foreground isolation, active-motion scheduler and compatibility fallback. Implement native filter path, batch vs merge, nested ordering tests, source selection and capability diagnostics. Ship a first runnable gallery with a glass button, traveling lens and merge demo.
+Build `DropletSurface`, `DropletAnimatedLens`, `DropletGroup`, `DropletTheme` / `DropletThemeData`, optional advanced `DropletScene`, custom paint/render/layer integration, geometry bounds, foreground isolation, active-motion scheduler and compatibility fallback. Implement native filter path, batch vs merge, nested ordering tests, source selection and capability diagnostics. Ship a first runnable gallery with a glass button, traveling lens and merge demo.
 
 **Exit gate:** supported mobile live lens over moving content, group visual correctness, no idle ticks, shader error fallback, lifecycle and semantics smoke tests; clean consumer imports `droplets_ui.dart` without initialization, core API/shorthand fixtures pass. Profile B01, B04, B05, B06, B07 when devices available. Core alpha only when its P0 evidence is satisfied; otherwise label experimental.
 
@@ -982,7 +982,7 @@ Integrate the five package adapters with exact versions and matched fixtures. Ru
 
 ### Phase 5 — Full widget toolkit and app integration
 
-Implement remaining P1 controls from the canonical §4 catalog using existing primitives and standard Flutter state/focus/navigation semantics. Validate conventional constructor names and types, state-dependent ButtonStyle, RadioGroup, standard FormState, TabController, AppBar PreferredSizeWidget, route helpers and LiquidGroup identity morphing. Add previews and compile fixtures for each. Complete themes, accessibility, RTL, safe areas, dynamic layout, popovers and nested glass. Include example screens for settings, bottom navigation, control panel, gallery, search and overlays. Implement advanced original transitions as required by parity audit, after core stable. Test all controlled/uncontrolled behavior, keyboard/touch and state cancellation.
+Implement remaining P1 controls from the canonical §4 catalog using existing primitives and standard Flutter state/focus/navigation semantics. Validate conventional constructor names and types, state-dependent ButtonStyle, RadioGroup, standard FormState, TabController, AppBar PreferredSizeWidget, route helpers and DropletGroup identity morphing. Add previews and compile fixtures for each. Complete themes, accessibility, RTL, safe areas, dynamic layout, popovers and nested glass. Include example screens for settings, bottom navigation, control panel, gallery, search and overlays. Implement advanced original transitions as required by parity audit, after core stable. Test all controlled/uncontrolled behavior, keyboard/touch and state cancellation.
 
 **Exit gate:** component parity matrix and Flutter API compatibility matrix complete for approved release scope, widget/integration tests, compile fixtures for all public API examples, screen-reader/manual accessibility checklist, responsive example and all target builds with documented fidelity.
 

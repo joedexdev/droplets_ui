@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 
 const _reference = String.fromEnvironment('LIQUID_REFERENCE_DIR');
 const _output = String.fromEnvironment('LIQUID_RESULT_DIR');
@@ -44,18 +44,18 @@ class _Layer {
   }
 
   bool get droplet => _vec(v['uDrop'])[1] > 0;
-  LiquidPressLight? get pressLight {
+  DropletPressLight? get pressLight {
     final aim = _vec(v['uLightDir']);
     final glow = _vec(v['uGlow']);
     final white = _vec(v['uLight']);
     final mix = _num(v['uLightMix']);
     if (mix == 0 && glow[3] == 0 && white[3] == 0) return null;
-    LiquidLightSpot spot(List<double> a) => LiquidLightSpot(
+    DropletLightSpot spot(List<double> a) => DropletLightSpot(
       center: Offset(a[0] * unit, a[1] * unit),
       radius: math.max(a[2] * unit, .001 * unit),
       amount: a[3],
     );
-    final light = LiquidPressLight(
+    final light = DropletPressLight(
       direction: Offset(aim[0], aim[1]),
       directionalMix: mix,
       glow: spot(glow),
@@ -64,12 +64,12 @@ class _Layer {
     return pressEnabled ? light : light.unlit;
   }
 
-  LiquidMaterial get material {
+  DropletMaterial get material {
     // Only edge optics are exercised here. Exterior shadows are reported
     // separately, never silently substituted.
     expect(droplet, isFalse);
     final color = _vec(v['uColor']);
-    return LiquidMaterial(
+    return DropletMaterial(
       tint: Color.from(
         alpha: _num(v['uFrost']),
         red: color[0],
@@ -77,7 +77,7 @@ class _Layer {
         blue: color[2],
       ),
       blurSigma: _num(v['uFrostBlur']) * unit,
-      optics: LiquidOptics(
+      optics: DropletOptics(
         refraction: _num(v['uRefract']) / 44,
         dispersion: _num(v['uDisp']),
         magnify: _num(v['uMag']),
@@ -183,7 +183,7 @@ Future<ui.Image> _capture(
                   for (var i = 0; i < layers.length; i++)
                     Positioned.fromRect(
                       rect: layers[i].bounds,
-                      child: LiquidSurface(
+                      child: DropletSurface(
                         renderer: live ? .backdrop : .explicit,
                         material: layers[i].material,
                         quality: .reference,
@@ -192,7 +192,7 @@ Future<ui.Image> _capture(
                         ),
                         source: live
                             ? null
-                            : LiquidImageSource(
+                            : DropletImageSource(
                                 sources[i],
                                 rect: Rect.fromLTRB(
                                   layers[i].bounds.left * f.dpr,
@@ -214,7 +214,7 @@ Future<ui.Image> _capture(
   );
   await tester.runAsync(() async {
     for (final layer in layers) {
-      await LiquidShaderPrograms.load(layer.material, explicit: !live);
+      await DropletShaderPrograms.load(layer.material, explicit: !live);
     }
   });
   await tester.pumpAndSettle();
@@ -484,23 +484,23 @@ Future<Map<String, Object?>> _report(
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   test('press material is immutable and keeps an opt-in asset at rest', () {
-    const light = LiquidPressLight(
+    const light = DropletPressLight(
       direction: Offset(-4, -3),
       directionalMix: 1,
-      glow: LiquidLightSpot(
+      glow: DropletLightSpot(
         center: Offset(-40.5, -7.2),
         radius: 85.5,
         amount: .35,
       ),
-      white: LiquidLightSpot(
+      white: DropletLightSpot(
         center: Offset(-40.5, -7.2),
         radius: 99,
         amount: .22,
       ),
     );
-    const active = LiquidOptics(pressLight: light);
+    const active = DropletOptics(pressLight: light);
     final rest = active.copyWith(pressLight: light.unlit);
-    final mid = LiquidOptics.lerp(rest, active, .5);
+    final mid = DropletOptics.lerp(rest, active, .5);
     expect(light.normalizedDirection.dx, closeTo(-.8, 1e-12));
     expect(light.normalizedDirection.dy, closeTo(-.6, 1e-12));
     expect(mid.pressLight!.glow.amount, closeTo(.175, 1e-12));
@@ -510,15 +510,15 @@ void main() {
     expect(rest.pressLight!.white.radius, light.white.radius);
     expect(active.copyWith(), active);
     expect(active.copyWith().hashCode, active.hashCode);
-    expect(LiquidOptics.lerp(rest, active, 0), rest);
-    expect(LiquidOptics.lerp(rest, active, 1), active);
+    expect(DropletOptics.lerp(rest, active, 0), rest);
+    expect(DropletOptics.lerp(rest, active, 1), active);
     expect(active.copyWith(clearPressLight: true).pressLight, isNull);
     String asset(
-      LiquidOptics optics, {
+      DropletOptics optics, {
       double sigma = 0,
       bool explicit = true,
-    }) => LiquidShaderPrograms.assetFor(
-      LiquidMaterial(
+    }) => DropletShaderPrograms.assetFor(
+      DropletMaterial(
         tint: const Color(0x29FFFFFF),
         blurSigma: sigma,
         optics: optics,
@@ -656,11 +656,11 @@ void main() {
           if (id == 'moving-press-b') {
             final layer = layers.single;
             final unlitLayer = _Layer(layer.v, f.dpr, pressEnabled: false);
-            final litAsset = LiquidShaderPrograms.assetFor(
+            final litAsset = DropletShaderPrograms.assetFor(
               layer.material,
               explicit: true,
             );
-            final unlitAsset = LiquidShaderPrograms.assetFor(
+            final unlitAsset = DropletShaderPrograms.assetFor(
               unlitLayer.material,
               explicit: true,
             );
@@ -842,7 +842,7 @@ void main() {
             } finally {
               first.dispose();
             }
-            if (LiquidCapabilities.supportsBackdrop) {
+            if (DropletCapabilities.supportsBackdrop) {
               final live = await _capture(
                 tester,
                 f,

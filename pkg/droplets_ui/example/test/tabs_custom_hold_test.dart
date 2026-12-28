@@ -11,7 +11,8 @@ void main() {
       const MaterialApp(home: Center(child: TabsCustomDemo())),
     );
     final monthly = find.text('Monthly');
-    LiquidLens lens() => tester.widget<LiquidLens>(find.byType(LiquidLens));
+    DropletAnimatedLens<dynamic> lens() => tester
+        .widget<DropletAnimatedLens<dynamic>>(find.byType(DropletAnimatedLens));
     final initial = lens().target;
     final hold = await tester.startGesture(tester.getCenter(monthly));
     await tester.pump(const Duration(milliseconds: 99));

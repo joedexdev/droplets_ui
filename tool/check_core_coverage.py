@@ -11,11 +11,11 @@ import sys
 
 
 CORE = (
-    "lib/src/geometry/liquid_geometry.dart",
-    "lib/src/physics/liquid_motion.dart",
-    "lib/src/foundation/liquid_page_optics.dart",
-    "lib/src/foundation/liquid_page_optics_controller.dart",
-    "lib/src/controls/liquid_popup_stretch_history.dart",
+    "lib/src/geometry/droplet_geometry.dart",
+    "lib/src/physics/droplet_motion.dart",
+    "lib/src/foundation/droplet_page_optics.dart",
+    "lib/src/foundation/droplet_page_optics_controller.dart",
+    "lib/src/controls/droplet_popup_stretch_history.dart",
 )
 TARGET = 85
 

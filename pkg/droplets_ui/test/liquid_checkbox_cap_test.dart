@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_checkbox_cap.dart';
+import 'package:droplets_ui/src/controls/droplet_checkbox_cap.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _host(Widget child, {bool reduced = false}) => MaterialApp(
@@ -25,31 +25,31 @@ void main() {
   testWidgets('motion changes restore only a current cursor reflection', (
     tester,
   ) async {
-    Future<void> mount(LiquidMotion motion) async {
+    Future<void> mount(DropletMotion motion) async {
       await tester.pumpWidget(
-        _host(LiquidCheckbox(value: true, motion: motion, onChanged: (_) {})),
+        _host(DropletCheckbox(value: true, motion: motion, onChanged: (_) {})),
       );
       await tester.pumpAndSettle();
     }
 
     double aim() =>
         _cap(tester).material.optics.pressLight?.directionalMix ?? 0;
-    await mount(LiquidMotion.elastic);
+    await mount(DropletMotion.elastic);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     const far = Offset(10, 10);
     await mouse.addPointer(location: far);
-    final center = tester.getCenter(find.byType(LiquidCheckbox));
+    final center = tester.getCenter(find.byType(DropletCheckbox));
     await mouse.moveTo(center + const Offset(6, 0));
     await tester.pumpAndSettle();
     expect(aim(), 1);
-    await mount(LiquidMotion.none);
+    await mount(DropletMotion.none);
     expect(aim(), 0);
     await mouse.moveTo(far);
-    await mount(LiquidMotion.elastic);
+    await mount(DropletMotion.elastic);
     expect(aim(), 0);
-    await mount(LiquidMotion.none);
+    await mount(DropletMotion.none);
     await mouse.moveTo(center + const Offset(90, 0));
-    await mount(LiquidMotion.elastic);
+    await mount(DropletMotion.elastic);
     expect(aim(), 1);
     await mouse.removePointer();
     await tester.pumpAndSettle();
@@ -66,7 +66,7 @@ void main() {
         Wrap(
           children: [
             for (var i = 0; i < 32; i++)
-              LiquidCheckbox(value: i.isEven, onChanged: (_) {}),
+              DropletCheckbox(value: i.isEven, onChanged: (_) {}),
           ],
         ),
       ),
@@ -84,14 +84,14 @@ void main() {
       for (final circle in [false, true]) {
         await tester.pumpWidget(
           _host(
-            LiquidCheckbox(
+            DropletCheckbox(
               value: true,
               onChanged: (_) {},
               boxSize: size,
               shape: circle
                   ? const CircleBorder()
                   : referenceCheckboxDefaultShape,
-              motion: LiquidMotion.none,
+              motion: DropletMotion.none,
             ),
           ),
         );
@@ -107,7 +107,7 @@ void main() {
         expect(cap.frame.accent, const Color(0xFF3291FF));
         expect(cap.material.optics.refraction, greaterThan(0));
         expect(
-          tester.getSize(find.byType(LiquidCheckbox)),
+          tester.getSize(find.byType(DropletCheckbox)),
           const Size.square(48),
         );
       }
@@ -119,11 +119,11 @@ void main() {
     (tester) async {
       final calls = <bool?>[];
       Widget control(bool? value) => _host(
-        LiquidCheckbox(value: value, tristate: true, onChanged: calls.add),
+        DropletCheckbox(value: value, tristate: true, onChanged: calls.add),
       );
       await tester.pumpWidget(control(false));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(LiquidCheckbox));
+      await tester.tap(find.byType(DropletCheckbox));
       await tester.pumpAndSettle();
       expect(calls, [true]);
       expect(_cap(tester).frame.fill, 0, reason: 'Parent refused update');
@@ -143,7 +143,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_cap(tester).frame.mixed, 1);
       expect(_cap(tester).frame.fill, 1);
-      await tester.tap(find.byType(LiquidCheckbox));
+      await tester.tap(find.byType(DropletCheckbox));
       expect(calls, [true, false]);
       await tester.pumpWidget(control(false));
       await tester.pumpAndSettle();
@@ -156,13 +156,13 @@ void main() {
   ) async {
     final calls = <bool?>[];
     Widget control(bool enabled) => _host(
-      LiquidCheckbox(value: true, onChanged: enabled ? calls.add : null),
+      DropletCheckbox(value: true, onChanged: enabled ? calls.add : null),
     );
     await tester.pumpWidget(control(true));
     await tester.pumpAndSettle();
     final rest = _cap(tester);
     final gesture = await tester.startGesture(
-      tester.getCenter(find.byType(LiquidCheckbox)),
+      tester.getCenter(find.byType(DropletCheckbox)),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 140));
@@ -176,7 +176,7 @@ void main() {
     expect(_cap(tester).capSize, rest.capSize);
     expect(calls, isEmpty);
     final second = await tester.startGesture(
-      tester.getCenter(find.byType(LiquidCheckbox)),
+      tester.getCenter(find.byType(DropletCheckbox)),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 140));
@@ -198,7 +198,7 @@ void main() {
           : Colors.orange;
     });
     Widget control(bool? value, bool enabled) => _host(
-      LiquidCheckbox(
+      DropletCheckbox(
         value: value,
         tristate: true,
         onChanged: enabled ? (_) {} : null,
@@ -214,7 +214,7 @@ void main() {
     expect(_cap(tester).frame.accent, Colors.green);
     expect(_cap(tester).frame.mark, Colors.yellow);
     final gesture = await tester.startGesture(
-      tester.getCenter(find.byType(LiquidCheckbox)),
+      tester.getCenter(find.byType(DropletCheckbox)),
     );
     await tester.pumpAndSettle();
     expect(_cap(tester).press, 1);

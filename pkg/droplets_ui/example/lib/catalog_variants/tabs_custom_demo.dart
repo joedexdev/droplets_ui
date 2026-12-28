@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import '../catalog_demos/reference_rolling_number.dart';
 
 /// Pinned example: glass-tabs-custom. Native RawRadio options own selection
-/// and keyboard focus. A public LiquidLens travels behind ordinary text.
+/// and keyboard focus. A public DropletAnimatedLens travels behind ordinary text.
 class TabsCustomDemo extends StatefulWidget {
   const TabsCustomDemo({super.key});
 
@@ -117,7 +117,7 @@ class _TabsCustomDemoState extends State<TabsCustomDemo> {
               final preview =
                   MediaQuery.disableAnimationsOf(context) ||
                       MediaQuery.accessibleNavigationOf(context) ||
-                      !LiquidTheme.of(context).motion.enabled
+                      !DropletTheme.of(context).motion.enabled
                   ? null
                   : _preview;
               final index = _plans.indexOf(preview ?? _plan);
@@ -130,7 +130,7 @@ class _TabsCustomDemoState extends State<TabsCustomDemo> {
                   color: const Color(0xff171717),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: LiquidLens(
+                child: DropletAnimatedLens<dynamic>(
                   target: Rect.fromLTWH(
                     inset + left,
                     inset,
@@ -192,7 +192,7 @@ class _TabsCustomDemoState extends State<TabsCustomDemo> {
                                         style: labelStyle.copyWith(
                                           color:
                                               _plan == plan &&
-                                                  !LiquidLens.isTravelingOf(
+                                                  !DropletAnimatedLens.isTravelingOf(
                                                     context,
                                                   )
                                               ? const Color(0xff171717)

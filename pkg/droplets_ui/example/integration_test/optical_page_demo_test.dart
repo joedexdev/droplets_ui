@@ -31,8 +31,8 @@ class _Harness {
           devicePixelRatio: ratio,
           disableAnimations: reduced,
         ),
-        child: LiquidTheme(
-          data: const LiquidThemeData(),
+        child: DropletTheme(
+          data: const DropletThemeData(),
           child: Align(
             alignment: Alignment.topLeft,
             child: RepaintBoundary(
@@ -58,12 +58,12 @@ class _Harness {
     final output =
         boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final page = tester.renderObject<RenderBox>(
-      find.byType(LiquidSweepSurface),
+      find.byType(DropletSweepSurface),
     );
     final origin = page.localToGlobal(Offset.zero, ancestor: output);
     final size = page.size;
     final ratio = MediaQuery.devicePixelRatioOf(
-      tester.element(find.byType(LiquidSweepSurface)),
+      tester.element(find.byType(DropletSweepSurface)),
     );
     return (await tester.runAsync<_Pixels>(() async {
       final image = await output.toImage(pixelRatio: ratio);
@@ -159,22 +159,22 @@ Future<_Pixels> _snapshot(WidgetTester tester, ui.Image source) async {
   }
 }
 
-LiquidSweepSurface _wave(WidgetTester tester) =>
-    tester.widget<LiquidSweepSurface>(find.byType(LiquidSweepSurface));
+DropletSweepSurface _wave(WidgetTester tester) =>
+    tester.widget<DropletSweepSurface>(find.byType(DropletSweepSurface));
 
-LiquidGatherSurface? _gather(WidgetTester tester) {
-  final finder = find.byType(LiquidGatherSurface);
+DropletGatherSurface? _gather(WidgetTester tester) {
+  final finder = find.byType(DropletGatherSurface);
   return finder.evaluate().isEmpty
       ? null
-      : tester.widget<LiquidGatherSurface>(finder);
+      : tester.widget<DropletGatherSurface>(finder);
 }
 
 bool _ready(WidgetTester tester, [String label = _startLabel]) =>
     tester
-        .widget<LiquidButton>(
+        .widget<DropletButton>(
           find.ancestor(
             of: find.text(label),
-            matching: find.byType(LiquidButton),
+            matching: find.byType(DropletButton),
           ),
         )
         .onPressed !=
@@ -247,8 +247,8 @@ void main() {
   testWidgets(
     'combined radial Gather and Sweep render actual pixels and preserve pages',
     (tester) async {
-      await tester.runAsync<void>(LiquidGatherSurface.precache);
-      await tester.runAsync<void>(LiquidSweepSurface.precache);
+      await tester.runAsync<void>(DropletGatherSurface.precache);
+      await tester.runAsync<void>(DropletSweepSurface.precache);
       final host = _Harness();
       final semantics = tester.ensureSemantics();
       try {
@@ -346,7 +346,7 @@ void main() {
   testWidgets(
     'Gather-only hero renders a ripple, completes and can be skipped',
     (tester) async {
-      await tester.runAsync<void>(LiquidGatherSurface.precache);
+      await tester.runAsync<void>(DropletGatherSurface.precache);
       final host = _Harness();
       try {
         await tester.pumpWidget(host.tree(sweep: false));
@@ -392,7 +392,7 @@ void main() {
   testWidgets(
     'directional Sweep can be interrupted and pending capture cancelled',
     (tester) async {
-      await tester.runAsync<void>(LiquidSweepSurface.precache);
+      await tester.runAsync<void>(DropletSweepSurface.precache);
       final host = _Harness();
       try {
         await tester.pumpWidget(host.tree(gather: false));

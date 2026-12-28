@@ -23,12 +23,12 @@ Future<ui.Image> _image(Color color) async {
   }
 }
 
-LiquidGatherTransitionSource _source(
+DropletGatherTransitionSource _source(
   ui.Image image, {
   double logicalWidth = 240,
   Rect? region,
-}) => LiquidGatherTransitionSource(
-  image: LiquidImageSource(image, rect: region),
+}) => DropletGatherTransitionSource(
+  image: DropletImageSource(image, rect: region),
   metadata: PageOpticalSource(
     identity: Object(),
     logicalWidth: logicalWidth,
@@ -52,7 +52,7 @@ void main() {
     final replacement = _source(second);
     final animation = AnimationController(
       vsync: tester,
-      duration: LiquidGatherTransition.referenceDuration,
+      duration: DropletAnimatedGather.referenceDuration,
     );
     final focus = FocusNode();
     final childKey = GlobalKey();
@@ -60,7 +60,7 @@ void main() {
     var taps = 0;
     var firstReleased = false;
     Widget host(
-      LiquidGatherTransitionSource? source, {
+      DropletGatherTransitionSource? source, {
       bool reduced = false,
       bool enabled = true,
       bool constrained = false,
@@ -68,13 +68,13 @@ void main() {
       textDirection: TextDirection.ltr,
       child: MediaQuery(
         data: MediaQueryData(disableAnimations: reduced),
-        child: LiquidTheme(
-          data: const LiquidThemeData(),
+        child: DropletTheme(
+          data: const DropletThemeData(),
           child: Center(
             child: SizedBox(
               width: constrained ? 200 : _size.width,
               height: _size.height,
-              child: LiquidGatherTransition(
+              child: DropletAnimatedGather(
                 animation: animation,
                 field: _field,
                 source: source,
@@ -98,9 +98,9 @@ void main() {
         ),
       ),
     );
-    final gather = find.byType(LiquidGatherSurface);
+    final gather = find.byType(DropletGatherSurface);
     PageGatherFrame? frame() =>
-        tester.widget<LiquidGatherSurface>(gather).frame;
+        tester.widget<DropletGatherSurface>(gather).frame;
     Future<void> seek(int ms) async {
       animation.value = ms / 1460;
       await tester.pump();
@@ -158,7 +158,7 @@ void main() {
       await tester.pumpWidget(host(replacement));
       checkFrame(180);
       expect(
-        tester.widget<LiquidGatherSurface>(gather).source.image.width,
+        tester.widget<DropletGatherSurface>(gather).source.image.width,
         240,
       );
       await tester.pumpWidget(host(_source(second, logicalWidth: 241)));

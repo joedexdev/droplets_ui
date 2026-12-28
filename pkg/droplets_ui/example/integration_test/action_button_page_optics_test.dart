@@ -8,19 +8,19 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/catalog_variants/action_button_basic_demo.dart';
 import 'package:material_ui/material_ui.dart';
 
-final _action = find.byType(LiquidActionButton);
-final _stage = find.byType(LiquidPageOpticsHost);
-final _waveSurface = find.byType(LiquidSweepSurface);
+final _action = find.byType(DropletActionButton);
+final _stage = find.byType(DropletPageOpticsHost);
+final _waveSurface = find.byType(DropletSweepSurface);
 final _reset = find.text('Start over');
 
-LiquidSweepSurface _wave(WidgetTester tester) =>
-    tester.widget<LiquidSweepSurface>(_waveSurface);
+DropletSweepSurface _wave(WidgetTester tester) =>
+    tester.widget<DropletSweepSurface>(_waveSurface);
 
-LiquidGatherSurface? _gather(WidgetTester tester) {
-  final finder = find.byType(LiquidGatherSurface);
+DropletGatherSurface? _gather(WidgetTester tester) {
+  final finder = find.byType(DropletGatherSurface);
   return finder.evaluate().isEmpty
       ? null
-      : tester.widget<LiquidGatherSurface>(finder);
+      : tester.widget<DropletGatherSurface>(finder);
 }
 
 bool _painter(String name) => find
@@ -36,10 +36,10 @@ bool _label(String text) => find.text(text).evaluate().isNotEmpty;
 
 bool _enabled(WidgetTester tester) =>
     tester
-        .widget<LiquidActionTarget>(
+        .widget<DropletActionTarget>(
           find.descendant(
             of: _action,
-            matching: find.byType(LiquidActionTarget),
+            matching: find.byType(DropletActionTarget),
           ),
         )
         .onPressed !=
@@ -142,7 +142,7 @@ class _Host {
             child: SizedBox(
               width: width,
               height: 300,
-              child: const LiquidPageOpticsHost(
+              child: const DropletPageOpticsHost(
                 child: ColoredBox(
                   color: Colors.white,
                   child: Center(child: ActionButtonBasicDemo()),
@@ -187,14 +187,14 @@ void _viewport(WidgetTester tester) {
 }
 
 Future<void> _precache(WidgetTester tester) async {
-  await tester.runAsync<void>(LiquidGatherSurface.precache);
-  await tester.runAsync<void>(LiquidSweepSurface.precache);
+  await tester.runAsync<void>(DropletGatherSurface.precache);
+  await tester.runAsync<void>(DropletSweepSurface.precache);
 }
 
 void _noOptics(WidgetTester tester) {
   expect(_gather(tester), isNull);
   expect(_waveSurface, findsNothing);
-  expect(find.byType(LiquidSweepTransition), findsNothing);
+  expect(find.byType(DropletAnimatedSweep), findsNothing);
   expect(tester.takeException(), isNull);
 }
 

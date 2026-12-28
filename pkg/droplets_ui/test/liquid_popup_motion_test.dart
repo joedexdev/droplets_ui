@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_popup_stretch_history.dart';
-import 'package:droplets_ui/src/physics/liquid_popup_motion.dart';
+import 'package:droplets_ui/src/controls/droplet_popup_stretch_history.dart';
+import 'package:droplets_ui/src/physics/droplet_popup_motion.dart';
 
 void main() {
   // From the pinned glass-popup.tsx advance() and engine.ts stepSpring().
@@ -24,7 +24,7 @@ void main() {
   ]) {
     test('pinned popup interruption at $hz Hz', () {
       for (final isMorph in [true, false]) {
-        final m = LiquidPopupMotion();
+        final m = DropletPopupMotion();
         void advance(int frames, bool opening) {
           for (var i = 0; i < frames; i++) {
             m.step(1 / hz, opening: opening, morph: isMorph);
@@ -44,7 +44,7 @@ void main() {
   }
 
   test('throw precedes expansion and drop follows it', () {
-    final m = LiquidPopupMotion();
+    final m = DropletPopupMotion();
     for (var i = 1; i <= 16; i++) {
       m.step(1 / 60, opening: true, morph: true);
       if (i == 3) {
@@ -60,11 +60,11 @@ void main() {
   });
 
   test('keyboard snap cancels recoil and reveals all rows immediately', () {
-    final m = LiquidPopupMotion()..step(1 / 60, opening: true, morph: true);
+    final m = DropletPopupMotion()..step(1 / 60, opening: true, morph: true);
     m.snap(open: true);
     expect(m.recoil.x, 0);
     expect(m.step(1 / 60, opening: true, morph: true), isFalse);
-    final stretch = LiquidPopupStretchMotion()..snapOpen(5);
+    final stretch = DropletPopupStretchMotion()..snapOpen(5);
     expect(stretch.frame.open, 1);
     expect(stretch.rowOpacity(4), 1);
     expect(stretch.needsOpening(5), isFalse);

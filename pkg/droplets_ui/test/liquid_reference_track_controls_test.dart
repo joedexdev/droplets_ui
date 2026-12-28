@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_reference_track.dart';
+import 'package:droplets_ui/src/controls/droplet_reference_track.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _host(Widget child, {TextDirection direction = TextDirection.ltr}) =>
@@ -22,7 +22,7 @@ void main() {
       Column(
         children: [
           for (var i = 1; i <= 4; i++)
-            LiquidSlider(value: i / 5, onChanged: (_) => calls.add(iteration)),
+            DropletSlider(value: i / 5, onChanged: (_) => calls.add(iteration)),
         ],
       ),
     );
@@ -31,7 +31,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pumpWidget(group(1));
     expect(tester.binding.transientCallbackCount, 0);
-    await tester.tap(find.byType(LiquidSlider).first);
+    await tester.tap(find.byType(DropletSlider).first);
     await tester.pumpAndSettle();
     expect(calls, contains(1));
   });
@@ -44,11 +44,11 @@ void main() {
       for (final direction in TextDirection.values) {
         await tester.pumpWidget(
           _host(
-            LiquidSwitch(
+            DropletSwitch(
               value: false,
               onChanged: calls.add,
               trackHeight: height,
-              motion: LiquidMotion.none,
+              motion: DropletMotion.none,
             ),
             direction: direction,
           ),
@@ -70,7 +70,7 @@ void main() {
             1e-9,
           ),
         );
-        await tester.tap(find.byType(LiquidSwitch));
+        await tester.tap(find.byType(DropletSwitch));
         await tester.pumpAndSettle();
         expect(_glass(tester).track.progress, 0);
         expect(calls.last, true);
@@ -83,7 +83,7 @@ void main() {
     tester,
   ) async {
     Widget control(bool value) =>
-        _host(LiquidSwitch(value: value, onChanged: (_) {}));
+        _host(DropletSwitch(value: value, onChanged: (_) {}));
     await tester.pumpWidget(control(false));
     await tester.pumpAndSettle();
     await tester.pumpWidget(control(true));
@@ -108,12 +108,12 @@ void main() {
         _host(
           SizedBox(
             width: 240,
-            child: LiquidSlider(
+            child: DropletSlider(
               value: .4,
               onChanged: calls.add,
               onChangeStart: starts.add,
               onChangeEnd: ends.add,
-              motion: LiquidMotion.none,
+              motion: DropletMotion.none,
               trackHeight: trackHeight,
               activeColor: Colors.green,
               thumbColor: Colors.white,
@@ -132,8 +132,8 @@ void main() {
       expect(glass.lens.width, closeTo(132 * unit, 1e-9));
       expect(glass.lens.height, closeTo(68 * unit, 1e-9));
       expect(glass.lens.center.dx, closeTo(.6 * 240, 1e-9));
-      final native = find.byType(LiquidSlider);
-      expect(tester.widget<LiquidSlider>(native).value, .4);
+      final native = find.byType(DropletSlider);
+      expect(tester.widget<DropletSlider>(native).value, .4);
       await tester.tapAt(
         tester.getRect(native).centerLeft + const Offset(20, 0),
       );
@@ -150,12 +150,15 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _host(
-        SizedBox(width: 240, child: LiquidSlider(value: .5, onChanged: (_) {})),
+        SizedBox(
+          width: 240,
+          child: DropletSlider(value: .5, onChanged: (_) {}),
+        ),
       ),
     );
     await tester.pumpAndSettle();
     final gesture = await tester.startGesture(
-      tester.getCenter(find.byType(LiquidSlider)),
+      tester.getCenter(find.byType(DropletSlider)),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 140));

@@ -25,8 +25,8 @@ Widget _host(
             textDirection: direction,
             child: SizedBox(
               width: 320,
-              child: LiquidSlideToConfirm(
-                material: const LiquidMaterial.solid(Colors.blueGrey),
+              child: DropletSlideToConfirm(
+                material: const DropletMaterial.solid(Colors.blueGrey),
                 confirmOnReachEnd: confirmOnReachEnd,
                 threshold: threshold,
                 resetKey: resetKey,
@@ -44,7 +44,7 @@ Widget _host(
 );
 
 double _travel(WidgetTester tester) =>
-    tester.getSize(find.byType(LiquidSlideToConfirm)).width -
+    tester.getSize(find.byType(DropletSlideToConfirm)).width -
     tester.getSize(find.byKey(_thumb)).width -
     8;
 
@@ -105,7 +105,7 @@ void main() {
     final travel = _travel(tester);
     // A track-origin gesture cannot become an endpoint confirmation.
     await tester.dragFrom(
-      tester.getCenter(find.byType(LiquidSlideToConfirm)),
+      tester.getCenter(find.byType(DropletSlideToConfirm)),
       Offset(travel, 0),
     );
     expect(calls, 0);
@@ -149,7 +149,7 @@ void main() {
     await first.moveTo(start + Offset(travel * .75, 0));
     await tester.pump();
     final second = await tester.startGesture(
-      tester.getCenter(find.byType(LiquidSlideToConfirm)),
+      tester.getCenter(find.byType(DropletSlideToConfirm)),
       pointer: 2,
     );
     await second.up();

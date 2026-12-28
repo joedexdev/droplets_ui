@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:droplets_ui/widgets.dart' show LiquidTheme;
+import 'package:droplets_ui/widgets.dart' show DropletTheme;
 
 /// Semantic colors of the reference documentation page, not the colors of an
 /// arbitrary Material surface. The native previews and their surrounding page
@@ -9,7 +9,7 @@ enum CatalogAppearance {
   dark;
 
   static CatalogAppearance of(BuildContext context) =>
-      LiquidTheme.brightnessOf(context) == Brightness.dark ? dark : light;
+      DropletTheme.brightnessOf(context) == Brightness.dark ? dark : light;
 
   bool get isDark => this == dark;
   Brightness get brightness => isDark ? Brightness.dark : Brightness.light;

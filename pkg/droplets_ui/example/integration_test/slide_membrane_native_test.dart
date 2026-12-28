@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_slide_membrane.dart';
+import 'package:droplets_ui/src/controls/droplet_slide_membrane.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _enabled = bool.fromEnvironment('LIQUID_SLIDE_MEMBRANE_NATIVE');
@@ -69,30 +69,33 @@ void main() {
           color: Colors.transparent,
         ),
       );
-      Widget host({LiquidMaterial? material, bool hide = false}) => MaterialApp(
-        theme: ThemeData.light(),
-        home: Scaffold(
-          body: Center(
-            child: Builder(
-              builder: (context) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(devicePixelRatio: 2),
-                child: RepaintBoundary(
-                  key: stage,
-                  child: ColoredBox(
-                    color: const Color(0xFFDEDFE2),
-                    child: SizedBox(
-                      width: 400,
-                      height: 160,
-                      child: Center(
-                        child: Directionality(
-                          textDirection: direction,
-                          child: SizedBox(
-                            width: 320,
-                            child: LiquidSlideToConfirm(
-                              onConfirm: confirm,
-                              motion: LiquidMotion.none,
-                              material: material,
-                              child: hide ? unmarked : marked,
+      Widget host({DropletMaterial? material, bool hide = false}) =>
+          MaterialApp(
+            theme: ThemeData.light(),
+            home: Scaffold(
+              body: Center(
+                child: Builder(
+                  builder: (context) => MediaQuery(
+                    data: MediaQuery.of(context).copyWith(devicePixelRatio: 2),
+                    child: RepaintBoundary(
+                      key: stage,
+                      child: ColoredBox(
+                        color: const Color(0xFFDEDFE2),
+                        child: SizedBox(
+                          width: 400,
+                          height: 160,
+                          child: Center(
+                            child: Directionality(
+                              textDirection: direction,
+                              child: SizedBox(
+                                width: 320,
+                                child: DropletSlideToConfirm(
+                                  onConfirm: confirm,
+                                  motion: DropletMotion.none,
+                                  material: material,
+                                  child: hide ? unmarked : marked,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -102,12 +105,10 @@ void main() {
                 ),
               ),
             ),
-          ),
-        ),
-      );
-      final lens = find.byType(LiquidSurface);
-      LiquidSurface surface() => tester.widget<LiquidSurface>(lens);
-      LiquidImageSource source() => surface().source!;
+          );
+      final lens = find.byType(DropletSurface);
+      DropletSurface surface() => tester.widget<DropletSurface>(lens);
+      DropletImageSource source() => surface().source!;
       Future<void> requireShader() async {
         await tester.pumpAndSettle();
         expect(
@@ -116,11 +117,13 @@ void main() {
           reason: 'Must have captured the real instruction.',
         );
         await tester.runAsync(
-          () =>
-              LiquidSurface.precache(surface().material!, explicitSource: true),
+          () => DropletSurface.precache(
+            surface().material!,
+            explicitSource: true,
+          ),
         );
         await tester.pumpAndSettle();
-        expect(surface().renderer, LiquidRenderMode.explicit);
+        expect(surface().renderer, DropletRenderMode.explicit);
         expect(source().isValid, isTrue);
         expect(
           source().image.width * source().image.height,
@@ -298,7 +301,7 @@ void main() {
                   child: Center(
                     child: SizedBox(
                       width: 320,
-                      child: LiquidSlideToConfirm(
+                      child: DropletSlideToConfirm(
                         onConfirm: confirm,
                         child: const Text('Slide to confirm'),
                       ),
@@ -324,11 +327,11 @@ void main() {
       final g = SlideMembraneGeometry(tester.getSize(visualFinder), v.motion);
       expect(g.head - g.tail, greaterThan(2));
       expect(g.amplitude, greaterThan(0));
-      final f = find.byType(LiquidSurface);
+      final f = find.byType(DropletSurface);
       expect(f, findsOneWidget);
-      final surface = tester.widget<LiquidSurface>(f);
+      final surface = tester.widget<DropletSurface>(f);
       await tester.runAsync(
-        () => LiquidSurface.precache(surface.material!, explicitSource: true),
+        () => DropletSurface.precache(surface.material!, explicitSource: true),
       );
       // A zero-duration pump publishes the program without advancing the springs.
       await tester.pump();
@@ -343,7 +346,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      final actual = tester.widget<LiquidSurface>(f).source!;
+      final actual = tester.widget<DropletSurface>(f).source!;
       expect(actual.isValid, isTrue);
       final rgba = (await tester.runAsync(() => _rgba(actual.image)))!;
       // In the connected fill before the trailing bridge, sample the

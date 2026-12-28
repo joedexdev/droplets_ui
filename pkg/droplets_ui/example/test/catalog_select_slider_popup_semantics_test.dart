@@ -1,5 +1,5 @@
 import 'package:droplets_ui/droplets_ui.dart'
-    show LiquidSlider, LiquidDropdownMenu;
+    show DropletSlider, DropletDropdownMenu;
 
 import 'dart:ui' as ui;
 
@@ -28,7 +28,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_host(const SliderColorsDemo()));
     await tester.pumpAndSettle();
-    final sliders = find.byType(LiquidSlider);
+    final sliders = find.byType(DropletSlider);
     const names = ['Blue', 'Green', 'Orange', 'Pink'];
     const values = [30, 45, 60, 75];
     expect(sliders, findsNWidgets(4));
@@ -45,9 +45,9 @@ void main() {
       tester.getRect(sliders.at(1)).centerRight - const Offset(20, 0),
     );
     await tester.pumpAndSettle();
-    expect(tester.widget<LiquidSlider>(sliders.at(1)).value, greaterThan(45));
+    expect(tester.widget<DropletSlider>(sliders.at(1)).value, greaterThan(45));
     for (final i in [0, 2, 3]) {
-      expect(tester.widget<LiquidSlider>(sliders.at(i)).value, values[i]);
+      expect(tester.widget<DropletSlider>(sliders.at(i)).value, values[i]);
     }
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -98,7 +98,7 @@ void main() {
       expect(data.value, 'Choose a speed');
       expect(data.hasAction(ui.SemanticsAction.expand), isTrue);
     }
-    await tester.tap(find.byType(LiquidDropdownMenu<String>));
+    await tester.tap(find.byType(DropletDropdownMenu<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Express').last);
     await tester.pumpAndSettle();

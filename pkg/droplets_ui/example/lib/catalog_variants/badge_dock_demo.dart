@@ -50,11 +50,11 @@ class _BadgeDockDemoState extends State<BadgeDockDemo> {
                     children: [
                       SizedBox.square(
                         dimension: 56,
-                        child: LiquidTooltip(
+                        child: DropletTooltip(
                           label: label,
-                          child: LiquidActionTarget(
+                          child: DropletActionTarget(
                             selected: _active == label,
-                            style: LiquidButtonStyle(
+                            style: DropletButtonStyle(
                               shape: const WidgetStatePropertyAll(
                                 CircleBorder(),
                               ),
@@ -85,7 +85,7 @@ class _BadgeDockDemoState extends State<BadgeDockDemo> {
                         Positioned(
                           top: -12,
                           left: 32,
-                          child: LiquidBadge.marquee(
+                          child: DropletBadge.marquee(
                             text: 'New',
                             backgroundColor: const Color(0xFFF97316),
                             dotColor: const Color(0xFFFFF7ED),

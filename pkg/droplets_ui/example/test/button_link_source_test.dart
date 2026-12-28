@@ -21,7 +21,7 @@ void main() {
     for (final w in [680.0, 393.0]) {
       tester.view.physicalSize = Size(w, 520);
       await tester.pumpWidget(
-        LiquidDocsApp(
+        DropletDocsApp(
           homeBuilder: (_) => const Center(child: ButtonLinkDemo()),
         ),
       );
@@ -30,7 +30,7 @@ void main() {
           sub = tester.getRect(
             find.text('Everything you need is in the docs.'),
           ),
-          cta = find.widgetWithText(LiquidButton, 'Read the docs'),
+          cta = find.widgetWithText(DropletButton, 'Read the docs'),
           button = tester.getRect(cta);
       expect(button.width, closeTo(176.703125, 1));
       expect(title.top, closeTo(190, 1));

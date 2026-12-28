@@ -1,7 +1,7 @@
 # Production surface benchmark (Windows profile)
 
 The example entry point `lib/production_benchmark.dart` uses the public
-LiquidSurface API and actual Flutter ListView layout/scrolling. No probe
+DropletSurface API and actual Flutter ListView layout/scrolling. No probe
 shader is substituted for the package's generated surface shader.
 
 From the example directory, build the AOT profile executable once and
@@ -73,7 +73,7 @@ the coordinated runtime smoke to establish actual behavior.
 | live | Same committed captured scroll texture | Live compositor |
 | directBaseline | Actual scrolling widget | No effect |
 | directLive | Actual scrolling widget | Live compositor |
-| scene | Actual scrolling widget | Asynchronous retained LiquidScene |
+| scene | Actual scrolling widget | Asynchronous retained DropletScene |
 
 The first three modes share the capture stage and only publish a new source
 after the real scroll boundary is captured. While capture is underway, the
@@ -135,7 +135,7 @@ and p95 RGB error ≤ 10 over the changed region of either optical output.
 If it fails, the raw timing results remain diagnostic only. It does not
 replace upstream reference comparisons or prove quality across all timed phases.
 
-`-Quality auto` opts optical modes into the real `LiquidAdaptiveQuality`
+`-Quality auto` opts optical modes into the real `DropletAdaptiveQuality`
 scope. Preflight uses the initial high tier; warmup and measured phases
 observe real Flutter frame timings with a refresh-derived budget and
 efficient floor. Reports include policy parameters, actual tier changes

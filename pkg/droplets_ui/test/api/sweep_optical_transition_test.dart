@@ -11,7 +11,7 @@ void main() {
         origin: (x: 100, y: 50),
         from: direction,
       );
-      final transition = LiquidSweepTransition.optical(
+      final transition = DropletAnimatedSweep.optical(
         animation: const AlwaysStoppedAnimation(.5),
         field: field,
         textures: null,
@@ -19,7 +19,7 @@ void main() {
       );
       expect(transition.from.name, direction.name);
       expect(
-        LiquidSweepTransition.opticalDuration(field),
+        DropletAnimatedSweep.opticalDuration(field),
         Duration(milliseconds: direction == .center ? 3930 : 3120),
       );
     }
@@ -54,7 +54,7 @@ void main() {
                     behavior: HitTestBehavior.opaque,
                     onTap: () => outgoing++,
                   ),
-                  LiquidSweepTransition.optical(
+                  DropletAnimatedSweep.optical(
                     animation: animation,
                     field: field,
                     textures: null,
@@ -83,7 +83,7 @@ void main() {
       try {
         await tester.pumpWidget(host());
         final element = key.currentContext;
-        expect(find.byType(LiquidSweepSurface), findsNothing);
+        expect(find.byType(DropletSweepSurface), findsNothing);
         expect(clip().getBounds(), const Rect.fromLTWH(0, 0, 100, 100));
         expect(find.semantics.byLabel('Incoming').evaluate(), isEmpty);
         expect(focus.canRequestFocus, isFalse);

@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_popup_stretch_history.dart';
-import 'package:droplets_ui/src/foundation/liquid_anchored_unfold_geometry.dart';
+import 'package:droplets_ui/src/controls/droplet_popup_stretch_history.dart';
+import 'package:droplets_ui/src/foundation/droplet_anchored_unfold_geometry.dart';
 import 'package:material_ui/material_ui.dart';
 
-LiquidPopupStretchFrame _frame(
+DropletPopupStretchFrame _frame(
   double t,
   double p,
   double bridge,
   double recoil,
   double reveal, {
   bool snapped = false,
-}) => LiquidPopupStretchFrame(
+}) => DropletPopupStretchFrame(
   time: t,
   open: p,
   bridge: bridge,
@@ -19,7 +19,7 @@ LiquidPopupStretchFrame _frame(
   snapped: snapped,
 );
 
-void _same(LiquidPopupStretchFrame actual, LiquidPopupStretchFrame expected) {
+void _same(DropletPopupStretchFrame actual, DropletPopupStretchFrame expected) {
   expect(actual.time, closeTo(expected.time, 1e-10));
   expect(actual.open, closeTo(expected.open, 1e-10));
   expect(actual.bridge, closeTo(expected.bridge, 1e-10));
@@ -28,8 +28,8 @@ void _same(LiquidPopupStretchFrame actual, LiquidPopupStretchFrame expected) {
   expect(actual.snapped, expected.snapped);
 }
 
-LiquidAnchoredUnfoldGeometry _geometry(LiquidPopupStretchFrame frame) =>
-    LiquidAnchoredUnfoldGeometry(
+DropletAnchoredUnfoldGeometry _geometry(DropletPopupStretchFrame frame) =>
+    DropletAnchoredUnfoldGeometry(
       anchor: const Rect.fromLTWH(100, 100, 160, 48),
       panel: const Rect.fromLTWH(90, 160, 180, 160),
       lead: frame.open,
@@ -37,7 +37,7 @@ LiquidAnchoredUnfoldGeometry _geometry(LiquidPopupStretchFrame frame) =>
       calm: 0,
       drop: 0,
       opening: true,
-      kind: LiquidAnchoredUnfoldKind.stretch,
+      kind: DropletAnchoredUnfoldKind.stretch,
       stretchBridge: frame.bridge,
       stretchRecoil: frame.recoil,
     );
@@ -46,7 +46,7 @@ void main() {
   test(
     'irregular recorded frames rewind at 26/11, skipping only settled tail',
     () {
-      final h = LiquidPopupStretchHistory();
+      final h = DropletPopupStretchHistory();
       final a = _frame(.08, .2, .8, .04, 0);
       final b = _frame(.23, .65, .3, .12, .04, snapped: true);
       final c = _frame(.63, .999, .01, .08, .46, snapped: true);
@@ -69,20 +69,20 @@ void main() {
       expect(h.begin(4), isTrue);
       expect(h.cursor, .18);
       _same(h.rewind((.18 - .155) * 11 / 26), turningPoint);
-      _same(h.rewind(1), LiquidPopupStretchFrame.closed);
+      _same(h.rewind(1), DropletPopupStretchFrame.closed);
     },
   );
 
   test('history keeps zero and latest endpoints at bounded capacity', () {
-    final h = LiquidPopupStretchHistory();
+    final h = DropletPopupStretchHistory();
     expect(h.begin(1), isFalse);
     for (var i = 1; i <= 4500; i++) {
       final t = i / 1000;
       h.record(_frame(t, .5, .25, .1, .04));
-      expect(h.length, lessThanOrEqualTo(LiquidPopupStretchHistory.capacity));
+      expect(h.length, lessThanOrEqualTo(DropletPopupStretchHistory.capacity));
     }
     expect(h.last.time, 4.5);
-    _same(h.sample(0), LiquidPopupStretchFrame.closed);
+    _same(h.sample(0), DropletPopupStretchFrame.closed);
     expect(h.begin(1), isTrue);
     expect(h.cursor, 4.5);
     expect(h.rewind(.5).time, closeTo(4.5 - .5 * 26 / 11, 1e-12));
@@ -94,8 +94,8 @@ void main() {
   test(
     'independent bridge, recoil, snap and reveal are recorded and restored',
     () {
-      final motion = LiquidPopupStretchMotion();
-      final forward = <LiquidPopupStretchFrame>[motion.frame];
+      final motion = DropletPopupStretchMotion();
+      final forward = <DropletPopupStretchFrame>[motion.frame];
       var sawJoined = false, sawSnap = false, sawStagger = false;
       for (var i = 0; i < 1000; i++) {
         final dt = i.isEven ? .009 : .013;
@@ -142,7 +142,7 @@ void main() {
           isTrue,
         );
         final j = forward.indexWhere((f) => f.time >= t);
-        final expected = LiquidPopupStretchFrame.interpolate(
+        final expected = DropletPopupStretchFrame.interpolate(
           forward[j - 1],
           forward[j],
           t,
@@ -197,7 +197,7 @@ void main() {
         motion.step(opening: false, dt: 8, joined: false, itemCount: 4),
         isFalse,
       );
-      _same(motion.frame, LiquidPopupStretchFrame.closed);
+      _same(motion.frame, DropletPopupStretchFrame.closed);
       expect(motion.history.length, 1);
     },
   );

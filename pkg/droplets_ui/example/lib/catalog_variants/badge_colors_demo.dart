@@ -60,7 +60,7 @@ class BadgeColorsDemo extends StatelessWidget {
                     Positioned(
                       top: -8,
                       right: -12,
-                      child: LiquidBadge.marquee(
+                      child: DropletBadge.marquee(
                         text: label,
                         backgroundColor: tint,
                         textColor: ink,

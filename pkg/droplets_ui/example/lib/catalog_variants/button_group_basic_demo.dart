@@ -28,8 +28,8 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
 
   void _choose(String action) => setState(() => _last = action);
 
-  LiquidButtonStyle _itemStyle(Color color, {bool more = false}) =>
-      LiquidButtonStyle(
+  DropletButtonStyle _itemStyle(Color color, {bool more = false}) =>
+      DropletButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
               ? color.withValues(alpha: .4)
@@ -51,7 +51,7 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
       );
 
   Widget _messageItem(String label, IconData icon, bool showWord) =>
-      LiquidButtonGroupItem(
+      DropletButtonGroupItem(
         onPressed: () => _choose(label == 'Archive' ? 'Archived' : 'Reported'),
         semanticLabel: label,
         reveal: showWord ? null : label,
@@ -81,11 +81,11 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
                 constraints.maxWidth >= 440 &&
                 MediaQuery.textScalerOf(context).scale(14) <= 16;
             final bodies = <Widget>[
-              LiquidButtonGroup(
+              DropletButtonGroup(
                 semanticLabel: 'Back action',
-                material: const LiquidMaterial.tinted(Color(0xff171717)),
+                material: const DropletMaterial.tinted(Color(0xff171717)),
                 children: [
-                  LiquidButtonGroupItem(
+                  DropletButtonGroupItem(
                     onPressed: () => _choose('Back'),
                     reveal: 'Back',
                     style: _itemStyle(Color(0xffffffff)),
@@ -93,9 +93,9 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
                   ),
                 ],
               ),
-              LiquidButtonGroup(
+              DropletButtonGroup(
                 semanticLabel: 'Message actions',
-                material: const LiquidMaterial.tinted(Color(0xffffffff)),
+                material: const DropletMaterial.tinted(Color(0xffffffff)),
                 children: [
                   _messageItem(
                     'Archive',
@@ -105,14 +105,14 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
                   _messageItem('Report', CatalogIcons.flag_outlined, showWords),
                 ],
               ),
-              LiquidButtonGroup(
+              DropletButtonGroup(
                 semanticLabel: 'Snooze action',
                 material: .clear,
                 children: [
-                  LiquidButtonGroupItem(
+                  DropletButtonGroupItem(
                     onPressed: () => _choose('Snoozed'),
                     reveal: 'Snooze',
-                    style: _itemStyle(LiquidPalette.of(context).onSurface),
+                    style: _itemStyle(DropletPalette.of(context).onSurface),
                     child: const ReferenceIcon(CatalogIcons.schedule),
                   ),
                 ],
@@ -127,18 +127,18 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
                 // A single roving toolbar when its bodies fit. A narrow
                 // preview keeps each leaf accessible rather than overflowing.
                 if (showWords)
-                  LiquidButtonGroup(semanticLabel: 'Message', children: bodies)
+                  DropletButtonGroup(semanticLabel: 'Message', children: bodies)
                 else
                   ...bodies,
-                LiquidPopupMenuButton<String>(
+                DropletPopupMenuButton<String>(
                   // The reference More trigger is a group item. Use the
                   // native group-item bridge, including its focus handoff
                   // to the real menu route in this preview's Navigator.
-                  groupBuilder: (context, open, material) => LiquidButtonGroup(
+                  groupBuilder: (context, open, material) => DropletButtonGroup(
                     semanticLabel: 'More action group',
-                    material: const LiquidMaterial.tinted(Color(0xffffffff)),
+                    material: const DropletMaterial.tinted(Color(0xffffffff)),
                     children: [
-                      LiquidButtonGroupItem(
+                      DropletButtonGroupItem(
                         focusNode: _moreFocus,
                         semanticLabel: 'More message actions',
                         style: _itemStyle(const Color(0xFF171717), more: true),
@@ -148,7 +148,7 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
                                 _moreFocus.requestFocus();
                                 open();
                               },
-                        child: const LiquidTooltip(
+                        child: const DropletTooltip(
                           label: 'More message actions',
                           announce: false,
                           child: ReferenceIcon(CatalogIcons.more_horiz),
@@ -156,23 +156,23 @@ class _ButtonGroupBasicDemoState extends State<ButtonGroupBasicDemo> {
                       ),
                     ],
                   ),
-                  position: LiquidPopupMenuPosition.over,
+                  position: DropletPopupMenuPosition.over,
                   onSelected: _choose,
                   itemBuilder: (_) => const [
-                    LiquidPopupMenuItem(
+                    DropletPopupMenuItem(
                       value: 'Marked read',
                       child: Text('Mark as read'),
                     ),
-                    LiquidPopupMenuItem(
+                    DropletPopupMenuItem(
                       value: 'Label added',
                       child: Text('Add label'),
                     ),
-                    LiquidPopupMenuItem(
+                    DropletPopupMenuItem(
                       value: 'Muted',
                       child: Text('Mute thread'),
                     ),
-                    LiquidPopupMenuDivider(),
-                    LiquidPopupMenuItem(
+                    DropletPopupMenuDivider(),
+                    DropletPopupMenuItem(
                       value: 'Deleted sample',
                       child: Text('Delete'),
                     ),

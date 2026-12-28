@@ -61,13 +61,13 @@ void main() {
               child: SizedBox(
                 width: 340,
                 child: StatefulBuilder(
-                  builder: (context, update) => LiquidDateReel(
+                  builder: (context, update) => DropletDateReel(
                     value: value,
                     onChanged: (next) {
                       changes.add(next);
                       update(() => value = next);
                     },
-                    mode: LiquidDateReelMode.time,
+                    mode: DropletDateReelMode.time,
                     minuteInterval: 5,
                     use24HourFormat: true,
                   ),

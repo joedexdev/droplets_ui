@@ -6,10 +6,10 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _material = LiquidMaterial(tint: Color(0x00FFFFFF));
+const _material = DropletMaterial(tint: Color(0x00FFFFFF));
 Future<ui.Image> _source(WidgetTester tester) async {
   return (await tester.runAsync(() async {
-    await LiquidCohesionSurface.precache(_material);
+    await DropletCohesionSurface.precache(_material);
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     canvas.drawColor(const Color(0xff37496d), BlendMode.src);
@@ -48,27 +48,27 @@ void main() {
     final image = await _source(tester);
     final values = <int>[];
     var canceled = 0;
-    final optical = find.byType(LiquidCohesionSurface);
+    final optical = find.byType(DropletCohesionSurface);
     try {
       await tester.pumpWidget(
         _host(
-          LiquidPopupMenuButton<int>(
-            source: LiquidImageSource(image),
+          DropletPopupMenuButton<int>(
+            source: DropletImageSource(image),
             material: _material,
-            position: LiquidPopupMenuPosition.under,
+            position: DropletPopupMenuPosition.under,
             initialValue: 1,
             onSelected: values.add,
             onCanceled: () => canceled++,
             child: const Text('Options'),
             itemBuilder: (_) => const [
-              LiquidCheckedPopupMenuItem(
+              DropletCheckedPopupMenuItem(
                 value: 1,
                 checked: true,
                 child: Text('First'),
               ),
-              LiquidPopupMenuDivider(),
-              LiquidPopupMenuItem(value: 2, child: Text('Second')),
-              LiquidPopupMenuItem(
+              DropletPopupMenuDivider(),
+              DropletPopupMenuItem(value: 2, child: Text('Second')),
+              DropletPopupMenuItem(
                 value: 3,
                 enabled: false,
                 child: Text('Disabled'),
@@ -81,10 +81,10 @@ void main() {
       await tester.tap(find.text('Options'));
       await tester.pumpAndSettle();
       expect(optical, findsOneWidget);
-      final g = tester.widget<LiquidCohesionSurface>(optical).geometry;
+      final g = tester.widget<DropletCohesionSurface>(optical).geometry;
       expect(g.shapes, hasLength(2));
       expect(g.smoothness, 0);
-      expect(find.byType(LiquidCheckedPopupMenuItem<int>), findsOneWidget);
+      expect(find.byType(DropletCheckedPopupMenuItem<int>), findsOneWidget);
       await tester.tap(find.text('Second'));
       await tester.pump();
       expect(values, [2]);
@@ -117,12 +117,12 @@ void main() {
       final menu = MenuController();
       final text = TextEditingController();
       final selected = <int?>[];
-      final optical = find.byType(LiquidCohesionSurface);
+      final optical = find.byType(DropletCohesionSurface);
       try {
         await tester.pumpWidget(
           _host(
-            LiquidDropdownMenu<int>(
-              source: LiquidImageSource(image),
+            DropletDropdownMenu<int>(
+              source: DropletImageSource(image),
               material: _material,
               selectOnly: true,
               menuController: menu,
@@ -131,26 +131,30 @@ void main() {
               initialSelection: 1,
               onSelected: selected.add,
               dropdownMenuEntries: const [
-                LiquidDropdownMenuEntry(value: 1, label: 'One'),
-                LiquidDropdownMenuEntry(value: 2, label: 'Two', enabled: false),
-                LiquidDropdownMenuEntry(value: 3, label: 'Three'),
+                DropletDropdownMenuEntry(value: 1, label: 'One'),
+                DropletDropdownMenuEntry(
+                  value: 2,
+                  label: 'Two',
+                  enabled: false,
+                ),
+                DropletDropdownMenuEntry(value: 3, label: 'Three'),
               ],
             ),
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.byType(LiquidDropdownMenu<int>), findsOneWidget);
+        expect(find.byType(DropletDropdownMenu<int>), findsOneWidget);
         expect(text.text, 'One');
         menu.open();
         await tester.pumpAndSettle();
         expect(optical, findsOneWidget);
         expect(
-          tester.widget<LiquidCohesionSurface>(optical).geometry.shapes,
+          tester.widget<DropletCohesionSurface>(optical).geometry.shapes,
           hasLength(2),
         );
         Finder row(String label) => find
             .descendant(
-              of: find.byType(LiquidMenuItemButton),
+              of: find.byType(DropletMenuItemButton),
               matching: find.text(label),
             )
             .hitTestable();
@@ -181,12 +185,12 @@ void main() {
     final menu = MenuController();
     final focus = FocusNode();
     final checked = ValueNotifier(false);
-    final optical = find.byType(LiquidCohesionSurface);
+    final optical = find.byType(DropletCohesionSurface);
     try {
       await tester.pumpWidget(
         _host(
-          LiquidMenuAnchor(
-            source: LiquidImageSource(image),
+          DropletMenuAnchor(
+            source: DropletImageSource(image),
             material: _material,
             controller: menu,
             childFocusNode: focus,
@@ -214,7 +218,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(optical, findsOneWidget);
       expect(
-        tester.widget<LiquidCohesionSurface>(optical).geometry.shapes,
+        tester.widget<DropletCohesionSurface>(optical).geometry.shapes,
         hasLength(1),
       );
       await tester.tap(find.text('Keep open'));

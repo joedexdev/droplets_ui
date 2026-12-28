@@ -6,12 +6,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_reference_track.dart';
+import 'package:droplets_ui/src/controls/droplet_reference_track.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _stageSize = Size(420, 180);
 const _width = 320.0;
-const _values = LiquidRangeValues(.25, .75);
+const _values = DropletRangeValues(.25, .75);
 const _active = Color(0xFF3291FF);
 const _inactive = Color(0xFFC6C5C9);
 const _matte = Color(0xFFDEDFE2);
@@ -57,7 +57,7 @@ Future<void> _until(
 
 Finder _lens(String name) => find.descendant(
   of: find.byKey(ValueKey('range-lens-$name')),
-  matching: find.byType(LiquidSurface),
+  matching: find.byType(DropletSurface),
 );
 Finder _painter(String name) => find.descendant(
   of: _lens(name),
@@ -71,7 +71,7 @@ ReferenceRangeGlass _glass(WidgetTester tester) =>
     tester.widget<ReferenceRangeGlass>(find.byType(ReferenceRangeGlass));
 
 void _sample(
-  LiquidImageSource source,
+  DropletImageSource source,
   Uint8List pixels,
   Rect lens,
   Offset p,
@@ -136,11 +136,11 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.view.resetPhysicalSize);
         final stage = GlobalKey();
-        final requests = <LiquidRangeValues>[];
+        final requests = <DropletRangeValues>[];
         Widget host({
-          LiquidMaterial? material,
-          LiquidRangeValues values = _values,
-          LiquidMotion motion = LiquidMotion.none,
+          DropletMaterial? material,
+          DropletRangeValues values = _values,
+          DropletMotion motion = DropletMotion.none,
         }) => MaterialApp(
           theme: ThemeData.light(),
           home: Scaffold(
@@ -159,7 +159,7 @@ void main() {
                           top: 63.625,
                           child: Directionality(
                             textDirection: direction,
-                            child: LiquidRangeSlider(
+                            child: DropletRangeSlider(
                               values: values,
                               onChanged: requests.add,
                               motion: motion,
@@ -211,15 +211,15 @@ void main() {
             expect(glass.track, initial.track);
             expect(
               tester
-                  .widget<LiquidRangeSlider>(find.byType(LiquidRangeSlider))
+                  .widget<DropletRangeSlider>(find.byType(DropletRangeSlider))
                   .values,
               _values,
             );
             expect(requests, isNotEmpty);
             expect(_lens(selected ? 'end' : 'start'), findsNothing);
-            final surface = tester.widget<LiquidSurface>(_lens(name));
+            final surface = tester.widget<DropletSurface>(_lens(name));
             final source = surface.source!;
-            expect(surface.renderer, LiquidRenderMode.explicit);
+            expect(surface.renderer, DropletRenderMode.explicit);
             expect(source.isValid, isTrue);
             expect(
               source.image.width * source.image.height,
@@ -280,7 +280,7 @@ void main() {
               'Counterfactual must retain native explicit shader',
             );
             await tester.pumpAndSettle();
-            final next = tester.widget<LiquidSurface>(_lens(name)).source!;
+            final next = tester.widget<DropletSurface>(_lens(name)).source!;
             expect(next.image, same(source.image));
             expect(next.region, source.region);
             expect(_glass(tester).track, initial.track);
@@ -297,7 +297,7 @@ void main() {
             await tester.pumpAndSettle();
             expect(_glass(tester).start.press, 0);
             expect(_glass(tester).end.press, 0);
-            expect(find.byType(LiquidSurface), findsNothing);
+            expect(find.byType(DropletSurface), findsNothing);
           }
 
           // Start in the fully clear state, then retarget to the other
@@ -312,8 +312,8 @@ void main() {
             () => _painter('start').evaluate().length == 1,
             'Outgoing clear lens before handoff',
           );
-          const slowHandoff = LiquidMotion(
-            press: LiquidSpringSpec(omega: 4, zeta: 1),
+          const slowHandoff = DropletMotion(
+            press: DropletSpringSpec(omega: 4, zeta: 1),
           );
           await tester.pumpWidget(host(motion: slowHandoff));
           await gesture.cancel();
@@ -329,9 +329,9 @@ void main() {
             'Both actual optical lenses must coexist during native handoff',
           );
           final startSource = tester
-              .widget<LiquidSurface>(_lens('start'))
+              .widget<DropletSurface>(_lens('start'))
               .source!;
-          final endSource = tester.widget<LiquidSurface>(_lens('end')).source!;
+          final endSource = tester.widget<DropletSurface>(_lens('end')).source!;
           expect(startSource.image, same(endSource.image));
           expect(startSource.image, same(originalImage));
           expect(startSource.region, isNot(endSource.region));
@@ -347,7 +347,7 @@ void main() {
           final oldImage = originalImage!.clone();
           try {
             await tester.pumpWidget(
-              host(values: const LiquidRangeValues(.35, .65)),
+              host(values: const DropletRangeValues(.35, .65)),
             );
             await tester.pumpAndSettle();
             final accepted = _glass(tester);
@@ -367,7 +367,7 @@ void main() {
               () => _painter('start').evaluate().length == 1,
               'Updated interval shader',
             );
-            final next = tester.widget<LiquidSurface>(_lens('start')).source!;
+            final next = tester.widget<DropletSurface>(_lens('start')).source!;
             expect(next.image, isNot(same(originalImage)));
             final raw = (await tester.runAsync(() => _rgba(next.image)))!;
             final updated = _glass(tester);

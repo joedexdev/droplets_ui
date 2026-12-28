@@ -45,8 +45,8 @@ void main() {
         entries.map((r) => r.family).toSet(),
         catalogReferenceContent.keys.toSet(),
       );
-      expect(entries.length, 77);
-      expect(entries.map((r) => r.source).toSet().length, 56);
+      expect(entries.length, 86);
+      expect(entries.map((r) => r.source).toSet().length, 65);
       final manifest = await tester.runAsync(
         () => AssetManifest.loadFromAssetBundle(rootBundle),
       );
@@ -91,7 +91,7 @@ void main() {
       await tester.pumpWidget(
         DefaultAssetBundle(
           bundle: auditedBundle,
-          child: LiquidDocsApp(
+          child: DropletDocsApp(
             homeBuilder: (_) => const SizedBox(key: ValueKey('audit-home')),
           ),
         ),

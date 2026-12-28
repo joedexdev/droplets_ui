@@ -33,8 +33,8 @@ void main() {
       final root = GlobalKey();
       await tester.pumpWidget(RepaintBoundary(key: root, child: const MyApp()));
       await tester.runAsync(() async {
-        await LiquidSurface.precache(LiquidMaterial.clear);
-        await LiquidSurface.precache(LiquidMaterial.frosted);
+        await DropletSurface.precache(DropletMaterial.clear);
+        await DropletSurface.precache(DropletMaterial.frosted);
       });
       final browse = find.text('Browse component catalog');
       await tester.ensureVisible(browse);
@@ -82,9 +82,9 @@ void main() {
         });
       }
 
-      expect(find.text('22 live demonstrations'), findsOneWidget);
+      expect(find.text('31 live demonstrations'), findsOneWidget);
       await capture('initial');
-      final clear = find.widgetWithText(LiquidButton, 'Play');
+      final clear = find.widgetWithText(DropletButton, 'Play');
       await tester.ensureVisible(clear);
       await tester.pump();
       await tester.tap(clear);
@@ -115,7 +115,7 @@ void main() {
         () => rootBundle.loadString('lib/catalog_demos/range_demo.dart'),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(LiquidRangeSlider), findsOneWidget);
+      expect(find.byType(DropletRangeSlider), findsOneWidget);
       await capture('detail');
       await tester.tap(find.byKey(const ValueKey('catalog-show-code')));
       await tester.pumpAndSettle();

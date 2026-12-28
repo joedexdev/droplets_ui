@@ -1,8 +1,8 @@
 # Scoped backdrop source API (SRC-01 / API-07)
 
 The advanced library exposes a typed source descriptor and a bounded
-`LiquidBackdrop` adapter. Existing `LiquidSurface`, `LiquidScene` and
-`LiquidImageSource` call sites retain their behavior. The adapter
+`DropletBackdrop` adapter. Existing `DropletSurface`, `DropletScene` and
+`DropletImageSource` call sites retain their behavior. The adapter
 selects and feeds the existing optical renderer. It does not invent a new
 capture mechanism or publish an internal scene image to application code.
 
@@ -12,14 +12,14 @@ capture mechanism or publish an internal scene image to application code.
 import 'package:droplets_ui/advanced.dart';
 
 // The image owner supplies the actual content generation and image mapping.
-LiquidBackdrop(
-  source: LiquidBackdropSource.local(
+DropletBackdrop(
+  source: DropletBackdropSource.local(
     id: 'wallpaper',
-    image: LiquidImageSource(wallpaperImage),
+    image: DropletImageSource(wallpaperImage),
     coverage: const Rect.fromLTWH(0, 0, 300, 200),
     contentGeneration: wallpaperGeneration,
   ),
-  request: LiquidBackdropRequest(
+  request: DropletBackdropRequest(
     sourceId: 'wallpaper',
     outputBounds: const Rect.fromLTWH(20, 30, 100, 48),
     inputBounds: const Rect.fromLTWH(10, 20, 120, 68),
@@ -37,16 +37,16 @@ LiquidBackdrop(
 )
 ```
 
-The caller's source coverage maps to the supplied `LiquidImageSource.region`
+The caller's source coverage maps to the supplied `DropletImageSource.region`
 in pixels. The adapter verifies that the requested input contains the output
 and fits inside the coverage, then crops the output's region proportionally
-to the actual image. `LiquidSurface(renderer: .explicit, source: ...)`
+to the actual image. `DropletSurface(renderer: .explicit, source: ...)`
 consumes that mapping. The original image remains caller-owned, and the
 ordinary surface clones and releases its own handle. Keep the caller's handle
 alive while its descriptor is installed. A disposed handle is invalid caller
 usage, not an independently detectable release-mode condition.
 
-`LiquidBackdropSource.retained` accepts a caller-owned snapshot and declared
+`DropletBackdropSource.retained` accepts a caller-owned snapshot and declared
 content generation, optionally with a capture timestamp. A strict request
 requires equality with the requested generation. The explicit
 `allowPreviousGeneration` policy accepts exactly one preceding **content
@@ -58,7 +58,7 @@ a guarantee about wall-clock latency.
 
 ## Existing scene and implicit compositor
 
-Use `LiquidBackdropSource.scene(id: ...)` below a real `LiquidScene`. The
+Use `DropletBackdropSource.scene(id: ...)` below a real `DropletScene`. The
 adapter consumes the nearest scene's published retained frame and maps the
 declared scene-local output/input rectangles using the published capture
 plan's actual uniform raster scale. Flutter scales the source before
@@ -75,8 +75,8 @@ renderer, not the ordinary scene render object's automatic transform mapping.
 
 An untagged scene accepts only `allowUnverifiedRetained` with no requested
 generation. To opt into numbered requests, supply both
-`LiquidScene(sourceId: 'wallpaper', contentGeneration: wallpaperGeneration, ...)`
-and `LiquidBackdropSource.scene(id: 'wallpaper')`, with a request for the same
+`DropletScene(sourceId: 'wallpaper', contentGeneration: wallpaperGeneration, ...)`
+and `DropletBackdropSource.scene(id: 'wallpaper')`, with a request for the same
 source ID and latest declared generation.
 
 Advance the nonnegative generation whenever the background pixels change.
@@ -105,10 +105,10 @@ content mutations. The owner declaration is a contract, not independent pixel
 verification. Implicit scene surfaces retain their existing latency-tolerant
 retained path.
 
-Use `LiquidBackdropSource.compositor(id: ...)` with output bounds beginning
+Use `DropletBackdropSource.compositor(id: ...)` with output bounds beginning
 at the local origin and no explicit input coverage or numbered generation
 requirement. The adapter checks the actual engine shader-filter capability
-and passes `renderer: .backdrop` with a null image to LiquidSurface. The
+and passes `renderer: .backdrop` with a null image to DropletSurface. The
 existing live renderer resolves its transform at composition time. The source
 result has no image pixel region, coverage, color space, or generation. The
 adapter rejects extra input coverage requests because it cannot establish
@@ -132,7 +132,7 @@ content, unsupported compositor and size-constraint mismatch have distinct
 typed reasons. Invalid output bounds leave layout to the parent. An available
 source is only an eligible input binding; it does not certify successful
 shader load, actual optical draw, exact GPU sample coverage or presentation.
-The existing LiquidSurface shader-load, unsupported-shape and high-contrast
+The existing DropletSurface shader-load, unsupported-shape and high-contrast
 fallbacks remain applicable. The foreground is independent of the passive
 optical layer and is not clipped to its shape by the adapter.
 

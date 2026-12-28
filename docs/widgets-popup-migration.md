@@ -6,35 +6,35 @@ The Liquid package draws and lays out its own popup rows. Use `package:flutter/w
 
 | Previously supplied by the Material UI package | Use instead |
 | --- | --- |
-| `PopupMenuEntry<T>`, `PopupMenuItem<T>`, `CheckedPopupMenuItem<T>`, `PopupMenuDivider` | `LiquidPopupMenuEntry<T>`, `LiquidPopupMenuItem<T>`, `LiquidCheckedPopupMenuItem<T>`, `LiquidPopupMenuDivider` |
-| `PopupMenuPosition` | `LiquidPopupMenuPosition.over` or `.under` |
-| `DropdownMenuEntry<T>`, `DropdownMenuCloseBehavior` | `LiquidDropdownMenuEntry<T>`, `LiquidDropdownMenuCloseBehavior` |
-| `FilterCallback<T>`, `SearchCallback<T>` | `LiquidDropdownFilter<T>`, `LiquidDropdownSearch<T>` |
-| `MenuItemButton`, `SubmenuButton` | `LiquidMenuItemButton`, `LiquidSubmenuButton` |
-| `MenuStyle`, `ButtonStyle`, `InputDecorationThemeData` | `LiquidMenuStyle`, `LiquidButtonStyle`, `LiquidInputDecoration` |
+| `PopupMenuEntry<T>`, `PopupMenuItem<T>`, `CheckedPopupMenuItem<T>`, `PopupMenuDivider` | `DropletPopupMenuEntry<T>`, `DropletPopupMenuItem<T>`, `DropletCheckedPopupMenuItem<T>`, `DropletPopupMenuDivider` |
+| `PopupMenuPosition` | `DropletPopupMenuPosition.over` or `.under` |
+| `DropdownMenuEntry<T>`, `DropdownMenuCloseBehavior` | `DropletDropdownMenuEntry<T>`, `DropletDropdownMenuCloseBehavior` |
+| `FilterCallback<T>`, `SearchCallback<T>` | `DropletDropdownFilter<T>`, `DropletDropdownSearch<T>` |
+| `MenuItemButton`, `SubmenuButton` | `DropletMenuItemButton`, `DropletSubmenuButton` |
+| `MenuStyle`, `ButtonStyle`, `InputDecorationThemeData` | `DropletMenuStyle`, `DropletButtonStyle`, `DropletInputDecoration` |
 | `MenuAnchorChildBuilder` | `RawMenuAnchorChildBuilder` from Flutter Widgets |
 
-`LiquidMenuStyle` is not a typedef for Material MenuStyle. Supply directional alignment/constraints directly, and style optical anchored panels via their existing `material`, `shape` and `padding` parameters. A custom dropdown panel accepts a background color, shape, padding and elevation. Row styles continue to accept widget-state properties. Existing widget controllers (`MenuController`, `FocusNode`, `TextEditingController`) remain owned by the caller when supplied.
+`DropletMenuStyle` is not a typedef for Material MenuStyle. Supply directional alignment/constraints directly, and style optical anchored panels via their existing `material`, `shape` and `padding` parameters. A custom dropdown panel accepts a background color, shape, padding and elevation. Row styles continue to accept widget-state properties. Existing widget controllers (`MenuController`, `FocusNode`, `TextEditingController`) remain owned by the caller when supplied.
 
 ```dart
-LiquidPopupMenuButton<String>(
+DropletPopupMenuButton<String>(
   tooltip: 'File actions',
-  position: LiquidPopupMenuPosition.under,
+  position: DropletPopupMenuPosition.under,
   onSelected: selectAction,
   itemBuilder: (_) => const [
-    LiquidPopupMenuItem(value: 'save', child: Text('Save')),
-    LiquidPopupMenuDivider(),
-    LiquidPopupMenuItem(value: 'delete', enabled: false, child: Text('Delete')),
+    DropletPopupMenuItem(value: 'save', child: Text('Save')),
+    DropletPopupMenuDivider(),
+    DropletPopupMenuItem(value: 'delete', enabled: false, child: Text('Delete')),
   ],
   child: const Text('Actions'),
 )
 ```
 
-Use `alignment: Alignment.center` for a panel that grows around the measured trigger rather than guessing an offset. With `position: LiquidPopupMenuPosition.under`, the same alignment centers the panel horizontally and `offset: Offset(0, 12)` supplies a 12 px gap. Without an explicit alignment the route retains edge-aware placement.
+Use `alignment: Alignment.center` for a panel that grows around the measured trigger rather than guessing an offset. With `position: DropletPopupMenuPosition.under`, the same alignment centers the panel horizontally and `offset: Offset(0, 12)` supplies a 12 px gap. Without an explicit alignment the route retains edge-aware placement.
 
-A typed popup pushes a `PopupRoute<T>` onto the selected Navigator. A disabled row cannot select; cancel, Escape and system back do not invoke the typed selection. On dismissal the launcher regains focus. A custom `LiquidPopupMenuEntry<T>` supplies its layout height and represents predicate, and may pop the typed Navigator result itself. Provide `LiquidOverlayLabels` for a translated dismiss announcement.
+A typed popup pushes a `PopupRoute<T>` onto the selected Navigator. A disabled row cannot select; cancel, Escape and system back do not invoke the typed selection. On dismissal the launcher regains focus. A custom `DropletPopupMenuEntry<T>` supplies its layout height and represents predicate, and may pop the typed Navigator result itself. Provide `DropletOverlayLabels` for a translated dismiss announcement.
 
-For menus/popovers, a Widgets `RawMenuAnchor` owns the nested menu tree. Focus traversal, outside tap, Escape, scrolling, directionality and row selection operate on the **real** widgets. The glass painter is decorative and does not intercept taps. A `LiquidMenuItemButton(closeOnActivate: false)` leaves the tree open for a locally managed setting; a normal action closes the root. Provide a `childFocusNode` for an externally built menu launcher if focus should return there after keyboard dismissal.
+For menus/popovers, a Widgets `RawMenuAnchor` owns the nested menu tree. Focus traversal, outside tap, Escape, scrolling, directionality and row selection operate on the **real** widgets. The glass painter is decorative and does not intercept taps. A `DropletMenuItemButton(closeOnActivate: false)` leaves the tree open for a locally managed setting; a normal action closes the root. Provide a `childFocusNode` for an externally built menu launcher if focus should return there after keyboard dismissal.
 
 For selects, use `selectOnly: true` to avoid creating an editor or summoning an IME. Arrows advance across enabled entries; Enter applies the highlighted value; Escape closes without committing it. Leave `selectOnly` off for a real `EditableText` with optional filter/search, controller and restoration. An optical unfold requires an eligible source/shape and available motion; the regular readable panel is the fallback.
 

@@ -75,7 +75,7 @@ void main() {
         expect(size.width, lessThanOrEqualTo(width));
         debugPrint('${demo.runtimeType} available=$width stage=$size');
         if (demo is DateReelBasicDemo) {
-          final reels = LiquidDateReelField.values
+          final reels = DropletDateReelField.values
               .map(
                 (field) => tester.getRect(
                   find.byKey(ValueKey('liquid-date-reel-drum-${field.name}')),
@@ -100,7 +100,7 @@ void main() {
       expect(find.byType(ReferenceButtonStage), findsNothing);
       expect(split.height, closeTo(width > 400 ? 136 : 304, 1));
       expect(tester.takeException(), isNull);
-      final groups = find.byType(LiquidButtonGroup);
+      final groups = find.byType(DropletButtonGroup);
       expect(groups, findsNWidgets(5));
       final bounds = List.generate(5, (i) => tester.getRect(groups.at(i)));
       const heights = [48.0, 48.0, 32.0, 40.0, 48.0];
@@ -149,7 +149,7 @@ void main() {
     final stage = find.byType(ReferenceButtonStage);
     final archive = find.byWidgetPredicate(
       (widget) =>
-          widget is LiquidButtonGroupItem && widget.semanticLabel == 'Archive',
+          widget is DropletButtonGroupItem && widget.semanticLabel == 'Archive',
     );
     final before = tester.getRect(stage);
     final trigger = tester.getRect(archive);
@@ -181,13 +181,13 @@ void main() {
       await tester.pumpAndSettle();
       Finder item(String label) => find.byWidgetPredicate(
         (widget) =>
-            widget is LiquidButtonGroupItem && widget.semanticLabel == label,
+            widget is DropletButtonGroupItem && widget.semanticLabel == label,
       );
       final stage = find.byType(ReferenceButtonStage);
       final bounds = tester.getRect(stage);
       final more = item('More message actions');
       expect(more, findsOneWidget);
-      final focus = tester.widget<LiquidButtonGroupItem>(more).focusNode!;
+      final focus = tester.widget<DropletButtonGroupItem>(more).focusNode!;
 
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: const Offset(1, 1));
@@ -216,10 +216,10 @@ void main() {
         await tester.pumpAndSettle();
         final reportButton = find.descendant(
           of: item('Report'),
-          matching: find.byType(LiquidActionTarget),
+          matching: find.byType(DropletActionTarget),
         );
         expect(
-          tester.widget<LiquidActionTarget>(reportButton).focusNode!.hasFocus,
+          tester.widget<DropletActionTarget>(reportButton).focusNode!.hasFocus,
           isTrue,
         );
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -227,7 +227,7 @@ void main() {
         expect(find.text('Reported'), findsOneWidget);
         final snooze = find.byWidgetPredicate(
           (widget) =>
-              widget is LiquidButtonGroupItem && widget.reveal == 'Snooze',
+              widget is DropletButtonGroupItem && widget.reveal == 'Snooze',
         );
         await click(snooze);
         expect(find.text('Snoozed'), findsOneWidget);

@@ -9,7 +9,7 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'generated_surface_binding.dart';
 
 /// Explicit-source, offscreen experimental transport for the full production
-/// optical shader. This is deliberately not a LiquidRenderMode or a fallback.
+/// optical shader. This is deliberately not a DropletRenderMode or a fallback.
 final class ProductionGpuCandidate {
   ProductionGpuCandidate._(gpu.ShaderLibrary library)
     : _context = gpu.gpuContext,
@@ -115,8 +115,8 @@ final class ProductionGpuCandidate {
     required Size size,
     required double dpr,
     required ShapeBorder shape,
-    required LiquidMaterial material,
-    required LiquidQuality quality,
+    required DropletMaterial material,
+    required DropletQuality quality,
     TextDirection direction = TextDirection.ltr,
   }) async {
     _checkIdle();
@@ -130,7 +130,7 @@ final class ProductionGpuCandidate {
         'The monolithic experiment uses the base 42-slot ABI',
       );
     }
-    if (!LiquidImageSource(source, rect: region).isValid ||
+    if (!DropletImageSource(source, rect: region).isValid ||
         !size.isFinite ||
         size.isEmpty ||
         !dpr.isFinite ||
@@ -152,8 +152,8 @@ final class ProductionGpuCandidate {
     }
     final radii = _radii(shape, direction);
     final taps = switch (quality) {
-      LiquidQuality.efficient => 12.0,
-      LiquidQuality.balanced => 24.0,
+      DropletQuality.efficient => 12.0,
+      DropletQuality.balanced => 24.0,
       _ => 32.0,
     };
     final params = packSurface(
@@ -232,7 +232,7 @@ final class ProductionGpuCandidate {
 }
 
 /// Same shape clip and Flutter child composition as a standalone production
-/// LiquidSurface, but consuming an already completed explicit GPU frame.
+/// DropletSurface, but consuming an already completed explicit GPU frame.
 /// No asynchronous request or automatic renderer selection occurs here.
 class CandidateSurfaceImage extends StatelessWidget {
   const CandidateSurfaceImage({

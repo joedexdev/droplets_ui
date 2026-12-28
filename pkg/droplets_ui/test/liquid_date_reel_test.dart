@@ -29,7 +29,7 @@ Future<void> _step(
 Widget _host(
   DateTime value,
   ValueChanged<DateTime>? onChanged, {
-  LiquidDateReelMode mode = LiquidDateReelMode.date,
+  DropletDateReelMode mode = DropletDateReelMode.date,
   DateTime? min,
   DateTime? max,
   bool twentyFour = true,
@@ -45,7 +45,7 @@ Widget _host(
     child: Center(
       child: SizedBox(
         width: 340,
-        child: LiquidDateReel(
+        child: DropletDateReel(
           value: value,
           onChanged: onChanged,
           mode: mode,

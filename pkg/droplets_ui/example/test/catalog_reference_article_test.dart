@@ -72,6 +72,15 @@ void main() {
       'date_reel_demo': 'date-reel',
       'optical_page_demo': 'sweep',
       'range_demo': null,
+      'surface_demo': null,
+      'animated_counter_demo': null,
+      'animated_swap_demo': null,
+      'animated_reveal_demo': null,
+      'animated_lens_demo': null,
+      'settings_card_demo': null,
+      'media_toolbar_demo': null,
+      'checkout_confirmation_demo': null,
+      'gallery_carousel_demo': null,
     };
     expect(
       catalogReferenceContent.map(
@@ -123,7 +132,7 @@ void main() {
       installation.sections
           .singleWhere((s) => s.title == 'Install the source CLI (optional)')
           .code,
-      'dart install droplets_ui_cli@0.1.0-dev.3',
+      r'dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"',
     );
     expect(
       installation.sections.last.code,
@@ -132,7 +141,10 @@ void main() {
     expect(catalogReferencePackageNote, contains('Dart ^3.14.4'));
     expect(catalogReferencePackageNote, contains('Flutter >=3.50.4'));
     expect(catalogReferencePackageNote, contains('development prerelease'));
-    expect(catalogReferenceDependency, contains('^0.1.0-dev.2'));
+    expect(
+      catalogReferenceDependency,
+      contains('path: /absolute/path/to/droplets_ui/pkg/droplets_ui'),
+    );
   });
 
   for (final size in [const Size(1200, 900), const Size(393, 852)]) {
@@ -169,7 +181,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('22 live demonstrations'), findsOneWidget);
+        expect(find.text('31 live demonstrations'), findsOneWidget);
         await tester.enterText(
           find.byKey(const ValueKey('catalog-search')),
           'range',
@@ -182,7 +194,7 @@ void main() {
         await tester.pump();
         await tester.tap(open);
         await tester.pumpAndSettle();
-        expect(find.byType(LiquidRangeSlider), findsOneWidget);
+        expect(find.byType(DropletRangeSlider), findsOneWidget);
 
         const detail = 'catalog-detail-scroll';
         final article = catalogReferenceContent['range_demo']!;
@@ -245,7 +257,7 @@ void main() {
         await tester.pump();
         await tester.tap(find.text('Preview'));
         await tester.pumpAndSettle();
-        expect(find.byType(LiquidRangeSlider), findsOneWidget);
+        expect(find.byType(DropletRangeSlider), findsOneWidget);
         final stage = find.byKey(
           const ValueKey('catalog-live-stage-range_demo'),
         );

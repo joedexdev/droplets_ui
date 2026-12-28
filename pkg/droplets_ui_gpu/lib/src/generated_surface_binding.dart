@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
 Float32List packSurface(
-  LiquidMaterial material,
+  DropletMaterial material,
   BorderRadius radii,
   double dpr,
   double taps, {

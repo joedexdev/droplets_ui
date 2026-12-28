@@ -17,8 +17,8 @@ import 'cohesion_painter_probe.dart';
 
 // Source ancestry probe reads the actual provider, never replaces its frame.
 // ignore: implementation_imports
-import 'package:droplets_ui/src/foundation/liquid_scene.dart'
-    show LiquidSceneFrame;
+import 'package:droplets_ui/src/foundation/droplet_scene.dart'
+    show DropletSceneFrame;
 import 'package:flutter/widgets.dart';
 
 import 'catalog_icons.dart';
@@ -26,7 +26,7 @@ import 'catalog_page.dart';
 
 const _size = Size(640, 420);
 const _resized = Size(480, 320);
-const _material = LiquidMaterial(tint: Color(0x28FFFFFF), blurSigma: 3);
+const _material = DropletMaterial(tint: Color(0x28FFFFFF), blurSigma: 3);
 const _shape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(24)),
 );
@@ -312,7 +312,7 @@ void _event(Map<String, Object?> values) {
 void main(List<String> args) {
   // Force lazy global initialization at Dart entry, before setup.
   _clock.elapsedMicroseconds;
-  if (!kProfileMode || !LiquidRenderDiagnostics.enabled) {
+  if (!kProfileMode || !DropletRenderDiagnostics.enabled) {
     stderr.writeln(
       'Require --profile --dart-define=LIQUID_PROFILE_DIAGNOSTICS=true',
     );
@@ -341,8 +341,8 @@ void main(List<String> args) {
         color: const Color(0xffeeeeee),
         textStyle: const TextStyle(color: Color(0xff171717), fontSize: 14),
         pageRouteBuilder: catalogRouteFactory,
-        builder: (context, child) => LiquidTheme(
-          data: const LiquidThemeData(quality: LiquidQuality.reference),
+        builder: (context, child) => DropletTheme(
+          data: const DropletThemeData(quality: DropletQuality.reference),
           child: child!,
         ),
         home: const _Driver(),
@@ -361,19 +361,19 @@ class _SceneProbe extends StatefulWidget {
     required this.onPublished,
   });
   final Widget child;
-  final void Function(LiquidSceneFrame) onPublished;
+  final void Function(DropletSceneFrame) onPublished;
   @override
   State<_SceneProbe> createState() => _SceneProbeState();
 }
 
 class _SceneProbeState extends State<_SceneProbe> {
-  ValueListenable<LiquidSceneFrame?>? _frames;
-  LiquidSceneFrame? _previous;
-  LiquidSceneFrame? get frame => _frames?.value;
+  ValueListenable<DropletSceneFrame?>? _frames;
+  DropletSceneFrame? _previous;
+  DropletSceneFrame? get frame => _frames?.value;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final next = LiquidSceneFrame.maybeOf(context);
+    final next = DropletSceneFrame.maybeOf(context);
     if (!identical(next, _frames)) {
       _frames?.removeListener(_published);
       _frames = next;
@@ -465,11 +465,11 @@ class _ScrollPaintMarker extends CustomPainter {
       oldDelegate.scroll != scroll;
 }
 
-Widget _surface(String name, {Key? key}) => LiquidSurface(
+Widget _surface(String name, {Key? key}) => DropletSurface(
   key: key,
   shape: _shape,
   material: _material,
-  quality: LiquidQuality.reference,
+  quality: DropletQuality.reference,
   child: Center(
     child: Text(name, style: const TextStyle(color: Color(0xff000000))),
   ),
@@ -511,7 +511,7 @@ class _DriverState extends State<_Driver>
     child: const SizedBox.expand(),
   );
   late final AnimationController _animation;
-  LiquidSceneController? _scene, _nested;
+  DropletSceneController? _scene, _nested;
   Size _extent = _size;
   bool _mountedStage = false;
   int _selected = 0, _pointer = 0, _selectionCalls = 0, _phaseRequests = 0;
@@ -644,13 +644,13 @@ class _DriverState extends State<_Driver>
   }
 
   int _diagnostic(String key) {
-    final counts = LiquidRenderDiagnostics.snapshot()['counts'];
+    final counts = DropletRenderDiagnostics.snapshot()['counts'];
     return counts is Map ? (counts[key] as int? ?? 0) : 0;
   }
 
   Map<String, Object?> _source(
-    LiquidSceneController controller,
-    LiquidSceneFrame frame,
+    DropletSceneController controller,
+    DropletSceneFrame frame,
   ) {
     final image = frame.image;
     return {
@@ -668,9 +668,9 @@ class _DriverState extends State<_Driver>
     };
   }
 
-  LiquidSceneFrame? get _sourceFrame => _probe.currentState?.frame;
+  DropletSceneFrame? get _sourceFrame => _probe.currentState?.frame;
 
-  void _published(LiquidSceneFrame frame, {bool inner = false}) {
+  void _published(DropletSceneFrame frame, {bool inner = false}) {
     final controller = inner ? _nested : _scene;
     if (controller == null) return;
     if (!inner) _firstPublicationUs ??= _clock.elapsedMicroseconds;
@@ -693,8 +693,8 @@ class _DriverState extends State<_Driver>
 
   Future<void> _mount() async {
     check(!_mountedStage, 'Already mounted');
-    _scene = LiquidSceneController();
-    if (_options.scenario == 'B07') _nested = LiquidSceneController();
+    _scene = DropletSceneController();
+    if (_options.scenario == 'B07') _nested = DropletSceneController();
     _phase.value = 0;
     _extent = _size;
     _cycleGroups.clear();
@@ -890,7 +890,7 @@ class _DriverState extends State<_Driver>
     if (root is! Element) return;
     void visit(Element e) {
       final w = e.widget;
-      if (w is LiquidSurface && w.source != null && w.source!.isValid) {
+      if (w is DropletSurface && w.source != null && w.source!.isValid) {
         final box = e.findRenderObject();
         if (box is RenderBox && box.attached && box.hasSize) {
           final p = box.localToGlobal(Offset.zero);
@@ -964,7 +964,7 @@ class _DriverState extends State<_Driver>
     }
   }
 
-  Future<List<int>> _marker(LiquidSceneFrame frame) async {
+  Future<List<int>> _marker(DropletSceneFrame frame) async {
     // Only preflight, never called in measured cycles. Clone while reading so
     // the async provider may legitimately replace its original handle.
     final image = frame.image.clone();
@@ -982,7 +982,7 @@ class _DriverState extends State<_Driver>
   Future<
     ({List<int> rgba, List<int> textMask, int paintedEpoch, int offsetMilli})
   >
-  _scrollMarker(LiquidSceneFrame frame, String name) async {
+  _scrollMarker(DropletSceneFrame frame, String name) async {
     final image = frame.image.clone();
     try {
       final rgba = await image
@@ -1521,10 +1521,10 @@ class _DriverState extends State<_Driver>
 
   void _cohesionObservation() {
     final root = _stage.currentContext;
-    LiquidCohesionSurface? surface;
+    DropletCohesionSurface? surface;
     void visit(Element e) {
-      if (e.widget is LiquidCohesionSurface) {
-        surface = e.widget as LiquidCohesionSurface;
+      if (e.widget is DropletCohesionSurface) {
+        surface = e.widget as DropletCohesionSurface;
       }
       e.visitChildElements(visit);
     }
@@ -1631,7 +1631,7 @@ class _DriverState extends State<_Driver>
     // This process has not mounted or precached any liquid shader. Report
     // observed Dart-side readiness milestones, not GPU pipeline timing.
     _window = 'cold-first-use';
-    LiquidRenderDiagnostics.reset();
+    DropletRenderDiagnostics.reset();
     final begin = _clock.elapsedMicroseconds;
     _windowAfterUs =
         SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
@@ -1673,7 +1673,7 @@ class _DriverState extends State<_Driver>
     _report['elapsedUs'] = end - begin;
     _report['actualWarmupUs'] = 0;
     _report['completedMeasuredCycles'] = 1;
-    _report['measurementDiagnostics'] = LiquidRenderDiagnostics.snapshot();
+    _report['measurementDiagnostics'] = DropletRenderDiagnostics.snapshot();
     _report['measurementImages'] = _images.summary();
     _collect = false;
     _window = 'cold-artifact';
@@ -1784,7 +1784,7 @@ class _DriverState extends State<_Driver>
     'rssBytes': ProcessInfo.currentRss,
     'maxRssBytes': ProcessInfo.maxRss,
     'images': _images.summary(),
-    'diagnostics': LiquidRenderDiagnostics.snapshot(),
+    'diagnostics': DropletRenderDiagnostics.snapshot(),
     'sourceInvalidationRequests': _phaseRequests,
     'captureCount': _scene?.captureCount,
     'nestedCaptureCount': _nested?.captureCount,
@@ -1862,9 +1862,9 @@ class _DriverState extends State<_Driver>
         'reportedRefreshHz': budget == null ? null : refresh,
       };
       _report['supportsBackdropShaderFilter'] =
-          LiquidCapabilities.supportsBackdrop;
+          DropletCapabilities.supportsBackdrop;
       _report['rendererBackend'] = null;
-      _report['diagnosticsEnabled'] = LiquidRenderDiagnostics.enabled;
+      _report['diagnosticsEnabled'] = DropletRenderDiagnostics.enabled;
       check(
         view.physicalSize.width / dpr >= _size.width &&
             view.physicalSize.height / dpr >= _size.height,
@@ -1887,8 +1887,8 @@ class _DriverState extends State<_Driver>
         SchedulerBinding.instance.removeTimingsCallback(_onTimings);
         timingRegistered = false;
       } else {
-        await LiquidSurface.precache(_material, explicitSource: true);
-        await LiquidCohesionSurface.precache(_material);
+        await DropletSurface.precache(_material, explicitSource: true);
+        await DropletCohesionSurface.precache(_material);
         _window = 'preflight';
         if (_options.scenario == 'B11') {
           await _lifecycle(preflight: true);
@@ -1913,7 +1913,7 @@ class _DriverState extends State<_Driver>
         await _wait(1500);
         _sample('before-measurement');
         _report['beforeMeasurementImages'] = _images.summary();
-        LiquidRenderDiagnostics.reset();
+        DropletRenderDiagnostics.reset();
         _phaseRequests = 0;
         _cycle = 0;
         _opticalSamples = 0;
@@ -1956,7 +1956,7 @@ class _DriverState extends State<_Driver>
         _animation.stop();
         _report['elapsedUs'] = watch.elapsedMicroseconds;
         _report['completedMeasuredCycles'] = _cycle;
-        _report['measurementDiagnostics'] = LiquidRenderDiagnostics.snapshot();
+        _report['measurementDiagnostics'] = DropletRenderDiagnostics.snapshot();
         _report['measurementImages'] = _images.summary();
         _report['measurementSourceInvalidations'] = _phaseRequests;
         _report['measurementSelectionOpticalSamples'] = _opticalSamples;
@@ -2136,9 +2136,9 @@ class _DriverState extends State<_Driver>
 
   Widget _cohesion() => Builder(
     builder: (context) {
-      final frames = LiquidSceneFrame.maybeOf(context);
+      final frames = DropletSceneFrame.maybeOf(context);
       if (frames == null) return const SizedBox.expand();
-      return ValueListenableBuilder<LiquidSceneFrame?>(
+      return ValueListenableBuilder<DropletSceneFrame?>(
         valueListenable: frames,
         builder: (context, frame, _) {
           if (frame == null) return const SizedBox.expand();
@@ -2148,7 +2148,7 @@ class _DriverState extends State<_Driver>
               final separation = 36 + 64 * _animation.value;
               final shapes = List.generate(
                 _options.shapes,
-                (i) => LiquidCohesionShape.circle(
+                (i) => DropletCohesionShape.circle(
                   center: Offset(
                     _extent.width / 2 +
                         (i - (_options.shapes - 1) / 2) * separation,
@@ -2157,9 +2157,9 @@ class _DriverState extends State<_Driver>
                   radius: 32,
                 ),
               );
-              return LiquidCohesionSurface(
+              return DropletCohesionSurface(
                 outputSize: _extent,
-                geometry: LiquidCohesionGeometry(
+                geometry: DropletCohesionGeometry(
                   shapes: shapes,
                   smoothness: 24,
                   opticalFrame: Rect.fromCenter(
@@ -2168,9 +2168,9 @@ class _DriverState extends State<_Driver>
                     height: 64,
                   ),
                 ),
-                source: LiquidImageSource(frame.image),
+                source: DropletImageSource(frame.image),
                 material: _material,
-                quality: LiquidQuality.reference,
+                quality: DropletQuality.reference,
               );
             },
           );
@@ -2202,7 +2202,7 @@ class _DriverState extends State<_Driver>
           top: 92,
           width: 280,
           height: 220,
-          child: LiquidScene(
+          child: DropletScene(
             controller: _nested,
             background: _innerWall,
             child: _SceneProbe(
@@ -2222,7 +2222,7 @@ class _DriverState extends State<_Driver>
     ),
   );
   Widget _tabsContent() => Center(
-    child: LiquidSlidingSegmentedControl<int>(
+    child: DropletSlidingSegmentedControl<int>(
       key: _tabsRoot,
       material: _material,
       groupValue: _selected,
@@ -2267,13 +2267,13 @@ class _DriverState extends State<_Driver>
               top: top + (i ~/ cols) * dy,
               width: 44,
               height: 30,
-              child: LiquidSurface(
+              child: DropletSurface(
                 key: _independentKeys[i],
                 shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(8)),
                 ),
                 material: _material,
-                quality: LiquidQuality.reference,
+                quality: DropletQuality.reference,
                 child: const SizedBox.expand(),
               ),
             ),
@@ -2418,7 +2418,7 @@ class _DriverState extends State<_Driver>
               key: _stage,
               child: SizedBox.fromSize(
                 size: _extent,
-                child: LiquidScene(
+                child: DropletScene(
                   controller: _scene,
                   background: _options.scenario == 'B04'
                       ? _scrollingBackground()
@@ -2456,7 +2456,7 @@ class _StaticLens extends StatelessWidget {
 
 class _MixedPage extends StatefulWidget {
   const _MixedPage({super.key, required this.scene});
-  final LiquidSceneController scene;
+  final DropletSceneController scene;
   @override
   State<_MixedPage> createState() => _MixedPageState();
 }
@@ -2491,12 +2491,12 @@ class _MixedPageState extends State<_MixedPage> {
   Future<void> _dialog() async {
     dialogOpen = true;
     callbacks++;
-    final result = await showLiquidDialog<bool>(
+    final result = await showDropletDialog<bool>(
       context: context,
       useRootNavigator: false,
-      builder: (dialogContext) => LiquidDialog(
+      builder: (dialogContext) => DropletDialog(
         key: dialogPanelKey,
-        material: LiquidDialog.referenceMaterial(Brightness.light),
+        material: DropletDialog.referenceMaterial(Brightness.light),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -2506,7 +2506,7 @@ class _MixedPageState extends State<_MixedPage> {
               const SizedBox(height: 16),
               const Text('Native routed optical dialog'),
               const SizedBox(height: 16),
-              LiquidButton(
+              DropletButton(
                 key: closeDialogKey,
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: const Text('Confirm'),
@@ -2535,18 +2535,18 @@ class _MixedPageState extends State<_MixedPage> {
           padding: const EdgeInsets.all(8),
           child: Row(
             children: [
-              LiquidPopover(
+              DropletPopover(
                 controller: menu,
                 material: _material,
                 constraints: const BoxConstraints(maxWidth: 220),
-                builder: (_, controller, _) => LiquidButton(
+                builder: (_, controller, _) => DropletButton(
                   key: popoverKey,
                   onPressed: () => controller.isOpen
                       ? controller.close()
                       : controller.open(),
                   child: const Text('Filters'),
                 ),
-                content: LiquidMenuItemButton(
+                content: DropletMenuItemButton(
                   key: menuItemKey,
                   onPressed: () {
                     setState(() {
@@ -2559,7 +2559,7 @@ class _MixedPageState extends State<_MixedPage> {
                 ),
               ),
               const SizedBox(width: 8),
-              LiquidButton(
+              DropletButton(
                 key: dialogKey,
                 onPressed: _dialog,
                 child: const Text('Review'),
@@ -2573,7 +2573,7 @@ class _MixedPageState extends State<_MixedPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              LiquidSwitch(
+              DropletSwitch(
                 key: switchKey,
                 value: enabled,
                 onChanged: (value) => setState(() {
@@ -2582,7 +2582,7 @@ class _MixedPageState extends State<_MixedPage> {
                 }),
               ),
               const SizedBox(width: 16),
-              LiquidCheckbox(
+              DropletCheckbox(
                 key: checkKey,
                 value: checked,
                 onChanged: (value) => setState(() {
@@ -2592,7 +2592,7 @@ class _MixedPageState extends State<_MixedPage> {
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: LiquidSlider(
+                child: DropletSlider(
                   key: sliderKey,
                   value: slider,
                   onChanged: (value) => setState(() {
@@ -2611,9 +2611,9 @@ class _MixedPageState extends State<_MixedPage> {
             padding: const EdgeInsets.all(12),
             itemExtent: 90,
             itemCount: 48,
-            itemBuilder: (context, i) => LiquidCard(
-              material: LiquidCard.referenceMaterial(Brightness.light),
-              quality: LiquidQuality.reference,
+            itemBuilder: (context, i) => DropletCard(
+              material: DropletCard.referenceMaterial(Brightness.light),
+              quality: DropletQuality.reference,
               margin: const EdgeInsets.only(bottom: 8),
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -2636,7 +2636,7 @@ class _MixedPageState extends State<_MixedPage> {
         ),
       ],
     ),
-    bottomBar: LiquidNavigationBar(
+    bottomBar: DropletNavigationBar(
       height: 64,
       selectedIndex: destination,
       onDestinationSelected: (value) => setState(() {
@@ -2644,11 +2644,11 @@ class _MixedPageState extends State<_MixedPage> {
         callbacks++;
       }),
       destinations: [
-        LiquidDestination(
+        DropletDestination(
           icon: Icon(CatalogIcons.explore, key: navKeys[0]),
           label: 'Explore',
         ),
-        LiquidDestination(
+        DropletDestination(
           icon: Icon(CatalogIcons.bookmark, key: navKeys[1]),
           label: 'Saved',
         ),

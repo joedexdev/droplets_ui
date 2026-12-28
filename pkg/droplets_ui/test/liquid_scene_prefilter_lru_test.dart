@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart';
 
 ui.Image _sourceImage() {
   final recorder = ui.PictureRecorder();
@@ -15,7 +15,7 @@ ui.Image _sourceImage() {
   }
 }
 
-LiquidSceneFrame _frame(ui.Image image) => LiquidSceneFrame(
+DropletSceneFrame _frame(ui.Image image) => DropletSceneFrame(
   image,
   const ui.Size(64, 64),
   RenderRepaintBoundary(),

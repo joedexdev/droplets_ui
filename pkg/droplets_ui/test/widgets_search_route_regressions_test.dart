@@ -6,7 +6,7 @@ void main() {
   testWidgets(
     'search overlay follows the trigger’s local RTL direction and edge',
     (tester) async {
-      final controller = LiquidSearchController();
+      final controller = DropletSearchController();
       const panelColor = Color(0xff135790);
       const trigger = ValueKey('rtl-trigger');
       await tester.pumpWidget(
@@ -24,7 +24,7 @@ void main() {
                 width: 200,
                 child: Directionality(
                   textDirection: TextDirection.rtl,
-                  child: LiquidSearchAnchor(
+                  child: DropletSearchAnchor(
                     searchController: controller,
                     isFullScreen: false,
                     viewConstraints: const BoxConstraints.tightFor(
@@ -64,7 +64,7 @@ void main() {
   testWidgets(
     'owned controller outlives a closing overlay when anchor is removed',
     (tester) async {
-      late LiquidSearchController owned;
+      late DropletSearchController owned;
       Widget app(bool show) => WidgetsApp(
         color: const Color(0xff111111),
         pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
@@ -72,7 +72,7 @@ void main() {
           pageBuilder: (context, _, _) => builder(context),
         ),
         home: show
-            ? LiquidSearchAnchor(
+            ? DropletSearchAnchor(
                 builder: (_, controller) {
                   owned = controller;
                   return const Text('Open');

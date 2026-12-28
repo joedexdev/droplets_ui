@@ -4,7 +4,7 @@
 //
 // Geometry ports `SceneCaptureDemand.localReach`, `requiredPixels` and
 // `SceneRegionalCapturePlan` from
-// pkg/droplets_ui/lib/src/foundation/liquid_scene_capture_plan.dart without
+// pkg/droplets_ui/lib/src/foundation/droplet_scene_capture_plan.dart without
 // modifying that file. The matching package test checks tight-plan parity.
 //
 // Run from the repository root:

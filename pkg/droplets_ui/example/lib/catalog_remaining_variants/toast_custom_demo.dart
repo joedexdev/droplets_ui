@@ -27,7 +27,7 @@ class _ToastCustomDemoState extends State<ToastCustomDemo> {
     ),
     ('Tomás Rey', 'Lunch at one? The usual place.', 'TR', Color(0xFF059669)),
   ];
-  final _toasts = LiquidToastController();
+  final _toasts = DropletToastController();
   int _index = 0;
   String? _replied;
 
@@ -35,7 +35,7 @@ class _ToastCustomDemoState extends State<ToastCustomDemo> {
     final (name, message, initials, color) =
         _messages[_index++ % _messages.length];
     _toasts.show(
-      LiquidToast(
+      DropletToast(
         title: Text(name),
         description: Text(message),
         icon: Container(
@@ -54,7 +54,7 @@ class _ToastCustomDemoState extends State<ToastCustomDemo> {
         ),
         duration: const Duration(seconds: 8),
         persist: false,
-        action: LiquidSnackBarAction(
+        action: DropletSnackBarAction(
           label: 'Reply',
           onPressed: () {
             if (mounted) setState(() => _replied = name);
@@ -65,19 +65,19 @@ class _ToastCustomDemoState extends State<ToastCustomDemo> {
   }
 
   @override
-  Widget build(BuildContext context) => LiquidToastScope(
+  Widget build(BuildContext context) => DropletToastScope(
     controller: _toasts,
-    side: LiquidToastSide.bottom,
-    align: LiquidToastAlign.center,
+    side: DropletToastSide.bottom,
+    align: DropletToastAlign.center,
     useOverlay: true,
-    rippleTarget: LiquidToastRippleTarget.rootHost,
+    rippleTarget: DropletToastRippleTarget.rootHost,
     title: const Text('Messages'),
     child: ReferenceButtonStage(
       height: 352,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LiquidButton.icon(
+          DropletButton.icon(
             onPressed: _receive,
             icon: const ToastDemoIcon(ToastGlyph.mail),
             label: const Text('New message'),
@@ -92,7 +92,7 @@ class _ToastCustomDemoState extends State<ToastCustomDemo> {
                 style: TextStyle(
                   fontSize: 14,
                   height: 20 / 14,
-                  color: LiquidTheme.brightnessOf(context) == Brightness.dark
+                  color: DropletTheme.brightnessOf(context) == Brightness.dark
                       ? const Color(0xffa3a3a3)
                       : const Color(0xff737373),
                 ),

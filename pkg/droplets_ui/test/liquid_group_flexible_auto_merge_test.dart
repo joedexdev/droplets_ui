@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_auto_merge.dart';
+import 'package:droplets_ui/src/foundation/droplet_auto_merge.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -17,7 +17,7 @@ void main() {
           body: Center(
             child: SizedBox(
               width: width,
-              child: LiquidGroup.merge(
+              child: DropletGroup.merge(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 4,
@@ -26,7 +26,7 @@ void main() {
                       flex: 2,
                       child: SizedBox(
                         height: 48,
-                        child: LiquidButton(
+                        child: DropletButton(
                           glassId: 'create',
                           focusNode: focus,
                           shadows: false,
@@ -40,7 +40,7 @@ void main() {
                       child: SizedBox(
                         width: 48,
                         height: 48,
-                        child: LiquidIconButton(
+                        child: DropletIconButton(
                           glassId: 'add',
                           shadows: false,
                           semanticLabel: 'Add',
@@ -58,13 +58,13 @@ void main() {
       );
       try {
         await tester.pumpWidget(tree(244, FlexFit.tight));
-        final left = find.byType(LiquidActionTarget).first;
-        final right = find.byType(LiquidActionTarget).last;
+        final left = find.byType(DropletActionTarget).first;
+        final right = find.byType(DropletActionTarget).last;
         final nativeLeft = tester.element(left);
         final nativeRight = tester.element(right);
         expect(
           tester
-              .widget<LiquidAutoMergeHost>(find.byType(LiquidAutoMergeHost))
+              .widget<DropletAutoMergeHost>(find.byType(DropletAutoMergeHost))
               .owners
               .length,
           2,
@@ -79,8 +79,8 @@ void main() {
         final a = tester.getRect(left);
         final b = tester.getRect(right);
         expect(b.left - a.right, 4);
-        final paint = tester.renderObject<LiquidAutoMergeRenderBox>(
-          find.byType(LiquidAutoMergeHost),
+        final paint = tester.renderObject<DropletAutoMergeRenderBox>(
+          find.byType(DropletAutoMergeHost),
         );
         expect(paint.lastDrawGeometry, isNull);
         expect(paint.lastSuppressedMembers, 0);

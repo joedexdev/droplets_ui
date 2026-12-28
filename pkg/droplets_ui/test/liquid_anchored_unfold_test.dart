@@ -1,19 +1,19 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_anchored_unfold_geometry.dart';
+import 'package:droplets_ui/src/foundation/droplet_anchored_unfold_geometry.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _anchor = Rect.fromLTWH(80, 90, 120, 48);
 const _panel = Rect.fromLTWH(350, 90, 220, 180);
 
-LiquidAnchoredUnfoldGeometry _at(
+DropletAnchoredUnfoldGeometry _at(
   double lead,
   double cross,
   double calm,
   double drop, {
   Rect panel = _panel,
-}) => LiquidAnchoredUnfoldGeometry(
+}) => DropletAnchoredUnfoldGeometry(
   anchor: _anchor,
   panel: panel,
   lead: lead,
@@ -75,7 +75,7 @@ void main() {
       const Rect.fromLTWH(10, 0, 230, 72),
       const Rect.fromLTWH(0, 200, 80, 240),
     ]) {
-      final bound = LiquidAnchoredUnfoldGeometry.envelope(_anchor, panel);
+      final bound = DropletAnchoredUnfoldGeometry.envelope(_anchor, panel);
       for (final phase in [0.0, .01, .2, .5, .8, 1.0, 1.12]) {
         final shape = _at(
           phase,
@@ -105,10 +105,10 @@ void main() {
               body: Center(
                 child: MediaQuery(
                   data: const MediaQueryData(disableAnimations: true),
-                  child: LiquidPopover(
+                  child: DropletPopover(
                     controller: controller,
                     childFocusNode: focus,
-                    material: const LiquidMaterial.solid(Colors.blueGrey),
+                    material: const DropletMaterial.solid(Colors.blueGrey),
                     onOpen: () => opens++,
                     onClose: () => closes++,
                     builder: (context, menu, child) => TextButton(
@@ -116,7 +116,7 @@ void main() {
                       onPressed: menu.open,
                       child: const Text('Open'),
                     ),
-                    content: LiquidMenuItemButton(
+                    content: DropletMenuItemButton(
                       onPressed: () => choices++,
                       child: const Text('Choose'),
                     ),
@@ -129,8 +129,8 @@ void main() {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
         expect(controller.isOpen, isTrue);
-        expect(find.byType(LiquidSurface), findsOneWidget);
-        expect(find.byType(LiquidCohesionSurface), findsNothing);
+        expect(find.byType(DropletSurface), findsOneWidget);
+        expect(find.byType(DropletCohesionSurface), findsNothing);
         await tester.tap(find.text('Choose'));
         await tester.pumpAndSettle();
         expect(choices, 1);

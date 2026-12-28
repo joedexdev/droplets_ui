@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_auto_merge.dart';
+import 'package:droplets_ui/src/foundation/droplet_auto_merge.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -22,7 +22,7 @@ void main() {
             ),
             home: Scaffold(
               body: Center(
-                child: LiquidGroup.merge(
+                child: DropletGroup.merge(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     spacing: 4,
@@ -30,7 +30,7 @@ void main() {
                       SizedBox(
                         width: 120,
                         height: 48,
-                        child: LiquidButton(
+                        child: DropletButton(
                           shadows: false,
                           focusNode: focus,
                           onPressed: () => creates++,
@@ -40,7 +40,7 @@ void main() {
                       SizedBox(
                         width: 48,
                         height: 48,
-                        child: LiquidIconButton(
+                        child: DropletIconButton(
                           shadows: false,
                           semanticLabel: 'Add',
                           onPressed: () => adds++,
@@ -54,11 +54,11 @@ void main() {
             ),
           ),
         );
-        final paint = tester.renderObject<LiquidAutoMergeRenderBox>(
-          find.byType(LiquidAutoMergeHost),
+        final paint = tester.renderObject<DropletAutoMergeRenderBox>(
+          find.byType(DropletAutoMergeHost),
         );
-        final top = find.byType(LiquidActionTarget).first;
-        final bottom = find.byType(LiquidActionTarget).last;
+        final top = find.byType(DropletActionTarget).first;
+        final bottom = find.byType(DropletActionTarget).last;
         final a = tester.getRect(top);
         final b = tester.getRect(bottom);
         expect(a.size, const Size(120, 48));
@@ -66,7 +66,7 @@ void main() {
         expect(b.top - a.bottom, 4);
         expect(paint.lastDrawGeometry, isNull);
         expect(paint.lastSuppressedMembers, 0);
-        expect(find.byType(LiquidSurface), findsNWidgets(2));
+        expect(find.byType(DropletSurface), findsNWidgets(2));
         expect(find.bySemanticsLabel('Create'), findsOneWidget);
         expect(find.bySemanticsLabel('Add'), findsOneWidget);
         await tester.tapAt(Offset(a.center.dx, (a.bottom + b.top) / 2));

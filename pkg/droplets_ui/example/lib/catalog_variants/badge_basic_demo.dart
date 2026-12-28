@@ -73,7 +73,7 @@ class _BadgeBasicDemoState extends State<BadgeBasicDemo> {
                     Positioned(
                       top: -10,
                       right: -10,
-                      child: LiquidBadge.marquee(
+                      child: DropletBadge.marquee(
                         text: 'New',
                         backgroundColor: const Color(0xFFEA580C),
                         backdropColor: colors.surface,
@@ -83,7 +83,7 @@ class _BadgeBasicDemoState extends State<BadgeBasicDemo> {
                 ],
               ),
             ),
-            LiquidActionTarget(
+            DropletActionTarget(
               onPressed: () => setState(() => _unread = !_unread),
               child: Text(_unread ? 'Mark as read' : 'Mark as unread'),
             ),

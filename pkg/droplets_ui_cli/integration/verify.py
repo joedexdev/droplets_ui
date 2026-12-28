@@ -27,20 +27,20 @@ def build(out):
         if mode=='source':
             cmd([executable,'add','button','date-reel'],app)
             cmd([executable,'add','button','date-reel'],app)
-            lock=json.loads((app/'.liquid/registry.lock.json').read_text())
+            lock=json.loads((app/'.droplet/registry.lock.json').read_text())
             manifest['installed_files']=len(lock['files'])
-            importroot='package:witness_app/ui/liquid/'
+            importroot='package:witness_app/ui/droplet/'
         else: importroot='package:droplets_ui/src/'
         cmd(['flutter','pub','get','--offline'],app)
         if mode=='source':
             config=json.loads((app/'.dart_tool/package_config.json').read_text())
             names={p['name'] for p in config['packages']}
             assert not {'droplets_ui','droplets_ui_cli','material_ui','cupertino_ui','shiki_flutter'} & names, names
-        fixture=(HERE/'witness.dart.in').read_text().replace('SOURCE_PREFIX/',importroot).replace('FOUNDATION_PREFIX/',('package:witness_app/src/liquid/' if mode=='source' else importroot)+'foundation/')
+        fixture=(HERE/'witness.dart.in').read_text().replace('SOURCE_PREFIX/',importroot).replace('FOUNDATION_PREFIX/',('package:witness_app/src/droplet/' if mode=='source' else importroot)+'foundation/')
         (app/'lib/main.dart').write_text(fixture)
         assets=sorted(f.name for f in (CORE/'shaders').glob('*.frag') if not f.name.startswith('page_'))
-        if mode=='source': assert sorted(f.name for f in (app/'shaders/liquid').glob('*.frag'))==assets
-        prefix='packages/droplets_ui/shaders/' if mode=='package' else 'shaders/liquid/'
+        if mode=='source': assert sorted(f.name for f in (app/'shaders/droplet').glob('*.frag'))==assets
+        prefix='packages/droplets_ui/shaders/' if mode=='package' else 'shaders/droplet/'
         font=str(CORE/'example/assets/fonts/Geist.ttf')
         test=(HERE/'capture.dart.in').read_text().replace('SHADER_LIST',json.dumps([prefix+n for n in assets])).replace('FONT_PATH',json.dumps(font)).replace('OUTPUT_ROOT',json.dumps(str(out))).replace('MODE_LABEL',json.dumps(mode))
         (app/'test/capture_test.dart').write_text(test)

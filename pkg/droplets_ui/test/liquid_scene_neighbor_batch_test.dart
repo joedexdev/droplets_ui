@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart';
 
 void main() {
   testWidgets('neighbor mutations share one repaint notification per batch', (
@@ -11,11 +11,11 @@ void main() {
     const count = 32;
     const background = Color(0xff112233);
     const tint = Color(0xffee4411);
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     final keys = List.generate(count, (_) => GlobalKey());
     final identities = List.generate(count, (_) => Object());
     late BuildContext scopeContext;
-    LiquidSceneFrame? captured;
+    DropletSceneFrame? captured;
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
@@ -23,14 +23,14 @@ void main() {
           child: SizedBox(
             width: 160,
             height: 80,
-            child: LiquidScene(
+            child: DropletScene(
               controller: controller,
               pixelRatio: 1,
               background: const ColoredBox(color: background),
               child: Builder(
                 builder: (context) {
                   scopeContext = context;
-                  captured = LiquidSceneFrame.maybeOf(context)?.value;
+                  captured = DropletSceneFrame.maybeOf(context)?.value;
                   return Stack(
                     children: [
                       for (var i = 0; i < count; i++)
@@ -68,7 +68,7 @@ void main() {
     }
     void registerAll() {
       for (var i = 0; i < count; i++) {
-        LiquidScene.reportNeighbor(
+        DropletScene.reportNeighbor(
           scopeContext,
           identities[i],
           keys[i].currentContext!.findRenderObject()! as RenderBox,
@@ -97,7 +97,7 @@ void main() {
       expect(frame.imageWithNeighbors(), same(composite));
 
       for (final identity in identities) {
-        LiquidScene.removeNeighbor(scopeContext, identity);
+        DropletScene.removeNeighbor(scopeContext, identity);
       }
       expect(frame.hasNeighbors, isFalse);
       expect(frame.imageWithNeighbors(), isNull);

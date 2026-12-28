@@ -14,7 +14,7 @@ gesture targets. The range uses a shared layout calculation for hit
 coordinates and lens centers. It no longer measures Material thumb paints
 and publishes them one frame later.
 
-Fields use `LiquidInputDecoration`. The optical shell has a direct
+Fields use `DropletInputDecoration`. The optical shell has a direct
 EditableText reference. Tests exercise IME composition, external controller
 replacement, clear, validation and reset. The clean consumer remains an
 independent interoperability fixture.
@@ -27,7 +27,7 @@ also match the source byte for byte. The tab controller in `35dc261` shares
 selection with PageView and restores a borrowed selection on remount.
 
 Modal routes and the dialog demos moved in `83f8bfd`. The search route
-now shares a LiquidSearchController with its trigger. Out-of-order results,
+now shares a DropletSearchController with its trigger. Out-of-order results,
 repeated open, controller replacement, outside taps, selection-only edits
 and completions after removal have focused coverage. A local RTL trigger now
 keeps its reading direction and physical trailing edge in an otherwise LTR
@@ -81,7 +81,7 @@ records the hashes for `7905a61`. The archives stay out of Git.
   caption opacity and music tile sizing. The calendar's worst dark desktop
   tile improved from 89.75 to 81.80. The phone widget card is still the
   largest remaining difference in this sample.
-* **Editing.** The Email demo now uses `LiquidEditableText`. The supplied
+* **Editing.** The Email demo now uses `DropletEditableText`. The supplied
   editor gives the shell its focus node and controller directly, avoiding
   descendant walks on this path. The clear action has a single hit target,
   a keyboard action and a Widgets tooltip. The phone layout releases the
@@ -95,8 +95,8 @@ declarations exported by `package:droplets_ui/widgets.dart`. The analyzer
 generation, including private code. The optics share a backdrop scope
 without importing the button and search implementations. Flutter Widgets
 owns the checkbox cycle, radio group, focus and sliding selection. Shared
-theme defaults use `LiquidButtonStyle`, date order uses `LiquidDateOrder`
-and an explicit `LiquidBrightness` can override system appearance.
+theme defaults use `DropletButtonStyle`, date order uses `DropletDateOrder`
+and an explicit `DropletBrightness` can override system appearance.
 
 **The package conversion is partial.** The full library still has 9 Dart
 files importing Material and the gallery has 65, down from 44 and 96 files

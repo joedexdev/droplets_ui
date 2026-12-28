@@ -2,86 +2,92 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/diagnostics.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_diagnostics.dart';
+import 'package:droplets_ui/src/foundation/droplet_diagnostics.dart';
 
 Map<String, Object?> _counts(Map<String, Object> snapshot) =>
     Map<String, Object?>.from(snapshot['counts'] as Map);
 
 Map<String, Object?> _timer(
   Map<String, Object> snapshot,
-  LiquidDiagnosticTimer timer,
+  DropletDiagnosticTimer timer,
 ) => Map<String, Object?>.from(
   (snapshot['wallTimers'] as Map)[timer.name] as Map,
 );
 
 void main() {
-  setUp(LiquidDiagnostics.reset);
-  tearDown(LiquidDiagnostics.reset);
+  setUp(DropletDiagnostics.reset);
+  tearDown(DropletDiagnostics.reset);
 
   test('compile-time disabled diagnostics do not record events', () {
-    if (LiquidDiagnostics.enabled) return;
-    LiquidDiagnostics.count(LiquidDiagnosticCounter.liveResolve);
-    final span = LiquidDiagnostics.start();
+    if (DropletDiagnostics.enabled) return;
+    DropletDiagnostics.count(DropletDiagnosticCounter.liveResolve);
+    final span = DropletDiagnostics.start();
     expect(span, isNull);
-    LiquidDiagnostics.finish(LiquidDiagnosticTimer.liveResolveWall, span);
-    LiquidDiagnostics.reset();
-    expect(LiquidDiagnostics.snapshot(), {'enabled': false});
+    DropletDiagnostics.finish(DropletDiagnosticTimer.liveResolveWall, span);
+    DropletDiagnostics.reset();
+    expect(DropletDiagnostics.snapshot(), {'enabled': false});
   });
 
   test(
     'enabled diagnostics keep fixed-size independent aggregate snapshots',
     () {
-      if (!LiquidDiagnostics.enabled) return;
-      final initial = LiquidDiagnostics.snapshot();
+      if (!DropletDiagnostics.enabled) return;
+      final initial = DropletDiagnostics.snapshot();
       expect(initial['enabled'], isTrue);
       expect(initial['clockTicksPerSecond'], greaterThan(0));
-      expect(_counts(initial).length, LiquidDiagnosticCounter.values.length);
+      expect(_counts(initial).length, DropletDiagnosticCounter.values.length);
       expect(
         (initial['wallTimers'] as Map).length,
-        LiquidDiagnosticTimer.values.length,
+        DropletDiagnosticTimer.values.length,
       );
       for (var i = 0; i < 10; i++) {
-        LiquidDiagnostics.count(LiquidDiagnosticCounter.liveResolve);
-        final span = LiquidDiagnostics.start();
-        LiquidDiagnostics.finish(LiquidDiagnosticTimer.liveResolveWall, span);
+        DropletDiagnostics.count(DropletDiagnosticCounter.liveResolve);
+        final span = DropletDiagnostics.start();
+        DropletDiagnostics.finish(DropletDiagnosticTimer.liveResolveWall, span);
       }
-      LiquidDiagnostics.count(
-        LiquidDiagnosticCounter.capturePublishedPixels,
+      DropletDiagnostics.count(
+        DropletDiagnosticCounter.capturePublishedPixels,
         320 * 224,
       );
-      final snapshot = LiquidDiagnostics.snapshot();
+      final snapshot = DropletDiagnostics.snapshot();
       expect(_counts(initial)['liveResolve'], 0);
       expect(_counts(snapshot)['liveResolve'], 10);
       expect(_counts(snapshot)['capturePublishedPixels'], 320 * 224);
-      final timer = _timer(snapshot, LiquidDiagnosticTimer.liveResolveWall);
+      final timer = _timer(snapshot, DropletDiagnosticTimer.liveResolveWall);
       expect(timer['samples'], 10);
       expect(timer['totalTicks'], greaterThanOrEqualTo(0));
       expect(timer['maxTicks'], lessThanOrEqualTo(timer['totalTicks'] as int));
       expect(timer['crossWindowCompletions'], 0);
-      LiquidDiagnostics.reset();
+      DropletDiagnostics.reset();
       expect(_counts(snapshot)['liveResolve'], 10);
-      final cleared = LiquidDiagnostics.snapshot();
+      final cleared = DropletDiagnostics.snapshot();
       expect(_counts(cleared).values, everyElement(0));
       expect(
-        _timer(cleared, LiquidDiagnosticTimer.liveResolveWall)['samples'],
+        _timer(cleared, DropletDiagnosticTimer.liveResolveWall)['samples'],
         0,
       );
     },
   );
 
   test('asynchronous elapsed spans crossing reset are excluded explicitly', () {
-    if (!LiquidDiagnostics.enabled) return;
-    final before = LiquidDiagnostics.start();
-    LiquidDiagnostics.count(LiquidDiagnosticCounter.captureStarted);
-    LiquidDiagnostics.reset();
-    LiquidDiagnostics.count(LiquidDiagnosticCounter.capturePublished);
-    LiquidDiagnostics.finish(LiquidDiagnosticTimer.captureToImageWall, before);
-    final current = LiquidDiagnostics.start();
-    LiquidDiagnostics.finish(LiquidDiagnosticTimer.captureToImageWall, current);
-    final snapshot = LiquidDiagnostics.snapshot();
+    if (!DropletDiagnostics.enabled) return;
+    final before = DropletDiagnostics.start();
+    DropletDiagnostics.count(DropletDiagnosticCounter.captureStarted);
+    DropletDiagnostics.reset();
+    DropletDiagnostics.count(DropletDiagnosticCounter.capturePublished);
+    DropletDiagnostics.finish(
+      DropletDiagnosticTimer.captureToImageWall,
+      before,
+    );
+    final current = DropletDiagnostics.start();
+    DropletDiagnostics.finish(
+      DropletDiagnosticTimer.captureToImageWall,
+      current,
+    );
+    final snapshot = DropletDiagnostics.snapshot();
     expect(_counts(snapshot)['captureStarted'], 0);
     expect(_counts(snapshot)['capturePublished'], 1);
-    final timer = _timer(snapshot, LiquidDiagnosticTimer.captureToImageWall);
+    final timer = _timer(snapshot, DropletDiagnosticTimer.captureToImageWall);
     expect(timer['crossWindowCompletions'], 1);
     expect(timer['samples'], 1);
   });
@@ -89,26 +95,26 @@ void main() {
   test(
     'elapsed ticks agree with independent enclosing Stopwatch bounds',
     () async {
-      expect(LiquidRenderDiagnostics.enabled, LiquidDiagnostics.enabled);
-      if (!LiquidRenderDiagnostics.enabled) {
-        expect(LiquidRenderDiagnostics.snapshot(), {'enabled': false});
+      expect(DropletRenderDiagnostics.enabled, DropletDiagnostics.enabled);
+      if (!DropletRenderDiagnostics.enabled) {
+        expect(DropletRenderDiagnostics.snapshot(), {'enabled': false});
         return;
       }
-      LiquidRenderDiagnostics.reset();
+      DropletRenderDiagnostics.reset();
       final outer = Stopwatch()..start();
-      final span = LiquidDiagnostics.start();
+      final span = DropletDiagnostics.start();
       final inner = Stopwatch()..start();
       await Future<void>.delayed(const Duration(milliseconds: 12));
       inner.stop();
-      LiquidDiagnostics.finish(
-        LiquidDiagnosticTimer.captureLifecycleWall,
+      DropletDiagnostics.finish(
+        DropletDiagnosticTimer.captureLifecycleWall,
         span,
       );
       outer.stop();
-      final snapshot = LiquidRenderDiagnostics.snapshot();
+      final snapshot = DropletRenderDiagnostics.snapshot();
       final timer = _timer(
         snapshot,
-        LiquidDiagnosticTimer.captureLifecycleWall,
+        DropletDiagnosticTimer.captureLifecycleWall,
       );
       final frequency = snapshot['clockTicksPerSecond'] as int;
       final ticks = timer['totalTicks'] as int;
@@ -122,14 +128,14 @@ void main() {
   testWidgets('actual scene invalidation and ineligible capture are observed', (
     tester,
   ) async {
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     try {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
           child: Center(
             child: SizedBox.shrink(
-              child: LiquidScene(
+              child: DropletScene(
                 controller: controller,
                 background: const SizedBox.shrink(),
                 child: const SizedBox.shrink(),
@@ -140,14 +146,14 @@ void main() {
       );
       // Zero extent exercises real scheduling without invoking a GPU capture.
       await tester.pump();
-      LiquidDiagnostics.reset();
+      DropletDiagnostics.reset();
       controller.invalidate();
       controller.invalidate();
       controller.invalidateGeometry();
       await tester.pump();
       expect(controller.captureCount, 0);
-      final snapshot = LiquidDiagnostics.snapshot();
-      if (LiquidDiagnostics.enabled) {
+      final snapshot = DropletDiagnostics.snapshot();
+      if (DropletDiagnostics.enabled) {
         final counts = _counts(snapshot);
         expect(counts['captureInvalidation'], 2);
         expect(counts['captureCoalesced'], 1);

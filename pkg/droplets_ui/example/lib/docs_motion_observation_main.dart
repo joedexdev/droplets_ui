@@ -19,7 +19,7 @@ void main() {
   _observe = ((JSString asset) => jsonEncode(
     _snapshot(asset.toDart),
   ).toJS).toJS;
-  runApp(const LiquidDocsApp());
+  runApp(const DropletDocsApp());
 }
 
 Map<String, Object?> _rect(Rect value) => {
@@ -70,7 +70,7 @@ Map<String, Object?> _snapshot(String asset) {
   final stage = stages.single;
   final object = stage.findRenderObject()! as RenderBox;
   // Read the actual inherited policy, never override MediaQuery. The same
-  // values drive liquidReducedMotion and the catalog preview's AX hint.
+  // values drive dropletReducedMotion and the catalog preview's AX hint.
   final media = stage.getInheritedWidgetOfExactType<MediaQuery>()?.data;
   if (media == null) return result;
   final bounds = MatrixUtils.transformRect(

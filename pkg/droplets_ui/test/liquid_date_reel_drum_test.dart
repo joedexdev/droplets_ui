@@ -19,7 +19,7 @@ Widget _host(
   ValueChanged<DateTime>? onChanged, {
   double width = 340,
   bool reduced = false,
-  LiquidDateReelMode mode = LiquidDateReelMode.time,
+  DropletDateReelMode mode = DropletDateReelMode.time,
   DateTime? minimumDate,
   DateTime? maximumDate,
   int minuteInterval = 5,
@@ -30,7 +30,7 @@ Widget _host(
       body: Center(
         child: SizedBox(
           width: width,
-          child: LiquidDateReel(
+          child: DropletDateReel(
             value: value,
             onChanged: onChanged,
             mode: mode,

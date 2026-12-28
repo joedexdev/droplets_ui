@@ -1,12 +1,12 @@
-import 'package:droplets_ui/widgets.dart' show LiquidInputDecoration;
+import 'package:droplets_ui/widgets.dart' show DropletInputDecoration;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_app_bar.dart';
-import 'package:droplets_ui/src/controls/liquid_navigation_bar.dart';
-import 'package:droplets_ui/src/controls/liquid_radio.dart';
-import 'package:droplets_ui/src/controls/liquid_range_slider.dart';
-import 'package:droplets_ui/src/controls/liquid_tab_bar.dart';
-import 'package:droplets_ui/src/controls/liquid_text_form_field.dart';
+import 'package:droplets_ui/src/controls/droplet_app_bar.dart';
+import 'package:droplets_ui/src/controls/droplet_navigation_bar.dart';
+import 'package:droplets_ui/src/controls/droplet_radio.dart';
+import 'package:droplets_ui/src/controls/droplet_range_slider.dart';
+import 'package:droplets_ui/src/controls/droplet_tab_bar.dart';
+import 'package:droplets_ui/src/controls/droplet_text_form_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _host(Widget child, {TextDirection direction = TextDirection.ltr}) =>
@@ -22,20 +22,20 @@ void main() {
   testWidgets('range slider owns two native thumbs with RTL and callbacks', (
     tester,
   ) async {
-    final calls = <LiquidRangeValues>[];
-    final starts = <LiquidRangeValues>[];
-    final ends = <LiquidRangeValues>[];
+    final calls = <DropletRangeValues>[];
+    final starts = <DropletRangeValues>[];
+    final ends = <DropletRangeValues>[];
     final semantics = tester.ensureSemantics();
     try {
       await tester.pumpWidget(
         _host(
           SizedBox(
             width: 320,
-            child: LiquidRangeSlider(
-              values: const LiquidRangeValues(2, 8),
+            child: DropletRangeSlider(
+              values: const DropletRangeValues(2, 8),
               max: 10,
               divisions: 10,
-              labels: const LiquidRangeLabels('2', '8'),
+              labels: const DropletRangeLabels('2', '8'),
               onChanged: calls.add,
               onChangeStart: starts.add,
               onChangeEnd: ends.add,
@@ -45,7 +45,7 @@ void main() {
           direction: TextDirection.rtl,
         ),
       );
-      final target = find.byType(LiquidRangeSlider);
+      final target = find.byType(DropletRangeSlider);
       final rect = tester.getRect(target);
       await tester.tapAt(rect.centerRight - const Offset(10, 0));
       expect(calls.last.start, lessThan(2));
@@ -53,8 +53,8 @@ void main() {
       expect(starts, isNotEmpty);
       expect(ends, isNotEmpty);
       expect(
-        tester.widget<LiquidRangeSlider>(target).values,
-        const LiquidRangeValues(2, 8),
+        tester.widget<DropletRangeSlider>(target).values,
+        const DropletRangeValues(2, 8),
       );
       await tester.pump();
       final beforeKeys = calls.length;
@@ -64,8 +64,8 @@ void main() {
       final count = calls.length;
       await tester.pumpWidget(
         _host(
-          LiquidRangeSlider(
-            values: const LiquidRangeValues(2, 8),
+          DropletRangeSlider(
+            values: const DropletRangeValues(2, 8),
             max: 10,
             onChanged: null,
           ),
@@ -73,7 +73,7 @@ void main() {
       );
       await tester.tap(target);
       expect(calls.length, count);
-      expect(tester.widget<LiquidRangeSlider>(target).onChanged, isNull);
+      expect(tester.widget<DropletRangeSlider>(target).onChanged, isNull);
     } finally {
       semantics.dispose();
     }
@@ -95,18 +95,18 @@ void main() {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                LiquidRadio<String>(
+                DropletRadio<String>(
                   value: 'a',
                   focusNode: first,
                   semanticLabel: 'First option',
                   toggleable: true,
                 ),
-                LiquidRadio<String>(
+                DropletRadio<String>(
                   value: 'b',
                   focusNode: second,
                   semanticLabel: 'Second option',
                 ),
-                const LiquidRadio<String>(
+                const DropletRadio<String>(
                   value: 'c',
                   enabled: false,
                   semanticLabel: 'Disabled option',
@@ -143,11 +143,11 @@ void main() {
     tester,
   ) async {
     final calls = <int>[];
-    final bar = LiquidTabBar(
+    final bar = DropletTabBar(
       tabs: const [Text('First'), Text('Second')],
       onTap: calls.add,
     );
-    final appBar = LiquidAppBar(
+    final appBar = DropletAppBar(
       title: const Text('Trips'),
       bottom: bar,
       toolbarHeight: 64,
@@ -156,11 +156,11 @@ void main() {
     expect(bar.preferredSize.height, 48);
     await tester.pumpWidget(
       MaterialApp(
-        home: LiquidTabs(
+        home: DropletTabs(
           length: 2,
           child: Scaffold(
             appBar: appBar,
-            body: const LiquidTabView(
+            body: const DropletTabView(
               children: [
                 Center(child: Text('Page one')),
                 Center(child: Text('Page two')),
@@ -175,14 +175,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, [1]);
     expect(find.text('Page two'), findsOneWidget);
-    final controller = LiquidTabs.of(tester.element(find.byType(LiquidTabBar)));
+    final controller = DropletTabs.of(
+      tester.element(find.byType(DropletTabBar)),
+    );
     expect(controller.index, 1);
   });
 
   testWidgets(
     'scrollable RTL tabs follow swipes and preserve external selection',
     (tester) async {
-      final controller = LiquidTabController(length: 5)..animateTo(4);
+      final controller = DropletTabController(length: 5)..animateTo(4);
       final calls = <int>[];
       Widget host() => _host(
         MediaQuery(
@@ -192,15 +194,15 @@ void main() {
             height: 220,
             child: Column(
               children: [
-                LiquidTabBar.secondary(
+                DropletTabBar.secondary(
                   controller: controller,
                   isScrollable: true,
-                  indicatorSize: LiquidTabIndicatorSize.label,
+                  indicatorSize: DropletTabIndicatorSize.label,
                   tabs: [for (var i = 0; i < 5; i++) Text('Section $i')],
                   onTap: calls.add,
                 ),
                 Expanded(
-                  child: LiquidTabView(
+                  child: DropletTabView(
                     controller: controller,
                     children: [
                       for (var i = 0; i < 5; i++)
@@ -218,7 +220,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Details 4'), findsOneWidget);
       expect(find.text('Section 4').hitTestable(), findsOneWidget);
-      await tester.drag(find.byType(LiquidTabView), const Offset(-190, 0));
+      await tester.drag(find.byType(DropletTabView), const Offset(-190, 0));
       await tester.pumpAndSettle();
       expect(controller.index, 3);
       expect(calls, isEmpty);
@@ -250,11 +252,11 @@ void main() {
             textDirection: TextDirection.rtl,
             child: Scaffold(
               body: const SizedBox.expand(),
-              bottomNavigationBar: LiquidNavigationBar(
+              bottomNavigationBar: DropletNavigationBar(
                 destinations: const [
-                  LiquidDestination(icon: Icon(Icons.home), label: 'Home'),
-                  LiquidDestination(icon: Icon(Icons.search), label: 'Search'),
-                  LiquidDestination(
+                  DropletDestination(icon: Icon(Icons.home), label: 'Home'),
+                  DropletDestination(icon: Icon(Icons.search), label: 'Search'),
+                  DropletDestination(
                     icon: Icon(Icons.lock),
                     label: 'Locked',
                     enabled: false,
@@ -278,7 +280,7 @@ void main() {
       expect(calls, [1, 1]);
       expect(
         tester
-            .widget<LiquidNavigationBar>(find.byType(LiquidNavigationBar))
+            .widget<DropletNavigationBar>(find.byType(DropletNavigationBar))
             .selectedIndex,
         0,
       );
@@ -300,10 +302,10 @@ void main() {
           width: 300,
           child: Form(
             key: form,
-            child: LiquidTextFormField(
+            child: DropletTextFormField(
               fieldKey: field,
               initialValue: '12',
-              decoration: const LiquidInputDecoration(labelText: 'Code'),
+              decoration: const DropletInputDecoration(labelText: 'Code'),
               validator: (value) =>
                   value!.length == 3 ? null : 'Three digits required',
               onSaved: saved.add,

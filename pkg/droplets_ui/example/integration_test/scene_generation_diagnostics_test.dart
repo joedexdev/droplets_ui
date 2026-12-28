@@ -10,14 +10,14 @@ import 'package:droplets_ui/diagnostics.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 // The test inspects the real scene provider, never injects a source frame.
 // ignore: implementation_imports
-import 'package:droplets_ui/src/foundation/liquid_scene.dart'
-    show LiquidSceneFrame;
+import 'package:droplets_ui/src/foundation/droplet_scene.dart'
+    show DropletSceneFrame;
 
-const _material = LiquidMaterial(tint: Color(0x22FFFFFF), blurSigma: 3);
+const _material = DropletMaterial(tint: Color(0x22FFFFFF), blurSigma: 3);
 const _taggedBounds = Rect.fromLTWH(32, 24, 128, 96);
-const _taggedMaterial = LiquidMaterial(
+const _taggedMaterial = DropletMaterial(
   tint: Color(0x1fffffff),
-  optics: LiquidOptics(thickness: 42, dispersion: 0, light: 0),
+  optics: DropletOptics(thickness: 42, dispersion: 0, light: 0),
 );
 
 class _TaggedPattern extends CustomPainter {
@@ -72,7 +72,7 @@ class _Marker extends CustomPainter {
 
 Future<List<int>> _actualMarker(
   WidgetTester tester,
-  LiquidSceneFrame frame,
+  DropletSceneFrame frame,
 ) async {
   return (await tester.runAsync(() async {
     final image = frame.image.clone();
@@ -89,7 +89,7 @@ Future<List<int>> _actualMarker(
 }
 
 Map<String, Object?> _counts() => Map<String, Object?>.from(
-  LiquidRenderDiagnostics.snapshot()['counts']! as Map,
+  DropletRenderDiagnostics.snapshot()['counts']! as Map,
 );
 
 void main() {
@@ -98,9 +98,9 @@ void main() {
   testWidgets('actual retained source generation and draw epoch witness', (
     tester,
   ) async {
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     final color = ValueNotifier(const Color(0xffff0000));
-    ValueListenable<LiquidSceneFrame?>? frames;
+    ValueListenable<DropletSceneFrame?>? frames;
     Future<void> waitFor(bool Function() ready) async {
       for (var i = 0; i < 80 && !ready(); i++) {
         await tester.pump();
@@ -113,7 +113,7 @@ void main() {
 
     try {
       await tester.runAsync(
-        () => LiquidSurface.precache(_material, explicitSource: true),
+        () => DropletSurface.precache(_material, explicitSource: true),
       );
       await tester.pumpWidget(
         Directionality(
@@ -122,13 +122,13 @@ void main() {
             child: SizedBox(
               width: 240,
               height: 160,
-              child: LiquidScene(
+              child: DropletScene(
                 controller: controller,
                 pixelRatio: 1,
                 background: CustomPaint(painter: _Marker(color)),
                 child: Builder(
                   builder: (context) {
-                    frames = LiquidSceneFrame.maybeOf(context);
+                    frames = DropletSceneFrame.maybeOf(context);
                     return const Stack(
                       children: [
                         Positioned(
@@ -136,7 +136,7 @@ void main() {
                           top: 24,
                           width: 128,
                           height: 96,
-                          child: LiquidSurface(
+                          child: DropletSurface(
                             renderer: .explicit,
                             quality: .reference,
                             material: _material,
@@ -155,7 +155,7 @@ void main() {
       bool ready() {
         final frame = frames?.value;
         if (frame == null) return false;
-        if (!LiquidRenderDiagnostics.enabled) return true;
+        if (!DropletRenderDiagnostics.enabled) return true;
         final witness = frame.diagnosticSourceWitness!;
         return witness['captureGeneration'] != null &&
             witness['lastDrawCaptureGeneration'] ==
@@ -165,9 +165,9 @@ void main() {
       await waitFor(ready);
       final first = frames!.value!;
       expect(await _actualMarker(tester, first), [255, 0, 0, 255]);
-      if (!LiquidRenderDiagnostics.enabled) {
+      if (!DropletRenderDiagnostics.enabled) {
         expect(first.diagnosticSourceWitness, isNull);
-        expect(LiquidRenderDiagnostics.snapshot(), {'enabled': false});
+        expect(DropletRenderDiagnostics.snapshot(), {'enabled': false});
         return;
       }
       final initial = first.diagnosticSourceWitness!;
@@ -188,7 +188,7 @@ void main() {
 
       // Real source paint changes without a new capture request. A geometry
       // invalidation explicitly draws the still-retained old source.
-      LiquidRenderDiagnostics.reset();
+      DropletRenderDiagnostics.reset();
       final captures = controller.captureCount;
       color.value = const Color(0xff0000ff);
       await tester.pump();
@@ -233,14 +233,14 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       controller.dispose();
       color.dispose();
-      LiquidRenderDiagnostics.reset();
+      DropletRenderDiagnostics.reset();
     }
   });
 
   testWidgets('owner-tagged scene binds real source and refracts its pixels', (
     tester,
   ) async {
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     final stageKey = GlobalKey();
     final probeKey = GlobalKey();
     const firstBackground = CustomPaint(
@@ -249,8 +249,8 @@ void main() {
     const nextBackground = CustomPaint(
       painter: _TaggedPattern(Color(0xff0000ff)),
     );
-    late advanced.LiquidBackdropResult result;
-    Widget host(int generation, LiquidMaterial material) => Directionality(
+    late advanced.DropletBackdropResult result;
+    Widget host(int generation, DropletMaterial material) => Directionality(
       textDirection: TextDirection.ltr,
       child: Center(
         child: RepaintBoundary(
@@ -258,7 +258,7 @@ void main() {
           child: SizedBox(
             width: 240,
             height: 160,
-            child: LiquidScene(
+            child: DropletScene(
               sourceId: 'tagged-pattern',
               contentGeneration: generation,
               controller: controller,
@@ -270,15 +270,15 @@ void main() {
                   children: [
                     Positioned.fromRect(
                       rect: _taggedBounds,
-                      child: advanced.LiquidBackdrop(
-                        source: const advanced.LiquidBackdropSource.scene(
+                      child: advanced.DropletBackdrop(
+                        source: const advanced.DropletBackdropSource.scene(
                           id: 'tagged-pattern',
                         ),
-                        request: advanced.LiquidBackdropRequest(
+                        request: advanced.DropletBackdropRequest(
                           sourceId: 'tagged-pattern',
                           outputBounds: _taggedBounds,
                           contentGeneration: generation,
-                          quality: LiquidQuality.reference,
+                          quality: DropletQuality.reference,
                         ),
                         material: material,
                         builder: (context, observed, child) {
@@ -296,8 +296,8 @@ void main() {
         ),
       ),
     );
-    LiquidSceneFrame frame() =>
-        LiquidSceneFrame.maybeOf(probeKey.currentContext!)!.value!;
+    DropletSceneFrame frame() =>
+        DropletSceneFrame.maybeOf(probeKey.currentContext!)!.value!;
     Future<void> waitFor(bool Function() ready) async {
       for (var i = 0; i < 100 && !ready(); i++) {
         await tester.pump();
@@ -313,23 +313,25 @@ void main() {
       expect(result.contentGeneration, generation);
       expect(
         result.actualFreshness,
-        advanced.LiquidBackdropActualFreshness.declaredCurrentGeneration,
+        advanced.DropletBackdropActualFreshness.declaredCurrentGeneration,
       );
       expect(result.sceneCaptureGeneration, frame().captureGeneration);
       expect(result.sceneCaptureRequestedAt, frame().captureRequestedAt);
       expect(result.scenePublishedAt, frame().publishedAt);
       expect(result.pixelRegion, _taggedBounds);
-      final surface = tester.widget<LiquidSurface>(find.byType(LiquidSurface));
-      expect(surface.renderer, LiquidRenderMode.explicit);
+      final surface = tester.widget<DropletSurface>(
+        find.byType(DropletSurface),
+      );
+      expect(surface.renderer, DropletRenderMode.explicit);
       expect(surface.source!.image, same(frame().image));
       expect(surface.source!.region, _taggedBounds);
     }
 
     try {
       await tester.runAsync(
-        () => LiquidSurface.precache(_taggedMaterial, explicitSource: true),
+        () => DropletSurface.precache(_taggedMaterial, explicitSource: true),
       );
-      LiquidRenderDiagnostics.reset();
+      DropletRenderDiagnostics.reset();
       await tester.pumpWidget(host(1, _taggedMaterial));
       await waitFor(() => result.isAvailable);
       expectBinding(1);
@@ -337,7 +339,7 @@ void main() {
       expect(await _actualMarker(tester, first), [255, 0, 0, 255]);
       final captures = controller.captureCount;
       final optical = await _stagePixels(tester, stageKey);
-      if (LiquidRenderDiagnostics.enabled) {
+      if (DropletRenderDiagnostics.enabled) {
         expect(_counts()['explicitPaint'], greaterThan(0));
         expect(_counts()['explicitBind'], greaterThan(0));
       }
@@ -388,16 +390,16 @@ void main() {
       await tester.pump();
       expect(
         result.availability,
-        advanced.LiquidBackdropAvailability.freshnessUnavailable,
+        advanced.DropletBackdropAvailability.freshnessUnavailable,
       );
-      expect(find.byType(LiquidSurface), findsNothing);
+      expect(find.byType(DropletSurface), findsNothing);
       await waitFor(() => controller.captureCount > refreshed);
       expect(result.isAvailable, isFalse);
       expect(tester.takeException(), isNull);
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
       controller.dispose();
-      LiquidRenderDiagnostics.reset();
+      DropletRenderDiagnostics.reset();
     }
   });
 }

@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_page_optics.dart'
+import 'package:droplets_ui/src/foundation/droplet_page_optics.dart'
     show PageWaveSample, pageMaxSourcePixels;
 
 const _width = 320.0, _height = 240.0;
@@ -298,7 +298,7 @@ void main() {
   testWidgets(
     'bounded explicit wave matches CPU lens, cut and ownership; releases leases',
     (tester) async {
-      await tester.runAsync(LiquidSweepSurface.precache);
+      await tester.runAsync(DropletSweepSurface.precache);
       for (final (direction, ratio) in [
         (PageWaveFrom.right, 1.0),
         (PageWaveFrom.center, 1.5),
@@ -384,12 +384,12 @@ void main() {
                 devicePixelRatio: ratio,
                 disableAnimations: reduced,
               ),
-              child: LiquidTheme(
-                data: const LiquidThemeData(),
+              child: DropletTheme(
+                data: const DropletThemeData(),
                 child: Center(
                   child: RepaintBoundary(
                     key: key,
-                    child: LiquidSweepSurface(
+                    child: DropletSweepSurface(
                       field: field,
                       textures: prepared,
                       elapsed: elapsed,

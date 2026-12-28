@@ -241,10 +241,10 @@ bundle and source, including the actual GPU bundle, AOT library and engine.
 | Mode | Visible commit |
 | --- | --- |
 | baseline | Captured scroll source + normal child, no glass |
-| explicit | Same captured pixels + production LiquidSurface |
-| gpu | Same captured pixels + actual GPU-rendered LiquidGpuFrame |
+| explicit | Same captured pixels + production DropletSurface |
+| gpu | Same captured pixels + actual GPU-rendered DropletGpuFrame |
 | atlas | Same captured pixels + tiles from one GPU pass, with reuse only in stationary |
-| widget | Actual LiquidGpuSurface, current explicit fallback while GPU work is pending |
+| widget | Actual DropletGpuSurface, current explicit fallback while GPU work is pending |
 
 The workloads use real ListView scrolling with identical deterministic
 offsets and pixel-snapped moving lens geometry, except `direct`, which crops
@@ -278,7 +278,7 @@ resolved policy tier, total surface slots and all-GPU observations. It
 records convergence time after the last committed phase and requires
 all GPU widgets to converge before preflight screenshots and at the end.
 Auto is only accepted in this diagnostic mode, with the real opt-in
-LiquidAdaptiveQuality scope observing framework frame timings during
+DropletAdaptiveQuality scope observing framework frame timings during
 warmup/measurement; preflights freeze the policy. Fixed quality bypasses
 adaptive policy. A continuously changing source may legitimately remain
 on current-source portable fallback. No GPU-only render duration or

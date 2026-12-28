@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import '../pkg/droplets_ui/lib/src/controls/liquid_search_rank.dart';
+import '../pkg/droplets_ui/lib/src/controls/droplet_search_rank.dart';
 
-typedef LiquidSearchItem = ({String label, List<String> keywords});
+typedef DropletSearchItem = ({String label, List<String> keywords});
 
 // Common Latin accents without a normalization dependency.
 String _foldSearch(String value) {
@@ -34,7 +34,7 @@ String _foldSearch(String value) {
   return text;
 }
 
-int _searchRank(LiquidSearchItem item, String typed) {
+int _searchRank(DropletSearchItem item, String typed) {
   if (typed.isEmpty) return 1;
   final text = _foldSearch(item.label);
   if (text.startsWith(typed)) return 5;
@@ -82,14 +82,14 @@ void main(List<String> args) {
   ];
   final random = Random(17);
   String pick() => probes[random.nextInt(probes.length)];
-  final index = LiquidSearchIndex();
+  final index = DropletSearchIndex();
   for (var i = 0; i < 5000; i++) {
     final item = (label: pick() + pick() + pick(), keywords: [pick(), pick()]);
     final query = pick().trim();
     final typed = _foldSearch(query);
     final expected = _searchRank(item, typed);
-    if (foldLiquidSearch(query) != typed ||
-        foldLiquidSearch(item.label) != _foldSearch(item.label) ||
+    if (foldDropletSearch(query) != typed ||
+        foldDropletSearch(item.label) != _foldSearch(item.label) ||
         index.rank(item.label, item.keywords, typed) != expected ||
         index.rank(item.label, item.keywords, typed, cache: false) !=
             expected) {
@@ -104,7 +104,7 @@ void main(List<String> args) {
 
   final results = <Object>[];
   for (final count in [32, 1000]) {
-    final data = List<LiquidSearchItem>.generate(
+    final data = List<DropletSearchItem>.generate(
       count,
       (i) => (
         label:
@@ -135,12 +135,12 @@ void main(List<String> args) {
       'sik',
       'zzz',
     ];
-    final cache = LiquidSearchIndex();
+    final cache = DropletSearchIndex();
     int workload(bool legacy, bool cold) {
       var sum = 0;
       for (final query in queries) {
         if (cold) cache.clear();
-        final typed = legacy ? _foldSearch(query) : foldLiquidSearch(query);
+        final typed = legacy ? _foldSearch(query) : foldDropletSearch(query);
         for (final item in data) {
           sum += legacy
               ? _searchRank(item, typed)

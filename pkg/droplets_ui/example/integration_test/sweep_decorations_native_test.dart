@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_sweep_decorations.dart';
+import 'package:droplets_ui/src/foundation/droplet_sweep_decorations.dart';
 
 const _w = 320.0, _h = 240.0;
 const _flat = Color(0xFF20242A);
@@ -112,7 +112,7 @@ void main() {
   testWidgets(
     'reference palette/rim/hair/particles render actual independent pixel witnesses',
     (tester) async {
-      await tester.runAsync(LiquidSweepSurface.precache);
+      await tester.runAsync(DropletSweepSurface.precache);
       final identityFailures = <String>[];
       // The two 1x cases have golden pixels generated from the pinned TS
       // model + renderer equations. The mirrored 2x case tests physical
@@ -156,12 +156,12 @@ void main() {
                     devicePixelRatio: dpr,
                     disableAnimations: reduced,
                   ),
-                  child: LiquidTheme(
-                    data: const LiquidThemeData(),
+                  child: DropletTheme(
+                    data: const DropletThemeData(),
                     child: Center(
                       child: RepaintBoundary(
                         key: stage,
-                        child: LiquidSweepSurface(
+                        child: DropletSweepSurface(
                           field: field,
                           textures: prepared,
                           elapsed: time,

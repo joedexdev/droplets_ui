@@ -70,6 +70,16 @@ import 'catalog_variants/button_group_basic_demo.dart';
 import 'catalog_variants/button_group_split_demo.dart';
 import 'catalog_variants/button_group_vertical_demo.dart';
 
+import 'catalog_demos/surface_demo.dart';
+import 'catalog_demos/animated_counter_demo.dart';
+import 'catalog_demos/animated_swap_demo.dart';
+import 'catalog_demos/animated_reveal_demo.dart';
+import 'catalog_demos/animated_lens_demo.dart';
+import 'catalog_demos/settings_card_demo.dart';
+import 'catalog_demos/media_toolbar_demo.dart';
+import 'catalog_demos/checkout_confirmation_demo.dart';
+import 'catalog_demos/gallery_carousel_demo.dart';
+
 class _Entry {
   const _Entry(
     this.title,
@@ -88,6 +98,17 @@ class _Entry {
   final List<_Entry> variants;
 
   String get source => sourcePath ?? 'lib/catalog_demos/$file.dart';
+  String get category => switch (file) {
+    'settings_card_demo' ||
+    'media_toolbar_demo' ||
+    'checkout_confirmation_demo' ||
+    'gallery_carousel_demo' => 'Blocks',
+    'animated_counter_demo' ||
+    'animated_swap_demo' ||
+    'animated_reveal_demo' ||
+    'animated_lens_demo' => 'Motion',
+    _ => 'Components',
+  };
   bool matches(String query) {
     final needle = query.toLowerCase().trim();
     if (needle.isEmpty) return true;
@@ -95,7 +116,7 @@ class _Entry {
     // matching unrelated substrings (e.g. range in orange).
     final pattern = RegExp('(^|[^a-z0-9])${RegExp.escape(needle)}');
     return pattern.hasMatch(
-          '$title $description $behavior $file'.toLowerCase(),
+          '$title $description $behavior $file $category'.toLowerCase(),
         ) ||
         variants.any((variant) => variant.matches(query));
   }
@@ -123,7 +144,7 @@ const _catalogEntries = [
         'Button · Corners',
         'Rounded corners over ruled lines.',
         'Create or open a sample project; compare the rounded surfaces.',
-        'Actual LiquidButtonStyle shapes; exact upstream corner optics remain unverified.',
+        'Actual DropletButtonStyle shapes; exact upstream corner optics remain unverified.',
         'button_corners_demo',
         ButtonCornersDemo(),
         sourcePath: 'lib/catalog_variants/button_corners_demo.dart',
@@ -255,7 +276,7 @@ const _catalogEntries = [
         'Tabs · Custom lens',
         'Native radio options under a shared traveling lens.',
         'Select Monthly or Yearly with pointer or keyboard.',
-        'Public LiquidLens targets the local radio layout; no refracted text or arbitrary foreground capture.',
+        'Public DropletAnimatedLens targets the local radio layout; no refracted text or arbitrary foreground capture.',
         'tabs_custom_demo',
         TabsCustomDemo(),
         sourcePath: 'lib/catalog_variants/tabs_custom_demo.dart',
@@ -840,6 +861,78 @@ const _catalogEntries = [
       ),
     ],
   ),
+  _Entry(
+    'Surface',
+    'Compare clear, frosted and hybrid glass.',
+    'Tap the same surface to cycle materials over a fixed backdrop.',
+    'Colors and blur vary with the backdrop.',
+    'surface_demo',
+    SurfaceDemo(),
+  ),
+  _Entry(
+    'Animated Counter',
+    'Roll a formatted number through each digit.',
+    'Change direction mid-roll or compare slow and reduced motion.',
+    'Use a localized formatter to display currency.',
+    'animated_counter_demo',
+    AnimatedCounterDemo(),
+  ),
+  _Entry(
+    'Animated Swap',
+    'Transition between keyed children.',
+    'Press Play and Pause in quick succession.',
+    'Keep the interactive target outside the swap.',
+    'animated_swap_demo',
+    AnimatedSwapDemo(),
+  ),
+  _Entry(
+    'Animated Reveal',
+    'Reveal additional content inside a control.',
+    'Press the plus to reveal the rest of the label.',
+    'Retaining state keeps the hidden subtree allocated.',
+    'animated_reveal_demo',
+    AnimatedRevealDemo(),
+  ),
+  _Entry(
+    'Animated Lens',
+    'Follow a selected value across unequal targets.',
+    'Select a label or change the available width.',
+    'Supply unique IDs and let the underlying controls handle input.',
+    'animated_lens_demo',
+    AnimatedLensDemo(),
+  ),
+  _Entry(
+    'Settings Card',
+    'Edit a level, select a preset and save the draft.',
+    'Try Slow and Fail once, then retry and edit again.',
+    'The preview simulates storage. Connect onSave to your own service.',
+    'settings_card_demo',
+    SettingsCardDemo(),
+  ),
+  _Entry(
+    'Media Toolbar',
+    'Group playback controls with an animated clock.',
+    'Play, seek and change speed from the popup.',
+    'The example clock runs without audio.',
+    'media_toolbar_demo',
+    MediaToolbarDemo(),
+  ),
+  _Entry(
+    'Checkout Confirmation',
+    'Confirm a formatted total with a deliberate slide.',
+    'Change quantity, simulate a decline, then slide again.',
+    'The demo never charges a payment method. Validate the final amount on your server.',
+    'checkout_confirmation_demo',
+    CheckoutConfirmationDemo(),
+  ),
+  _Entry(
+    'Gallery Carousel',
+    'Browse lazy slides with animated captions.',
+    'Swipe, use the step buttons or start playback.',
+    'Autoplay starts off. Keep captions useful without motion.',
+    'gallery_carousel_demo',
+    GalleryCarouselDemo(),
+  ),
 ];
 
 // Pinned documentation order; the Flutter-only dual-thumb range comes last.
@@ -867,6 +960,15 @@ final _entries =
           'date_reel_demo',
           'optical_page_demo',
           'range_demo',
+          'surface_demo',
+          'animated_counter_demo',
+          'animated_swap_demo',
+          'animated_reveal_demo',
+          'animated_lens_demo',
+          'settings_card_demo',
+          'media_toolbar_demo',
+          'checkout_confirmation_demo',
+          'gallery_carousel_demo',
         ]
         .map((id) => _catalogEntries.singleWhere((entry) => entry.file == id))
         .toList(growable: false);
@@ -967,6 +1069,7 @@ class ComponentCatalog extends StatefulWidget {
 class _ComponentCatalogState extends State<ComponentCatalog> {
   final _search = TextEditingController();
   String _query = '';
+  String? _section;
 
   void _open(_Entry entry) =>
       Navigator.of(context).push<void>(_articleRoute(_Detail(entry: entry)));
@@ -979,7 +1082,13 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
 
   @override
   Widget build(BuildContext context) {
-    final entries = _entries.where((entry) => entry.matches(_query)).toList();
+    final entries = _entries
+        .where(
+          (entry) =>
+              entry.matches(_query) &&
+              (_section == null || entry.category == _section),
+        )
+        .toList();
     final theme = CatalogAppearance.of(context);
     return CatalogPage(
       header: CatalogChromeHeader(
@@ -996,7 +1105,7 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
               icon: const Icon(CatalogIcons.science_outlined),
               onPressed: () => Navigator.of(context).push<void>(
                 catalogPageRoute<void>(
-                  builder: (context) => LiquidPageOpticsHost(
+                  builder: (context) => DropletPageOpticsHost(
                     child: widget.diagnosticsBuilder!(context),
                   ),
                 ),
@@ -1012,9 +1121,9 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
           CatalogChromeIconButton(
             tooltip: 'Documentation index',
             icon: const Icon(CatalogIcons.menu_book_outlined),
-            onPressed: () => showLiquidModalBottomSheet<void>(
+            onPressed: () => showDropletModalBottomSheet<void>(
               context: context,
-              material: LiquidMaterial.solid(theme.surface),
+              material: DropletMaterial.solid(theme.surface),
               routeSettings: const RouteSettings(name: _articleRouteName),
               isScrollControlled: true,
               builder: (sheetContext) => SafeArea(
@@ -1053,7 +1162,7 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'DROPLETS UI  /  DOCUMENTATION',
+                        'DROPLETS UI  /  0.2 SOURCE PREVIEW',
                         style: CatalogType.labelSmall.copyWith(
                           letterSpacing: 1.6,
                           fontWeight: FontWeight.w600,
@@ -1069,18 +1178,18 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Interactive Flutter components, real glass rendering, and the exact Dart source behind every preview.',
+                        'These examples use the 0.2 checkout. The 0.1 packages on pub.dev still use the Liquid names.',
                         style: CatalogType.bodyLarge,
                       ),
                       const SizedBox(height: 16),
-                      LiquidTextField(
+                      DropletTextField(
                         key: const ValueKey('catalog-search'),
                         controller: _search,
                         onChanged: (value) => setState(() => _query = value),
                         // The catalog's clear affordance must stay actionable after a
                         // result page is popped, even when the editor is unfocused.
                         clearable: false,
-                        decoration: LiquidInputDecoration(
+                        decoration: DropletInputDecoration(
                           hintText: 'Find a component',
                           leading: const Icon(CatalogIcons.search),
                           trailing: _query.isEmpty
@@ -1094,7 +1203,7 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
                                   },
                                 ),
                         ),
-                        material: LiquidMaterial.solid(theme.surface),
+                        material: DropletMaterial.solid(theme.surface),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(9),
                           side: BorderSide(color: theme.boundary),
@@ -1104,6 +1213,41 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
                       Text(
                         '${entries.length} live ${entries.length == 1 ? 'demonstration' : 'demonstrations'}',
                         key: const ValueKey('catalog-count'),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          for (final group in [
+                            'All',
+                            'Components',
+                            'Motion',
+                            'Blocks',
+                          ])
+                            DropletActionTarget(
+                              key: ValueKey('catalog-filter-$group'),
+                              selected: (_section ?? 'All') == group,
+                              onPressed: () => setState(
+                                () => _section = group == 'All' ? null : group,
+                              ),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
+                                  color: (_section ?? 'All') == group
+                                      ? theme.boundary
+                                      : const Color(0x00000000),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  child: Text(group),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                   ),
@@ -1309,7 +1453,23 @@ class _CatalogIndexState extends State<_CatalogIndex> {
           ),
         ),
         SizedBox(height: compact ? 10 : 8),
-        for (final entry in _entries)
+        for (final entry in _entries) ...[
+          if (entry.file == 'animated_counter_demo' ||
+              entry.file == 'settings_card_demo')
+            Padding(
+              padding: EdgeInsets.only(
+                top: 20,
+                bottom: 10,
+                left: compact ? 12 : 0,
+              ),
+              child: Text(
+                entry.file == 'settings_card_demo' ? 'Blocks' : 'Motion',
+                style: CatalogType.labelSmall.copyWith(
+                  color: CatalogAppearance.of(context).secondaryInk,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           if (compact)
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
@@ -1321,6 +1481,7 @@ class _CatalogIndexState extends State<_CatalogIndex> {
               trailing: const Icon(CatalogIcons.chevron_right, size: 16),
               onTap: () => widget.onSelect(entry),
             ),
+        ],
       ],
     );
     if (!compact) return list;
@@ -1444,12 +1605,12 @@ PageRoute<void> _articleRoute(Widget page) => catalogPageRoute<void>(
     onPopInvokedWithResult: (didPop, _) {
       if (didPop) _clearArticleNotices(context);
     },
-    child: LiquidNotificationHost(
-      child: LiquidPageOpticsHost(
-        child: LiquidToastScope(
+    child: DropletNotificationHost(
+      child: DropletPageOpticsHost(
+        child: DropletToastScope(
           key: const ValueKey('catalog-copy-toasts'),
-          side: LiquidToastSide.bottom,
-          align: LiquidToastAlign.center,
+          side: DropletToastSide.bottom,
+          align: DropletToastAlign.center,
           useOverlay: true,
           child: page,
         ),
@@ -1460,10 +1621,10 @@ PageRoute<void> _articleRoute(Widget page) => catalogPageRoute<void>(
 
 // Only dismiss notices owned by the exiting documentation route. Do not
 // clear another navigator's or enclosing application's queue.
-final _articleNotices = <ModalRoute<dynamic>, Set<LiquidToastHandle>>{};
+final _articleNotices = <ModalRoute<dynamic>, Set<DropletToastHandle>>{};
 void _articleNotice(BuildContext context, String text, {String? detail}) {
   final route = ModalRoute.of(context);
-  final handle = LiquidToast(
+  final handle = DropletToast(
     title: Text(text),
     description: detail == null
         ? null
@@ -1476,7 +1637,7 @@ void _articleNotice(BuildContext context, String text, {String? detail}) {
   if (route == null) return;
   final current = _articleNotices.putIfAbsent(
     route,
-    () => <LiquidToastHandle>{},
+    () => <DropletToastHandle>{},
   );
   current.add(handle);
   handle.closed.then((_) {
@@ -1573,9 +1734,9 @@ class _HeaderTitle extends StatelessWidget {
                   children: [
                     Semantics(
                       selected: section == 'Docs',
-                      child: LiquidPopupMenuButton<String>(
+                      child: DropletPopupMenuButton<String>(
                         tooltip: 'Docs',
-                        material: LiquidMaterial.solid(colors.surface),
+                        material: DropletMaterial.solid(colors.surface),
                         color: colors.surface,
                         triggerShape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(7),
@@ -1586,7 +1747,7 @@ class _HeaderTitle extends StatelessWidget {
                         onSelected: (guide) => _openGuide(context, guide),
                         itemBuilder: (_) => [
                           for (final guide in catalogReferenceGuides.keys)
-                            LiquidPopupMenuItem(
+                            DropletPopupMenuItem(
                               value: guide,
                               child: Text(guide),
                             ),
@@ -1688,9 +1849,9 @@ CatalogChromeHeader _documentationHeader(
       CatalogChromeIconButton(
         tooltip: 'Documentation index',
         icon: const Icon(CatalogIcons.menu_book_outlined),
-        onPressed: () => showLiquidModalBottomSheet<void>(
+        onPressed: () => showDropletModalBottomSheet<void>(
           context: context,
-          material: LiquidMaterial.solid(theme.surface),
+          material: DropletMaterial.solid(theme.surface),
           routeSettings: const RouteSettings(name: _articleRouteName),
           isScrollControlled: true,
           builder: (sheetContext) => SafeArea(
@@ -1972,7 +2133,7 @@ class _ArticleCode extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: SelectableRegion(
-              selectionControls: LiquidSelectionControls.instance,
+              selectionControls: DropletSelectionControls.instance,
               contextMenuBuilder: (_, region) =>
                   CatalogSelectionMenu(region: region),
               child: CatalogCodeText(code, language: language),
@@ -2545,7 +2706,7 @@ class _DemoPreviewState extends State<_DemoPreview> {
             final source = snapshot.connectionState == ConnectionState.done
                 ? snapshot.data
                 : null;
-            if (source == null) return const LiquidLinearProgressIndicator();
+            if (source == null) return const DropletLinearProgressIndicator();
             final paths = <String>{
               widget.entry.source,
               ..._related,
@@ -2591,7 +2752,7 @@ class _DemoPreviewState extends State<_DemoPreview> {
                 Semantics(
                   container: true,
                   child: SelectableRegion(
-                    selectionControls: LiquidSelectionControls.instance,
+                    selectionControls: DropletSelectionControls.instance,
                     contextMenuBuilder: (_, region) =>
                         CatalogSelectionMenu(region: region),
                     child: CatalogCodeText(
@@ -2729,7 +2890,7 @@ class _ArticleCliCommand extends StatelessWidget {
           children: [
             Expanded(
               child: SelectableRegion(
-                selectionControls: LiquidSelectionControls.instance,
+                selectionControls: DropletSelectionControls.instance,
                 contextMenuBuilder: (_, region) =>
                     CatalogSelectionMenu(region: region),
                 child: Text(
@@ -2854,10 +3015,10 @@ class _DetailState extends State<_Detail> {
     try {
       final page = await _pageMarkdown();
       if (!mounted) return;
-      await showLiquidDialog<void>(
+      await showDropletDialog<void>(
         context: context,
-        builder: (dialogContext) => LiquidAlertDialog(
-          material: LiquidMaterial.solid(
+        builder: (dialogContext) => DropletAlertDialog(
+          material: DropletMaterial.solid(
             CatalogAppearance.of(dialogContext).surface,
           ),
           title: Text('${widget.entry.title} · Markdown'),
@@ -2865,7 +3026,7 @@ class _DetailState extends State<_Detail> {
             width: 680,
             child: SingleChildScrollView(
               child: SelectableRegion(
-                selectionControls: LiquidSelectionControls.instance,
+                selectionControls: DropletSelectionControls.instance,
                 contextMenuBuilder: (context, region) =>
                     CatalogSelectionMenu(region: region),
                 child: Text(

@@ -7,8 +7,8 @@ import 'catalog_icons.dart';
 import 'catalog_page.dart';
 import 'destination_row.dart';
 
-const _material = LiquidMaterial(tint: Color(0x503A6572), blurSigma: 5);
-const _panel = LiquidMaterial(tint: Color(0xAA223749), blurSigma: 8);
+const _material = DropletMaterial(tint: Color(0x503A6572), blurSigma: 5);
+const _panel = DropletMaterial(tint: Color(0xAA223749), blurSigma: 8);
 const _destinations = [
   'Dahab',
   'Nuweiba',
@@ -38,7 +38,7 @@ class _Workspace extends StatefulWidget {
 }
 
 class _WorkspaceState extends State<_Workspace> {
-  final _search = LiquidSearchController();
+  final _search = DropletSearchController();
   final _menu = MenuController();
   final _menuFocus = FocusNode();
   final _popover = MenuController();
@@ -93,7 +93,7 @@ class _WorkspaceState extends State<_Workspace> {
       ),
     );
     if (!mounted) return;
-    const LiquidToast(
+    const DropletToast(
       title: Text('Summary copied'),
       description: Text('Your journey details are ready to share.'),
       icon: Icon(CatalogIcons.check_circle_outline),
@@ -113,7 +113,7 @@ class _WorkspaceState extends State<_Workspace> {
     await Navigator.of(context).push<void>(
       catalogPageRoute<void>(
         builder: (context) => CatalogPage(
-          header: LiquidAppBar(title: Text(selected), material: _panel),
+          header: DropletAppBar(title: Text(selected), material: _panel),
           body: Stack(
             fit: StackFit.expand,
             children: [
@@ -121,7 +121,7 @@ class _WorkspaceState extends State<_Workspace> {
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: LiquidCard(
+                  child: DropletCard(
                     material: _panel,
                     child: Padding(
                       padding: const EdgeInsets.all(24),
@@ -141,7 +141,7 @@ class _WorkspaceState extends State<_Workspace> {
                           const SizedBox(height: 8),
                           const Text('Selected destination preview'),
                           const SizedBox(height: 16),
-                          LiquidButton(
+                          DropletButton(
                             onPressed: () => Navigator.of(context).pop(),
                             child: const Text('Back to workspace'),
                           ),
@@ -161,19 +161,22 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   Widget build(BuildContext context) => CatalogPage(
     behindHeader: true,
-    header: LiquidAppBar(
+    header: DropletAppBar(
       title: const Text('Components'),
       automaticallyImplyLeading: false,
       material: _panel,
       actions: [
-        LiquidPopupMenuButton<String>(
+        DropletPopupMenuButton<String>(
           key: const ValueKey('components-popup'),
           tooltip: 'Workspace options',
           material: _material,
           icon: const Icon(CatalogIcons.more_vert),
           itemBuilder: (context) => const [
-            LiquidPopupMenuItem(value: 'clear', child: Text('Clear workspace')),
-            LiquidPopupMenuItem(
+            DropletPopupMenuItem(
+              value: 'clear',
+              child: Text('Clear workspace'),
+            ),
+            DropletPopupMenuItem(
               value: 'details',
               child: Text('Toggle details'),
             ),
@@ -276,7 +279,7 @@ class _WorkspaceState extends State<_Workspace> {
     heading: 'Explore',
     caption: 'Search and filter',
     children: [
-      LiquidSearchAnchor.bar(
+      DropletSearchAnchor.bar(
         key: const ValueKey('components-search'),
         searchController: _search,
         barHintText: 'Search all destinations',
@@ -286,7 +289,7 @@ class _WorkspaceState extends State<_Workspace> {
             (name) =>
                 name.toLowerCase().contains(controller.text.toLowerCase()),
           ))
-            LiquidActionTarget(
+            DropletActionTarget(
               child: Row(
                 children: [
                   const Icon(CatalogIcons.place_outlined),
@@ -299,7 +302,7 @@ class _WorkspaceState extends State<_Workspace> {
         ],
       ),
       const SizedBox(height: 14),
-      LiquidDropdownMenu<String>(
+      DropletDropdownMenu<String>(
         key: const ValueKey('components-region'),
         controller: _regionText,
         initialSelection: _region,
@@ -308,12 +311,12 @@ class _WorkspaceState extends State<_Workspace> {
         label: const Text('Region'),
         material: _material,
         dropdownMenuEntries: const [
-          LiquidDropdownMenuEntry(
+          DropletDropdownMenuEntry(
             value: 'All destinations',
             label: 'All destinations',
           ),
-          LiquidDropdownMenuEntry(value: 'Red Sea', label: 'Red Sea'),
-          LiquidDropdownMenuEntry(value: 'Mountains', label: 'Mountains'),
+          DropletDropdownMenuEntry(value: 'Red Sea', label: 'Red Sea'),
+          DropletDropdownMenuEntry(value: 'Mountains', label: 'Mountains'),
         ],
         onSelected: (value) {
           if (value != null) {
@@ -329,7 +332,7 @@ class _WorkspaceState extends State<_Workspace> {
         spacing: 10,
         runSpacing: 8,
         children: [
-          LiquidMenuAnchor(
+          DropletMenuAnchor(
             controller: _menu,
             childFocusNode: _menuFocus,
             semanticLabel: 'Sorting options',
@@ -341,7 +344,7 @@ class _WorkspaceState extends State<_Workspace> {
                 'Alphabetical',
                 'Recently added',
               ])
-                LiquidMenuItemButton(
+                DropletMenuItemButton(
                   leadingIcon: Icon(
                     sort == _sort ? CatalogIcons.check : CatalogIcons.sort,
                   ),
@@ -349,7 +352,7 @@ class _WorkspaceState extends State<_Workspace> {
                   child: Text(sort),
                 ),
             ],
-            builder: (context, controller, child) => LiquidButton.icon(
+            builder: (context, controller, child) => DropletButton.icon(
               key: const ValueKey('components-sort'),
               focusNode: _menuFocus,
               material: _material,
@@ -359,7 +362,7 @@ class _WorkspaceState extends State<_Workspace> {
               label: const Text('Sort'),
             ),
           ),
-          LiquidPopover(
+          DropletPopover(
             controller: _popover,
             childFocusNode: _popoverFocus,
             material: _panel,
@@ -385,13 +388,13 @@ class _WorkspaceState extends State<_Workspace> {
                   'Search can find any destination.',
                 ),
                 const SizedBox(height: 8),
-                LiquidTextButton(
+                DropletTextButton(
                   onPressed: _popover.close,
                   child: const Text('Close guide'),
                 ),
               ],
             ),
-            builder: (context, controller, child) => LiquidButton.icon(
+            builder: (context, controller, child) => DropletButton.icon(
               key: const ValueKey('components-popover'),
               focusNode: _popoverFocus,
               material: _material,
@@ -406,7 +409,7 @@ class _WorkspaceState extends State<_Workspace> {
       const SizedBox(height: 12),
       Row(
         children: [
-          LiquidCheckbox(
+          DropletCheckbox(
             value: _bookmarked,
             material: _material,
             onChanged: (value) => setState(() {
@@ -422,7 +425,7 @@ class _WorkspaceState extends State<_Workspace> {
       Row(
         children: [
           const Expanded(child: Text('Matching destinations')),
-          LiquidBadge.count(
+          DropletBadge.count(
             count: _visibleDestinations().length,
             material: _panel,
             textColor: CatalogAppearance.white,
@@ -431,7 +434,7 @@ class _WorkspaceState extends State<_Workspace> {
         ],
       ),
       const SizedBox(height: 8),
-      LiquidLinearProgressIndicator(
+      DropletLinearProgressIndicator(
         key: const ValueKey('components-filter-coverage'),
         value: _visibleDestinations().length / _destinations.length,
         semanticsLabel: 'Fraction of destinations matching filters',
@@ -479,7 +482,7 @@ class _WorkspaceState extends State<_Workspace> {
     heading: 'Workspace',
     caption: 'Review and actions',
     children: [
-      LiquidExpansionTile(
+      DropletExpansionTile(
         key: const PageStorageKey('components-details'),
         controller: _expansion,
         initiallyExpanded: false,
@@ -510,14 +513,14 @@ class _WorkspaceState extends State<_Workspace> {
         ),
       ),
       const SizedBox(height: 10),
-      LiquidFilledButton.icon(
+      DropletFilledButton.icon(
         onPressed: _selection == null ? null : _showDestination,
         // The surrounding panel is deliberately dark glass. Match foreground
         // to that material even when the live backdrop mapping degrades.
         material: _panel,
-        style: LiquidButtonStyle(
+        style: DropletButtonStyle(
           foregroundColor: WidgetStateProperty.resolveWith((states) {
-            final color = LiquidPalette.of(context).onSurface;
+            final color = DropletPalette.of(context).onSurface;
             return states.contains(WidgetState.disabled)
                 ? color.withValues(alpha: .38)
                 : color;
@@ -527,23 +530,29 @@ class _WorkspaceState extends State<_Workspace> {
         label: const Text('Open destination'),
       ),
       const SizedBox(height: 12),
-      LiquidActionButton(
+      DropletActionButton(
         resetKey: (_selection, _region, _sort, _bookmarked),
         resetAfter: const Duration(seconds: 2),
         material: _material,
         onPressed: _copySummary,
-        pending: const Text('Copying…'),
-        success: const Text('Copied'),
-        error: const Text('Retry copy'),
+        contentBuilder: (context, state, child) => switch (state.phase) {
+          DropletActionPhase.running => const Text('Copying…'),
+          DropletActionPhase.completed => const Text('Copied'),
+          DropletActionPhase.failed => const Text('Retry copy'),
+          _ => child,
+        },
         child: const Text('Copy summary'),
       ),
       const SizedBox(height: 16),
-      LiquidSlideToConfirm(
+      DropletSlideToConfirm(
         resetKey: _reset,
         resetAfter: const Duration(seconds: 2),
         material: _material,
         onConfirm: () async => _clear(),
-        success: const Text('Filters cleared'),
+        contentBuilder: (context, state, child) => switch (state.phase) {
+          DropletActionPhase.completed => const Text('Filters cleared'),
+          _ => child,
+        },
         child: const Text('Slide to clear filters'),
       ),
     ],
@@ -561,7 +570,7 @@ class _Section extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => LiquidCard(
+  Widget build(BuildContext context) => DropletCard(
     material: _panel,
     child: Padding(
       padding: const EdgeInsets.all(16),

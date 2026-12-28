@@ -37,7 +37,7 @@ class _ReferenceButtonStageState extends State<ReferenceButtonStage> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = LiquidTheme.brightnessOf(context) == Brightness.dark;
+    final dark = DropletTheme.brightnessOf(context) == Brightness.dark;
     final lines = _lines;
     if (lines == null ||
         _background == null ||
@@ -61,14 +61,14 @@ class _ReferenceButtonStageState extends State<ReferenceButtonStage> {
     return SizedBox(
       width: 576,
       height: widget.height,
-      child: LiquidTheme(
-        data: LiquidTheme.of(context).copyWith(
-          buttonMaterial: LiquidMaterial(
+      child: DropletTheme(
+        data: DropletTheme.of(context).copyWith(
+          buttonMaterial: DropletMaterial(
             tint: dark ? const Color(0x99000000) : const Color(0x99FFFFFF),
           ),
           buttonStyle: widget.ruler
               ? null
-              : const LiquidButtonStyle(
+              : const DropletButtonStyle(
                   textStyle: WidgetStatePropertyAll(
                     TextStyle(
                       fontFamily: 'Geist',
@@ -83,7 +83,7 @@ class _ReferenceButtonStageState extends State<ReferenceButtonStage> {
                   iconSize: WidgetStatePropertyAll(18),
                 ),
         ),
-        child: LiquidScene(
+        child: DropletScene(
           maxPixels: 1200000,
           background: _background!,
           child: widget.isolatedPopupRoutes

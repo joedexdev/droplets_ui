@@ -2,9 +2,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/foundation/liquid_prefilter.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene_capture_plan.dart';
+import 'package:droplets_ui/src/foundation/droplet_prefilter.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene_capture_plan.dart';
 
 ui.Image _sourceImage(int width, int height) {
   final recorder = ui.PictureRecorder();
@@ -17,11 +17,11 @@ ui.Image _sourceImage(int width, int height) {
   }
 }
 
-LiquidSceneFrame _frame(
+DropletSceneFrame _frame(
   ui.Image image,
   int logicalExtent, {
   required int cacheBytes,
-}) => LiquidSceneFrame(
+}) => DropletSceneFrame(
   image,
   ui.Size(logicalExtent.toDouble(), logicalExtent.toDouble()),
   RenderRepaintBoundary(),

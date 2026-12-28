@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 
 const referenceDirectory = String.fromEnvironment('LIQUID_REFERENCE_DIR');
 const resultDirectory = String.fromEnvironment('LIQUID_RESULT_DIR');
@@ -111,12 +111,12 @@ Future<ui.Image> _capture(
   ui.Image source,
   Rect bounds,
   double radius,
-  LiquidMaterial material,
-  LiquidRenderMode mode,
+  DropletMaterial material,
+  DropletRenderMode mode,
   double dpr, {
   double? logicalWidth,
   double? logicalHeight,
-  LiquidQuality quality = .reference,
+  DropletQuality quality = .reference,
 }) async {
   final key = GlobalKey();
   final sceneWidth = logicalWidth ?? source.width / dpr;
@@ -142,7 +142,7 @@ Future<ui.Image> _capture(
                   ),
                   Positioned.fromRect(
                     rect: bounds,
-                    child: LiquidSurface(
+                    child: DropletSurface(
                       renderer: mode,
                       material: material,
                       quality: quality,
@@ -150,7 +150,7 @@ Future<ui.Image> _capture(
                         borderRadius: BorderRadius.circular(radius),
                       ),
                       source: mode == .explicit
-                          ? LiquidImageSource(
+                          ? DropletImageSource(
                               source,
                               rect: Rect.fromLTRB(
                                 bounds.left * dpr,
@@ -174,7 +174,7 @@ Future<ui.Image> _capture(
   // Await the packaged shader explicitly, then allow the surface's shared
   // program future to complete. Pixel tests reject fallback output.
   await tester.runAsync(
-    () => LiquidShaderPrograms.load(material, explicit: mode == .explicit),
+    () => DropletShaderPrograms.load(material, explicit: mode == .explicit),
   );
   await tester.pumpAndSettle();
   final boundary =
@@ -218,7 +218,7 @@ void main() {
         'edge-isolated-1x',
         1.0,
         59.5,
-        const LiquidMaterial(
+        const DropletMaterial(
           tint: Color.from(alpha: 0.12, red: 1, green: 1, blue: 1),
         ),
       ),
@@ -226,7 +226,7 @@ void main() {
         'edge-isolated-2x',
         2.0,
         59.5,
-        const LiquidMaterial(
+        const DropletMaterial(
           tint: Color.from(alpha: 0.12, red: 1, green: 1, blue: 1),
         ),
       ),
@@ -234,10 +234,14 @@ void main() {
         'frost-isolated-1x',
         1.0,
         32.0,
-        const LiquidMaterial(
+        const DropletMaterial(
           tint: Color.from(alpha: 0.24, red: 0.76, green: 0.9, blue: 1),
           blurSigma: 7,
-          optics: LiquidOptics(saturation: 1.5, magnify: 0.12, thickness: 38.4),
+          optics: DropletOptics(
+            saturation: 1.5,
+            magnify: 0.12,
+            thickness: 38.4,
+          ),
         ),
       ),
     ];
@@ -370,7 +374,7 @@ void main() {
     const radius = 32.0;
     // Opaque source, identity saturation and no lighting/tint/reflection:
     // mixing the two source samples must be linear in this fixture.
-    const optics = LiquidOptics(light: 0, dispersion: .6, thickness: 38.4);
+    const optics = DropletOptics(light: 0, dispersion: .6, thickness: 38.4);
     for (final dpr in [1.0, 2.0]) {
       final source = (await tester.runAsync(
         () => _load(
@@ -379,8 +383,8 @@ void main() {
       ))!;
       try {
         for (final quality in [
-          LiquidQuality.reference,
-          LiquidQuality.efficient,
+          DropletQuality.reference,
+          DropletQuality.efficient,
         ]) {
           final images = <ui.Image>[];
           try {
@@ -396,7 +400,7 @@ void main() {
                   source,
                   bounds,
                   radius,
-                  LiquidMaterial(
+                  DropletMaterial(
                     tint: const Color(0x00000000),
                     blurSigma: sigma,
                     optics: optics.copyWith(frostMix: mix),
@@ -485,7 +489,7 @@ void main() {
   testWidgets('live surface translates and resizes without altering outside', (
     tester,
   ) async {
-    if (!LiquidCapabilities.supportsBackdrop) {
+    if (!DropletCapabilities.supportsBackdrop) {
       markTestSkipped('Engine shader filter unsupported');
       return;
     }
@@ -530,7 +534,7 @@ void main() {
           source,
           bounds,
           24,
-          LiquidMaterial.clear,
+          DropletMaterial.clear,
           .backdrop,
           1,
         );
@@ -539,7 +543,7 @@ void main() {
           source,
           bounds,
           24,
-          LiquidMaterial.clear,
+          DropletMaterial.clear,
           .explicit,
           1,
         );

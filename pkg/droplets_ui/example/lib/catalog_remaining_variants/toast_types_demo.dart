@@ -16,7 +16,7 @@ class ToastTypesDemo extends StatefulWidget {
 }
 
 class _ToastTypesDemoState extends State<ToastTypesDemo> {
-  static const _style = LiquidButtonStyle(
+  static const _style = DropletButtonStyle(
     minimumSize: WidgetStatePropertyAll(Size(0, 40)),
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
     textStyle: WidgetStatePropertyAll(
@@ -53,7 +53,7 @@ class _ToastTypesDemoState extends State<ToastTypesDemo> {
     ),
   ];
   Timer? _upload;
-  final _toasts = LiquidToastController();
+  final _toasts = DropletToastController();
   int _attempts = 0;
   bool _busy = false;
 
@@ -61,11 +61,11 @@ class _ToastTypesDemoState extends State<ToastTypesDemo> {
     if (_busy) return;
     setState(() => _busy = true);
     final handle = _toasts.show(
-      const LiquidToast(
+      const DropletToast(
         title: Text('Uploading photos…'),
         icon: SizedBox.square(
           dimension: 22,
-          child: LiquidCircularProgressIndicator(strokeWidth: 2),
+          child: DropletCircularProgressIndicator(strokeWidth: 2),
         ),
         duration: Duration(seconds: 10),
         showCloseIcon: false,
@@ -77,7 +77,7 @@ class _ToastTypesDemoState extends State<ToastTypesDemo> {
       if (!mounted) return;
       setState(() => _busy = false);
       handle.replace(
-        LiquidToast(
+        DropletToast(
           title: Text(success ? 'Photos uploaded' : 'Upload failed'),
           description: Text(
             success
@@ -87,7 +87,7 @@ class _ToastTypesDemoState extends State<ToastTypesDemo> {
           icon: ToastDemoIcon(success ? ToastGlyph.success : ToastGlyph.error),
           action: success
               ? null
-              : LiquidSnackBarAction(label: 'Retry', onPressed: _send),
+              : DropletSnackBarAction(label: 'Retry', onPressed: _send),
           duration: const Duration(seconds: 5),
           persist: false,
         ),
@@ -102,11 +102,11 @@ class _ToastTypesDemoState extends State<ToastTypesDemo> {
   }
 
   @override
-  Widget build(BuildContext context) => LiquidToastScope(
+  Widget build(BuildContext context) => DropletToastScope(
     controller: _toasts,
-    side: LiquidToastSide.bottom,
+    side: DropletToastSide.bottom,
     useOverlay: true,
-    rippleTarget: LiquidToastRippleTarget.rootHost,
+    rippleTarget: DropletToastRippleTarget.rootHost,
     child: ReferenceButtonStage(
       height: 352,
       child: ConstrainedBox(
@@ -117,12 +117,12 @@ class _ToastTypesDemoState extends State<ToastTypesDemo> {
           alignment: WrapAlignment.center,
           children: [
             for (final (name, title, description, icon, color) in _types)
-              LiquidButton(
+              DropletButton(
                 style: _style,
                 onPressed: _busy
                     ? null
                     : () => _toasts.show(
-                        LiquidToast(
+                        DropletToast(
                           title: Text(title),
                           description: description.isEmpty
                               ? null
@@ -133,7 +133,7 @@ class _ToastTypesDemoState extends State<ToastTypesDemo> {
                       ),
                 child: Text(name),
               ),
-            LiquidButton(
+            DropletButton(
               style: _style,
               onPressed: _busy ? null : _send,
               child: const Text('Promise'),

@@ -23,7 +23,7 @@ void main() {
       try {
         await tester.pumpWidget(
           _host(
-            LiquidDropdownMenu<String>(
+            DropletDropdownMenu<String>(
               selectOnly: true,
               focusNode: focus,
               controller: text,
@@ -31,13 +31,13 @@ void main() {
               initialSelection: 'one',
               onSelected: calls.add,
               dropdownMenuEntries: const [
-                LiquidDropdownMenuEntry(value: 'one', label: 'One'),
-                LiquidDropdownMenuEntry(
+                DropletDropdownMenuEntry(value: 'one', label: 'One'),
+                DropletDropdownMenuEntry(
                   value: 'two',
                   label: 'Two',
                   enabled: false,
                 ),
-                LiquidDropdownMenuEntry(value: 'three', label: 'Three'),
+                DropletDropdownMenuEntry(value: 'three', label: 'Three'),
               ],
             ),
           ),
@@ -75,13 +75,13 @@ void main() {
       final a = TextEditingController(), b = TextEditingController();
       final values = <int?>[];
       Widget sample(TextEditingController c) => _host(
-        LiquidDropdownMenu<int>(
+        DropletDropdownMenu<int>(
           controller: c,
           enableFilter: true,
           onSelected: values.add,
           dropdownMenuEntries: const [
-            LiquidDropdownMenuEntry(value: 2, label: 'North'),
-            LiquidDropdownMenuEntry(value: 4, label: 'South'),
+            DropletDropdownMenuEntry(value: 2, label: 'North'),
+            DropletDropdownMenuEntry(value: 4, label: 'South'),
           ],
         ),
       );

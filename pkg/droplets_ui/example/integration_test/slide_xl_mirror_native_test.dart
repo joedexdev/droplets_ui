@@ -6,10 +6,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_slide_membrane.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart'
-    show LiquidSceneFrame;
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/controls/droplet_slide_membrane.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart'
+    show DropletSceneFrame;
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _stageSize = Size(360, 280);
@@ -67,7 +67,7 @@ Future<void> _until(
 }
 
 (int, int, int) _sourcePixel(
-  LiquidImageSource source,
+  DropletImageSource source,
   Uint8List raw,
   Rect lens,
   Offset point,
@@ -119,9 +119,9 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       final stage = GlobalKey();
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       var confirms = 0, snoozes = 0;
-      final lens = find.byType(LiquidSurface);
+      final lens = find.byType(DropletSurface);
       final visual = find.byType(SlideMembraneVisual);
       final background = ColoredBox(
         color: _matte,
@@ -158,7 +158,7 @@ void main() {
         ),
       );
       Widget host() => app(
-        LiquidScene(
+        DropletScene(
           controller: controller,
           pixelRatio: 1,
           maxPixels: 200000,
@@ -167,7 +167,7 @@ void main() {
             children: [
               Positioned.fromRect(
                 rect: _track,
-                child: LiquidSlideToConfirm(
+                child: DropletSlideToConfirm(
                   height: 96,
                   fill: false,
                   mirror: true,
@@ -184,9 +184,9 @@ void main() {
           ),
         ),
       );
-      LiquidSceneFrame? frame() =>
-          LiquidSceneFrame.maybeOf(tester.element(visual))?.value;
-      LiquidSurface surface() => tester.widget<LiquidSurface>(lens);
+      DropletSceneFrame? frame() =>
+          DropletSceneFrame.maybeOf(tester.element(visual))?.value;
+      DropletSurface surface() => tester.widget<DropletSurface>(lens);
       ui.Image? retained;
       TestGesture? gesture;
       try {
@@ -199,7 +199,7 @@ void main() {
         await tester.pumpAndSettle();
         final initial = frame()!;
         expect(controller.captureCount, 1);
-        expect(tester.getSize(find.byType(LiquidSlideToConfirm)), _track.size);
+        expect(tester.getSize(find.byType(DropletSlideToConfirm)), _track.size);
         expect(tester.getSize(find.byKey(_thumb)), const Size.square(88));
         // The cached resting track is sampled even at zero press. The
         // neighbor reflection must stay off until the actual drag.
@@ -247,10 +247,10 @@ void main() {
         final actual = surface();
         final source = actual.source!;
         final material = actual.material!;
-        expect(actual.renderer, LiquidRenderMode.explicit);
+        expect(actual.renderer, DropletRenderMode.explicit);
         expect(_shader(lens), findsOneWidget);
         expect(
-          LiquidShaderPrograms.assetFor(material, explicit: true),
+          DropletShaderPrograms.assetFor(material, explicit: true),
           'packages/droplets_ui/shaders/surface_edge_clear_reflection.frag',
         );
         expect(material.optics.reflectionReach, closeTo(48.4, 1e-6));
@@ -303,7 +303,7 @@ void main() {
             .shift(-tester.getTopLeft(find.byKey(stage)));
         final painted = await _capture(tester, stage);
         retained = source.image.clone();
-        final witness = LiquidImageSource(retained, rect: source.region);
+        final witness = DropletImageSource(retained, rect: source.region);
         final shape = actual.shape;
         final quality = actual.quality;
         await gesture.cancel();
@@ -318,19 +318,19 @@ void main() {
         // exact lens bounds. The actual slide must match this reflected oracle
         // in the upper rim (away from its ordinary foreground glyph), and the
         // otherwise identical no-reflection oracle must differ there.
-        Widget oracle(LiquidMaterial m) => app(
+        Widget oracle(DropletMaterial m) => app(
           ColoredBox(
             color: _matte,
             child: Stack(
               children: [
                 Positioned.fromRect(
                   rect: bounds,
-                  child: LiquidSurface(
+                  child: DropletSurface(
                     source: witness,
                     material: m,
                     shape: shape,
                     quality: quality,
-                    renderer: LiquidRenderMode.explicit,
+                    renderer: DropletRenderMode.explicit,
                     child: const SizedBox.expand(),
                   ),
                 ),

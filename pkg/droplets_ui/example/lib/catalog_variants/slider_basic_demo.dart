@@ -31,7 +31,7 @@ class _SliderBasicDemoState extends State<SliderBasicDemo> {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: LiquidSlider(
+              child: DropletSlider(
                 value: _value,
                 max: 100,
                 semanticFormatterCallback: (v) =>

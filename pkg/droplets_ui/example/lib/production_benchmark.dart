@@ -69,7 +69,7 @@ void _configure(List<String> args) {
   final output = options['output']!;
   // Validate before creating the window or writing any report.
   _Mode.values.byName(mode);
-  LiquidQuality.values.byName(quality);
+  DropletQuality.values.byName(quality);
   if (!_cases.containsKey(caseName) ||
       seconds < 1 ||
       warmup < 0 ||
@@ -115,12 +115,12 @@ const _cases = {
   'retained': _Case(640, 360, 4, false),
 };
 
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Color(0x28FFFFFF),
   blurSigma: 3,
-  optics: LiquidOptics(),
+  optics: DropletOptics(),
 );
-final _quality = LiquidQuality.values.byName(_qualityName);
+final _quality = DropletQuality.values.byName(_qualityName);
 const _shape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(24)),
 );
@@ -161,7 +161,7 @@ class _State extends State<_App> {
   final _captureKey = GlobalKey();
   final _displayKey = GlobalKey();
   final _scroll = ScrollController();
-  final _sceneController = LiquidSceneController();
+  final _sceneController = DropletSceneController();
   late final Widget _scrollBackground = _background();
   final _report = <String, Object?>{
     'schema': 1,
@@ -187,7 +187,7 @@ class _State extends State<_App> {
   bool _effect = true;
   bool _initialized = false;
   double _dpr = 1;
-  LiquidQualityController? _adaptive;
+  DropletQualityController? _adaptive;
   bool _observeAdaptive = false;
   final _adaptiveTransitions = <Map<String, Object>>[];
   final _adaptiveClock = Stopwatch();
@@ -286,10 +286,10 @@ class _State extends State<_App> {
   }
 
   Future<void> _settleFrames() async {
-    // Allow each LiquidSurface's asynchronous packaged shader loading to
+    // Allow each DropletSurface's asynchronous packaged shader loading to
     // complete before checking real pixels. No timing samples are taken here.
     if (!_baseline) {
-      await LiquidSurface.precache(_material, explicitSource: !_live);
+      await DropletSurface.precache(_material, explicitSource: !_live);
     }
     for (var i = 0; i < 4; i++) {
       setState(() {});
@@ -446,7 +446,7 @@ class _State extends State<_App> {
       final refresh = view.display.refreshRate;
       final budget = refresh.isFinite && refresh > 0 ? 1000000 / refresh : null;
       if (_quality == .auto && !_baseline) {
-        _adaptive = LiquidQualityController(
+        _adaptive = DropletQualityController(
           frameBudget: Duration(microseconds: budget?.round() ?? 16667),
           minimum: .efficient,
         )..addListener(_qualityChanged);
@@ -478,9 +478,9 @@ class _State extends State<_App> {
             : (_scene ? 'asynchronous scene capture' : 'direct compositor'),
         'overlap': false,
       };
-      _report['supportsLive'] = LiquidCapabilities.supportsBackdrop;
-      _report['diagnosticsEnabled'] = LiquidRenderDiagnostics.enabled;
-      if (_live && !LiquidCapabilities.supportsBackdrop) {
+      _report['supportsLive'] = DropletCapabilities.supportsBackdrop;
+      _report['diagnosticsEnabled'] = DropletRenderDiagnostics.enabled;
+      if (_live && !DropletCapabilities.supportsBackdrop) {
         _report['status'] = 'unsupported-live-capability';
         await _save();
         exit(2);
@@ -527,7 +527,7 @@ class _State extends State<_App> {
       }
 
       SchedulerBinding.instance.addTimingsCallback(timings);
-      if (LiquidRenderDiagnostics.enabled) LiquidRenderDiagnostics.reset();
+      if (DropletRenderDiagnostics.enabled) DropletRenderDiagnostics.reset();
       final trial = Stopwatch()..start();
       phase = 0;
       rss.add({'phase': 0, 'bytes': ProcessInfo.currentRss});
@@ -539,8 +539,8 @@ class _State extends State<_App> {
           }
         }
         trial.stop();
-        if (LiquidRenderDiagnostics.enabled) {
-          _report['diagnostics'] = LiquidRenderDiagnostics.snapshot();
+        if (DropletRenderDiagnostics.enabled) {
+          _report['diagnostics'] = DropletRenderDiagnostics.snapshot();
           _report['diagnosticsWindow'] = 'Measurement loop only, before callback drain; no warmup/preflight. In-flight capture completions can cross the window.';
         }
         rss.add({'phase': phase, 'bytes': ProcessInfo.currentRss});
@@ -558,9 +558,9 @@ class _State extends State<_App> {
         _report['adaptiveElapsedUs'] = _adaptiveClock.elapsedMicroseconds;
         _report['adaptiveCycleTiers'] = {
           for (final tier in [
-            LiquidQuality.efficient,
-            LiquidQuality.balanced,
-            LiquidQuality.high,
+            DropletQuality.efficient,
+            DropletQuality.balanced,
+            DropletQuality.high,
           ])
             tier.name: cycles
                 .where((c) => c['qualityIndex'] == tier.index)
@@ -662,20 +662,20 @@ class _State extends State<_App> {
     final rect = _case.bounds(i, _phase);
     final image = _source;
     final mode = _mode == _Mode.explicit || _scene
-        ? LiquidRenderMode.explicit
-        : LiquidRenderMode.backdrop;
+        ? DropletRenderMode.explicit
+        : DropletRenderMode.backdrop;
     final child = _foreground(i);
     return Positioned.fromRect(
       rect: rect,
       child: !_effect || _baseline || (_matched && image == null)
           ? child
-          : LiquidSurface(
+          : DropletSurface(
               renderer: mode,
               material: _material,
               quality: _quality,
               shape: _shape,
-              source: mode == LiquidRenderMode.explicit && image != null
-                  ? LiquidImageSource(
+              source: mode == DropletRenderMode.explicit && image != null
+                  ? DropletImageSource(
                       image,
                       rect: Rect.fromLTRB(
                         rect.left * image.width / _case.width,
@@ -696,7 +696,7 @@ class _State extends State<_App> {
     final adaptive = _adaptive;
     return adaptive == null
         ? content
-        : LiquidAdaptiveQuality(
+        : DropletAdaptiveQuality(
             controller: adaptive,
             observeFrames: _observeAdaptive,
             child: content,
@@ -716,7 +716,7 @@ class _State extends State<_App> {
                 child: RepaintBoundary(
                   key: _displayKey,
                   child: _scene
-                      ? LiquidScene(
+                      ? DropletScene(
                           controller: _sceneController,
                           background: _scrollBackground,
                           child: Stack(

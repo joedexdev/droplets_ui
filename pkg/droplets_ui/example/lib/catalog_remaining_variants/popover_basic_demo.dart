@@ -28,8 +28,8 @@ class _PopoverBasicDemoState extends State<PopoverBasicDemo> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    final colors = LiquidPalette.of(context);
-    final dark = LiquidTheme.brightnessOf(context) == Brightness.dark;
+    final colors = DropletPalette.of(context);
+    final dark = DropletTheme.brightnessOf(context) == Brightness.dark;
     final pillBg = dark ? const Color(0x1AFFFFFF) : const Color(0x14000000);
     final pillHover = dark ? const Color(0x26FFFFFF) : const Color(0x1F000000);
     return SizedBox(
@@ -39,13 +39,13 @@ class _PopoverBasicDemoState extends State<PopoverBasicDemo> {
           ReferenceButtonStage(
             height: 480,
             child: Center(
-              child: LiquidPopover(
+              child: DropletPopover(
                 controller: controller,
                 childFocusNode: _focus,
                 semanticLabel: 'Reminder options',
                 constraints: const BoxConstraints(maxWidth: 256),
                 alignmentOffset: const Offset(-67, -148),
-                builder: (context, menu, child) => LiquidButton.icon(
+                builder: (context, menu, child) => DropletButton.icon(
                   focusNode: _focus,
                   onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                   icon: const ReferenceIcon(CatalogIcons.alarm),
@@ -79,8 +79,8 @@ class _PopoverBasicDemoState extends State<PopoverBasicDemo> {
                       ('Tomorrow morning', CatalogIcons.wb_sunny_outlined),
                     ].indexed) ...[
                       if (index > 0) const SizedBox(height: 6),
-                      LiquidActionTarget(
-                        style: LiquidButtonStyle(
+                      DropletActionTarget(
+                        style: DropletButtonStyle(
                           minimumSize: const WidgetStatePropertyAll(
                             Size(double.infinity, 40),
                           ),

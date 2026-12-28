@@ -67,7 +67,7 @@ class _SweepOptionsDemoState extends State<SweepOptionsDemo> {
       '#${(color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0')}';
 
   Future<void> _edit(int index) async {
-    final edited = await showLiquidDialog<Color>(
+    final edited = await showDropletDialog<Color>(
       context: context,
       builder: (context) =>
           _ColorDialog(color: _colors[index], label: 'Colour ${index + 1}'),
@@ -87,7 +87,7 @@ class _SweepOptionsDemoState extends State<SweepOptionsDemo> {
         // text padding. Use wrapping choices when five won't fit comfortably.
         if (constraints.maxWidth >= 376 &&
             MediaQuery.textScalerOf(context).scale(13) <= 16)
-          LiquidSlidingSegmentedControl<PageWaveFrom>(
+          DropletSlidingSegmentedControl<PageWaveFrom>(
             semanticLabel: 'Where the wave comes from',
             groupValue: _from,
             children: {
@@ -153,11 +153,11 @@ class _SweepOptionsDemoState extends State<SweepOptionsDemo> {
           alignment: WrapAlignment.center,
           children: [
             for (var index = 0; index < 4; index++)
-              LiquidTooltip(
+              DropletTooltip(
                 label: 'Colour ${index + 1}: ${_hex(_colors[index])}',
-                child: LiquidActionTarget(
+                child: DropletActionTarget(
                   onPressed: busy ? null : () => _edit(index),
-                  style: LiquidButtonStyle(
+                  style: DropletButtonStyle(
                     minimumSize: const WidgetStatePropertyAll(Size(36, 36)),
                     padding: const WidgetStatePropertyAll(EdgeInsets.zero),
                     backgroundColor: WidgetStatePropertyAll(_colors[index]),
@@ -206,16 +206,16 @@ class _PalettePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = LiquidTheme.brightnessOf(context) == Brightness.dark;
+    final dark = DropletTheme.brightnessOf(context) == Brightness.dark;
     final background = selected
         ? (dark ? const Color(0xffffffff) : const Color(0xff171717))
         : (dark ? const Color(0x14ffffff) : const Color(0x0d000000));
     final ink = selected
         ? (dark ? const Color(0xff171717) : const Color(0xffffffff))
         : (dark ? const Color(0xffa3a3a3) : const Color(0xff525252));
-    return LiquidActionTarget(
+    return DropletActionTarget(
       selected: selected,
-      style: LiquidButtonStyle(
+      style: DropletButtonStyle(
         shape: const WidgetStatePropertyAll(StadiumBorder()),
         minimumSize: const WidgetStatePropertyAll(Size(0, 28)),
         backgroundColor: WidgetStatePropertyAll(background),
@@ -270,25 +270,25 @@ class _ColorDialogState extends State<_ColorDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => LiquidAlertDialog(
+  Widget build(BuildContext context) => DropletAlertDialog(
     title: Text(widget.label),
-    content: LiquidTextField(
+    content: DropletTextField(
       controller: _controller,
       autofocus: true,
       onSubmitted: (_) => _apply(),
-      decoration: LiquidInputDecoration(
+      decoration: DropletInputDecoration(
         labelText: 'Hex color',
         prefixText: '#',
         errorText: _error,
       ),
     ),
     actions: [
-      LiquidDialogAction(
+      DropletDialogAction(
         onPressed: () => Navigator.pop(context),
         child: const Text('Cancel'),
       ),
-      LiquidDialogAction(
-        role: LiquidDialogActionRole.solid,
+      DropletDialogAction(
+        role: DropletDialogActionRole.solid,
         onPressed: _apply,
         child: const Text('Apply'),
       ),

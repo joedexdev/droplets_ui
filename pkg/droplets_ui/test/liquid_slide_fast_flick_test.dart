@@ -24,8 +24,8 @@ Widget _host(
             textDirection: direction,
             child: SizedBox(
               width: 320,
-              child: LiquidSlideToConfirm(
-                material: const LiquidMaterial.solid(Colors.blueGrey),
+              child: DropletSlideToConfirm(
+                material: const DropletMaterial.solid(Colors.blueGrey),
                 confirmOnFastFlick: flick,
                 confirmOnReachEnd: endpoint,
                 threshold: threshold,
@@ -165,7 +165,7 @@ void main() {
     final track = await _moves(
       tester,
       _boundary,
-      origin: tester.getCenter(find.byType(LiquidSlideToConfirm)),
+      origin: tester.getCenter(find.byType(DropletSlideToConfirm)),
     );
     await track.up(timeStamp: _ms(260));
     expect(calls, 0);
@@ -177,7 +177,7 @@ void main() {
 
     final first = await _moves(tester, _boundary, pointer: 41);
     final second = await tester.startGesture(
-      tester.getCenter(find.byType(LiquidSlideToConfirm)),
+      tester.getCenter(find.byType(DropletSlideToConfirm)),
       pointer: 42,
     );
     await second.up(timeStamp: _ms(200));

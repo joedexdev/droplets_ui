@@ -1,7 +1,7 @@
 import 'package:droplets_ui/droplets_ui.dart';
 // The bounded adapter is intentionally internal until its native gate passes.
 // ignore: implementation_imports
-import 'package:droplets_ui/src/controls/liquid_optical_submenu.dart';
+import 'package:droplets_ui/src/controls/droplet_optical_submenu.dart';
 import 'package:flutter/widgets.dart';
 
 import '../catalog_icons.dart';
@@ -32,7 +32,7 @@ class _MenuBasicDemoState extends State<MenuBasicDemo> {
 
   @override
   Widget build(BuildContext context) {
-    final danger = LiquidPalette.of(context).dark
+    final danger = DropletPalette.of(context).dark
         ? const Color(0xffff6467)
         : const Color(0xffe7000b);
     return SizedBox(
@@ -44,19 +44,19 @@ class _MenuBasicDemoState extends State<MenuBasicDemo> {
             height: 26 * 16,
             rows: 9,
             child: Center(
-              child: LiquidMenuAnchor(
+              child: DropletMenuAnchor(
                 childFocusNode: _focus,
-                style: const LiquidMenuStyle(
+                style: const DropletMenuStyle(
                   alignment: Alignment.bottomCenter,
                   panelAlignment: Alignment.topCenter,
                   constraints: BoxConstraints(minWidth: 176),
                 ),
                 alignmentOffset: const Offset(0, 8),
                 semanticLabel: 'File actions',
-                builder: (context, menu, child) => LiquidIconButton(
+                builder: (context, menu, child) => DropletIconButton(
                   focusNode: _focus,
                   tooltip: 'More',
-                  style: const LiquidButtonStyle(
+                  style: const DropletButtonStyle(
                     fixedSize: WidgetStatePropertyAll(Size.square(48)),
                     padding: WidgetStatePropertyAll(EdgeInsets.zero),
                   ),
@@ -69,12 +69,12 @@ class _MenuBasicDemoState extends State<MenuBasicDemo> {
                     ('Share', CatalogIcons.share_outlined),
                     ('Download', CatalogIcons.download_outlined),
                   ])
-                    LiquidMenuItemButton(
+                    DropletMenuItemButton(
                       leadingIcon: ReferenceIcon(icon, size: 16),
                       onPressed: () => _choose(label),
                       child: Text(label),
                     ),
-                  LiquidOpticalSubmenu(
+                  DropletOpticalSubmenu(
                     leadingIcon: const ReferenceIcon(
                       CatalogIcons.drive_file_move_outlined,
                       size: 16,
@@ -85,15 +85,15 @@ class _MenuBasicDemoState extends State<MenuBasicDemo> {
                         'Archive',
                         'New folder…',
                       ])
-                        LiquidMenuItemButton(
+                        DropletMenuItemButton(
                           onPressed: () => _choose('Move to $folder'),
                           child: Text(folder),
                         ),
                     ],
                     child: const Text('Move to'),
                   ),
-                  const LiquidPopupMenuDivider(height: 9),
-                  LiquidMenuItemButton(
+                  const DropletPopupMenuDivider(height: 9),
+                  DropletMenuItemButton(
                     leadingIcon: ReferenceIcon(
                       CatalogIcons.delete_outline,
                       size: 16,

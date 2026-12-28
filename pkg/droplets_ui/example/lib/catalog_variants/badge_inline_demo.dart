@@ -58,7 +58,7 @@ class BadgeInlineDemo extends StatelessWidget {
                                     ),
                                   ),
                                   if (name == 'Team')
-                                    LiquidBadge.marquee(
+                                    DropletBadge.marquee(
                                       text: 'Popular',
                                       width: 72,
                                       backgroundColor: const Color(0xFF7C3AED),

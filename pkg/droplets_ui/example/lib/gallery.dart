@@ -15,18 +15,18 @@ import 'component_catalog.dart';
 
 const _stage = Size(720, 420);
 
-class LiquidGallery extends StatefulWidget {
-  const LiquidGallery({super.key});
+class DropletGallery extends StatefulWidget {
+  const DropletGallery({super.key});
 
   @override
-  State<LiquidGallery> createState() => _LiquidGalleryState();
+  State<DropletGallery> createState() => _DropletGalleryState();
 }
 
-class _LiquidGalleryState extends State<LiquidGallery>
+class _DropletGalleryState extends State<DropletGallery>
     with SingleTickerProviderStateMixin {
   late final AnimationController _motion;
-  final _sceneController = LiquidSceneController();
-  final _policy = LiquidQualityController(shedEffectsFirst: true);
+  final _sceneController = DropletSceneController();
+  final _policy = DropletQualityController(shedEffectsFirst: true);
   late final _WallpaperPainter _wallpaper;
   late final Widget _background;
   final _search = TextEditingController();
@@ -41,9 +41,9 @@ class _LiquidGalleryState extends State<LiquidGallery>
   double _dispersion = 0.12;
   double _magnify = 0;
   double _reflection = 0;
-  LiquidBendMode _bendMode = .edge;
-  LiquidQuality _quality = .auto;
-  LiquidRenderMode _renderer = .auto;
+  DropletBendMode _bendMode = .edge;
+  DropletQuality _quality = .auto;
+  DropletRenderMode _renderer = .auto;
 
   @override
   void initState() {
@@ -58,9 +58,9 @@ class _LiquidGalleryState extends State<LiquidGallery>
 
   bool get _shared =>
       _renderer == .explicit ||
-      (_renderer == .auto && !LiquidCapabilities.supportsBackdrop);
+      (_renderer == .auto && !DropletCapabilities.supportsBackdrop);
 
-  void _setRenderer(LiquidRenderMode value) {
+  void _setRenderer(DropletRenderMode value) {
     setState(() => _renderer = value);
   }
 
@@ -102,7 +102,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
   Widget _stageWithBackground(double ratio, List<Widget> children) {
     final foreground = Stack(fit: StackFit.expand, children: children);
     if (_shared) {
-      return LiquidScene.painted(
+      return DropletScene.painted(
         controller: _sceneController,
         painter: _wallpaper,
         pixelRatio: ratio,
@@ -120,12 +120,12 @@ class _LiquidGalleryState extends State<LiquidGallery>
 
   Widget _panel(
     Rect rect,
-    LiquidMaterial material,
+    DropletMaterial material,
     Widget child, {
     double radius = 28,
   }) => Positioned.fromRect(
     rect: rect,
-    child: LiquidCard(
+    child: DropletCard(
       material: material,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
@@ -137,14 +137,14 @@ class _LiquidGalleryState extends State<LiquidGallery>
   );
 
   @override
-  Widget build(BuildContext context) => LiquidAdaptiveQuality(
+  Widget build(BuildContext context) => DropletAdaptiveQuality(
     controller: _policy,
     followDisplayRefreshRate: true,
     child: _buildPage(context),
   );
 
   Widget _buildPage(BuildContext context) {
-    final optics = LiquidOptics(
+    final optics = DropletOptics(
       bendMode: _bendMode,
       refraction: _bend,
       dispersion: _dispersion,
@@ -153,7 +153,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
       reflection: _reflection,
       bezelShine: _bendMode == .bezel ? .45 : 0,
     );
-    final material = LiquidMaterial(
+    final material = DropletMaterial(
       tint: const Color(0x24FFFFFF),
       blurSigma: _blur,
       optics: optics,
@@ -200,7 +200,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
                     style: TextStyle(color: Color(0xFFBBC8D7)),
                   ),
                   const SizedBox(height: 12),
-                  LiquidTextButton.icon(
+                  DropletTextButton.icon(
                     onPressed: () => Navigator.of(context).push<void>(
                       catalogPageRoute<void>(
                         builder: (_) => const ComponentCatalog(),
@@ -300,7 +300,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
                                           ),
                                         ),
                                       ),
-                                      LiquidSwitch(
+                                      DropletSwitch(
                                         value: _enabled,
                                         onChanged: (v) =>
                                             setState(() => _enabled = v),
@@ -341,7 +341,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
                                     color: CatalogAppearance.white,
                                     size: 30,
                                   ),
-                                  LiquidButton.icon(
+                                  DropletButton.icon(
                                     onPressed: () =>
                                         setState(() => _enabled = !_enabled),
                                     icon: Icon(
@@ -350,10 +350,10 @@ class _LiquidGalleryState extends State<LiquidGallery>
                                           : CatalogIcons.play_arrow,
                                     ),
                                     label: Text(_enabled ? 'Pause' : 'Play'),
-                                    material: const LiquidMaterial(
+                                    material: const DropletMaterial(
                                       tint: Color(0x35FFFFFF),
                                     ),
-                                    style: const LiquidButtonStyle(
+                                    style: const DropletButtonStyle(
                                       foregroundColor: WidgetStatePropertyAll(
                                         CatalogAppearance.white,
                                       ),
@@ -369,7 +369,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
                               top: 365,
                               right: 26,
                               height: 38,
-                              child: LiquidGroup.disjoint(
+                              child: DropletGroup.disjoint(
                                 child: Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -378,7 +378,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
                                       SizedBox(
                                         width: 72,
                                         height: 38,
-                                        child: LiquidSurface(
+                                        child: DropletSurface(
                                           renderer: _renderer,
                                           quality: _quality,
                                           material: material.copyWith(
@@ -415,10 +415,10 @@ class _LiquidGalleryState extends State<LiquidGallery>
                     runSpacing: 8,
                     children: [
                       for (final (value, name) in [
-                        (LiquidRenderMode.auto, 'Auto'),
-                        (LiquidRenderMode.backdrop, 'Live backdrop'),
-                        (LiquidRenderMode.explicit, 'Shared scene'),
-                        (LiquidRenderMode.fallback, 'Blur fallback'),
+                        (DropletRenderMode.auto, 'Auto'),
+                        (DropletRenderMode.backdrop, 'Live backdrop'),
+                        (DropletRenderMode.explicit, 'Shared scene'),
+                        (DropletRenderMode.fallback, 'Blur fallback'),
                       ])
                         _ModeChoice(
                           label: Text(name),
@@ -432,7 +432,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
                     _shared
                         ? 'All lenses share the painted wallpaper and reuse matching frost in the same frame.'
                         : _renderer == .fallback ||
-                              !LiquidCapabilities.supportsBackdrop
+                              !DropletCapabilities.supportsBackdrop
                         ? 'Blur fallback is active.'
                         : 'Live lenses sample the layers behind them in paint order.',
                     style: const TextStyle(color: Color(0xFFBBC8D7)),
@@ -450,7 +450,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
                             'Moving background',
                             style: TextStyle(color: CatalogAppearance.white),
                           ),
-                          LiquidSwitch(
+                          DropletSwitch(
                             semanticLabel: 'Moving background',
                             value: _moving,
                             onChanged: _setMoving,
@@ -464,21 +464,21 @@ class _LiquidGalleryState extends State<LiquidGallery>
                             'Many surfaces',
                             style: TextStyle(color: CatalogAppearance.white),
                           ),
-                          LiquidSwitch(
+                          DropletSwitch(
                             semanticLabel: 'Many surfaces',
                             value: _many,
                             onChanged: (v) => setState(() => _many = v),
                           ),
                         ],
                       ),
-                      LiquidDropdownMenu<LiquidQuality>(
+                      DropletDropdownMenu<DropletQuality>(
                         selectOnly: true,
                         width: 152,
                         label: const Text('Quality'),
                         initialSelection: _quality,
                         dropdownMenuEntries: [
-                          for (final q in LiquidQuality.values)
-                            LiquidDropdownMenuEntry(value: q, label: q.name),
+                          for (final q in DropletQuality.values)
+                            DropletDropdownMenuEntry(value: q, label: q.name),
                         ],
                         onSelected: (v) {
                           if (v != null) setState(() => _quality = v);
@@ -495,7 +495,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
                   Wrap(
                     spacing: 8,
                     children: [
-                      for (final mode in LiquidBendMode.values)
+                      for (final mode in DropletBendMode.values)
                         _ModeChoice(
                           label: Text(mode.name),
                           selected: _bendMode == mode,
@@ -567,7 +567,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
         ),
       ),
       Expanded(
-        child: LiquidSlider(value: value, max: max, onChanged: onChanged),
+        child: DropletSlider(value: value, max: max, onChanged: onChanged),
       ),
       SizedBox(
         width: 52,
@@ -590,8 +590,8 @@ class _LiquidGalleryState extends State<LiquidGallery>
               (!_savedOnly && _section != 'Saved' || destination.$3) &&
               destination.$1.toLowerCase().contains(_search.text.toLowerCase()),
         );
-    return LiquidCard(
-      material: const LiquidMaterial(tint: Color(0x2227A89B), blurSigma: 7),
+    return DropletCard(
+      material: const DropletMaterial(tint: Color(0x2227A89B), blurSigma: 7),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -611,14 +611,14 @@ class _LiquidGalleryState extends State<LiquidGallery>
               style: TextStyle(color: CatalogAppearance.white70),
             ),
             const SizedBox(height: 16),
-            LiquidSegmentedButton<String>(
+            DropletSegmentedButton<String>(
               segments: const [
-                LiquidButtonSegment(
+                DropletButtonSegment(
                   value: 'Explore',
                   label: Text('Explore'),
                   icon: Icon(CatalogIcons.explore_outlined),
                 ),
-                LiquidButtonSegment(
+                DropletButtonSegment(
                   value: 'Saved',
                   label: Text('Saved'),
                   icon: Icon(CatalogIcons.bookmark_border),
@@ -629,9 +629,9 @@ class _LiquidGalleryState extends State<LiquidGallery>
                   setState(() => _section = value.first),
             ),
             const SizedBox(height: 12),
-            LiquidTextField(
+            DropletTextField(
               controller: _search,
-              decoration: const LiquidInputDecoration(
+              decoration: const DropletInputDecoration(
                 hintText: 'Find a destination',
                 leading: Icon(CatalogIcons.search),
               ),
@@ -639,7 +639,7 @@ class _LiquidGalleryState extends State<LiquidGallery>
             ),
             Row(
               children: [
-                LiquidCheckbox(
+                DropletCheckbox(
                   value: _savedOnly,
                   onChanged: (value) =>
                       setState(() => _savedOnly = value ?? false),
@@ -652,15 +652,15 @@ class _LiquidGalleryState extends State<LiquidGallery>
                 leading: const Icon(CatalogIcons.place_outlined),
                 title: Text(destination.$1),
                 subtitle: Text(destination.$2),
-                trailing: LiquidIconButton(
+                trailing: DropletIconButton(
                   tooltip: 'View ${destination.$1}',
-                  onPressed: () => showLiquidDialog<void>(
+                  onPressed: () => showDropletDialog<void>(
                     context: context,
-                    builder: (context) => LiquidAlertDialog(
+                    builder: (context) => DropletAlertDialog(
                       title: Text(destination.$1),
                       content: Text(destination.$2),
                       actions: [
-                        LiquidTextButton(
+                        DropletTextButton(
                           onPressed: () => Navigator.of(context).pop(),
                           child: const Text('Close'),
                         ),
@@ -680,14 +680,14 @@ class _LiquidGalleryState extends State<LiquidGallery>
               spacing: 12,
               runSpacing: 8,
               children: [
-                LiquidFilledButton(
+                DropletFilledButton(
                   onPressed: () => setState(() {
                     _section = 'Saved';
                     _savedOnly = true;
                   }),
                   child: const Text('My saved trips'),
                 ),
-                LiquidOutlinedButton(
+                DropletOutlinedButton(
                   onPressed: () => setState(() {
                     _section = 'Explore';
                     _savedOnly = false;
@@ -716,10 +716,10 @@ class _ModeChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     selected: selected,
-    child: LiquidActionTarget(
+    child: DropletActionTarget(
       onPressed: onPressed,
       selected: selected,
-      style: LiquidButtonStyle(
+      style: DropletButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
         padding: const WidgetStatePropertyAll(
           EdgeInsets.symmetric(horizontal: 14),

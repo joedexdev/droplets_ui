@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_tabs_optical_lens.dart';
+import 'package:droplets_ui/src/controls/droplet_tabs_optical_lens.dart';
 
 Widget _host(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
@@ -30,8 +30,8 @@ void main() {
   testWidgets('resting disabled buttons ignore callback-only rebuilds', (
     tester,
   ) async {
-    Widget button({LiquidMotion? motion}) => _host(
-      LiquidButton(
+    Widget button({DropletMotion? motion}) => _host(
+      DropletButton(
         key: const ValueKey('disabled-button'),
         onPressed: null,
         motion: motion,
@@ -39,7 +39,7 @@ void main() {
       ),
     );
 
-    for (final motion in [LiquidMotion.elastic, LiquidMotion.none]) {
+    for (final motion in [DropletMotion.elastic, DropletMotion.none]) {
       await tester.pumpWidget(button(motion: motion));
       await tester.pumpAndSettle();
       expect(tester.binding.transientCallbackCount, 0);
@@ -58,7 +58,7 @@ void main() {
       addTearDown(states.dispose);
       await tester.pumpWidget(
         _host(
-          LiquidButton(
+          DropletButton(
             onPressed: () {},
             statesController: states,
             child: const Text('Action'),
@@ -85,7 +85,7 @@ void main() {
         _host(
           SizedBox(
             width: 320,
-            child: LiquidSlidingSegmentedControl<int>(
+            child: DropletSlidingSegmentedControl<int>(
               children: const {
                 0: Text('One'),
                 1: Text('Two'),
@@ -93,7 +93,7 @@ void main() {
               },
               groupValue: 0,
               onValueChanged: calls.add,
-              material: const LiquidMaterial.solid(Color(0xFFFFFFFF)),
+              material: const DropletMaterial.solid(Color(0xFFFFFFFF)),
             ),
           ),
         ),
@@ -112,7 +112,7 @@ void main() {
       expect(counts['Container'] ?? 0, 0);
       expect(counts['DefaultTextStyle'] ?? 0, 0);
       expect(counts['IconTheme'] ?? 0, 0);
-      expect(counts['LiquidSlidingSegmentedControl<int>'] ?? 0, 1);
+      expect(counts['DropletSlidingSegmentedControl<int>'] ?? 0, 1);
       await gesture.up();
       await tester.pumpAndSettle();
       expect(calls, [1]);
@@ -126,7 +126,7 @@ void main() {
     Widget control() => _host(
       SizedBox(
         width: 300,
-        child: LiquidSlideToConfirm(
+        child: DropletSlideToConfirm(
           key: const ValueKey('slide'),
           onConfirm: () async {},
           hint: false,
@@ -146,15 +146,15 @@ void main() {
   testWidgets('tabs lens ignores unrelated inherited dependency rebuilds', (
     tester,
   ) async {
-    Widget host(LiquidQuality quality, double dpr) => _host(
-      LiquidTheme(
-        data: LiquidThemeData(quality: quality),
+    Widget host(DropletQuality quality, double dpr) => _host(
+      DropletTheme(
+        data: DropletThemeData(quality: quality),
         child: MediaQuery(
           data: MediaQueryData(devicePixelRatio: dpr),
           child: const SizedBox(
             width: 300,
             height: 48,
-            child: LiquidTabsOpticalLens(
+            child: DropletTabsOpticalLens(
               target: Rect.fromLTWH(0, 0, 100, 48),
               selectedTarget: Rect.fromLTWH(0, 0, 100, 48),
               trackColor: Color(0xffaaaaaa),
@@ -168,7 +168,7 @@ void main() {
     );
     int revision() =>
         tester
-                .state(find.byType(LiquidTabsOpticalLens))
+                .state(find.byType(DropletTabsOpticalLens))
                 .toDiagnosticsNode()
                 .getProperties()
                 .singleWhere((property) => property.name == 'captureRevision')
@@ -191,13 +191,13 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       _host(
-        LiquidButtonGroup(
+        DropletButtonGroup(
           children: [
-            LiquidButtonGroupItem(
+            DropletButtonGroupItem(
               onPressed: () => calls++,
               child: const SizedBox(width: 80, height: 48, child: Text('One')),
             ),
-            LiquidButtonGroupItem(
+            DropletButtonGroupItem(
               onPressed: () => calls++,
               child: const SizedBox(width: 80, height: 48, child: Text('Two')),
             ),
@@ -215,9 +215,9 @@ void main() {
     final counts = await _countRebuilds(() async {
       await tester.pump(const Duration(milliseconds: 32));
     });
-    expect(counts['LiquidButtonGroupBody'] ?? 0, 0);
+    expect(counts['DropletButtonGroupBody'] ?? 0, 0);
     expect(counts['KeyedSubtree'] ?? 0, 0);
-    expect(counts['LiquidSurface'] ?? 0, 1);
+    expect(counts['DropletSurface'] ?? 0, 1);
     await gesture.up();
     await tester.pumpAndSettle();
     expect(calls, 1);

@@ -84,7 +84,7 @@ class BadgePaletteDemo extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            LiquidBadge.marquee(
+                            DropletBadge.marquee(
                               text: label,
                               backgroundColor: tint,
                               textColor: ink,

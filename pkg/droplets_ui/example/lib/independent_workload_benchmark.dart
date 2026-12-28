@@ -15,7 +15,7 @@ import 'package:droplets_ui/droplets_ui.dart';
 const stage = Size(640, 360);
 const seed = 42;
 const reservation = Rect.fromLTWH(160, 70, 320, 220);
-const material = LiquidMaterial(tint: Color(0x28ffffff), blurSigma: 3);
+const material = DropletMaterial(tint: Color(0x28ffffff), blurSigma: 3);
 
 enum Mode { explicit, scene, backdrop, noGlass, stockBlur }
 
@@ -137,7 +137,7 @@ class Config {
       'radius': radius,
       'virtualReservation': scenario == 'B03' ? rectJson(reservation) : null,
       'quality': 'reference',
-      'material': 'tint 28ffffff, blur sigma 3, default LiquidOptics',
+      'material': 'tint 28ffffff, blur sigma 3, default DropletOptics',
       'stockBlur': 'sigma 3, tint 28ffffff, same rounded shape',
       'source': 'seeded opaque text/contrast wallpaper, wrapped vertical integer scroll',
       'scrollStepLogicalPerCommittedPhase': scrollStep,
@@ -385,7 +385,7 @@ class Driver extends StatefulWidget {
 
 class DriverState extends State<Driver> {
   final stageKey = GlobalKey(), sourceKey = GlobalKey();
-  final controller = LiquidSceneController();
+  final controller = DropletSceneController();
   late final c = widget.config;
   late Mode mode = c.cold ? Mode.noGlass : c.mode;
   ui.Image? tile, explicitImage;
@@ -404,8 +404,8 @@ class DriverState extends State<Driver> {
     'exe': Platform.resolvedExecutable,
     'sdkDart': Platform.version,
     'os': Platform.operatingSystemVersion,
-    'shaderFilterSupported': LiquidCapabilities.supportsBackdrop,
-    'diagnosticsEnabled': LiquidRenderDiagnostics.enabled,
+    'shaderFilterSupported': DropletCapabilities.supportsBackdrop,
+    'diagnosticsEnabled': DropletRenderDiagnostics.enabled,
     'rankingAllowed': false,
     'gpuTimeUs': null,
     'presentationFps': null,
@@ -415,7 +415,7 @@ class DriverState extends State<Driver> {
     'limitations': [
       'No cross-renderer quality equivalence; no actual layer alpha, silhouette or SSIM.',
       'Independent surfaces only; no offscreen culling, group, or nested-source claim.',
-      'B03 reservation is geometric only; production LiquidScene captures full background.',
+      'B03 reservation is geometric only; production DropletScene captures full background.',
       'Async capture count is not per-draw source generation.',
       'Framework and engine telemetry, not GPU execution or presentation.',
       'Cold process only; OS/driver caches not reset; no hardware input latency.',
@@ -478,7 +478,7 @@ class DriverState extends State<Driver> {
           ),
         );
       }
-      // Changed background widget triggers LiquidScene capture invalidation.
+      // Changed background widget triggers DropletScene capture invalidation.
       // Static source identity is retained; moving geometry never forces capture.
       shift = s;
       shown = true;
@@ -531,7 +531,7 @@ class DriverState extends State<Driver> {
       if (stable >= 6 &&
           (target != Mode.scene || now >= requiredCaptureCount) &&
           (!glass(target) ||
-              optical(target, LiquidRenderDiagnostics.snapshot()) > 0)) {
+              optical(target, DropletRenderDiagnostics.snapshot()) > 0)) {
         return;
       }
       await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -602,7 +602,7 @@ class DriverState extends State<Driver> {
     if (!listEquals(source, baseline)) {
       throw StateError('No-glass source mismatch');
     }
-    LiquidRenderDiagnostics.reset();
+    DropletRenderDiagnostics.reset();
     await step(p, c.mode);
     await settle(c.mode);
     final actual = await capture(stageKey, 'phase-$p-composite');
@@ -610,7 +610,7 @@ class DriverState extends State<Driver> {
     if (c.mode == Mode.explicit) {
       await verifyExplicitSource(p, 'phase-$p-actual-explicit-input');
     }
-    final diag = LiquidRenderDiagnostics.snapshot();
+    final diag = DropletRenderDiagnostics.snapshot();
     final eventCount = optical(c.mode, diag);
     if (glass(c.mode) && eventCount < c.count) {
       throw StateError('Insufficient actual optical events');
@@ -623,13 +623,13 @@ class DriverState extends State<Driver> {
       throw StateError('Scene capture resolution mismatch');
     }
     await step(p, Mode.noGlass);
-    LiquidRenderDiagnostics.reset();
+    DropletRenderDiagnostics.reset();
     await step(p, Mode.explicit);
     await settle(Mode.explicit);
     final oracle = await capture(stageKey, 'phase-$p-explicit');
     await captureSource(p, 'phase-$p-explicit-source');
     await verifyExplicitSource(p, 'phase-$p-explicit-input');
-    final oracleDiag = LiquidRenderDiagnostics.snapshot();
+    final oracleDiag = DropletRenderDiagnostics.snapshot();
     if (optical(Mode.explicit, oracleDiag) < c.count) {
       throw StateError('Explicit oracle not optical');
     }
@@ -711,7 +711,7 @@ class DriverState extends State<Driver> {
       'captureCountBefore': before,
       'captureCountAtFirstReadback': firstCount,
       'captureCountSettled': controller.captureCount,
-      'diagnostics': LiquidRenderDiagnostics.snapshot(),
+      'diagnostics': DropletRenderDiagnostics.snapshot(),
       'sourceAgeFrames': null,
       'scope': 'Current backdrop plus stale refraction can resemble current composite; no exact sampled texture or display age.',
     };
@@ -719,7 +719,7 @@ class DriverState extends State<Driver> {
 
   Future<void> coldRun() async {
     // First activation before any optical precache or comparison.
-    LiquidRenderDiagnostics.reset();
+    DropletRenderDiagnostics.reset();
     final requestFromMain = widget.clock.elapsedMicroseconds;
     final beforeVsync =
         SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
@@ -729,7 +729,7 @@ class DriverState extends State<Driver> {
     final samples = <Map<String, Object?>>[];
     int? firstOptical, firstCapture;
     while (watch.elapsed < const Duration(seconds: 8)) {
-      final diag = LiquidRenderDiagnostics.snapshot(),
+      final diag = DropletRenderDiagnostics.snapshot(),
           elapsed = watch.elapsedMicroseconds;
       final count = optical(c.mode, diag);
       if (count > 0) firstOptical ??= elapsed;
@@ -756,7 +756,7 @@ class DriverState extends State<Driver> {
     if (c.mode == Mode.scene && firstCapture == null) {
       throw StateError('No first scene capture');
     }
-    final firstDiag = LiquidRenderDiagnostics.snapshot();
+    final firstDiag = DropletRenderDiagnostics.snapshot();
     final firstReady = watch.elapsedMicroseconds;
     final readyVsync =
         SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
@@ -789,7 +789,7 @@ class DriverState extends State<Driver> {
       'firstProgrammaticMoveStep': move,
       'firstProgrammaticMoveEndOfFrameUs': moveUs,
       'firstMoveCompositeChanged': !listEquals(first, moved),
-      'diagnosticsAfterMove': LiquidRenderDiagnostics.snapshot(),
+      'diagnosticsAfterMove': DropletRenderDiagnostics.snapshot(),
       'isolatedShaderCompilationUs': null,
       'firstHardwareInteractionLatencyUs': null,
     };
@@ -841,7 +841,7 @@ class DriverState extends State<Driver> {
     await Future<void>.delayed(const Duration(milliseconds: 1500));
     checkDisplay();
     widget.raw.clear();
-    LiquidRenderDiagnostics.reset();
+    DropletRenderDiagnostics.reset();
     final captures = controller.captureCount, rss = ProcessInfo.currentRss;
     final begin =
         SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
@@ -854,7 +854,7 @@ class DriverState extends State<Driver> {
     timer.stop();
     final end =
         SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
-    final diag = LiquidRenderDiagnostics.snapshot(),
+    final diag = DropletRenderDiagnostics.snapshot(),
         captureEnd = controller.captureCount;
     final rssEnd = ProcessInfo.currentRss;
     await Future<void>.delayed(const Duration(milliseconds: 1500));
@@ -921,12 +921,12 @@ class DriverState extends State<Driver> {
 
   Future<void> run() async {
     try {
-      if (!kProfileMode || kIsWeb || !LiquidRenderDiagnostics.enabled) {
+      if (!kProfileMode || kIsWeb || !DropletRenderDiagnostics.enabled) {
         throw StateError(
           'Native profile with LIQUID_PROFILE_DIAGNOSTICS=true required',
         );
       }
-      if (c.mode == Mode.backdrop && !LiquidCapabilities.supportsBackdrop) {
+      if (c.mode == Mode.backdrop && !DropletCapabilities.supportsBackdrop) {
         report['status'] = 'unsupported';
         report['error'] = 'No shader-filter capability; not running fallback';
         await save();
@@ -968,7 +968,7 @@ class DriverState extends State<Driver> {
       report['status'] = 'failed';
       report['error'] = '$error';
       report['stack'] = '$stack';
-      report['diagnosticsAtFailure'] = LiquidRenderDiagnostics.snapshot();
+      report['diagnosticsAtFailure'] = DropletRenderDiagnostics.snapshot();
       report['rawFrameTimingAtFailure'] = List<Map<String, int>>.from(
         widget.raw,
       );
@@ -991,16 +991,16 @@ class DriverState extends State<Driver> {
           child: const ColoredBox(color: Color(0x28ffffff), child: child),
         ),
       ),
-      _ => LiquidSurface(
+      _ => DropletSurface(
         key: ValueKey(mode),
         material: material,
         shape: RoundedRectangleBorder(borderRadius: border),
-        quality: LiquidQuality.reference,
+        quality: DropletQuality.reference,
         renderer: mode == Mode.backdrop
-            ? LiquidRenderMode.backdrop
-            : LiquidRenderMode.explicit,
+            ? DropletRenderMode.backdrop
+            : DropletRenderMode.explicit,
         source: mode == Mode.explicit && image != null
-            ? LiquidImageSource(
+            ? DropletImageSource(
                 image,
                 rect: Rect.fromLTRB(
                   r.left * c.dpr,
@@ -1035,7 +1035,7 @@ class DriverState extends State<Driver> {
                   child: RepaintBoundary(
                     key: stageKey,
                     child: mode == Mode.scene
-                        ? LiquidScene(
+                        ? DropletScene(
                             controller: controller,
                             pixelRatio: c.dpr,
                             maxPixels: 4000000,

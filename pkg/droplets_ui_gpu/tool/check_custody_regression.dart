@@ -12,7 +12,7 @@ Future<void> main() async {
         '${root.path}/pkg/droplets_ui/shaders',
       ).listSync().whereType<File>())
         'pkg/droplets_ui/shaders/${shader.uri.pathSegments.last}',
-      'pkg/droplets_ui/lib/src/foundation/liquid_surface.dart',
+      'pkg/droplets_ui/lib/src/foundation/droplet_surface.dart',
       'pkg/droplets_ui_gpu/tool/prepare.dart',
       'pkg/droplets_ui_gpu/shaders/production.frag',
       'pkg/droplets_ui_gpu/shaders/blur_prefilter.frag',
@@ -48,7 +48,7 @@ Future<void> main() async {
     bundle.writeAsBytesSync(original);
     await check('--check', pass: true);
     final materialBinder = File(
-      '${temp.path}/pkg/droplets_ui/lib/src/foundation/liquid_surface.dart',
+      '${temp.path}/pkg/droplets_ui/lib/src/foundation/droplet_surface.dart',
     );
     final binderText = materialBinder.readAsStringSync();
     materialBinder.writeAsStringSync(

@@ -5,15 +5,15 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:droplets_ui/src/foundation/liquid_diagnostics.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart';
-import 'package:droplets_ui/src/foundation/liquid_surface.dart';
-import 'package:droplets_ui/src/physics/liquid_motion.dart';
+import 'package:droplets_ui/src/foundation/droplet_diagnostics.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart';
+import 'package:droplets_ui/src/foundation/droplet_surface.dart';
+import 'package:droplets_ui/src/physics/droplet_motion.dart';
 
 const _size = Size(320, 224);
-const _material = LiquidMaterial(tint: Color(0x22FFFFFF), blurSigma: 4);
-const _clear = LiquidMaterial(tint: Color(0x22FFFFFF));
+const _material = DropletMaterial(tint: Color(0x22FFFFFF), blurSigma: 4);
+const _clear = DropletMaterial(tint: Color(0x22FFFFFF));
 
 Future<ui.Image> _source(bool alternate) async {
   final recorder = ui.PictureRecorder();
@@ -46,7 +46,7 @@ Future<ui.Image> _source(bool alternate) async {
 
 Future<void> _waitForCapture(
   WidgetTester tester,
-  LiquidSceneController controller,
+  DropletSceneController controller,
   int count,
 ) async {
   for (var i = 0; i < 60 && controller.captureCount < count; i++) {
@@ -82,8 +82,8 @@ void _expectBindings({
   bool region = false,
   bool hit = false,
 }) {
-  final snapshot = LiquidDiagnostics.snapshot();
-  if (!LiquidDiagnostics.enabled) {
+  final snapshot = DropletDiagnostics.snapshot();
+  if (!DropletDiagnostics.enabled) {
     expect(snapshot, {'enabled': false});
     return;
   }
@@ -105,7 +105,7 @@ void main() {
   testWidgets('region-only scene bindings match fresh full binds and reset', (
     tester,
   ) async {
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     final first = (await tester.runAsync(() => _source(false)))!;
     final second = (await tester.runAsync(() => _source(true)))!;
     final pixels = ValueNotifier(first);
@@ -124,7 +124,7 @@ void main() {
     var size = const Size(140, 96);
     var material = _material;
     var radius = 21.0;
-    var quality = LiquidQuality.reference;
+    var quality = DropletQuality.reference;
     var dpr = 1.0;
     Widget tree() => Directionality(
       textDirection: TextDirection.ltr,
@@ -133,7 +133,7 @@ void main() {
         child: Center(
           child: SizedBox.fromSize(
             size: _size,
-            child: LiquidScene(
+            child: DropletScene(
               controller: controller,
               pixelRatio: 1,
               background: background,
@@ -149,7 +149,7 @@ void main() {
                       alignment: Alignment.topLeft,
                       child: RepaintBoundary(
                         key: boundaryKey,
-                        child: LiquidSurface(
+                        child: DropletSurface(
                           key: ValueKey(identity),
                           material: material,
                           quality: quality,
@@ -177,7 +177,7 @@ void main() {
     }
 
     Future<void> compareFresh(Uint8List incremental) async {
-      LiquidDiagnostics.reset();
+      DropletDiagnostics.reset();
       identity++;
       await rebuild();
       _expectBindings(full: true);
@@ -187,13 +187,13 @@ void main() {
 
     try {
       await tester.runAsync(() async {
-        await LiquidSurface.precache(_material, explicitSource: true);
-        await LiquidSurface.precache(_clear, explicitSource: true);
+        await DropletSurface.precache(_material, explicitSource: true);
+        await DropletSurface.precache(_clear, explicitSource: true);
       });
       await tester.pumpWidget(tree());
       await _waitForCapture(tester, controller, 1);
       final initial = await _pixels(tester, boundaryKey);
-      LiquidDiagnostics.reset();
+      DropletDiagnostics.reset();
       offset = const Offset(57.25, 29.5);
       scale = 1.125;
       await rebuild();
@@ -202,7 +202,7 @@ void main() {
       final moved = await _pixels(tester, boundaryKey);
       expect(listEquals(initial, moved), isFalse);
 
-      LiquidDiagnostics.reset();
+      DropletDiagnostics.reset();
       controller.invalidateGeometry();
       await tester.pumpAndSettle();
       _expectBindings(hit: true);
@@ -210,7 +210,7 @@ void main() {
 
       // A second incremental move on the same new shader exercises both
       // changing source origin and changing source extent.
-      LiquidDiagnostics.reset();
+      DropletDiagnostics.reset();
       offset = const Offset(19.5, 63.25);
       scale = .875;
       await rebuild();
@@ -225,12 +225,12 @@ void main() {
         () => size = const Size(152, 104),
         () => material = material.copyWith(tint: const Color(0x44FFFFFF)),
         () => radius = 13,
-        () => quality = LiquidQuality.efficient,
+        () => quality = DropletQuality.efficient,
         () => dpr = 1.25,
         // Changing frost to clear also replaces the shader program.
         () => material = _clear,
       ]) {
-        LiquidDiagnostics.reset();
+        DropletDiagnostics.reset();
         change();
         await rebuild();
         _expectBindings(full: true);
@@ -240,7 +240,7 @@ void main() {
       expect(controller.captureCount, 1);
 
       final oldTexture = await _pixels(tester, boundaryKey);
-      LiquidDiagnostics.reset();
+      DropletDiagnostics.reset();
       pixels.value = second;
       controller.invalidate();
       await _waitForCapture(tester, controller, 2);
@@ -256,7 +256,7 @@ void main() {
       pixels.dispose();
       first.dispose();
       second.dispose();
-      LiquidDiagnostics.reset();
+      DropletDiagnostics.reset();
     }
   });
 }

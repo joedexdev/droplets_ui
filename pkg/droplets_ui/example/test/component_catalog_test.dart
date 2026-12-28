@@ -46,8 +46,21 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('22 live demonstrations'), findsOneWidget);
-        final clear = find.widgetWithText(LiquidButton, 'Play');
+        expect(find.text('31 live demonstrations'), findsOneWidget);
+        for (final (section, count) in const [
+          ('Blocks', 4),
+          ('Motion', 4),
+          ('Components', 23),
+          ('All', 31),
+        ]) {
+          final filter = find.byKey(ValueKey('catalog-filter-$section'));
+          await tester.ensureVisible(filter);
+          await tester.pump();
+          await tester.tap(filter);
+          await tester.pumpAndSettle();
+          expect(find.text('$count live demonstrations'), findsOneWidget);
+        }
+        final clear = find.widgetWithText(DropletButton, 'Play');
         await tester.ensureVisible(clear);
         await tester.pump();
         await tester.tap(clear);
@@ -68,7 +81,7 @@ void main() {
         await tester.enterText(search, 'range');
         await tester.pumpAndSettle();
         expect(find.text('1 live demonstration'), findsOneWidget);
-        expect(find.byType(LiquidRangeSlider), findsOneWidget);
+        expect(find.byType(DropletRangeSlider), findsOneWidget);
         final detail = find.byKey(const ValueKey('catalog-open-range_demo'));
         await tester.ensureVisible(detail);
         await tester.pump();
@@ -104,7 +117,7 @@ void main() {
         );
         expect(tester.widget<Text>(source).textSpan?.toPlainText(), expected);
         expect(tester.getSemantics(source).label, expected);
-        expect(expected, contains('LiquidRangeSlider('));
+        expect(expected, contains('DropletRangeSlider('));
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
       } finally {
@@ -170,7 +183,7 @@ void main() {
       expect(find.text('Menu · Button group'), findsOneWidget);
       final more = find.byWidgetPredicate(
         (widget) =>
-            widget is LiquidButtonGroupItem &&
+            widget is DropletButtonGroupItem &&
             widget.semanticLabel == 'More message actions',
       );
       expect(more, findsOneWidget);
@@ -226,7 +239,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.text('22 live demonstrations'), findsOneWidget);
+          expect(find.text('31 live demonstrations'), findsOneWidget);
 
           // Only a nested variant mentions scrim. Searching finds its parent
           // without inflating the component count or duplicating the hero.
@@ -262,7 +275,7 @@ void main() {
           await tester.tap(variant);
           await tester.pumpAndSettle();
           expect(find.text('Button · Scrim'), findsOneWidget);
-          final trip = find.widgetWithText(LiquidButton, 'Plan the trip');
+          final trip = find.widgetWithText(DropletButton, 'Plan the trip');
           await tester.ensureVisible(trip);
           await tester.pump();
           await tester.tap(trip);
@@ -299,12 +312,12 @@ void main() {
           await tester.pump();
           expect(find.text('1 live demonstration'), findsOneWidget);
           expect(
-            tester.widget<LiquidTextField>(search).controller!.text,
+            tester.widget<DropletTextField>(search).controller!.text,
             'scrim',
           );
           await tester.tap(find.bySemanticsLabel('Clear search'));
           await tester.pumpAndSettle();
-          expect(find.text('22 live demonstrations'), findsOneWidget);
+          expect(find.text('31 live demonstrations'), findsOneWidget);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
         } finally {

@@ -3,18 +3,18 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_popup_primitives.dart';
-import 'package:droplets_ui/src/controls/liquid_reference_track.dart';
-import 'package:droplets_ui/src/foundation/liquid_anchored_unfold_geometry.dart';
-import 'package:droplets_ui/src/foundation/liquid_sweep_origin.dart';
+import 'package:droplets_ui/src/controls/droplet_popup_primitives.dart';
+import 'package:droplets_ui/src/controls/droplet_reference_track.dart';
+import 'package:droplets_ui/src/foundation/droplet_anchored_unfold_geometry.dart';
+import 'package:droplets_ui/src/foundation/droplet_sweep_origin.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('morph ink follows the glass with bounded glyph stretch', () {
     const anchor = Rect.fromLTWH(120, 220, 120, 48);
     const panel = Rect.fromLTWH(90, 150, 180, 188);
-    LiquidAnchoredUnfoldGeometry at(double t, bool above) =>
-        LiquidAnchoredUnfoldGeometry(
+    DropletAnchoredUnfoldGeometry at(double t, bool above) =>
+        DropletAnchoredUnfoldGeometry(
           anchor: anchor,
           panel: panel,
           lead: t,
@@ -36,9 +36,9 @@ void main() {
   test('a late drop still fits ink into the rounded menu before rest', () {
     // At the original 176×181 pointer-menu layout, the browser still
     // scales the list near 0.992 at 960 ms, even though calm is > .999.
-    LiquidAnchoredUnfoldGeometry frame(
+    DropletAnchoredUnfoldGeometry frame(
       double drop,
-    ) => LiquidAnchoredUnfoldGeometry(
+    ) => DropletAnchoredUnfoldGeometry(
       anchor: Rect.fromCenter(center: Offset(340, 260), width: 120, height: 48),
       panel: Rect.fromCenter(center: Offset(340, 260), width: 176, height: 181),
       lead: 1,
@@ -60,9 +60,9 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: LiquidButtonGroup(
+            child: DropletButtonGroup(
               children: [
-                LiquidButtonGroupItem(
+                DropletButtonGroupItem(
                   reveal: 'Snooze',
                   onPressed: () {},
                   child: const Icon(Icons.schedule),
@@ -74,7 +74,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final button = find.byType(LiquidActionTarget);
+    final button = find.byType(DropletActionTarget);
     final rest = tester.getSize(button).width;
     final mouse = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
@@ -110,10 +110,10 @@ void main() {
     addTearDown(focus.dispose);
     Widget panel(bool unfolding) => MaterialApp(
       home: Center(
-        child: LiquidAnimatedGlassPanel(
+        child: DropletAnimatedGlassPanel(
           unfolding: unfolding,
           shape: const RoundedRectangleBorder(),
-          material: LiquidMaterial.frosted,
+          material: DropletMaterial.frosted,
           child: TextButton(
             focusNode: focus,
             onPressed: () {},
@@ -130,7 +130,7 @@ void main() {
       matching: find.byType(Opacity),
     );
     final glass = find.ancestor(
-      of: find.byType(LiquidSurface),
+      of: find.byType(DropletSurface),
       matching: find.byType(Opacity),
     );
     expect(tester.element(ink.first), same(tester.element(glass.first)));
@@ -151,7 +151,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: LiquidSlider(value: .5, onChanged: (_) {}, autofocus: true),
+            child: DropletSlider(value: .5, onChanged: (_) {}, autofocus: true),
           ),
         ),
       ),
@@ -179,7 +179,7 @@ void main() {
               color: Color(0xff112233),
               child: Padding(
                 padding: EdgeInsets.all(4),
-                child: LiquidSweepOrigin(
+                child: DropletSweepOrigin(
                   child: ColoredBox(
                     color: Color(0xffee1111),
                     child: SizedBox(width: 24, height: 16),
@@ -193,7 +193,7 @@ void main() {
       final page =
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final action = tester.renderObject<RenderSweepOrigin>(
-        find.byType(LiquidSweepOrigin),
+        find.byType(DropletSweepOrigin),
       );
       // The pulse crosses the pending edge, but the surrounding grid must
       // still warp while the payment is pending.

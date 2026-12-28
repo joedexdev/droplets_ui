@@ -19,17 +19,17 @@ class _DialogAlertDemoState extends State<DialogAlertDemo> {
       return;
     }
     var suppress = _suppress;
-    final result = await showLiquidDialog<bool>(
+    final result = await showDropletDialog<bool>(
       context: routeContext,
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => LiquidAlertDialog(
+        builder: (context, setDialogState) => DropletAlertDialog(
           scrollable: true,
           insetPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 12,
           ),
-          icon: const LiquidSymbol(LiquidGlyph.trash),
+          icon: const DropletSymbol(DropletGlyph.trash),
           title: const Text('Empty the trash?'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -39,7 +39,7 @@ class _DialogAlertDemoState extends State<DialogAlertDemo> {
               ),
               Row(
                 children: [
-                  LiquidCheckbox(
+                  DropletCheckbox(
                     value: suppress,
                     semanticLabel: 'Don’t ask again',
                     onChanged: (value) =>
@@ -54,8 +54,8 @@ class _DialogAlertDemoState extends State<DialogAlertDemo> {
             Row(
               children: [
                 Expanded(
-                  child: LiquidDialogAction(
-                    role: LiquidDialogActionRole.quiet,
+                  child: DropletDialogAction(
+                    role: DropletDialogActionRole.quiet,
                     autofocus: true,
                     onPressed: () => Navigator.pop(context, false),
                     child: const Text('Cancel'),
@@ -63,8 +63,8 @@ class _DialogAlertDemoState extends State<DialogAlertDemo> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: LiquidDialogAction(
-                    role: LiquidDialogActionRole.destructive,
+                  child: DropletDialogAction(
+                    role: DropletDialogActionRole.destructive,
                     onPressed: () => Navigator.pop(context, true),
                     child: const Text('Empty Trash'),
                   ),
@@ -90,14 +90,16 @@ class _DialogAlertDemoState extends State<DialogAlertDemo> {
     // Source demo's 22rem grid composition (glass-dialog-alert.tsx:43).
     height: 22 * 16,
     child: Builder(
-      builder: (routeContext) => LiquidButton.icon(
-        style: const LiquidButtonStyle(
+      builder: (routeContext) => DropletButton.icon(
+        style: const DropletButtonStyle(
           minimumSize: WidgetStatePropertyAll(Size(0, 48)),
         ),
         onPressed: _emptied
             ? () => setState(() => _emptied = false)
             : () => _empty(routeContext),
-        icon: LiquidSymbol(_emptied ? LiquidGlyph.restore : LiquidGlyph.trash),
+        icon: DropletSymbol(
+          _emptied ? DropletGlyph.restore : DropletGlyph.trash,
+        ),
         label: Text(_emptied ? 'Put them back' : 'Empty Trash'),
       ),
     ),

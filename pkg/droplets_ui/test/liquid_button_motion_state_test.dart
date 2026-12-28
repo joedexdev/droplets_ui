@@ -13,10 +13,10 @@ void main() {
       Directionality(
         textDirection: TextDirection.ltr,
         child: Center(
-          child: LiquidButton(
+          child: DropletButton(
             statesController: states,
             onPressed: () {},
-            material: const LiquidMaterial.solid(Color(0xffffffff)),
+            material: const DropletMaterial.solid(Color(0xffffffff)),
             child: const SizedBox(key: label, width: 60, height: 24),
           ),
         ),
@@ -46,7 +46,7 @@ void main() {
   testWidgets(
     'shed lighting keeps a button interactive and restores on recovery',
     (tester) async {
-      final policy = LiquidQualityController(
+      final policy = DropletQualityController(
         shedEffectsFirst: true,
         windowSize: 5,
         downWindows: 1,
@@ -57,13 +57,13 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: LiquidAdaptiveQuality(
+          child: DropletAdaptiveQuality(
             controller: policy,
             observeFrames: false,
             child: Center(
-              child: LiquidButton(
+              child: DropletButton(
                 onPressed: () => count++,
-                material: LiquidMaterial.clear,
+                material: DropletMaterial.clear,
                 child: const Text('Push'),
               ),
             ),
@@ -71,8 +71,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      LiquidPressLight? lighting() => tester
-          .widget<LiquidSurface>(find.byType(LiquidSurface))
+      DropletPressLight? lighting() => tester
+          .widget<DropletSurface>(find.byType(DropletSurface))
           .material!
           .optics
           .pressLight;

@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final button = find.byType(LiquidButton);
+  final button = find.byType(DropletButton);
   Future<void> mount(WidgetTester t, {bool reduced = false}) async {
     await t.pumpWidget(
       WidgetsApp(
@@ -26,7 +26,7 @@ void main() {
     (t) async {
       await mount(t);
       final width = t.getSize(button).width;
-      final optic = find.byType(LiquidSurface).last;
+      final optic = find.byType(DropletSurface).last;
       final center = t.getCenter(button);
       final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: center - const Offset(150, 0));

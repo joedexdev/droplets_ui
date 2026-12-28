@@ -6,8 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
-const _clear = LiquidMaterial(tint: Color(0x66E6F2FF));
-const _frost = LiquidMaterial(tint: Color(0x55FFFFFF), blurSigma: 8);
+const _clear = DropletMaterial(tint: Color(0x66E6F2FF));
+const _frost = DropletMaterial(tint: Color(0x55FFFFFF), blurSigma: 8);
 
 Future<ui.Image> _sourceImage(
   WidgetTester tester, {
@@ -42,8 +42,8 @@ Future<ui.Image> _sourceImage(
 
 Future<void> _precache(WidgetTester tester) async {
   await tester.runAsync(() async {
-    await LiquidSurface.precache(_clear, explicitSource: true);
-    await LiquidSurface.precache(_frost, explicitSource: true);
+    await DropletSurface.precache(_clear, explicitSource: true);
+    await DropletSurface.precache(_frost, explicitSource: true);
   });
 }
 
@@ -51,10 +51,10 @@ Widget _host({
   required Size size,
   required ui.Image image,
   required Rect region,
-  required LiquidMaterial material,
+  required DropletMaterial material,
   required double radius,
   required double dpr,
-  required LiquidQuality quality,
+  required DropletQuality quality,
   required GlobalKey liveBoundary,
   required GlobalKey freshBoundary,
   required int freshGeneration,
@@ -62,9 +62,9 @@ Widget _host({
 }) {
   Widget surface(Key key) => SizedBox.fromSize(
     size: size,
-    child: LiquidSurface(
+    child: DropletSurface(
       key: key,
-      source: LiquidImageSource(image, rect: region),
+      source: DropletImageSource(image, rect: region),
       material: material,
       quality: quality,
       renderer: .explicit,
@@ -174,7 +174,7 @@ void main() {
       material: material,
       radius: radius,
       dpr: dpr,
-      quality: LiquidQuality.reference,
+      quality: DropletQuality.reference,
       liveBoundary: liveBoundary,
       freshBoundary: freshBoundary,
       freshGeneration: generation,
@@ -281,7 +281,7 @@ void main() {
           material: material,
           radius: radius,
           dpr: dpr,
-          quality: LiquidQuality.efficient,
+          quality: DropletQuality.efficient,
           liveBoundary: liveBoundary,
           freshBoundary: freshBoundary,
           freshGeneration: ++generation,
@@ -344,7 +344,7 @@ void main() {
       material: _clear,
       radius: 12,
       dpr: 1,
-      quality: LiquidQuality.reference,
+      quality: DropletQuality.reference,
       liveBoundary: liveBoundary,
       freshBoundary: freshBoundary,
       freshGeneration: generation,
@@ -468,11 +468,11 @@ void main() {
             key: boundary,
             child: SizedBox.fromSize(
               size: size,
-              child: LiquidSurface(
+              child: DropletSurface(
                 key: const ValueKey('surface-live'),
-                source: LiquidImageSource(image, rect: region),
+                source: DropletImageSource(image, rect: region),
                 material: _frost,
-                quality: LiquidQuality.reference,
+                quality: DropletQuality.reference,
                 renderer: .explicit,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

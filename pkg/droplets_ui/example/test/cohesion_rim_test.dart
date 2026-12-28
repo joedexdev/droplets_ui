@@ -18,9 +18,9 @@ void main() {
     picture.dispose();
     addTearDown(source.dispose);
     final key = GlobalKey();
-    final geometry = LiquidCohesionGeometry(
+    final geometry = DropletCohesionGeometry(
       shapes: [
-        LiquidCohesionShape.roundedRect(
+        DropletCohesionShape.roundedRect(
           Offset.zero & size,
           corners: BorderRadius.circular(24),
         ),
@@ -38,12 +38,12 @@ void main() {
                 width: 360,
                 height: 200,
                 child: Center(
-                  child: LiquidCohesionSurface(
+                  child: DropletCohesionSurface(
                     outputSize: size,
                     geometry: geometry,
-                    source: LiquidImageSource(source),
+                    source: DropletImageSource(source),
                     extendShadow: extend,
-                    shadow: const LiquidMergedShadow(
+                    shadow: const DropletMergedShadow(
                       opacity: .11484,
                       softness: 34.0272,
                       offset: 8.008,
@@ -71,7 +71,7 @@ void main() {
     }
 
     await tester.runAsync(
-      () => LiquidCohesionSurface.precache(LiquidMaterial.clear),
+      () => DropletCohesionSurface.precache(DropletMaterial.clear),
     );
     final clipped = await render(false);
     final extended = await render(true);
@@ -95,10 +95,10 @@ void main() {
     final source = picture.toImageSync(160, 100);
     picture.dispose();
     addTearDown(source.dispose);
-    final geometry = LiquidCohesionGeometry(
+    final geometry = DropletCohesionGeometry(
       shapes: [
         for (final x in [20.0, 68.0])
-          LiquidCohesionShape.roundedRect(
+          DropletCohesionShape.roundedRect(
             Rect.fromLTWH(x, 20, 72, 60),
             corners: BorderRadius.circular(16),
           ),
@@ -106,17 +106,17 @@ void main() {
       smoothness: 6,
     );
     final key = GlobalKey();
-    Future<ByteData> render(LiquidMaterial material, BorderSide rim) async {
+    Future<ByteData> render(DropletMaterial material, BorderSide rim) async {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
           child: Center(
             child: RepaintBoundary(
               key: key,
-              child: LiquidCohesionSurface(
+              child: DropletCohesionSurface(
                 outputSize: size,
                 geometry: geometry,
-                source: LiquidImageSource(source),
+                source: DropletImageSource(source),
                 material: material,
                 rim: rim,
               ),
@@ -137,15 +137,15 @@ void main() {
     }
 
     for (final material in [
-      LiquidMaterial.clear,
-      const LiquidMaterial(
+      DropletMaterial.clear,
+      const DropletMaterial(
         tint: Color(0x99000000),
         blurSigma: 10.25,
-        optics: LiquidOptics(light: 0),
+        optics: DropletOptics(light: 0),
       ),
-      const LiquidMaterial.tinted(Color(0x99000000)),
+      const DropletMaterial.tinted(Color(0x99000000)),
     ]) {
-      await tester.runAsync(() => LiquidCohesionSurface.precache(material));
+      await tester.runAsync(() => DropletCohesionSurface.precache(material));
       final plain = await render(material, BorderSide.none);
       final lined = await render(
         material,

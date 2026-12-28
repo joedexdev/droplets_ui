@@ -24,7 +24,7 @@ class _CheckboxBasicDemoState extends State<CheckboxBasicDemo> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ControlRow(
-          LiquidCheckbox(
+          DropletCheckbox(
             value: _remember,
             semanticLabel: 'Remember this device',
             onChanged: (value) => setState(() => _remember = value!),
@@ -32,7 +32,7 @@ class _CheckboxBasicDemoState extends State<CheckboxBasicDemo> {
           'Remember this device',
         ),
         ControlRow(
-          LiquidCheckbox(
+          DropletCheckbox(
             value: _circle,
             shape: const CircleBorder(),
             semanticLabel: 'Circle',

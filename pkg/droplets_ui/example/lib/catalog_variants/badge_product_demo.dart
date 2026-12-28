@@ -124,7 +124,7 @@ class BadgeProductDemo extends StatelessWidget {
                         Paint()..color = coverColor,
                       );
                     },
-                    builder: (source) => LiquidBadge.marquee(
+                    builder: (source) => DropletBadge.marquee(
                       text: 'Sale',
                       backgroundColor: const Color(0xFFE11D48),
                       dotColor: coverColor,

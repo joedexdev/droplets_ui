@@ -21,7 +21,7 @@ class _ReferenceDropdownMenuState extends State<ReferenceDropdownMenu> {
   @override
   Widget build(BuildContext context) {
     final label = widget.stretch ? 'Actions' : 'Options';
-    final destructive = LiquidTheme.brightnessOf(context) == Brightness.dark
+    final destructive = DropletTheme.brightnessOf(context) == Brightness.dark
         ? const Color(0xFFFF6467)
         : const Color(0xFFE7000B);
     return SizedBox(
@@ -34,11 +34,11 @@ class _ReferenceDropdownMenuState extends State<ReferenceDropdownMenu> {
             rows: 7,
             isolatedPopupRoutes: true,
             child: Center(
-              child: LiquidPopupMenuButton<String>(
+              child: DropletPopupMenuButton<String>(
                 tooltip: '',
                 position: widget.stretch
-                    ? LiquidPopupMenuPosition.under
-                    : LiquidPopupMenuPosition.over,
+                    ? DropletPopupMenuPosition.under
+                    : DropletPopupMenuPosition.over,
                 constraints: const BoxConstraints.tightFor(width: 176),
                 // Pinned over=center uses the measured anchor/panel, not guessed
                 // pixel offsets. The stretch variant has a 12 px separation.
@@ -53,8 +53,8 @@ class _ReferenceDropdownMenuState extends State<ReferenceDropdownMenu> {
                     ('Share', CatalogIcons.share_outlined, null),
                     ('Delete', CatalogIcons.delete_outline, destructive),
                   ]) ...[
-                    if (color != null) const LiquidPopupMenuDivider(height: 9),
-                    LiquidPopupMenuItem(
+                    if (color != null) const DropletPopupMenuDivider(height: 9),
+                    DropletPopupMenuItem(
                       value: name,
                       height: 40,
                       padding: const EdgeInsets.symmetric(horizontal: 14),

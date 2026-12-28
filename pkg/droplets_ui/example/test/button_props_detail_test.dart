@@ -197,7 +197,7 @@ void main() {
           'Stays put': Size(118.359375, 48),
         };
         expect(
-          find.descendant(of: stage, matching: find.byType(LiquidButton)),
+          find.descendant(of: stage, matching: find.byType(DropletButton)),
           findsNWidgets(18),
         );
         for (final entry in specimens.entries) {
@@ -264,7 +264,7 @@ void main() {
               ? target
               : find.descendant(
                   of: target,
-                  matching: find.byType(LiquidActionTarget),
+                  matching: find.byType(DropletActionTarget),
                 );
           final renderNode = tester.getSemantics(native);
           // The render object's debugSemantics can refer to a cached node
@@ -361,31 +361,34 @@ void main() {
           expect(rect('Add').top - rect('Back').bottom, closeTo(10, .05));
         }
         expect(
-          tester.widget<LiquidButton>(_button('Hold and drag')).pull,
+          tester.widget<DropletButton>(_button('Hold and drag')).pull,
           isTrue,
         );
-        expect(tester.widget<LiquidButton>(_button('Stays put')).pull, isFalse);
         expect(
-          tester.widget<LiquidButton>(_button('Save')).material!.blurSigma,
+          tester.widget<DropletButton>(_button('Stays put')).pull,
+          isFalse,
+        );
+        expect(
+          tester.widget<DropletButton>(_button('Save')).material!.blurSigma,
           3,
         );
         expect(
-          tester.widget<LiquidButton>(_button('0.75')).material!.tint.a,
+          tester.widget<DropletButton>(_button('0.75')).material!.tint.a,
           closeTo(.75, .001),
         );
         expect(
-          tester.widget<LiquidButton>(_button('Add')).semanticLabel,
+          tester.widget<DropletButton>(_button('Add')).semanticLabel,
           'Add',
         );
         final sharedScene = find.ancestor(
           of: _button('Save'),
-          matching: find.byType(LiquidScene),
+          matching: find.byType(DropletScene),
         );
         expect(sharedScene, findsOneWidget);
         // The five discs still have individual sources inside the shared
         // scene that provides the backdrop for the other specimens.
         expect(
-          find.descendant(of: sharedScene, matching: find.byType(LiquidScene)),
+          find.descendant(of: sharedScene, matching: find.byType(DropletScene)),
           findsNWidgets(5),
         );
 
@@ -402,9 +405,9 @@ void main() {
         final configured = _key('button-props-configured-add');
         final disabled = _key('props-option-Disabled');
         await _tap(tester, disabled);
-        expect(tester.widget<LiquidButton>(configured).onPressed, isNull);
+        expect(tester.widget<DropletButton>(configured).onPressed, isNull);
         await _tap(tester, find.text('Close'));
-        expect(tester.widget<LiquidButton>(_button('Add')).onPressed, isNull);
+        expect(tester.widget<DropletButton>(_button('Add')).onPressed, isNull);
         await _reveal(tester, _button('Add'));
         await tester.tap(_button('Add'));
         await tester.pumpAndSettle();
@@ -416,9 +419,9 @@ void main() {
         await _tap(tester, _key('props-option-End icon'));
         await _tap(tester, _key('props-option-Elastic'));
         await _tap(tester, _key('props-height-64'));
-        final sample = tester.widget<LiquidButton>(configured);
+        final sample = tester.widget<DropletButton>(configured);
         expect(sample.material!.blurSigma, 3);
-        expect(sample.motion, LiquidMotion.none);
+        expect(sample.motion, DropletMotion.none);
         expect(sample.style!.minimumSize!.resolve({}), const Size(100, 64));
         expect((sample.child as Row).children.last, isA<Icon>());
         await _tap(tester, find.text('Close'));

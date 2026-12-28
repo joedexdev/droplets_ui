@@ -29,10 +29,10 @@ class _ActionButtonBasicDemoState extends State<ActionButtonBasicDemo> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        LiquidActionButton(
+        DropletActionButton(
           resetKey: _reset,
-          material: const LiquidMaterial.tinted(Color(0xff0a6cff)),
-          style: const LiquidButtonStyle(
+          material: const DropletMaterial.tinted(Color(0xff0a6cff)),
+          style: const DropletButtonStyle(
             foregroundColor: WidgetStatePropertyAll(CatalogAppearance.white),
             iconColor: WidgetStatePropertyAll(CatalogAppearance.white),
             iconSize: WidgetStatePropertyAll(18),
@@ -45,21 +45,24 @@ class _ActionButtonBasicDemoState extends State<ActionButtonBasicDemo> {
               ),
             ),
           ),
-          sweep: const LiquidActionSweep(
+          sweep: const DropletActionSweep(
             from: PageWaveFrom.center,
             palette: _blue,
             root: true,
           ),
           onPressed: () =>
               Future<void>.delayed(const Duration(milliseconds: 1400)),
-          pending: const Text('Deploying'),
-          success: const Text('Deployed'),
+          contentBuilder: (context, state, child) => switch (state.phase) {
+            DropletActionPhase.running => const Text('Deploying'),
+            DropletActionPhase.completed => const Text('Deployed'),
+            _ => child,
+          },
           child: const Text('Deploy to production'),
         ),
 
         const SizedBox(height: 10),
-        LiquidActionTarget(
-          style: LiquidButtonStyle(
+        DropletActionTarget(
+          style: DropletButtonStyle(
             foregroundColor: WidgetStatePropertyAll(
               CatalogAppearance.of(context).secondaryInk,
             ),

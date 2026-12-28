@@ -1,13 +1,13 @@
-import 'package:droplets_ui/src/controls/liquid_action_target.dart';
+import 'package:droplets_ui/src/controls/droplet_action_target.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_button.dart';
-import 'package:droplets_ui/src/controls/liquid_switch.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
-import 'package:droplets_ui/src/foundation/liquid_surface.dart';
-import 'package:droplets_ui/src/physics/liquid_motion.dart';
-import 'package:droplets_ui/src/theme/liquid_theme.dart';
+import 'package:droplets_ui/src/controls/droplet_button.dart';
+import 'package:droplets_ui/src/controls/droplet_switch.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
+import 'package:droplets_ui/src/foundation/droplet_surface.dart';
+import 'package:droplets_ui/src/physics/droplet_motion.dart';
+import 'package:droplets_ui/src/theme/droplet_theme.dart';
 
 Widget host(Widget child, {TextDirection direction = TextDirection.ltr}) =>
     MaterialApp(
@@ -27,7 +27,7 @@ void main() {
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       host(
-        LiquidButton(
+        DropletButton(
           onPressed: () => taps++,
           focusNode: focus,
           motion: .none,
@@ -42,7 +42,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(taps, 2);
     await tester.pumpWidget(
-      host(const LiquidButton(onPressed: null, child: Text('Save'))),
+      host(const DropletButton(onPressed: null, child: Text('Save'))),
     );
     await tester.tap(find.text('Save'));
     expect(taps, 2);
@@ -50,9 +50,9 @@ void main() {
 
   testWidgets('button does not alter hit bounds on press', (tester) async {
     await tester.pumpWidget(
-      host(LiquidButton(onPressed: () {}, child: const Text('Hold'))),
+      host(DropletButton(onPressed: () {}, child: const Text('Hold'))),
     );
-    final target = find.byType(LiquidActionTarget);
+    final target = find.byType(DropletActionTarget);
     final before = tester.getRect(target);
     final gesture = await tester.startGesture(before.center);
     await tester.pump(const Duration(milliseconds: 100));
@@ -66,15 +66,15 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      host(LiquidButton(onPressed: () {}, child: const Text('Hold and drag'))),
+      host(DropletButton(onPressed: () {}, child: const Text('Hold and drag'))),
     );
-    final target = tester.getRect(find.byType(LiquidActionTarget));
+    final target = tester.getRect(find.byType(DropletActionTarget));
     const offset = Offset(6, 0);
     final gesture = await tester.startGesture(target.center + offset);
     await gesture.moveBy(const Offset(-200, 0));
     await tester.pumpAndSettle();
-    LiquidLightSpot glow() => tester
-        .widget<LiquidSurface>(find.byType(LiquidSurface))
+    DropletLightSpot glow() => tester
+        .widget<DropletSurface>(find.byType(DropletSurface))
         .material!
         .optics
         .pressLight!
@@ -85,7 +85,7 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(glow().amount, 0);
-    expect(tester.getRect(find.byType(LiquidActionTarget)), target);
+    expect(tester.getRect(find.byType(DropletActionTarget)), target);
   });
 
   for (final brightness in Brightness.values) {
@@ -104,7 +104,7 @@ void main() {
                     change = setState;
                     return Transform.translate(
                       offset: shift,
-                      child: LiquidIconButton(
+                      child: DropletIconButton(
                         onPressed: () {},
                         icon: const Icon(Icons.add),
                       ),
@@ -115,7 +115,7 @@ void main() {
             ),
           ),
         );
-        final target = find.byType(LiquidActionTarget);
+        final target = find.byType(DropletActionTarget);
         final initial = tester.getRect(target);
         final gesture = await tester.startGesture(initial.center);
         await tester.pumpAndSettle();
@@ -124,14 +124,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
         await tester.pumpAndSettle();
         final hit = tester.getRect(target);
-        final glass = tester.getRect(find.byType(LiquidSurface));
+        final glass = tester.getRect(find.byType(DropletSurface));
         expect(hit.center.dx, initial.center.dx + 80);
         expect(glass.center.dx, lessThan(hit.center.dx - 3));
         expect(tester.binding.hasScheduledFrame, isFalse);
         await gesture.cancel();
         await tester.pumpAndSettle();
         expect(
-          tester.getRect(find.byType(LiquidSurface)).center.dx,
+          tester.getRect(find.byType(DropletSurface)).center.dx,
           closeTo(hit.center.dx, .01),
         );
         expect(tester.takeException(), isNull);
@@ -149,7 +149,7 @@ void main() {
     try {
       await tester.pumpWidget(
         host(
-          LiquidSwitch(
+          DropletSwitch(
             value: false,
             onChanged: calls.add,
             focusNode: focus,
@@ -158,7 +158,7 @@ void main() {
           ),
         ),
       );
-      final target = find.byType(LiquidSwitch);
+      final target = find.byType(DropletSwitch);
       await tester.tap(target);
       await tester.tap(target);
       expect(calls, [true, true]); // Parent refused the change; still false.
@@ -169,7 +169,7 @@ void main() {
       expect(find.bySemanticsLabel('Notifications'), findsOneWidget);
       await tester.pumpWidget(
         host(
-          const LiquidSwitch(
+          const DropletSwitch(
             value: true,
             onChanged: null,
             semanticLabel: 'Notifications',
@@ -187,11 +187,11 @@ void main() {
     final calls = <bool>[];
     await tester.pumpWidget(
       host(
-        LiquidSwitch(value: false, onChanged: calls.add, motion: .none),
+        DropletSwitch(value: false, onChanged: calls.add, motion: .none),
         direction: TextDirection.rtl,
       ),
     );
-    await tester.drag(find.byType(LiquidSwitch), const Offset(-50, 0));
+    await tester.drag(find.byType(DropletSwitch), const Offset(-50, 0));
     await tester.pumpAndSettle();
     expect(calls, [true]);
   });
@@ -199,15 +199,15 @@ void main() {
   testWidgets('theme nearest scope, overlay capture and value equality', (
     tester,
   ) async {
-    final outer = const LiquidThemeData(material: LiquidMaterial.frosted);
-    final inner = outer.copyWith(motion: LiquidMotion.none);
+    final outer = const DropletThemeData(material: DropletMaterial.frosted);
+    final inner = outer.copyWith(motion: DropletMotion.none);
     expect(inner, outer.copyWith(motion: .none));
     expect(inner.hashCode, outer.copyWith(motion: .none).hashCode);
-    LiquidThemeData? captured;
+    DropletThemeData? captured;
     await tester.pumpWidget(
       MaterialApp(
-        builder: (context, child) => LiquidTheme(data: outer, child: child!),
-        home: LiquidTheme(
+        builder: (context, child) => DropletTheme(data: outer, child: child!),
+        home: DropletTheme(
           data: inner,
           child: Builder(
             builder: (context) {
@@ -217,7 +217,7 @@ void main() {
                     showDialog<void>(
                       context: context,
                       builder: (context) {
-                        captured = LiquidTheme.of(context);
+                        captured = DropletTheme.of(context);
                         return const AlertDialog(content: Text('Dialog'));
                       },
                     );

@@ -33,7 +33,7 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
   Widget _check(String label, ValueNotifier<bool> option) =>
       ValueListenableBuilder<bool>(
         valueListenable: option,
-        builder: (context, value, child) => LiquidMenuItemButton(
+        builder: (context, value, child) => DropletMenuItemButton(
           checked: value,
           closeOnActivate: false,
           trailingIcon: SizedBox(
@@ -49,7 +49,7 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
     valueListenable: _sort,
     builder: (context, value, child) {
       final selected = value == label;
-      return LiquidMenuItemButton(
+      return DropletMenuItemButton(
         checked: selected,
         inMutuallyExclusiveGroup: true,
         closeOnActivate: false,
@@ -62,7 +62,7 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
                     height: 8,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: LiquidPalette.of(context).onSurface,
+                      color: DropletPalette.of(context).onSurface,
                     ),
                   ),
                 )
@@ -102,17 +102,17 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
             child: Center(
               child: CallbackShortcuts(
                 bindings: {shortcut: _refresh},
-                child: LiquidMenuAnchor(
+                child: DropletMenuAnchor(
                   controller: _controller,
                   childFocusNode: _focus,
                   semanticLabel: 'View options',
-                  style: const LiquidMenuStyle(
+                  style: const DropletMenuStyle(
                     alignment: Alignment.bottomCenter,
                     panelAlignment: Alignment.topCenter,
                     constraints: BoxConstraints(minWidth: 224), // min-w-56
                   ),
                   alignmentOffset: const Offset(0, 8),
-                  builder: (context, menu, child) => LiquidButton.icon(
+                  builder: (context, menu, child) => DropletButton.icon(
                     focusNode: _focus,
                     onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                     icon: const Icon(CatalogIcons.tune),
@@ -126,7 +126,7 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: LiquidPalette.of(context).onSurface
+                          color: DropletPalette.of(context).onSurface
                               .withValues(alpha: 0.55),
                         ),
                       ),
@@ -139,7 +139,7 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
                         height: 9,
                         child: Center(
                           child: ColoredBox(
-                            color: LiquidPalette.of(context).onSurface
+                            color: DropletPalette.of(context).onSurface
                                 .withValues(alpha: .15),
                             child: const SizedBox(
                               width: double.infinity,
@@ -156,7 +156,7 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: LiquidPalette.of(context).onSurface
+                          color: DropletPalette.of(context).onSurface
                               .withValues(alpha: 0.55),
                         ),
                       ),
@@ -169,7 +169,7 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
                         height: 9,
                         child: Center(
                           child: ColoredBox(
-                            color: LiquidPalette.of(context).onSurface
+                            color: DropletPalette.of(context).onSurface
                                 .withValues(alpha: .15),
                             child: const SizedBox(
                               width: double.infinity,
@@ -179,7 +179,7 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
                         ),
                       ),
                     ),
-                    LiquidMenuItemButton(
+                    DropletMenuItemButton(
                       shortcut: shortcut,
                       onPressed: _refresh,
                       child: const Text('Refresh'),

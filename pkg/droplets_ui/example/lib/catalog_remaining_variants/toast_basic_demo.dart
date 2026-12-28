@@ -18,17 +18,17 @@ class _ToastBasicDemoState extends State<ToastBasicDemo> {
     ('Hollis joined the board', 'They can edit the launch plan', 'Open'),
     ('Invoice sent', r'Inès Moreau · $240.00', 'View'),
   ];
-  final _toasts = LiquidToastController();
+  final _toasts = DropletToastController();
   int _count = 0;
   String _status = '';
 
   void _notify() {
     final (title, description, action) = _news[_count++ % _news.length];
     _toasts.show(
-      LiquidToast(
+      DropletToast(
         title: Text(title),
         description: Text(description),
-        action: LiquidSnackBarAction(
+        action: DropletSnackBarAction(
           label: action,
           onPressed: () {
             if (mounted) setState(() => _status = '$action: $title');
@@ -41,17 +41,17 @@ class _ToastBasicDemoState extends State<ToastBasicDemo> {
   }
 
   @override
-  Widget build(BuildContext context) => LiquidToastScope(
+  Widget build(BuildContext context) => DropletToastScope(
     controller: _toasts,
     useOverlay: true,
-    rippleTarget: LiquidToastRippleTarget.rootHost,
+    rippleTarget: DropletToastRippleTarget.rootHost,
     title: const Text('Notifications'),
     child: ReferenceButtonStage(
       height: 352,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LiquidButton.icon(
+          DropletButton.icon(
             onPressed: _notify,
             icon: const ToastDemoIcon(ToastGlyph.bell),
             label: const Text('Notify'),

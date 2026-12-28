@@ -24,7 +24,7 @@ class _CheckboxColorsDemoState extends State<CheckboxColorsDemo> {
       children: [
         for (final entry in controlColors.entries)
           ControlRow(
-            LiquidCheckbox(
+            DropletCheckbox(
               semanticLabel: entry.key,
               activeColor: entry.value,
               value: _checked.contains(entry.key),

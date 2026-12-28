@@ -9,7 +9,7 @@ void main() {
   testWidgets('adaptive fallback resolves auto and preserves fixed quality', (
     tester,
   ) async {
-    final controller = LiquidQualityController(
+    final controller = DropletQualityController(
       minimum: .efficient,
       windowSize: 5,
       downWindows: 1,
@@ -20,7 +20,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: LiquidAdaptiveQuality(
+          child: DropletAdaptiveQuality(
             controller: controller,
             observeFrames: false,
             child: Center(
@@ -28,14 +28,14 @@ void main() {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (final (key, quality) in [
-                    (auto, LiquidQuality.auto),
-                    (fixed, LiquidQuality.reference),
+                    (auto, DropletQuality.auto),
+                    (fixed, DropletQuality.reference),
                   ])
-                    LiquidGpuSurface(
+                    DropletGpuSurface(
                       key: key,
                       enabled: false,
                       size: const Size(64, 48),
-                      material: const LiquidMaterial.solid(Color(0xFF334455)),
+                      material: const DropletMaterial.solid(Color(0xFF334455)),
                       quality: quality,
                       child: const SizedBox.expand(),
                     ),
@@ -45,16 +45,16 @@ void main() {
           ),
         ),
       );
-      LiquidQuality? tier(Key key) => tester
-          .widget<LiquidSurface>(
+      DropletQuality? tier(Key key) => tester
+          .widget<DropletSurface>(
             find.descendant(
               of: find.byKey(key),
-              matching: find.byType(LiquidSurface),
+              matching: find.byType(DropletSurface),
             ),
           )
           .quality;
-      expect(tier(auto), LiquidQuality.high);
-      expect(tier(fixed), LiquidQuality.reference);
+      expect(tier(auto), DropletQuality.high);
+      expect(tier(fixed), DropletQuality.reference);
       for (var i = 0; i < 10; i++) {
         controller.recordFrame(
           const Duration(milliseconds: 20),
@@ -62,8 +62,8 @@ void main() {
         );
       }
       await tester.pump();
-      expect(tier(auto), LiquidQuality.efficient);
-      expect(tier(fixed), LiquidQuality.reference);
+      expect(tier(auto), DropletQuality.efficient);
+      expect(tier(fixed), DropletQuality.reference);
       for (var i = 0; i < 20; i++) {
         controller.recordFrame(
           const Duration(milliseconds: 1),
@@ -71,8 +71,8 @@ void main() {
         );
       }
       await tester.pump();
-      expect(tier(auto), LiquidQuality.high);
-      expect(tier(fixed), LiquidQuality.reference);
+      expect(tier(auto), DropletQuality.high);
+      expect(tier(fixed), DropletQuality.reference);
     } finally {
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
@@ -88,36 +88,36 @@ void main() {
       final source = (await tester.runAsync(() => picture.toImage(64, 64)))!;
       picture.dispose();
       try {
-        Widget app(LiquidImageSource? input) => Directionality(
+        Widget app(DropletImageSource? input) => Directionality(
           textDirection: TextDirection.ltr,
           child: Center(
-            child: LiquidGpuSurface(
+            child: DropletGpuSurface(
               enabled: false,
               size: const Size(64, 64),
               source: input,
-              material: const LiquidMaterial.solid(Color(0xFF224466)),
+              material: const DropletMaterial.solid(Color(0xFF224466)),
               child: const SizedBox.expand(),
             ),
           ),
         );
-        await tester.pumpWidget(app(LiquidImageSource(source)));
+        await tester.pumpWidget(app(DropletImageSource(source)));
         expect(
-          tester.widget<LiquidSurface>(find.byType(LiquidSurface)).renderer,
-          LiquidRenderMode.explicit,
+          tester.widget<DropletSurface>(find.byType(DropletSurface)).renderer,
+          DropletRenderMode.explicit,
         );
         await tester.pumpWidget(
           app(
-            LiquidImageSource(source, rect: const Rect.fromLTWH(-1, 0, 64, 64)),
+            DropletImageSource(source, rect: const Rect.fromLTWH(-1, 0, 64, 64)),
           ),
         );
         expect(
-          tester.widget<LiquidSurface>(find.byType(LiquidSurface)).renderer,
-          LiquidRenderMode.fallback,
+          tester.widget<DropletSurface>(find.byType(DropletSurface)).renderer,
+          DropletRenderMode.fallback,
         );
         await tester.pumpWidget(app(null));
         expect(
-          tester.widget<LiquidSurface>(find.byType(LiquidSurface)).renderer,
-          LiquidRenderMode.fallback,
+          tester.widget<DropletSurface>(find.byType(DropletSurface)).renderer,
+          DropletRenderMode.fallback,
         );
         await tester.pumpWidget(const SizedBox());
         expect(tester.takeException(), isNull);
@@ -134,10 +134,10 @@ void main() {
     Widget app({required Size size}) => Directionality(
       textDirection: TextDirection.ltr,
       child: Center(
-        child: LiquidGpuSurface(
+        child: DropletGpuSurface(
           enabled: false,
           size: size,
-          material: const LiquidMaterial.solid(Color(0xFF263547)),
+          material: const DropletMaterial.solid(Color(0xFF263547)),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => taps++,
@@ -147,9 +147,9 @@ void main() {
       ),
     );
     await tester.pumpWidget(app(size: const Size(140, 80)));
-    expect(find.byType(LiquidSurface), findsOneWidget);
+    expect(find.byType(DropletSurface), findsOneWidget);
     expect(find.byType(RawImage), findsNothing);
-    expect(tester.getSize(find.byType(LiquidGpuSurface)), const Size(140, 80));
+    expect(tester.getSize(find.byType(DropletGpuSurface)), const Size(140, 80));
     await tester.tap(find.text('action'));
     await tester.pumpWidget(app(size: const Size(160, 100)));
     await tester.tap(find.text('action'));
@@ -167,12 +167,12 @@ void main() {
       picture.dispose();
       try {
         const region = Rect.fromLTWH(0, 0, 64, 64);
-        const material = LiquidMaterial.clear;
+        const material = DropletMaterial.clear;
         bool supports({
-          LiquidMaterial m = material,
+          DropletMaterial m = material,
           Size size = const Size(64, 64),
           ShapeBorder shape = const StadiumBorder(),
-        }) => LiquidGpuRenderer.supportsRequest(
+        }) => DropletGpuRenderer.supportsRequest(
           source: source,
           region: region,
           size: size,
@@ -187,12 +187,12 @@ void main() {
         expect(supports(size: const Size(4294967296, 4294967296)), isFalse);
         expect(supports(shape: const CircleBorder()), isFalse);
         expect(
-          supports(m: const LiquidMaterial.solid(Color(0xFF000000))),
+          supports(m: const DropletMaterial.solid(Color(0xFF000000))),
           isFalse,
         );
         final press = material.copyWith(
           optics: material.optics.copyWith(
-            pressLight: const LiquidPressLight(directionalMix: .5),
+            pressLight: const DropletPressLight(directionalMix: .5),
           ),
         );
         expect(supports(m: press), isTrue);
@@ -206,7 +206,7 @@ void main() {
           (material, const CircleBorder(), false),
           (material, const StadiumBorder(), true),
           (
-            const LiquidMaterial.solid(Color(0xFF112233)),
+            const DropletMaterial.solid(Color(0xFF112233)),
             const StadiumBorder(),
             false,
           ),
@@ -220,9 +220,9 @@ void main() {
                   highContrast: contrast,
                 ),
                 child: Center(
-                  child: LiquidGpuSurface(
+                  child: DropletGpuSurface(
                     size: const Size(64, 64),
-                    source: LiquidImageSource(source),
+                    source: DropletImageSource(source),
                     material: m,
                     shape: shape,
                     child: const Text('fallback'),
@@ -233,7 +233,7 @@ void main() {
               ),
             ),
           );
-          expect(find.byType(LiquidSurface), findsOneWidget);
+          expect(find.byType(DropletSurface), findsOneWidget);
           expect(find.byType(RawImage), findsNothing);
         }
         await tester.pumpWidget(const SizedBox());

@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 
 const _reference = String.fromEnvironment('LIQUID_REFERENCE_DIR');
 const _output = String.fromEnvironment('LIQUID_RESULT_DIR');
@@ -73,16 +73,16 @@ final class _Fixture {
     );
   }
 
-  LiquidMaterial get material {
+  DropletMaterial get material {
     final color = _vector(values['uColor']);
     final bezel = _vector(values['uBezel']);
     final radial = _vector(values['uRadial']);
     final mirror = _vector(values['uMirror']);
     final mode = bezel[0] > 0
-        ? LiquidBendMode.bezel
+        ? DropletBendMode.bezel
         : radial.any((v) => v != 0)
-        ? LiquidBendMode.radial
-        : LiquidBendMode.edge;
+        ? DropletBendMode.radial
+        : DropletBendMode.edge;
     // The upstream radial pull is 6.5% of viewport dimensions, which the
     // explicit surface obtains from the normalized full-source region.
     final refraction = switch (mode) {
@@ -96,7 +96,7 @@ final class _Fixture {
         closeTo(height / dpr * 0.065 * refraction, 1e-6),
       );
     }
-    return LiquidMaterial(
+    return DropletMaterial(
       tint: Color.from(
         alpha: _number(values['uFrost']),
         red: color[0],
@@ -104,7 +104,7 @@ final class _Fixture {
         blue: color[2],
       ),
       blurSigma: _number(values['uFrostBlur']) * unit,
-      optics: LiquidOptics(
+      optics: DropletOptics(
         bendMode: mode,
         refraction: refraction,
         dispersion: mode == .bezel ? bezel[3] / 0.2 : _number(values['uDisp']),
@@ -132,7 +132,7 @@ Future<ui.Image> _capture(
   WidgetTester tester,
   _Fixture f,
   ui.Image source,
-  LiquidQuality quality,
+  DropletQuality quality,
 ) async {
   final key = GlobalKey();
   final bounds = f.bounds;
@@ -157,12 +157,12 @@ Future<ui.Image> _capture(
                   ),
                   Positioned.fromRect(
                     rect: bounds,
-                    child: LiquidSurface(
+                    child: DropletSurface(
                       renderer: .explicit,
                       material: f.material,
                       quality: quality,
                       shape: RoundedRectangleBorder(borderRadius: f.radii),
-                      source: LiquidImageSource(
+                      source: DropletImageSource(
                         source,
                         rect: Rect.fromLTRB(
                           bounds.left * f.dpr,
@@ -183,7 +183,7 @@ Future<ui.Image> _capture(
     ),
   );
   await tester.runAsync(
-    () => LiquidShaderPrograms.load(f.material, explicit: true),
+    () => DropletShaderPrograms.load(f.material, explicit: true),
   );
   await tester.pumpAndSettle();
   final boundary =
@@ -305,11 +305,11 @@ void main() {
           );
           final qualityLevels = id == 'frost-isolated-1x'
               ? [
-                  LiquidQuality.efficient,
-                  LiquidQuality.balanced,
-                  LiquidQuality.reference,
+                  DropletQuality.efficient,
+                  DropletQuality.balanced,
+                  DropletQuality.reference,
                 ]
-              : [LiquidQuality.reference];
+              : [DropletQuality.reference];
           for (final quality in qualityLevels) {
             final actual = await _capture(tester, fixture, source, quality);
             try {

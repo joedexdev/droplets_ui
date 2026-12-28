@@ -12,7 +12,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Center(
-          child: LiquidSurface(
+          child: DropletSurface(
             material: .clear,
             padding: const EdgeInsets.all(8),
             child: TextButton(
@@ -31,7 +31,7 @@ void main() {
   testWidgets('solid material avoids the blur pass', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: LiquidSurface(
+        home: DropletSurface(
           material: .solid(Colors.blue),
           child: Text('Content'),
         ),
@@ -48,7 +48,7 @@ void main() {
       const MaterialApp(
         home: MediaQuery(
           data: MediaQueryData(highContrast: true),
-          child: LiquidSurface(material: .frosted, child: Text('Readable')),
+          child: DropletSurface(material: .frosted, child: Text('Readable')),
         ),
       ),
     );
@@ -57,7 +57,7 @@ void main() {
     final box = tester.widget<DecoratedBox>(
       find
           .descendant(
-            of: find.byType(LiquidSurface),
+            of: find.byType(DropletSurface),
             matching: find.byType(DecoratedBox),
           )
           .first,
@@ -82,9 +82,9 @@ void main() {
     final first = images![0], second = images[1];
     Widget scene(ui.Image? image) => MaterialApp(
       home: Center(
-        child: LiquidSurface(
+        child: DropletSurface(
           renderer: .fallback,
-          source: image == null ? null : LiquidImageSource(image),
+          source: image == null ? null : DropletImageSource(image),
           child: const SizedBox(width: 32, height: 32),
         ),
       ),

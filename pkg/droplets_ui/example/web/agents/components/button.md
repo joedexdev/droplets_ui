@@ -11,18 +11,18 @@ droplet add button --dry-run
 droplet add button
 ```
 
-The local entry is `lib/ui/liquid/button.dart`. Use the package import printed for your app, not a relative internal implementation path.
+The local entry is `lib/ui/droplet/button.dart`. Use the package import printed for your app, not a relative internal implementation path.
 
 ## Source and usage
 
-- [Dart implementation: liquid_button.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/lib/src/controls/liquid_button.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
+- [Dart implementation: droplet_button.dart](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/lib/src/controls/droplet_button.dart). Inspect the actual type, constructor and options here; import the public entry in your app.
 
 Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
 
-- [press_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_demos/press_demo.dart) — `droplet add button`.
-- [button_clear_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_variants/button_clear_demo.dart) — `droplet add button`.
-- [button_corners_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_variants/button_corners_demo.dart) — `droplet add button`.
-- [button_scrim_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui/example/lib/catalog_variants/button_scrim_demo.dart) — `droplet add button`.
-- [More recipes](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/pkg/droplets_ui_cli/gallery_commands.json).
+- [press_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_demos/press_demo.dart) — `droplet add button`.
+- [button_clear_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/button_clear_demo.dart) — `droplet add button`.
+- [button_corners_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/button_corners_demo.dart) — `droplet add button`.
+- [button_scrim_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/button_scrim_demo.dart) — `droplet add button`.
+- [More recipes](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui_cli/gallery_commands.json).
 
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

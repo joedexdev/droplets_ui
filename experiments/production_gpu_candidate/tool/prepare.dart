@@ -22,7 +22,7 @@ Future<void> main(List<String> args) async {
     'surface',
   );
   final binder = File(
-    '${root.path}/pkg/droplets_ui/lib/src/foundation/liquid_surface.dart',
+    '${root.path}/pkg/droplets_ui/lib/src/foundation/droplet_surface.dart',
   ).readAsStringSync().replaceAll('\r\n', '\n');
 
   final generated = generateSurfaceBinding(binder);

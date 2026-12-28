@@ -70,8 +70,8 @@ Future<ui.Image> _fixture(double dpr, {bool alternate = false}) async {
 class _Profile {
   const _Profile(this.name, this.material, this.quality, this.dpr, this.radii);
   final String name;
-  final LiquidMaterial material;
-  final LiquidQuality quality;
+  final DropletMaterial material;
+  final DropletQuality quality;
   final double dpr;
   final BorderRadius radii;
 
@@ -84,25 +84,25 @@ class _Profile {
   );
 }
 
-const _frost = LiquidMaterial(
+const _frost = DropletMaterial(
   tint: Color(0x3DC2E5FF),
   blurSigma: 7,
-  optics: LiquidOptics(magnify: .12, saturation: 1.5, thickness: 38.4),
+  optics: DropletOptics(magnify: .12, saturation: 1.5, thickness: 38.4),
 );
 const _profiles = [
-  _Profile('edge', LiquidMaterial.clear, .reference, 1, _uniform),
+  _Profile('edge', DropletMaterial.clear, .reference, 1, _uniform),
   _Profile(
     'edge-asymmetric-dpr2',
-    LiquidMaterial.clear,
+    DropletMaterial.clear,
     .reference,
     2,
     _asymmetric,
   ),
   _Profile(
     'radial',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x25FFFFFF),
-      optics: LiquidOptics(bendMode: .radial, magnify: .2, dispersion: .4),
+      optics: DropletOptics(bendMode: .radial, magnify: .2, dispersion: .4),
     ),
     .reference,
     1,
@@ -110,9 +110,9 @@ const _profiles = [
   ),
   _Profile(
     'bezel',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x20FFFFFF),
-      optics: LiquidOptics(
+      optics: DropletOptics(
         bendMode: .bezel,
         bezelDepth: 18,
         bezelZoom: 1.4,
@@ -126,9 +126,9 @@ const _profiles = [
   ),
   _Profile(
     'reflection',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x15FFFFFF),
-      optics: LiquidOptics(reflection: .7, reflectionReach: 45),
+      optics: DropletOptics(reflection: .7, reflectionReach: 45),
     ),
     .reference,
     1,
@@ -139,9 +139,9 @@ const _profiles = [
   _Profile('frost-reference', _frost, .reference, 1, _uniform),
   _Profile(
     'clear-blur',
-    LiquidMaterial(
+    DropletMaterial(
       tint: Color(0x20FFFFFF),
-      optics: LiquidOptics(clearBlur: 1.2, clearBlurEdge: 1, frostEdge: 1.5),
+      optics: DropletOptics(clearBlur: 1.2, clearBlurEdge: 1, frostEdge: 1.5),
     ),
     .reference,
     1,
@@ -187,12 +187,12 @@ Future<ui.Image> _compose(
                     child: baseline
                         ? foreground
                         : gpuFrame == null
-                        ? LiquidSurface(
+                        ? DropletSurface(
                             renderer: .explicit,
                             shape: p.shape,
                             material: p.material,
                             quality: p.quality,
-                            source: LiquidImageSource(source, rect: p.region),
+                            source: DropletImageSource(source, rect: p.region),
                             child: foreground,
                           )
                         : CandidateSurfaceImage(
@@ -211,7 +211,7 @@ Future<ui.Image> _compose(
   );
   if (!baseline && gpuFrame == null) {
     await tester.runAsync(
-      () => LiquidSurface.precache(p.material, explicitSource: true),
+      () => DropletSurface.precache(p.material, explicitSource: true),
     );
   }
   await tester.pumpAndSettle();

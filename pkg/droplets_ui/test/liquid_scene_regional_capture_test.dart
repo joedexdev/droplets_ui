@@ -4,19 +4,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene_capture_plan.dart';
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene_capture_plan.dart';
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 
 const _stage = Size(400, 320);
-const _clear = LiquidMaterial(
+const _clear = DropletMaterial(
   tint: Color(0x22FFFFFF),
-  optics: LiquidOptics(refraction: 0.9, dispersion: 0.3),
+  optics: DropletOptics(refraction: 0.9, dispersion: 0.3),
 );
-const _prefilterFrost = LiquidMaterial(
+const _prefilterFrost = DropletMaterial(
   tint: Color(0x2255CCFF),
   blurSigma: 6,
-  optics: LiquidOptics(
+  optics: DropletOptics(
     refraction: 0.8,
     dispersion: 0.25,
     frostEdge: 1.0,
@@ -36,7 +36,7 @@ Future<void> _until(WidgetTester tester, bool Function() ready) async {
 
 class _FrameProbe extends StatefulWidget {
   const _FrameProbe({required this.onFrame, this.legacy = false});
-  final void Function(LiquidSceneFrame? frame) onFrame;
+  final void Function(DropletSceneFrame? frame) onFrame;
   final bool legacy;
 
   @override
@@ -44,14 +44,14 @@ class _FrameProbe extends StatefulWidget {
 }
 
 class _FrameProbeState extends State<_FrameProbe> {
-  ValueListenable<LiquidSceneFrame?>? _frames;
+  ValueListenable<DropletSceneFrame?>? _frames;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final next = widget.legacy
-        ? LiquidSceneFrame.maybeOf(context)
-        : LiquidSceneFrame.subscribeSurface(context)?.frames;
+        ? DropletSceneFrame.maybeOf(context)
+        : DropletSceneFrame.subscribeSurface(context)?.frames;
     if (!identical(next, _frames)) {
       _frames?.removeListener(_emit);
       _frames = next;
@@ -86,7 +86,7 @@ class _NeighborReporterState extends State<_NeighborReporter> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _remove = LiquidScene.neighborRemoverOf(context);
+    _remove = DropletScene.neighborRemoverOf(context);
   }
 
   @override
@@ -96,7 +96,7 @@ class _NeighborReporterState extends State<_NeighborReporter> {
       if (!mounted) return;
       final ro = _key.currentContext?.findRenderObject();
       if (ro is RenderBox && ro.hasSize) {
-        LiquidScene.reportNeighbor(
+        DropletScene.reportNeighbor(
           context,
           this,
           ro,
@@ -123,15 +123,15 @@ void main() {
     'regional capture shrinks capture and prefilter blur dimensions',
     (tester) async {
       await tester.runAsync(() async {
-        await LiquidSurface.precache(_prefilterFrost, explicitSource: true);
+        await DropletSurface.precache(_prefilterFrost, explicitSource: true);
       });
       expect(
-        LiquidShaderPrograms.canPrefilter(_prefilterFrost, explicit: true),
+        DropletShaderPrograms.canPrefilter(_prefilterFrost, explicit: true),
         isTrue,
       );
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       addTearDown(controller.dispose);
-      LiquidSceneFrame? frame;
+      DropletSceneFrame? frame;
 
       await tester.pumpWidget(
         Directionality(
@@ -141,10 +141,10 @@ void main() {
             child: Center(
               child: SizedBox.fromSize(
                 size: _stage,
-                child: LiquidSceneRegionalConfig(
+                child: DropletSceneRegionalConfig(
                   enabled: true,
                   bucketPixels: 32,
-                  child: LiquidScene(
+                  child: DropletScene(
                     controller: controller,
                     pixelRatio: 1,
                     background: const ColoredBox(color: Color(0xFF1F4B7A)),
@@ -156,7 +156,7 @@ void main() {
                           top: 120,
                           width: 64,
                           height: 48,
-                          child: LiquidSurface(
+                          child: DropletSurface(
                             material: _prefilterFrost,
                             child: SizedBox.expand(),
                           ),
@@ -203,11 +203,11 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() async {
-      await LiquidSurface.precache(_clear, explicitSource: true);
+      await DropletSurface.precache(_clear, explicitSource: true);
     });
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     addTearDown(controller.dispose);
-    LiquidSceneFrame? frame;
+    DropletSceneFrame? frame;
 
     Widget buildAt(Offset origin) => Directionality(
       textDirection: TextDirection.ltr,
@@ -216,10 +216,10 @@ void main() {
         child: Center(
           child: SizedBox.fromSize(
             size: _stage,
-            child: LiquidSceneRegionalConfig(
+            child: DropletSceneRegionalConfig(
               enabled: true,
               bucketPixels: 64,
-              child: LiquidScene(
+              child: DropletScene(
                 controller: controller,
                 pixelRatio: 1,
                 background: const ColoredBox(color: Color(0xFF285544)),
@@ -231,7 +231,7 @@ void main() {
                       top: origin.dy,
                       width: 64,
                       height: 48,
-                      child: const LiquidSurface(
+                      child: const DropletSurface(
                         material: _clear,
                         child: SizedBox.expand(),
                       ),
@@ -278,25 +278,25 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() async {
-      await LiquidSurface.precache(_clear, explicitSource: true);
-      await LiquidSurface.precache(
-        const LiquidMaterial(
+      await DropletSurface.precache(_clear, explicitSource: true);
+      await DropletSurface.precache(
+        const DropletMaterial(
           tint: Color(0x22FFFFFF),
-          optics: LiquidOptics(bendMode: LiquidBendMode.radial),
+          optics: DropletOptics(bendMode: DropletBendMode.radial),
         ),
         explicitSource: true,
       );
-      await LiquidSurface.precache(
-        const LiquidMaterial(
+      await DropletSurface.precache(
+        const DropletMaterial(
           tint: Color(0x22FFFFFF),
-          optics: LiquidOptics(bendMode: LiquidBendMode.bezel),
+          optics: DropletOptics(bendMode: DropletBendMode.bezel),
         ),
         explicitSource: true,
       );
-      await LiquidSurface.precache(
-        const LiquidMaterial(
+      await DropletSurface.precache(
+        const DropletMaterial(
           tint: Color(0x22FFFFFF),
-          optics: LiquidOptics(reflection: 0.4),
+          optics: DropletOptics(reflection: 0.4),
         ),
         explicitSource: true,
       );
@@ -310,10 +310,10 @@ void main() {
           top: 120,
           width: 64,
           height: 48,
-          child: LiquidSurface(
-            material: LiquidMaterial(
+          child: DropletSurface(
+            material: DropletMaterial(
               tint: Color(0x22FFFFFF),
-              optics: LiquidOptics(bendMode: LiquidBendMode.radial),
+              optics: DropletOptics(bendMode: DropletBendMode.radial),
             ),
             child: SizedBox.expand(),
           ),
@@ -326,10 +326,10 @@ void main() {
           top: 120,
           width: 64,
           height: 48,
-          child: LiquidSurface(
-            material: LiquidMaterial(
+          child: DropletSurface(
+            material: DropletMaterial(
               tint: Color(0x22FFFFFF),
-              optics: LiquidOptics(bendMode: LiquidBendMode.bezel),
+              optics: DropletOptics(bendMode: DropletBendMode.bezel),
             ),
             child: SizedBox.expand(),
           ),
@@ -342,10 +342,10 @@ void main() {
           top: 120,
           width: 64,
           height: 48,
-          child: LiquidSurface(
-            material: LiquidMaterial(
+          child: DropletSurface(
+            material: DropletMaterial(
               tint: Color(0x22FFFFFF),
-              optics: LiquidOptics(reflection: 0.4),
+              optics: DropletOptics(reflection: 0.4),
             ),
             child: SizedBox.expand(),
           ),
@@ -360,7 +360,7 @@ void main() {
           height: 48,
           child: Transform.rotate(
             angle: 0.2,
-            child: const LiquidSurface(
+            child: const DropletSurface(
               material: _clear,
               child: SizedBox.expand(),
             ),
@@ -374,7 +374,7 @@ void main() {
           top: 20,
           width: 360,
           height: 280,
-          child: LiquidSurface(material: _clear, child: SizedBox.expand()),
+          child: DropletSurface(material: _clear, child: SizedBox.expand()),
         ),
       ),
       (
@@ -386,7 +386,7 @@ void main() {
               top: 120,
               width: 64,
               height: 48,
-              child: LiquidSurface(material: _clear, child: SizedBox.expand()),
+              child: DropletSurface(material: _clear, child: SizedBox.expand()),
             ),
             Positioned(left: 220, top: 120, child: _NeighborReporter()),
           ],
@@ -402,7 +402,7 @@ void main() {
               top: 120,
               width: 64,
               height: 48,
-              child: LiquidSurface(material: _clear, child: SizedBox.expand()),
+              child: DropletSurface(material: _clear, child: SizedBox.expand()),
             ),
           ],
         ),
@@ -413,9 +413,9 @@ void main() {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              LiquidButton(onPressed: () {}, child: const Text('A')),
+              DropletButton(onPressed: () {}, child: const Text('A')),
               const SizedBox(width: 4),
-              LiquidButton(onPressed: () {}, child: const Text('B')),
+              DropletButton(onPressed: () {}, child: const Text('B')),
             ],
           ),
         ),
@@ -423,8 +423,8 @@ void main() {
     ];
 
     for (final (name, buildChild) in cases) {
-      final controller = LiquidSceneController();
-      LiquidSceneFrame? frame;
+      final controller = DropletSceneController();
+      DropletSceneFrame? frame;
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
@@ -433,10 +433,10 @@ void main() {
             child: Center(
               child: SizedBox.fromSize(
                 size: _stage,
-                child: LiquidSceneRegionalConfig(
+                child: DropletSceneRegionalConfig(
                   enabled: true,
                   bucketPixels: 32,
-                  child: LiquidScene(
+                  child: DropletScene(
                     controller: controller,
                     pixelRatio: 1,
                     background: const ColoredBox(color: Color(0xFF334455)),
@@ -476,11 +476,11 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() async {
-      await LiquidSurface.precache(_clear, explicitSource: true);
+      await DropletSurface.precache(_clear, explicitSource: true);
     });
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     addTearDown(controller.dispose);
-    LiquidSceneFrame? frame;
+    DropletSceneFrame? frame;
 
     Widget buildAt(Offset origin) => Directionality(
       textDirection: TextDirection.ltr,
@@ -489,10 +489,10 @@ void main() {
         child: Center(
           child: SizedBox.fromSize(
             size: _stage,
-            child: LiquidSceneRegionalConfig(
+            child: DropletSceneRegionalConfig(
               enabled: true,
               bucketPixels: 32,
-              child: LiquidScene(
+              child: DropletScene(
                 controller: controller,
                 pixelRatio: 1,
                 background: const ColoredBox(color: Color(0xFF223344)),
@@ -504,7 +504,7 @@ void main() {
                       top: origin.dy,
                       width: 64,
                       height: 48,
-                      child: const LiquidSurface(
+                      child: const DropletSurface(
                         material: _clear,
                         child: SizedBox.expand(),
                       ),
@@ -546,7 +546,7 @@ void main() {
     'bucketPixels null stays tight 16-px aligned, not coerced to 32',
     (tester) async {
       await tester.runAsync(() async {
-        await LiquidSurface.precache(_prefilterFrost, explicitSource: true);
+        await DropletSurface.precache(_prefilterFrost, explicitSource: true);
       });
       final grid = SceneCaptureGrid.tryCreate(_stage, 1, maxPixels: 4000000)!;
       // Choose a lens position where at least one tight 16-px edge is an odd
@@ -582,8 +582,8 @@ void main() {
       Future<({Rect crop, Object? witnessBucket})> captureWith(
         int? bucket,
       ) async {
-        final controller = LiquidSceneController();
-        LiquidSceneFrame? frame;
+        final controller = DropletSceneController();
+        DropletSceneFrame? frame;
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
@@ -592,10 +592,10 @@ void main() {
               child: Center(
                 child: SizedBox.fromSize(
                   size: _stage,
-                  child: LiquidSceneRegionalConfig(
+                  child: DropletSceneRegionalConfig(
                     enabled: true,
                     bucketPixels: bucket,
-                    child: LiquidScene(
+                    child: DropletScene(
                       controller: controller,
                       pixelRatio: 1,
                       background: const ColoredBox(color: Color(0xFF1F4B7A)),
@@ -607,7 +607,7 @@ void main() {
                             top: origin.dy,
                             width: lensSize.width,
                             height: lensSize.height,
-                            child: const LiquidSurface(
+                            child: const DropletSurface(
                               material: _prefilterFrost,
                               child: SizedBox.expand(),
                             ),
@@ -653,11 +653,11 @@ void main() {
   );
 
   testWidgets(
-    'public LiquidScene regionalCapture uses 64-px bucket and fails closed',
+    'public DropletScene regionalCapture uses 64-px bucket and fails closed',
     (tester) async {
       await tester.runAsync(() async {
-        await LiquidSurface.precache(_prefilterFrost, explicitSource: true);
-        await LiquidSurface.precache(_clear, explicitSource: true);
+        await DropletSurface.precache(_prefilterFrost, explicitSource: true);
+        await DropletSurface.precache(_clear, explicitSource: true);
       });
       final grid = SceneCaptureGrid.tryCreate(_stage, 1, maxPixels: 4000000)!;
       const lensSize = Size(64, 48);
@@ -669,9 +669,9 @@ void main() {
           devicePixelRatio: 1,
         ),
       ], bucketPixels: 64)!;
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       addTearDown(controller.dispose);
-      LiquidSceneFrame? frame;
+      DropletSceneFrame? frame;
 
       await tester.pumpWidget(
         Directionality(
@@ -681,7 +681,7 @@ void main() {
             child: Center(
               child: SizedBox.fromSize(
                 size: _stage,
-                child: LiquidScene(
+                child: DropletScene(
                   controller: controller,
                   pixelRatio: 1,
                   regionalCapture: true,
@@ -694,7 +694,7 @@ void main() {
                         top: 120,
                         width: 64,
                         height: 48,
-                        child: LiquidSurface(
+                        child: DropletSurface(
                           material: _prefilterFrost,
                           child: SizedBox.expand(),
                         ),
@@ -734,7 +734,7 @@ void main() {
             child: Center(
               child: SizedBox.fromSize(
                 size: _stage,
-                child: LiquidScene(
+                child: DropletScene(
                   controller: controller,
                   pixelRatio: 1,
                   regionalCapture: true,
@@ -748,7 +748,7 @@ void main() {
                         top: 120,
                         width: 64,
                         height: 48,
-                        child: LiquidSurface(
+                        child: DropletSurface(
                           material: _clear,
                           child: SizedBox.expand(),
                         ),
@@ -771,11 +771,11 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() async {
-      await LiquidSurface.precache(_clear, explicitSource: true);
+      await DropletSurface.precache(_clear, explicitSource: true);
     });
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     addTearDown(controller.dispose);
-    LiquidSceneFrame? frame;
+    DropletSceneFrame? frame;
 
     Widget buildScene(bool regional) => Directionality(
       textDirection: TextDirection.ltr,
@@ -784,7 +784,7 @@ void main() {
         child: Center(
           child: SizedBox.fromSize(
             size: _stage,
-            child: LiquidScene(
+            child: DropletScene(
               controller: controller,
               pixelRatio: 1,
               regionalCapture: regional,
@@ -797,7 +797,7 @@ void main() {
                     top: 120,
                     width: 64,
                     height: 48,
-                    child: LiquidSurface(
+                    child: DropletSurface(
                       material: _clear,
                       child: SizedBox.expand(),
                     ),
@@ -827,18 +827,18 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('LiquidScene.painted keeps regionalCapture false', (
+  testWidgets('DropletScene.painted keeps regionalCapture false', (
     tester,
   ) async {
     await tester.runAsync(() async {
-      await LiquidSurface.precache(_clear, explicitSource: true);
+      await DropletSurface.precache(_clear, explicitSource: true);
     });
-    final scene = LiquidScene.painted(
+    final scene = DropletScene.painted(
       painter: _SolidPainter(),
       child: const SizedBox.shrink(),
     );
     expect(scene.regionalCapture, isFalse);
-    LiquidSceneFrame? frame;
+    DropletSceneFrame? frame;
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
@@ -847,7 +847,7 @@ void main() {
           child: Center(
             child: SizedBox.fromSize(
               size: _stage,
-              child: LiquidScene.painted(
+              child: DropletScene.painted(
                 painter: _SolidPainter(),
                 pixelRatio: 1,
                 child: Stack(
@@ -858,7 +858,7 @@ void main() {
                       top: 120,
                       width: 64,
                       height: 48,
-                      child: LiquidSurface(
+                      child: DropletSurface(
                         material: _clear,
                         child: SizedBox.expand(),
                       ),

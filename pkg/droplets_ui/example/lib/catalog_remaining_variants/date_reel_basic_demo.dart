@@ -65,7 +65,7 @@ class _DateReelBasicDemoState extends State<DateReelBasicDemo> {
         ? DateFormat.Hm(formatLocale)
         : DateFormat.jm(formatLocale);
     final dark = CatalogAppearance.of(context).isDark;
-    const small = LiquidButtonStyle(
+    const small = DropletButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(0, 32)),
       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
       textStyle: WidgetStatePropertyAll(
@@ -96,7 +96,7 @@ class _DateReelBasicDemoState extends State<DateReelBasicDemo> {
               key: _composition,
               mainAxisSize: MainAxisSize.min,
               children: [
-                LiquidDateReel(
+                DropletDateReel(
                   value: _selected,
                   onChanged: _select,
                   semanticsLabel: 'Send at',
@@ -110,8 +110,8 @@ class _DateReelBasicDemoState extends State<DateReelBasicDemo> {
                   runSpacing: 8,
                   alignment: WrapAlignment.center,
                   children: [
-                    LiquidButton(
-                      material: const LiquidMaterial.tinted(Color(0xFFFF6900)),
+                    DropletButton(
+                      material: const DropletMaterial.tinted(Color(0xFFFF6900)),
                       style: tinted,
                       onPressed: () {
                         final now = DateTime.now();
@@ -126,13 +126,13 @@ class _DateReelBasicDemoState extends State<DateReelBasicDemo> {
                       },
                       child: const Text('In an hour'),
                     ),
-                    LiquidButton(
+                    DropletButton(
                       style: small,
                       onPressed: () => _select(_at(1)),
                       child: const Text('Tomorrow, 9:00'),
                     ),
-                    LiquidButton(
-                      material: const LiquidMaterial.tinted(Color(0xFF9810FA)),
+                    DropletButton(
+                      material: const DropletMaterial.tinted(Color(0xFF9810FA)),
                       style: tinted,
                       onPressed: () => _select(_at(8 - _today.weekday)),
                       child: const Text('Monday, 9:00'),

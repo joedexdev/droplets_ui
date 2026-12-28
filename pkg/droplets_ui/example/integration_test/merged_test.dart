@@ -49,7 +49,7 @@ class _Fixture {
   double get unit => _num(v['uUnit']) / dpr;
   String file(String kind) => (entry[kind] as Map)['file'] as String;
 
-  LiquidMergedGeometry get geometry {
+  DropletMergedGeometry get geometry {
     final center = _vec(v['uCenter']);
     final half = _vec(v['uHalf']);
     final corners = _vec(v['uCorners'])
@@ -59,7 +59,7 @@ class _Fixture {
     final origin = Offset(center[0] * unit, center[1] * unit);
     expect(_num(v['uBodyX']), 0);
     expect(drop[1], greaterThan(0));
-    return LiquidMergedGeometry(
+    return DropletMergedGeometry(
       body: Rect.fromCenter(
         center: origin,
         width: half[0] * unit * 2,
@@ -78,19 +78,19 @@ class _Fixture {
     );
   }
 
-  LiquidMaterial get material {
+  DropletMaterial get material {
     final color = _vec(v['uColor']);
     expect(_num(v['uFrostBlur']), 0);
     expect(_vec(v['uMirror']).first, 0);
     expect(_num(v['uGlow'] is List ? (v['uGlow'] as List).last : 0), 0);
-    return LiquidMaterial(
+    return DropletMaterial(
       tint: Color.from(
         alpha: _num(v['uFrost']),
         red: color[0],
         green: color[1],
         blue: color[2],
       ),
-      optics: LiquidOptics(
+      optics: DropletOptics(
         refraction: _num(v['uRefract']) / 44,
         dispersion: _num(v['uDisp']),
         magnify: _num(v['uMag']),
@@ -105,7 +105,7 @@ class _Fixture {
     );
   }
 
-  LiquidMergedShadow get shadow => LiquidMergedShadow(
+  DropletMergedShadow get shadow => DropletMergedShadow(
     opacity: _num(v['uShadow']),
     softness: _num(v['uShadowSoft']) * unit,
     offset: _num(v['uShadowOffset']) * unit,
@@ -118,7 +118,7 @@ Future<ui.Image> _capture(
   _Fixture fixture,
   ui.Image source, {
   required bool transparent,
-  required LiquidMergedShadow shadow,
+  required DropletMergedShadow shadow,
 }) async {
   final key = GlobalKey();
   await tester.pumpWidget(
@@ -140,10 +140,10 @@ Future<ui.Image> _capture(
                       fit: BoxFit.fill,
                       filterQuality: FilterQuality.none,
                     ),
-                  LiquidMergedSurface(
+                  DropletMergedSurface(
                     outputSize: fixture.outputSize,
                     geometry: fixture.geometry,
-                    source: LiquidImageSource(source),
+                    source: DropletImageSource(source),
                     material: fixture.material,
                     shadow: shadow,
                   ),
@@ -171,7 +171,7 @@ Future<ui.Image> _capture(
   return result;
 }
 
-double _bodyDistance(LiquidMergedGeometry g, Offset point) {
+double _bodyDistance(DropletMergedGeometry g, Offset point) {
   final p = point - g.body.center;
   final r = p.dx < 0
       ? (p.dy < 0 ? g.corners.topLeft.x : g.corners.bottomLeft.x)
@@ -182,7 +182,7 @@ double _bodyDistance(LiquidMergedGeometry g, Offset point) {
   return math.sqrt(ox * ox + oy * oy) + math.min(math.max(qx, qy), 0.0) - r;
 }
 
-double _unionDistance(LiquidMergedGeometry g, Offset p) {
+double _unionDistance(DropletMergedGeometry g, Offset p) {
   final a = _bodyDistance(g, p);
   final b = (p - g.circleCenter).distance - g.circleRadius;
   final k = g.smoothness;
@@ -402,7 +402,7 @@ void main() {
           fixture,
           source,
           transparent: true,
-          shadow: LiquidMergedShadow.none,
+          shadow: DropletMergedShadow.none,
         );
         images.add(noShadow);
         final report = (await tester.runAsync(() async {
@@ -432,7 +432,7 @@ void main() {
             const JsonEncoder.withIndent('  ').convert({
               'upstream': manifest['upstream'],
               'fixture': fixture.entry,
-              'renderer': 'LiquidMergedSurface explicit edge overlay',
+              'renderer': 'DropletMergedSurface explicit edge overlay',
               'metrics': results,
               'roi': 'interior >2 physical pixels; bridge inside union but outside both component shapes',
               'silhouette': 'actual transparent layer alpha >=128; shadow excluded by threshold',

@@ -5,16 +5,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/foundation/liquid_auto_merge.dart';
+import 'package:droplets_ui/src/foundation/droplet_auto_merge.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _background = Color(0xFF203040);
 
 // ignore: invalid_use_of_internal_member
-LiquidAutoMergeRenderBox _paint(WidgetTester tester) =>
+DropletAutoMergeRenderBox _paint(WidgetTester tester) =>
     tester
     // ignore: invalid_use_of_internal_member
-    .renderObject<LiquidAutoMergeRenderBox>(find.byType(LiquidAutoMergeHost));
+    .renderObject<DropletAutoMergeRenderBox>(find.byType(DropletAutoMergeHost));
 
 Future<void> _waitForMerge(WidgetTester tester) async {
   for (var i = 0; i < 80 && _paint(tester).lastDrawGeometry == null; i++) {
@@ -59,7 +59,7 @@ void main() {
     tester.view.physicalSize = const Size(760, 720);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
-    final scene = LiquidSceneController();
+    final scene = DropletSceneController();
     final boundary = GlobalKey();
     final editor = TextEditingController();
     final searchFocus = FocusNode();
@@ -75,7 +75,7 @@ void main() {
       final button = SizedBox(
         width: 56,
         height: buttonHeight,
-        child: LiquidIconButton(
+        child: DropletIconButton(
           glassId: 'go',
           shadows: false,
           focusNode: buttonFocus,
@@ -97,14 +97,14 @@ void main() {
               child: SizedBox(
                 width: 480,
                 height: 300,
-                child: LiquidScene(
+                child: DropletScene(
                   controller: scene,
                   pixelRatio: 1,
                   background: const ColoredBox(color: _background),
                   child: Center(
                     child: SizedBox(
                       width: width,
-                      child: LiquidGroup.merge(
+                      child: DropletGroup.merge(
                         child: Flex(
                           direction: Axis.horizontal,
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -113,7 +113,7 @@ void main() {
                           children: [
                             Expanded(
                               flex: 2,
-                              child: LiquidSearchBar(
+                              child: DropletSearchBar(
                                 glassId: 'search',
                                 focusNode: searchFocus,
                                 controller: editor,
@@ -150,16 +150,16 @@ void main() {
     void independent() {
       expect(_paint(tester).lastDrawGeometry, isNull);
       expect(_paint(tester).lastSuppressedMembers, 0);
-      expect(find.byType(LiquidSurface), findsNWidgets(2));
+      expect(find.byType(DropletSurface), findsNWidgets(2));
     }
 
     try {
       await tester.runAsync(
-        () => LiquidCohesionSurface.precache(LiquidMaterial.clear),
+        () => DropletCohesionSurface.precache(DropletMaterial.clear),
       );
       await tester.pumpWidget(tree());
-      final search = find.byType(LiquidSearchBar);
-      final button = find.byType(LiquidActionTarget);
+      final search = find.byType(DropletSearchBar);
+      final button = find.byType(DropletActionTarget);
       final nativeSearch = tester.state(find.byType(EditableText));
       final nativeButton = tester.element(button);
       await _waitForMerge(tester);

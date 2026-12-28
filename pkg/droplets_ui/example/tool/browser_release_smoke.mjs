@@ -929,7 +929,7 @@ async function runCatalog(v, labels) {
   async function setupCatalog(prefix) {
     labels.semanticsActivation = await enableSemantics();
     await requireLabel('Component catalog');
-    await requireLabel('22 live demonstrations');
+    await requireLabel('31 live demonstrations');
     // Use actual public theme action, not a private app state mutation.
     const themeLabel = 'Cycle light, dark and system theme';
     await click(themeLabel, {roles:['button'],contains:true});
@@ -968,11 +968,11 @@ async function runCatalog(v, labels) {
     const field=await until('catalog search input range',async()=>
       (await axNames()).find(n=>n.role==='textbox'&&n.value==='range'&&matchLabel(n,searchLabel,true)));
     await requireLabel('1 live demonstration');
-    await absentLabel('22 live demonstrations');
+    await absentLabel('31 live demonstrations');
     await locate('Explore Range slider',{roles:['button'],scroll:1});
     await screenshot('catalog-search-range');
     await click('Clear search',{roles:['button'],contains:true,scroll:-1});
-    await requireLabel('22 live demonstrations');
+    await requireLabel('31 live demonstrations');
     await absentLabel('1 live demonstration');
     report.catalogSearch??=[];
     report.catalogSearch.push({viewport:v.name,theme:catalogTheme,field,query:'range',cleared:true});
@@ -1363,15 +1363,15 @@ async function runCatalog(v, labels) {
         await mouseClick({ x: Math.round(v.width / 2), y: 40 });
       }
       await requireLabel('Component catalog');
-      await requireLabel('22 live demonstrations');
+      await requireLabel('31 live demonstrations');
     });
   }
 }
 
 async function runDocs(v, labels) {
   const asset = 'lib/catalog_demos/range_demo.dart';
-  const sentinel = 'LiquidRangeValues _values = const LiquidRangeValues(20, 70);';
-  const count = '22 live demonstrations';
+  const sentinel = 'DropletRangeValues _values = const DropletRangeValues(20, 70);';
+  const count = '31 live demonstrations';
   const searchLabel = 'Find a component';
   const themeLabel = 'Cycle light, dark and system theme';
   // Preserve case and punctuation; normalize only whitespace because AX can
@@ -1438,6 +1438,16 @@ async function runDocs(v, labels) {
     await requireLabel(count);
     labels.docsTheme = await axNames();
     await screenshot('docs-system');
+  });
+  await step('Docs section filters', async () => {
+    for (const [label, expected] of [
+      ['Blocks', '4 live demonstrations'],
+      ['Motion', '4 live demonstrations'],
+      ['All', count],
+    ]) {
+      await click(label, { roles: ['button'], scroll: 1 });
+      await requireLabel(expected);
+    }
   });
   await step('Docs trusted search and result count', async () => {
     await click(searchLabel, { roles: ['textbox'], contains: true });

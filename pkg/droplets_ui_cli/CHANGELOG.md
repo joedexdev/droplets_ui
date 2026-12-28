@@ -1,3 +1,7 @@
+## 0.2.0-dev.1
+
+Breaking change. Added installable blocks and runnable examples, item inspection, migration, conflict checks and lifecycle commands. New source installs use ui/droplet and a version 2 receipt.
+
 ## Unreleased
 
 - Refresh editable sources and shaders for the new scene and control APIs.

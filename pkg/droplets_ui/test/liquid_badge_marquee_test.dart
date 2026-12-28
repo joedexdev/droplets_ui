@@ -1,10 +1,10 @@
-import 'package:droplets_ui/src/controls/liquid_badge_position.dart';
+import 'package:droplets_ui/src/controls/droplet_badge_position.dart';
 
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_badge.dart';
-import 'package:droplets_ui/src/controls/liquid_badge_marquee.dart';
+import 'package:droplets_ui/src/controls/droplet_badge.dart';
+import 'package:droplets_ui/src/controls/droplet_badge_marquee.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -150,7 +150,7 @@ void main() {
       ),
       home: Scaffold(
         body: Center(
-          child: LiquidBadge.marquee(
+          child: DropletBadge.marquee(
             text: 'New',
             semanticsLabel: 'New release',
             alignment: Alignment.center,
@@ -167,13 +167,13 @@ void main() {
     try {
       await tester.pumpWidget(host(true));
       expect(find.bySemanticsLabel('New release'), findsOneWidget);
-      expect(find.byType(LiquidBadgePosition), findsOneWidget);
+      expect(find.byType(DropletBadgePosition), findsOneWidget);
       await tester.tap(find.byType(IconButton));
       expect(taps, 1);
       await tester.pumpAndSettle();
       await tester.pumpWidget(host(false));
       expect(find.bySemanticsLabel('New release'), findsNothing);
-      expect(find.byType(LiquidBadgePosition), findsNothing);
+      expect(find.byType(DropletBadgePosition), findsNothing);
       await tester.tap(find.byType(IconButton));
       expect(taps, 2);
       expect(tester.takeException(), isNull);

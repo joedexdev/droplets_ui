@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/advanced.dart' as advanced;
-import 'package:droplets_ui/diagnostics.dart' show LiquidRenderDiagnostics;
+import 'package:droplets_ui/diagnostics.dart' show DropletRenderDiagnostics;
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,26 +11,26 @@ void main() {
   test(
     'advanced exports retain canonical type identities and real counters',
     () {
-      final advanced.LiquidSceneController scene = LiquidSceneController();
-      final advanced.LiquidQualityController quality =
-          LiquidQualityController();
+      final advanced.DropletSceneController scene = DropletSceneController();
+      final advanced.DropletQualityController quality =
+          DropletQualityController();
       try {
         expect(scene.captureCount, 0);
-        expect(quality.quality, LiquidQuality.high);
-        final advanced.LiquidMaterial material = LiquidMaterial.clear;
-        expect(material, same(advanced.LiquidMaterial.clear));
+        expect(quality.quality, DropletQuality.high);
+        final advanced.DropletMaterial material = DropletMaterial.clear;
+        expect(material, same(advanced.DropletMaterial.clear));
         expect(
-          advanced.LiquidCapabilities.supportsBackdrop,
-          LiquidCapabilities.supportsBackdrop,
+          advanced.DropletCapabilities.supportsBackdrop,
+          DropletCapabilities.supportsBackdrop,
         );
         expect(
-          advanced.LiquidDiagnostics.enabled,
-          LiquidRenderDiagnostics.enabled,
+          advanced.DropletDiagnostics.enabled,
+          DropletRenderDiagnostics.enabled,
         );
-        final snapshot = advanced.LiquidDiagnostics.snapshot();
-        expect(snapshot, LiquidRenderDiagnostics.snapshot());
+        final snapshot = advanced.DropletDiagnostics.snapshot();
+        expect(snapshot, DropletRenderDiagnostics.snapshot());
         expect(() => snapshot['enabled'] = false, throwsUnsupportedError);
-        if (advanced.LiquidDiagnostics.enabled) {
+        if (advanced.DropletDiagnostics.enabled) {
           final counts = snapshot['counts']! as Map<String, Object>;
           expect(() => counts['liveResolve'] = -1, throwsUnsupportedError);
           final timers = snapshot['wallTimers']! as Map<String, Object>;
@@ -58,7 +58,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: LiquidIconButton(
+              child: DropletIconButton(
                 icon: const Icon(Icons.favorite_border),
                 selectedIcon: const Icon(Icons.favorite),
                 isSelected: selected,
@@ -68,7 +68,7 @@ void main() {
                 statesController: states,
                 material: .solid(Colors.white),
                 motion: .none,
-                style: LiquidButtonStyle(
+                style: DropletButtonStyle(
                   foregroundColor: WidgetStateProperty.resolveWith(
                     (values) => values.contains(WidgetState.selected)
                         ? Colors.red
@@ -80,7 +80,7 @@ void main() {
             ),
           ),
         );
-    final native = find.byType(LiquidActionTarget);
+    final native = find.byType(DropletActionTarget);
     void checkSelection(bool? selected, {bool enabled = true}) {
       final finder = find.bySemanticsLabel(label);
       expect(finder, findsOneWidget);
@@ -102,7 +102,7 @@ void main() {
       expect(tester.getSize(native).height, greaterThanOrEqualTo(48));
       expect(
         tester
-            .widget<LiquidActionTarget>(native)
+            .widget<DropletActionTarget>(native)
             .style
             .foregroundColor!
             .resolve(states.value),
@@ -146,13 +146,13 @@ void main() {
   testWidgets('explicit style overrides iconSize; null retains theme size', (
     tester,
   ) async {
-    Widget host(double? iconSize, LiquidButtonStyle? style) => MaterialApp(
-      home: LiquidTheme(
-        data: const LiquidThemeData(
-          buttonStyle: LiquidButtonStyle(iconSize: WidgetStatePropertyAll(26)),
+    Widget host(double? iconSize, DropletButtonStyle? style) => MaterialApp(
+      home: DropletTheme(
+        data: const DropletThemeData(
+          buttonStyle: DropletButtonStyle(iconSize: WidgetStatePropertyAll(26)),
         ),
         child: Center(
-          child: LiquidIconButton(
+          child: DropletIconButton(
             icon: const Icon(Icons.add),
             iconSize: iconSize,
             style: style,
@@ -168,8 +168,8 @@ void main() {
     // Native ButtonStyleButton animates IconTheme with AnimatedTheme. Assert
     // the resolved target immediately, then the settled actual glyph size.
     void checkTarget(double expected) {
-      final native = tester.widget<LiquidActionTarget>(
-        find.byType(LiquidActionTarget),
+      final native = tester.widget<DropletActionTarget>(
+        find.byType(DropletActionTarget),
       );
       expect(native.style.iconSize!.resolve({}), expected);
     }
@@ -182,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(IconTheme.of(tester.element(find.byIcon(Icons.add))).size, 32);
     await tester.pumpWidget(
-      host(32, const LiquidButtonStyle(iconSize: WidgetStatePropertyAll(36))),
+      host(32, const DropletButtonStyle(iconSize: WidgetStatePropertyAll(36))),
     );
     checkTarget(36);
     await tester.pumpAndSettle();

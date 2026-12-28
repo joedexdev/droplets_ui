@@ -20,10 +20,10 @@ const _shape = RoundedRectangleBorder(
     bottomLeft: Radius.circular(12),
   ),
 );
-const _material = LiquidMaterial(
+const _material = DropletMaterial(
   tint: Color(0x22ffffff),
   blurSigma: 3,
-  optics: LiquidOptics(dispersion: .21, magnify: .08),
+  optics: DropletOptics(dispersion: .21, magnify: .08),
 );
 
 Future<ui.Image> _capture(
@@ -167,15 +167,15 @@ void main() {
   testWidgets(
     'current live scroll pixels and retained translated asymmetric surface match explicit at integer and fractional DPR',
     (tester) async {
-      if (!LiquidCapabilities.supportsBackdrop) {
+      if (!DropletCapabilities.supportsBackdrop) {
         markTestSkipped('Engine shader filters unavailable');
         return;
       }
       final reports = <Map<String, Object>>[];
       for (final dpr in [1.0, 1.5, 2.0, 3.0]) {
         final quality = dpr == 1.5 || dpr == 3.0
-            ? LiquidQuality.efficient
-            : LiquidQuality.reference;
+            ? DropletQuality.efficient
+            : DropletQuality.reference;
         tester.view.devicePixelRatio = dpr;
         tester.view.physicalSize = Size(640 * dpr, 480 * dpr);
         final scroll = ScrollController();
@@ -197,7 +197,7 @@ void main() {
         const body = Rect.fromLTWH(42, 48, 160, 100);
         final retained = RepaintBoundary(
           key: retainedKey,
-          child: LiquidSurface(
+          child: DropletSurface(
             renderer: .backdrop,
             shape: _shape,
             quality: quality,
@@ -220,7 +220,7 @@ void main() {
               ),
             ]),
           );
-          await tester.runAsync(() => LiquidSurface.precache(_material));
+          await tester.runAsync(() => DropletSurface.precache(_material));
           await tester.pumpAndSettle();
           for (var phase = 0; phase < 3; phase++) {
             scroll.jumpTo(phase * 27.0);
@@ -258,19 +258,22 @@ void main() {
                 ),
                 Positioned.fromRect(
                   rect: entry.bounds,
-                  child: LiquidSurface(
+                  child: DropletSurface(
                     renderer: .explicit,
                     shape: _shape,
                     quality: quality,
                     material: _material,
-                    source: LiquidImageSource(entry.source, rect: entry.region),
+                    source: DropletImageSource(
+                      entry.source,
+                      rect: entry.region,
+                    ),
                     child: const SizedBox.expand(),
                   ),
                 ),
               ]),
             );
             await tester.runAsync(
-              () => LiquidSurface.precache(_material, explicitSource: true),
+              () => DropletSurface.precache(_material, explicitSource: true),
             );
             await tester.pumpAndSettle();
             final explicit = await _capture(tester, entry.key, dpr);

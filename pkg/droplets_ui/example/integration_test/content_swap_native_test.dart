@@ -28,7 +28,7 @@ void main() {
       (w) => w.runtimeType.toString() == '_SwapPaint',
     );
     dynamic swap() => tester.widget(paint);
-    Widget host(LiquidMotion motion) => MaterialApp(
+    Widget host(DropletMotion motion) => MaterialApp(
       home: Scaffold(
         backgroundColor: Colors.white,
         body: Center(
@@ -41,10 +41,10 @@ void main() {
                 color: Colors.white,
                 child: Center(
                   child: StatefulBuilder(
-                    builder: (context, update) => LiquidButton(
-                      material: const LiquidMaterial.solid(Colors.white),
+                    builder: (context, update) => DropletButton(
+                      material: const DropletMaterial.solid(Colors.white),
                       motion: motion,
-                      style: const LiquidButtonStyle(
+                      style: const DropletButtonStyle(
                         foregroundColor: WidgetStatePropertyAll(Colors.black),
                         textStyle: WidgetStatePropertyAll(
                           TextStyle(fontSize: 24, fontFamily: 'Geist Mono'),
@@ -104,9 +104,9 @@ void main() {
     }
 
     try {
-      await tester.pumpWidget(host(LiquidMotion.elastic));
+      await tester.pumpWidget(host(DropletMotion.elastic));
       await tester.pumpAndSettle();
-      final native = tester.element(find.byType(LiquidActionTarget));
+      final native = tester.element(find.byType(DropletActionTarget));
       final element = tester.element(find.text(before));
       timeDilation = 8;
       await tester.pump();
@@ -114,7 +114,7 @@ void main() {
       await tester.pump();
       expect(activations, 1);
       expect(tester.element(find.text(after)), same(element));
-      expect(tester.element(find.byType(LiquidActionTarget)), same(native));
+      expect(tester.element(find.byType(DropletActionTarget)), same(native));
       expect(swap().letters, after.length);
       expect(swap().baseMs, 400);
       final total = 400 + (after.length - 1) * 10;
@@ -137,7 +137,7 @@ void main() {
       final settled = await ink();
       expect(settled.first, greaterThan(early.first));
       expect(settled.last, greaterThan(100));
-      await tester.pumpWidget(host(LiquidMotion.none));
+      await tester.pumpWidget(host(DropletMotion.none));
       await tester.pumpAndSettle();
       expect(
         await ink(),

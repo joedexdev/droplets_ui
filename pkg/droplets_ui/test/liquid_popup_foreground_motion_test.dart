@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:droplets_ui/src/controls/liquid_popup_stretch_history.dart';
+import 'package:droplets_ui/src/controls/droplet_popup_stretch_history.dart';
 
 void main() {
   test('pinned entry rises six pixels with its own 60/220 ms reveal', () {
-    LiquidPopupEntryVisual row(double reveal, int index, [double out = 1]) =>
-        LiquidPopupEntryVisual.stretch(
+    DropletPopupEntryVisual row(double reveal, int index, [double out = 1]) =>
+        DropletPopupEntryVisual.stretch(
           listOpacity: out,
           reveal: reveal,
           index: index,
@@ -25,7 +25,7 @@ void main() {
     expect(faded.opacity, closeTo(.2, 1e-10));
     expect(faded.dy, half.dy);
     expect(row(.17, 1, 0).opacity, 0);
-    expect(LiquidPopupEntryVisual.settled.opacity, 1);
-    expect(LiquidPopupEntryVisual.settled.dy, 0);
+    expect(DropletPopupEntryVisual.settled.opacity, 1);
+    expect(DropletPopupEntryVisual.settled.dy, 0);
   });
 }

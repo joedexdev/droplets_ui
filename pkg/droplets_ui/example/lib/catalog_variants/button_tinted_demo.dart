@@ -22,9 +22,9 @@ class _ButtonTintedDemoState extends State<ButtonTintedDemo> {
     double height, {
     Color ink = CatalogAppearance.white,
   }) {
-    final button = LiquidButton(
-      material: LiquidMaterial.tinted(color),
-      style: LiquidButtonStyle(
+    final button = DropletButton(
+      material: DropletMaterial.tinted(color),
+      style: DropletButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(0, height)),
         padding: WidgetStatePropertyAll(
           EdgeInsets.symmetric(horizontal: height / 2),

@@ -11,15 +11,15 @@ Widget _host(Widget child) => WidgetsApp(
     settings: settings,
     pageBuilder: (context, _, _) => builder(context),
   ),
-  builder: (_, navigator) => LiquidBrightness(
+  builder: (_, navigator) => DropletBrightness(
     brightness: Brightness.dark,
-    child: LiquidNotificationHost(child: navigator!),
+    child: DropletNotificationHost(child: navigator!),
   ),
   home: Center(child: child),
 );
 
 List<Widget> _sceneBackgrounds(WidgetTester tester) => tester
-    .widgetList<LiquidScene>(find.byType(LiquidScene))
+    .widgetList<DropletScene>(find.byType(DropletScene))
     .map((scene) => scene.background)
     .toList();
 
@@ -32,7 +32,7 @@ void main() {
     final before = _sceneBackgrounds(tester);
     expect(before, hasLength(1));
 
-    await tester.tap(find.widgetWithText(LiquidButton, 'Play'));
+    await tester.tap(find.widgetWithText(DropletButton, 'Play'));
     await tester.pump();
     expect(find.text('Pause'), findsOneWidget);
     final after = _sceneBackgrounds(tester);
@@ -79,7 +79,7 @@ void main() {
     final before = _sceneBackgrounds(tester);
     expect(before, hasLength(1));
 
-    final trip = find.widgetWithText(LiquidButton, 'Plan the trip');
+    final trip = find.widgetWithText(DropletButton, 'Plan the trip');
     await tester.ensureVisible(trip);
     await tester.tap(trip);
     await tester.pump();

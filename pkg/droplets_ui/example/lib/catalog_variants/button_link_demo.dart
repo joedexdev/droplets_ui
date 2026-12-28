@@ -46,9 +46,9 @@ class ButtonLinkDemo extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          LiquidButton(
-            material: const LiquidMaterial.tinted(Color(0xff7f22fe)),
-            style: const LiquidButtonStyle(
+          DropletButton(
+            material: const DropletMaterial.tinted(Color(0xff7f22fe)),
+            style: const DropletButtonStyle(
               foregroundColor: WidgetStatePropertyAll(CatalogAppearance.white),
               minimumSize: WidgetStatePropertyAll(Size(0, 48)),
               padding: WidgetStatePropertyAll(
@@ -71,7 +71,7 @@ class ButtonLinkDemo extends StatelessWidget {
                   child: SafeArea(
                     child: Column(
                       children: [
-                        const LiquidAppBar(title: Text('Local guide')),
+                        const DropletAppBar(title: Text('Local guide')),
                         Expanded(
                           child: Center(
                             child: Padding(
@@ -80,10 +80,10 @@ class ButtonLinkDemo extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Text(
-                                    'Use LiquidButton with a native action.',
+                                    'Use DropletButton with a native action.',
                                   ),
                                   const SizedBox(height: 16),
-                                  LiquidButton(
+                                  DropletButton(
                                     onPressed: () => Navigator.pop(context),
                                     child: const Text('Return to example'),
                                   ),

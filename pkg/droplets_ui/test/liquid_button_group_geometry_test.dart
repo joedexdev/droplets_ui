@@ -1,14 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/liquid_button_group_geometry.dart';
+import 'package:droplets_ui/src/controls/droplet_button_group_geometry.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   test(
     'leaf group is one continuous SDF pill, including the inter-item gap',
     () {
-      const geometry = LiquidButtonGroupGeometry(
+      const geometry = DropletButtonGroupGeometry(
         size: Size(168, 56),
         axis: Axis.horizontal,
       );
@@ -32,14 +32,14 @@ void main() {
     'whole-body spring swell follows the pinned scale and remains bounded',
     () {
       const size = Size(240, 56);
-      const pressed = LiquidButtonGroupGeometry(
+      const pressed = DropletButtonGroupGeometry(
         size: size,
         axis: Axis.horizontal,
         press: 1,
       );
       expect(pressed.body.width, closeTo(240 * 1.08, 1e-9));
       expect(pressed.body.height, closeTo(56 * 1.08, 1e-9));
-      const hovered = LiquidButtonGroupGeometry(
+      const hovered = DropletButtonGroupGeometry(
         size: size,
         axis: Axis.horizontal,
         hoverX: 1,
@@ -50,9 +50,9 @@ void main() {
 
       for (final axis in Axis.values) {
         final extent = axis == Axis.horizontal ? size : const Size(100, 224);
-        final envelope = LiquidButtonGroupGeometry.envelope(extent, axis);
+        final envelope = DropletButtonGroupGeometry.envelope(extent, axis);
         for (final p in [-.12, 0.0, .5, 1.0, 1.15, 1.5]) {
-          final current = LiquidButtonGroupGeometry(
+          final current = DropletButtonGroupGeometry(
             size: extent,
             axis: axis,
             press: p,
@@ -71,11 +71,11 @@ void main() {
   );
 
   test('vertical stack uses fixed concentric corners and a shorter shadow', () {
-    const geometry = LiquidButtonGroupGeometry(
+    const geometry = DropletButtonGroupGeometry(
       size: Size(100, 168),
       axis: Axis.vertical,
     );
-    const horizontal = LiquidButtonGroupGeometry(
+    const horizontal = DropletButtonGroupGeometry(
       size: Size(100, 168),
       axis: Axis.horizontal,
     );
@@ -97,7 +97,7 @@ void main() {
       const scene = Size(400.5, 300.75);
       const image = Size(801, 602);
       const shift = Offset(11.375, 92.625);
-      final mapped = LiquidButtonGroupGeometry.sceneMapping(
+      final mapped = DropletButtonGroupGeometry.sceneMapping(
         size: size,
         axis: Axis.horizontal,
         sceneSize: scene,
@@ -121,7 +121,7 @@ void main() {
         mapped.region.height / mapped.bounds.height,
         closeTo(image.height / scene.height, 1e-9),
       );
-      final moved = LiquidButtonGroupGeometry.sceneMapping(
+      final moved = DropletButtonGroupGeometry.sceneMapping(
         size: size,
         axis: Axis.horizontal,
         sceneSize: scene,
@@ -133,7 +133,7 @@ void main() {
         closeTo(.375 * image.height / scene.height, 1e-9),
       );
       expect(
-        LiquidButtonGroupGeometry.sceneMapping(
+        DropletButtonGroupGeometry.sceneMapping(
           size: size,
           axis: Axis.horizontal,
           sceneSize: scene,
@@ -153,27 +153,27 @@ void main() {
       final last = FocusNode();
       final key = GlobalKey();
       final calls = <String>[];
-      Widget host(LiquidMaterial material) => MaterialApp(
+      Widget host(DropletMaterial material) => MaterialApp(
         home: Scaffold(
           body: Directionality(
             textDirection: TextDirection.rtl,
             child: Center(
-              child: LiquidButtonGroup(
+              child: DropletButtonGroup(
                 material: material,
-                motion: LiquidMotion.none,
+                motion: DropletMotion.none,
                 children: [
-                  LiquidButtonGroupItem(
+                  DropletButtonGroupItem(
                     key: key,
                     focusNode: first,
                     onPressed: () => calls.add('first'),
                     child: const Text('First'),
                   ),
-                  const LiquidButtonGroupSeparator(),
-                  const LiquidButtonGroupItem(
+                  const DropletButtonGroupSeparator(),
+                  const DropletButtonGroupItem(
                     onPressed: null,
                     child: Text('Disabled'),
                   ),
-                  LiquidButtonGroupItem(
+                  DropletButtonGroupItem(
                     focusNode: last,
                     onPressed: () => calls.add('last'),
                     child: const Text('Last'),
@@ -185,19 +185,21 @@ void main() {
         ),
       );
       try {
-        await tester.pumpWidget(host(const LiquidMaterial.solid(Colors.white)));
+        await tester.pumpWidget(
+          host(const DropletMaterial.solid(Colors.white)),
+        );
         await tester.pumpAndSettle();
-        expect(find.byType(LiquidSurface), findsOneWidget);
+        expect(find.byType(DropletSurface), findsOneWidget);
         first.requestFocus();
         await tester.pumpAndSettle();
         final original = key.currentContext;
         await tester.pumpWidget(
-          host(const LiquidMaterial.solid(Colors.blueGrey)),
+          host(const DropletMaterial.solid(Colors.blueGrey)),
         );
         await tester.pumpAndSettle();
         expect(key.currentContext, same(original));
         expect(first.hasFocus, isTrue);
-        expect(find.byType(LiquidCohesionSurface), findsNothing);
+        expect(find.byType(DropletCohesionSurface), findsNothing);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
         await tester.pumpAndSettle();
         expect(last.hasFocus, isTrue);

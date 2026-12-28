@@ -74,8 +74,8 @@ void main() {
     testWidgets(
       'real page Gather does not paint over ${portal ? "portalled" : "inline"} toast edges',
       (tester) async {
-        await tester.runAsync(LiquidGatherSurface.precache);
-        final controller = LiquidToastController(), capture = GlobalKey();
+        await tester.runAsync(DropletGatherSurface.precache);
+        final controller = DropletToastController(), capture = GlobalKey();
         final oldPolicy = binding.framePolicy;
         final oldDelay = timeDilation;
         binding.framePolicy =
@@ -84,11 +84,11 @@ void main() {
           await tester.pumpWidget(
             RepaintBoundary(
               key: capture,
-              child: LiquidDocsApp(
-                homeBuilder: (_) => LiquidToastScope(
+              child: DropletDocsApp(
+                homeBuilder: (_) => DropletToastScope(
                   controller: controller,
                   useOverlay: portal,
-                  rippleTarget: LiquidToastRippleTarget.rootHost,
+                  rippleTarget: DropletToastRippleTarget.rootHost,
                   child: const SizedBox.expand(
                     child: CustomPaint(painter: _Stripes()),
                   ),
@@ -103,13 +103,13 @@ void main() {
           var warped = 0;
           timeDilation = 2;
           controller.show(
-            const LiquidToast(
+            const DropletToast(
               title: _markers,
               persist: true,
               showCloseIcon: false,
             ),
           );
-          final surface = find.byType(LiquidGatherSurface);
+          final surface = find.byType(DropletGatherSurface);
           final clock = Stopwatch()..start();
           final samples = <(int, int)>[];
           while (clock.elapsed < const Duration(seconds: 8)) {
@@ -118,7 +118,7 @@ void main() {
               if (samples.isNotEmpty) break;
               continue;
             }
-            final frame = tester.widget<LiquidGatherSurface>(surface).frame;
+            final frame = tester.widget<DropletGatherSurface>(surface).frame;
             // The ripple follows release. The arrival is fully opaque and still
             // on screen while the captured page's expanding wave crosses it.
             if (frame == null || frame.ring <= .15 || frame.front < 100) {

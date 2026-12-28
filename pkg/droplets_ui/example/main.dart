@@ -9,7 +9,7 @@ void main() => runApp(
       pageBuilder: (context, _, _) => builder(context),
     ),
     home: Center(
-      child: LiquidButton(onPressed: () {}, child: const Text('Liquid Glass')),
+      child: DropletButton(onPressed: () {}, child: const Text('Liquid Glass')),
     ),
   ),
 );

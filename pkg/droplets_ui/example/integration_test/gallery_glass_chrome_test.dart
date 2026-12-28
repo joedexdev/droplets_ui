@@ -13,7 +13,7 @@ import 'package:droplets_ui_example/main.dart' as gallery;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('plain docs actions, exact copies, and real LiquidToast', (
+  testWidgets('plain docs actions, exact copies, and real DropletToast', (
     tester,
   ) async {
     const size = Size(1200, 900);
@@ -75,7 +75,7 @@ void main() {
       expect(button, findsOneWidget);
       expect(tester.widget(button), isA<CatalogChromeButton>());
       expect(
-        find.descendant(of: button, matching: find.byType(LiquidSurface)),
+        find.descendant(of: button, matching: find.byType(DropletSurface)),
         findsNothing,
       );
     }
@@ -109,15 +109,15 @@ void main() {
       final notice = find.text(message);
       expect(notice, findsOneWidget);
       expect(tester.getCenter(notice).dy, greaterThan(size.height * .75));
-      final scope = tester.widget<LiquidToastScope>(
+      final scope = tester.widget<DropletToastScope>(
         find.byKey(const ValueKey('catalog-copy-toasts')),
       );
-      expect(scope.side, LiquidToastSide.bottom);
-      expect(scope.align, LiquidToastAlign.center);
+      expect(scope.side, DropletToastSide.bottom);
+      expect(scope.align, DropletToastAlign.center);
       expect(scope.gather && scope.useOverlay, isTrue);
       await capture(shot);
       expect(tester.takeException(), isNull);
-      LiquidToastScope.of(
+      DropletToastScope.of(
         tester.element(
           find
                   .byKey(const ValueKey('catalog-guide-scroll'))
@@ -134,7 +134,7 @@ void main() {
     await tester.pumpAndSettle();
     final search = find.byKey(const ValueKey('catalog-search'));
     expect(
-      tester.widget<LiquidTextField>(search).shape,
+      tester.widget<DropletTextField>(search).shape,
       isA<RoundedRectangleBorder>(),
     );
     final install = find.text('Installation').first;

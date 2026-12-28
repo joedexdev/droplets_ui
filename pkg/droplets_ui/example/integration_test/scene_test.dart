@@ -5,12 +5,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:droplets_ui/src/foundation/liquid_backdrop.dart';
-import 'package:droplets_ui/src/foundation/liquid_material.dart';
-import 'package:droplets_ui/src/foundation/liquid_scene.dart';
-import 'package:droplets_ui/src/foundation/liquid_shader_programs.dart';
-import 'package:droplets_ui/src/foundation/liquid_source.dart';
-import 'package:droplets_ui/src/foundation/liquid_surface.dart';
+import 'package:droplets_ui/src/foundation/droplet_backdrop.dart';
+import 'package:droplets_ui/src/foundation/droplet_material.dart';
+import 'package:droplets_ui/src/foundation/droplet_scene.dart';
+import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
+import 'package:droplets_ui/src/foundation/droplet_source.dart';
+import 'package:droplets_ui/src/foundation/droplet_surface.dart';
 
 const _size = Size(320, 224);
 
@@ -49,7 +49,7 @@ Future<ui.Image> _source(double ratio, {bool alternate = false}) async {
 
 Future<void> _waitForCapture(
   WidgetTester tester,
-  LiquidSceneController controller,
+  DropletSceneController controller,
   int count,
 ) async {
   for (var i = 0; i < 60 && controller.captureCount < count; i++) {
@@ -103,7 +103,7 @@ void main() {
   testWidgets('full source allocation follows a one-texel budget', (
     tester,
   ) async {
-    final controller = LiquidSceneController();
+    final controller = DropletSceneController();
     const background = ColoredBox(color: Color(0xff112233));
     try {
       await tester.pumpWidget(
@@ -113,7 +113,7 @@ void main() {
             child: SizedBox(
               width: 4,
               height: 1,
-              child: LiquidScene(
+              child: DropletScene(
                 controller: controller,
                 background: background,
                 pixelRatio: 3,
@@ -142,8 +142,8 @@ void main() {
   testWidgets('scoped backdrop uses the actual rounded capture grid', (
     tester,
   ) async {
-    final controller = LiquidSceneController();
-    late LiquidBackdropResult observed;
+    final controller = DropletSceneController();
+    late DropletBackdropResult observed;
     const output = Rect.fromLTRB(15, 10, 75, 45);
     const background = Stack(
       fit: StackFit.expand,
@@ -168,7 +168,7 @@ void main() {
         child: SizedBox(
           width: 100,
           height: 60,
-          child: LiquidScene(
+          child: DropletScene(
             sourceId: 'rounded',
             contentGeneration: 7,
             controller: controller,
@@ -180,16 +180,16 @@ void main() {
                 Positioned(
                   left: output.left,
                   top: output.top,
-                  child: LiquidBackdrop(
-                    source: const LiquidBackdropSource.scene(id: 'rounded'),
-                    request: LiquidBackdropRequest(
+                  child: DropletBackdrop(
+                    source: const DropletBackdropSource.scene(id: 'rounded'),
+                    request: DropletBackdropRequest(
                       sourceId: 'rounded',
                       contentGeneration: 7,
                       viewId: viewId,
                       outputBounds: output,
                       inputBounds: input,
                     ),
-                    material: LiquidMaterial.clear,
+                    material: DropletMaterial.clear,
                     builder: (context, result, child) {
                       observed = result;
                       return child;
@@ -209,7 +209,7 @@ void main() {
       expect(observed.isAvailable, isTrue);
       expect(
         observed.actualFreshness,
-        LiquidBackdropActualFreshness.declaredCurrentGeneration,
+        DropletBackdropActualFreshness.declaredCurrentGeneration,
       );
       expect(observed.contentGeneration, 7);
       expect(observed.coverage, const Rect.fromLTWH(0, 0, 100, 60));
@@ -218,8 +218,10 @@ void main() {
       expect(region.top, closeTo(output.top * ratio, 1e-10));
       expect(region.right, closeTo(output.right * ratio, 1e-10));
       expect(region.bottom, closeTo(output.bottom * ratio, 1e-10));
-      final surface = tester.widget<LiquidSurface>(find.byType(LiquidSurface));
-      expect(surface.renderer, LiquidRenderMode.explicit);
+      final surface = tester.widget<DropletSurface>(
+        find.byType(DropletSurface),
+      );
+      expect(surface.renderer, DropletRenderMode.explicit);
       expect(surface.source!.region, region);
     }
 
@@ -234,7 +236,7 @@ void main() {
       // Verify a marker from the real published image. Its logical x=75
       // edge lands at x=80 in the uniformly scaled capture, not x=80.25.
       final captured = tester
-          .widget<LiquidSurface>(find.byType(LiquidSurface))
+          .widget<DropletSurface>(find.byType(DropletSurface))
           .source!
           .image
           .clone();
@@ -254,11 +256,11 @@ void main() {
       );
       expect(
         observed.availability,
-        LiquidBackdropAvailability.insufficientCoverage,
+        DropletBackdropAvailability.insufficientCoverage,
       );
-      expect(find.byType(LiquidSurface), findsNothing);
+      expect(find.byType(DropletSurface), findsNothing);
       await tester.pumpWidget(tree(viewId: actualView + 1));
-      expect(observed.availability, LiquidBackdropAvailability.viewMismatch);
+      expect(observed.availability, DropletBackdropAvailability.viewMismatch);
       expect(controller.captureCount, 1);
       await tester.pumpWidget(tree(viewId: actualView));
       expectMapping(64 / 60, const Size(107, 64));
@@ -284,7 +286,7 @@ void main() {
     tester,
   ) async {
     final scroll = ScrollController();
-    final scene = LiquidSceneController();
+    final scene = DropletSceneController();
     const key = ValueKey('cached-scene');
     try {
       await tester.pumpWidget(
@@ -302,7 +304,7 @@ void main() {
                   SizedBox(
                     key: key,
                     height: 100,
-                    child: LiquidScene(
+                    child: DropletScene(
                       controller: scene,
                       pixelRatio: 1,
                       background: const ColoredBox(color: Color(0xFFCC6633)),
@@ -338,7 +340,7 @@ void main() {
   testWidgets(
     'same-configuration recapture updates pixels without scope rebuild',
     (tester) async {
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       final first = (await tester.runAsync(() => _source(1)))!;
       final second = (await tester.runAsync(
         () => _source(1, alternate: true),
@@ -346,17 +348,17 @@ void main() {
       final pixels = ValueNotifier(first);
       final key = GlobalKey();
       const rect = Rect.fromLTWH(36, 42, 220, 120);
-      const material = LiquidMaterial(tint: Color(0x22FFFFFF), blurSigma: 4);
+      const material = DropletMaterial(tint: Color(0x22FFFFFF), blurSigma: 4);
       var builds = 0;
       final foreground = Builder(
         builder: (context) {
-          LiquidSceneFrame.maybeOf(context);
+          DropletSceneFrame.maybeOf(context);
           builds++;
           return Stack(
             children: [
               Positioned.fromRect(
                 rect: rect,
-                child: const LiquidSurface(
+                child: const DropletSurface(
                   material: material,
                   quality: .reference,
                   renderer: .explicit,
@@ -390,11 +392,11 @@ void main() {
       ui.Image? before, after, expected;
       try {
         await tester.runAsync(
-          () => LiquidSurface.precache(material, explicitSource: true),
+          () => DropletSurface.precache(material, explicitSource: true),
         );
         await tester.pumpWidget(
           tree(
-            LiquidScene(
+            DropletScene(
               controller: controller,
               pixelRatio: 1,
               background: background,
@@ -426,11 +428,11 @@ void main() {
                 ),
                 Positioned.fromRect(
                   rect: rect,
-                  child: LiquidSurface(
+                  child: DropletSurface(
                     material: material,
                     quality: .reference,
                     renderer: .explicit,
-                    source: LiquidImageSource(second, rect: rect),
+                    source: DropletImageSource(second, rect: rect),
                     child: const SizedBox.expand(),
                   ),
                 ),
@@ -470,11 +472,11 @@ void main() {
   testWidgets(
     'capture configuration and controller replacement remain bounded',
     (tester) async {
-      final first = LiquidSceneController();
-      final second = LiquidSceneController();
+      final first = DropletSceneController();
+      final second = DropletSceneController();
       final background = const ColoredBox(color: Color(0xFF457A9D));
       Widget tree(
-        LiquidSceneController controller,
+        DropletSceneController controller,
         Size size,
         double ratio,
         int budget,
@@ -483,13 +485,13 @@ void main() {
         child: Center(
           child: SizedBox.fromSize(
             size: size,
-            child: LiquidScene(
+            child: DropletScene(
               controller: controller,
               background: background,
               pixelRatio: ratio,
               maxPixels: budget,
               child: const Center(
-                child: LiquidSurface(
+                child: DropletSurface(
                   renderer: .explicit,
                   child: SizedBox(width: 80, height: 48),
                 ),
@@ -547,7 +549,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     for (final ratio in [1.0, 2.0]) {
       debugPrint('SCENE_SOURCE_START dpr=$ratio');
-      final controller = LiquidSceneController();
+      final controller = DropletSceneController();
       final image = (await tester.runAsync(() => _source(ratio)))!;
       debugPrint('SCENE_SOURCE_READY dpr=$ratio');
       final background = RawImage(
@@ -564,8 +566,8 @@ void main() {
           ])
             Positioned.fromRect(
               rect: rect,
-              child: LiquidSurface(
-                material: const LiquidMaterial(
+              child: DropletSurface(
+                material: const DropletMaterial(
                   tint: Color(0x22FFFFFF),
                   blurSigma: 4,
                 ),
@@ -581,7 +583,7 @@ void main() {
                 ),
                 source: shared
                     ? null
-                    : LiquidImageSource(
+                    : DropletImageSource(
                         image,
                         rect: Rect.fromLTRB(
                           rect.left * ratio,
@@ -605,7 +607,7 @@ void main() {
               child: SizedBox.fromSize(
                 size: _size,
                 child: shared
-                    ? LiquidScene(
+                    ? DropletScene(
                         controller: controller,
                         pixelRatio: ratio,
                         background: background,
@@ -626,8 +628,8 @@ void main() {
         await _waitForCapture(tester, controller, 1);
         debugPrint('SCENE_CAPTURE_READY dpr=$ratio');
         await tester.runAsync(
-          () => LiquidShaderPrograms.load(
-            const LiquidMaterial(tint: Color(0x22FFFFFF), blurSigma: 4),
+          () => DropletShaderPrograms.load(
+            const DropletMaterial(tint: Color(0x22FFFFFF), blurSigma: 4),
             explicit: true,
           ),
         );

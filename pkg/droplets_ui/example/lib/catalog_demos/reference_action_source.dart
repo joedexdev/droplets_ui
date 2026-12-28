@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 class ReferenceActionSource extends StatefulWidget {
   const ReferenceActionSource({super.key, required this.builder});
 
-  final Widget Function(BuildContext, LiquidImageSource?) builder;
+  final Widget Function(BuildContext, DropletImageSource?) builder;
 
   @override
   State<ReferenceActionSource> createState() => _ReferenceActionSourceState();
@@ -57,6 +57,6 @@ class _ReferenceActionSourceState extends State<ReferenceActionSource> {
   @override
   Widget build(BuildContext context) => widget.builder(
     context,
-    _image == null ? null : LiquidImageSource(_image!),
+    _image == null ? null : DropletImageSource(_image!),
   );
 }
