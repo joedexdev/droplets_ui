@@ -1,16 +1,14 @@
-import 'droplet_glyph.dart';
-
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/droplet_cohesion_surface.dart';
 import '../foundation/droplet_material.dart';
-import '../foundation/droplet_merged_surface.dart';
 import '../foundation/droplet_page_optics.dart';
 import '../foundation/droplet_page_optics_host.dart';
 import '../foundation/droplet_scene.dart';
@@ -20,11 +18,10 @@ import '../physics/droplet_motion.dart';
 import '../physics/droplet_pull.dart';
 import '../physics/droplet_accessible_motion.dart';
 import '../theme/droplet_theme.dart';
-import 'droplet_action_geometry.dart';
-import 'droplet_progress_indicator.dart';
-import 'droplet_async_action.dart';
-import 'droplet_content_swap.dart';
 import 'droplet_action_target.dart';
+import 'droplet_async_action.dart';
+import 'droplet_button_shadow.dart';
+import 'droplet_content_swap.dart';
 
 /// Optional page-sweep configuration for [DropletActionButton].
 ///
@@ -174,11 +171,21 @@ class _DropletActionButtonState extends State<DropletActionButton>
   static const _hoverXSpec = DropletSpringSpec(omega: 17, zeta: .42);
   static const _hoverYSpec = DropletSpringSpec(omega: 12, zeta: .34);
   static const _pressSpec = DropletSpringSpec(omega: 16, zeta: .6);
+  // Upstream GlassActionButton constants (seconds unless noted).
+  static const _checkedAt = .54; // check draw: .12s delay + .42s draw
+  static const _successWait = .6;
+  static const _swellHold = _checkedAt + _successWait; // 1.14 s swollen
+  static const _mergedShift = 3.0;
+  static const _pulseKick = Offset(24, 20); // PULSE_KICK, px/s spring kick
+  static const _bendAmount = .5; // PULSE_BEND.amount
+  static const _hoverGrow = .08; // HOVER_GROW
+  static const _transitionCurve = Cubic(.2, .8, .2, 1);
 
   final _apart = DropletSpringState(1);
   final _hoverX = DropletSpringState(0);
   final _hoverY = DropletSpringState(0);
   final _press = DropletSpringState(0);
+  final _scale = DropletSpringState(1);
   final _pull = DropletPullState();
   late final _pullTracking = DropletPullTracking(
     _pull,
@@ -196,11 +203,18 @@ class _DropletActionButtonState extends State<DropletActionButton>
   bool _reduced = false;
   bool _focused = false;
   bool _hovered = false;
+  bool _touched = false;
   int? _pointer;
   double _closing = 0;
   double _successTime = 2;
   double _nodTimer = 0;
-  double _prevTarget = 1;
+  double _bend = 0;
+  double _bendFrom = 0;
+  double _shiftProgress = 0;
+  Offset? _lightPoint;
+  double _hoverAimMix = 0;
+  Size _layout = Size.zero;
+  bool _prevJoined = false;
   DropletActionPhase _previous = DropletActionPhase.idle;
   bool? _preparedFrost;
   Future<void>? _opticalPreparation;
@@ -220,12 +234,40 @@ class _DropletActionButtonState extends State<DropletActionButton>
         phase == DropletActionPhase.completed;
   }
 
-  double get _target => _joined || _pointer != null ? 0 : 1;
+  // The droplet melts in while held, as GlassLayer's `apart` does (`!pressed`);
+  // reduced motion switches only with the action state, never on a press.
+  double get _target =>
+      _joined || (!_reduced && _pointer != null) ? 0 : 1;
   bool get _enabled => widget.onPressed != null && _controller.canStart;
-  bool get _pulsing => !_reduced && _successTime < 1.14;
-  double get _hoverGoal =>
-      (_hovered && _enabled) || _pulsing || _nodTimer > 0 ? 1.0 : 0.0;
-  double get _pressGoal => _pointer != null || _pulsing ? 1.0 : 0.0;
+  bool get _greeting => !_reduced && _successTime < _swellHold;
+  double get _aimGoal =>
+      !_reduced && ((_hovered && _enabled) || _pointer != null) &&
+          _lightPoint != null
+      ? 1.0
+      : 0.0;
+  double get _pressCap =>
+      _layout.width > 0 ? math.min(.08, 12 / math.max(_layout.width, 1)) : .08;
+  double get _hoverCap =>
+      _layout.width > 0 ? math.min(.04, 12 / math.max(_layout.width, 1)) : .04;
+  double _scaleGoal(bool hov, bool down) => down
+      ? 1 + _pressCap
+      : hov
+      ? 1 + _hoverCap
+      : 1.0;
+
+  // Host-scale and bend scales of glass-layer.tsx:835–890. Both are exact
+  // spring/rate formulas so content and icon stretch with the glass.
+  double get _bendX {
+    if (_bend == 0 || _layout.width <= 0) return 1;
+    final by = _bend * _bendAmount * 2 * _hoverGrow;
+    return 1 + by * (_hoverX.x - _bendFrom) * (_layout.height / _layout.width);
+  }
+
+  double get _bendY {
+    if (_bend == 0) return 1;
+    final by = _bend * _bendAmount * 2 * _hoverGrow;
+    return 1 + by * (_hoverY.x - _bendFrom);
+  }
 
   @override
   void initState() {
@@ -247,6 +289,7 @@ class _DropletActionButtonState extends State<DropletActionButton>
     _controller.configureReset(widget.resetAfter);
     _controller.addListener(_changed);
     _previous = _controller.value.phase;
+    _prevJoined = _joined;
   }
 
   void _listenScene(ValueListenable<DropletSceneFrame?>? next) {
@@ -327,14 +370,26 @@ class _DropletActionButtonState extends State<DropletActionButton>
     _syncThemeTint();
   }
 
+  void _updateAim(Offset globalPosition) {
+    final ro = _hostKey.currentContext?.findRenderObject();
+    if (ro is RenderBox && ro.attached && ro.hasSize) {
+      final next = ro.globalToLocal(globalPosition) - ro.size.center(Offset.zero);
+      if (next != _lightPoint) {
+        _lightPoint = next;
+        _wake();
+      }
+    }
+  }
+
   void _triggerNod() {
     if (_reduced) return;
-    if (_hovered) {
-      // Upstream PULSE_KICK when already hovered during droplet merge/split.
-      _hoverX.velocity += 24 * 0.08;
-      _hoverY.velocity += 20 * 0.08;
+    if (_hovered && _enabled) {
+      // PULSE_KICK, applied by glass-layer.tsx:747–749: a hovered glass is
+      // pushed (growX.v += 24, growY.v += 20), not given a short nod.
+      _hoverX.velocity += _pulseKick.dx;
+      _hoverY.velocity += _pulseKick.dy;
     } else {
-      _nodTimer = 0.16;
+      _nodTimer = .16; // PULSE
     }
   }
 
@@ -342,9 +397,10 @@ class _DropletActionButtonState extends State<DropletActionButton>
     final phase = _controller.value.phase;
     if (phase == DropletActionPhase.completed && _previous != phase) {
       _successTime = _reduced ? 2 : 0;
-      if (!_reduced) {
-        _hoverX.velocity += 1.6;
-        _hoverY.velocity += 1.2;
+      // A pulse plays on success: while hovered, the same kick as the nod.
+      if (!_reduced && _hovered && _enabled) {
+        _hoverX.velocity += _pulseKick.dx;
+        _hoverY.velocity += _pulseKick.dy;
       }
     } else if (phase != DropletActionPhase.completed) {
       _successTime = 2;
@@ -352,45 +408,66 @@ class _DropletActionButtonState extends State<DropletActionButton>
     _previous = phase;
     _pointer = null;
     _pullTracking.release();
-    final nextTarget = _target;
-    if (nextTarget != _prevTarget) {
-      _prevTarget = nextTarget;
+    final joined = _joined;
+    if (joined != _prevJoined) {
+      _prevJoined = joined;
       _triggerNod();
     }
     setState(() {});
     _wake();
   }
 
-  bool get _needsTick =>
-      _apart.x != _target ||
-      _apart.velocity != 0 ||
-      _closing != 1 - _target ||
-      _hoverX.x != _hoverGoal ||
-      _hoverX.velocity != 0 ||
-      _hoverY.x != _hoverGoal ||
-      _hoverY.velocity != 0 ||
-      _press.x != _pressGoal ||
-      _press.velocity != 0 ||
-      _pull.held ||
-      _pull.x.x != 0 ||
-      _pull.x.velocity != 0 ||
-      _pull.y.x != 0 ||
-      _pull.y.velocity != 0 ||
-      _nodTimer > 0 ||
-      _tintElapsed < 1.0 ||
-      _successTime < 1.48;
+  bool get _needsTick {
+    if (_reduced) return false;
+    final greeting = _greeting;
+    final hov = (_hovered && _enabled) || greeting || _nodTimer > 0;
+    final down = _pointer != null || greeting;
+    final hoverGoal = hov ? 1.0 : 0.0;
+    final pressGoal = down ? 1.0 : 0.0;
+    final apartTarget = _target;
+    final scaleGoal = _scaleGoal(hov, down);
+    return _apart.x != apartTarget ||
+        _apart.velocity != 0 ||
+        _closing != 1 - apartTarget ||
+        _hoverX.x != hoverGoal ||
+        _hoverX.velocity != 0 ||
+        _hoverY.x != hoverGoal ||
+        _hoverY.velocity != 0 ||
+        _press.x != pressGoal ||
+        _press.velocity != 0 ||
+        _scale.x != scaleGoal ||
+        _scale.velocity != 0 ||
+        _bend != 0 ||
+        _bendFrom != hoverGoal ||
+        _shiftProgress != (_joined ? 1.0 : 0.0) ||
+        _hoverAimMix != _aimGoal ||
+        _nodTimer > 0 ||
+        _tintElapsed < 1.0 ||
+        _pull.held ||
+        _pull.x.x != 0 ||
+        _pull.x.velocity != 0 ||
+        _pull.y.x != 0 ||
+        _pull.y.velocity != 0;
+  }
 
   void _wake() {
     if (_reduced) {
       _ticker.stop();
-      _apart.snap(_target);
+      final apartTarget = _joined ? 0.0 : 1.0;
+      _apart.snap(apartTarget);
       _hoverX.snap(0);
       _hoverY.snap(0);
       _press.snap(0);
+      _scale.snap(1);
       _pull.reset();
-      _closing = 1 - _target;
+      _pointer = null;
+      _closing = 1 - apartTarget;
       _nodTimer = 0;
       _successTime = 2;
+      _bend = 0;
+      _bendFrom = 0;
+      _shiftProgress = _joined ? 1.0 : 0.0;
+      _hoverAimMix = 0;
       _tintElapsed = 1.0;
       _currentTint = _toTint;
       _frame.value++;
@@ -407,48 +484,74 @@ class _DropletActionButtonState extends State<DropletActionButton>
     if (_nodTimer > 0) {
       _nodTimer = math.max(0.0, _nodTimer - dt);
     }
+    final greeting = _greeting;
+    final hov = (_hovered && _enabled) || greeting || _nodTimer > 0;
+    final down = _pointer != null || greeting;
+    final hoverGoal = hov ? 1.0 : 0.0;
+    final pressGoal = down ? 1.0 : 0.0;
+    final apartTarget = _joined || _pointer != null ? 0.0 : 1.0;
     final movingApart = _apart.step(
-      _target,
-      _target == 0 ? _in : _out,
+      apartTarget,
+      apartTarget == 0 ? _in : _out,
       dt,
       absoluteVelocityThreshold: true,
     );
-    final movingHx = _hoverX.step(_hoverGoal, _hoverXSpec, dt);
-    final movingHy = _hoverY.step(_hoverGoal, _hoverYSpec, dt);
-    final movingPress = _press.step(_pressGoal, _pressSpec, dt);
+    final movingHx = _hoverX.step(hoverGoal, _hoverXSpec, dt);
+    final movingHy = _hoverY.step(hoverGoal, _hoverYSpec, dt);
+    final movingPress = _press.step(pressGoal, _pressSpec, dt);
+    final movingScale = _scale.step(_scaleGoal(hov, down), _pressSpec, dt);
     final movingPull = _pull.step(dt);
-    _closing = (_closing + (_target == 0 ? 1 : -1) * dt * 12).clamp(0.0, 1.0);
+    _closing = (_closing + (apartTarget == 0 ? 1 : -1) * dt * 12).clamp(
+      0.0,
+      1.0,
+    );
     _successTime = math.min(2.0, _successTime + dt);
+    // PULSE_BEND: in at 30/s, out at 5/s; bendFrom evens at 4/s and backs at 12/s.
+    final bendTarget = greeting ? 1.0 : 0.0;
+    _bend = (_bend + (bendTarget - _bend) * math.min(1, dt * (greeting ? 30 : 5)))
+        .clamp(0.0, 1.0);
+    if (!greeting && _bend < .004) _bend = 0;
+    final bendFromGoal = hov ? 1.0 : 0.0;
+    _bendFrom =
+        (_bendFrom +
+                (bendFromGoal - _bendFrom) *
+                    math.min(1, dt * (bendFromGoal > _bendFrom ? 4 : 12)))
+            .clamp(0.0, 1.0);
+    if (_bend == 0) _bendFrom = bendFromGoal;
+    // The icon translates in 300 ms with the quick ease when the state joins/splits.
+    final shiftTarget = _joined ? 1.0 : 0.0;
+    if (_shiftProgress != shiftTarget) {
+      _shiftProgress = shiftTarget > _shiftProgress
+          ? math.min(shiftTarget, _shiftProgress + dt / .30)
+          : math.max(shiftTarget, _shiftProgress - dt / .30);
+    }
+    // Cursor-aimed rim light follows the pointer at the engine's 6/s.
+    final aimGoal = _aimGoal;
+    if ((aimGoal - _hoverAimMix).abs() <= .002) {
+      _hoverAimMix = aimGoal;
+    } else {
+      _hoverAimMix +=
+          (aimGoal - _hoverAimMix) * math.min(1.0, dt * 6.0);
+    }
     if (_tintElapsed < 1.0 && _fromTint != null && _toTint != null) {
       _tintElapsed = math.min(1.0, _tintElapsed + dt / 0.30);
       final eased = Curves.easeOutCubic.transform(_tintElapsed);
       _currentTint = Color.lerp(_fromTint, _toTint, eased);
     }
-    if (!movingApart &&
-        !movingHx &&
-        !movingHy &&
-        !movingPress &&
-        !movingPull &&
-        _nodTimer <= 0 &&
-        _tintElapsed >= 1.0 &&
-        _closing == 1 - _target &&
-        _successTime >= 1.48) {
-      _ticker.stop();
-    }
+    final moving =
+        movingApart ||
+        movingHx ||
+        movingHy ||
+        movingPress ||
+        movingScale ||
+        movingPull;
+    if (!moving && !_needsTick) _ticker.stop();
     _frame.value++;
-  }
-
-  double get _swell {
-    if (_successTime >= 1.48) return 0;
-    final t = (_successTime / .25).clamp(0.0, 1.0);
-    final rise = 1 - math.pow(1 - t, 3).toDouble();
-    // Hold until the .54s check entrance and .6s dwell have elapsed.
-    final leave = ((_successTime - 1.14) / .34).clamp(0.0, 1.0);
-    return rise * (1 - leave * leave * (3 - 2 * leave));
   }
 
   void _activate() {
     if (!_enabled) return;
+    _touched = true;
     final onPressed = widget.onPressed!;
     final sweep = widget.sweep;
     final onStarted = widget.onStarted;
@@ -575,47 +678,6 @@ class _DropletActionButtonState extends State<DropletActionButton>
       enabled: baseMotion.enabled,
       tempo: DropletTempo.quick,
     );
-    final icon = switch (phase) {
-      DropletActionPhase.idle || DropletActionPhase.failed => KeyedSubtree(
-        key: const ValueKey('action-icon-idle'),
-        child: widget.icon ?? const DropletSymbol(DropletGlyph.forward),
-      ),
-      DropletActionPhase.running => KeyedSubtree(
-        key: const ValueKey('action-icon-pending'),
-        child: _reduced
-            ? const DropletSymbol(DropletGlyph.pending)
-            : SizedBox.square(
-                dimension: 18,
-                child: Builder(
-                  builder: (context) => DropletCircularProgressIndicator(
-                    color: IconTheme.of(context).color,
-                    strokeWidth: 2,
-                  ),
-                ),
-              ),
-      ),
-      DropletActionPhase.completed => KeyedSubtree(
-        key: const ValueKey('action-icon-success'),
-        child: AnimatedBuilder(
-          animation: _frame,
-          builder: (context, _) {
-            // Upstream glass-draw: 0.12s delay, 0.42s cubic-bezier(.65, 0, .35, 1)
-            final raw = ((_successTime - 0.12) / 0.42).clamp(0.0, 1.0);
-            final drawn = const Cubic(0.65, 0.0, 0.35, 1.0).transform(raw);
-            return SizedBox.square(
-              dimension: 20,
-              child: CustomPaint(
-                painter: _ActionCheckPainter(
-                  drawn,
-                  IconTheme.of(context).color ??
-                      DropletPalette.of(context).onSurface,
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    };
     final status = switch (phase) {
       DropletActionPhase.idle => null,
       DropletActionPhase.running => 'In progress',
@@ -665,42 +727,103 @@ class _DropletActionButtonState extends State<DropletActionButton>
         style.iconColor?.resolve(states) ??
         style.foregroundColor?.resolve(states) ??
         (_enabled ? colors.primary : colors.onSurface.withValues(alpha: .38));
+    final iconSize = style.iconSize?.resolve(states);
+    // The reference Action Button defaults to its lg glyphs (18px) on the
+    // 48px host; an explicit style or ambient IconTheme still wins.
+    final glyphSize = iconSize ?? 18.0;
 
     final fixedWidth = style.fixedSize?.resolve(states)?.width;
     final animateContraction = fixedWidth == null && !_reduced;
 
+    final iconKey = switch (phase) {
+      DropletActionPhase.idle || DropletActionPhase.failed => 'idle',
+      DropletActionPhase.running => 'pending',
+      DropletActionPhase.completed => 'success',
+    };
+    final phaseIcon = switch (phase) {
+      DropletActionPhase.idle || DropletActionPhase.failed =>
+        widget.icon ??
+            _ActionArrow(size: glyphSize, color: foreground),
+      DropletActionPhase.running => _ActionSpinner(
+        size: glyphSize,
+        color: foreground,
+        still: _reduced,
+      ),
+      DropletActionPhase.completed => AnimatedBuilder(
+        animation: _frame,
+        builder: (context, _) {
+          // Upstream glass-draw: .12s delay, .42s cubic-bezier(.65,0,.35,1).
+          final raw = ((_successTime - 0.12) / 0.42).clamp(0.0, 1.0);
+          final drawn = const Cubic(0.65, 0.0, 0.35, 1.0).transform(raw);
+          return SizedBox.square(
+            dimension: glyphSize,
+            child: CustomPaint(
+              painter: _ActionCheckPainter(
+                drawn,
+                foreground,
+                strokeWidth: glyphSize * 2.5 / 24,
+              ),
+            ),
+          );
+        },
+      ),
+    };
+    final icon = _ActionIconSwap(
+      swapKey: iconKey,
+      animate: _touched,
+      reduced: _reduced,
+      child: KeyedSubtree(
+        key: ValueKey('action-icon-$iconKey'),
+        child: phaseIcon,
+      ),
+    );
+
+    final labelVisual = label is Text
+        ? DropletContentSwap(motion: quickMotion, child: label)
+        : _ActionIconSwap(
+            swapKey: phase,
+            animate: _touched,
+            reduced: _reduced,
+            child: label,
+          );
+
     // The glass and the icon share a single contour per layout and tick.
     // A new build (including a direction change) starts with no cached shape.
-    DropletActionGeometry? lastShape;
+    _ActionGeometry? lastShape;
     Size? lastSize;
     int? lastTick;
-    DropletActionGeometry geometry(Size size, double press) {
+    _ActionGeometry geometry(Size size) {
+      _layout = size;
       if (lastShape != null && lastSize == size && lastTick == _frame.value) {
         return lastShape!;
       }
-      final w = size.width, h = size.height;
-      final grow = math.min(h * .08, 6.0) * 2;
-      final scale = 1 + math.min(.08, 12 / math.max(w, 1.0)) * press;
       lastSize = size;
       lastTick = _frame.value;
-      return lastShape = DropletActionGeometry(
-        size: Size(
-          math.max(w * .9, (w * scale + grow * _hoverX.x) * _pull.stretch.dx),
-          math.max(h * .9, (h * scale + grow * _hoverY.x) * _pull.stretch.dy),
-        ),
+      return lastShape = _ActionGeometry.solve(
+        size: size,
+        press: _press.x.clamp(-0.12, 1.15),
+        scale: _scale.x,
+        hoverX: _hoverX.x,
+        hoverY: _hoverY.x,
         apart: _apart.x,
         closing: _closing,
+        stretch: _pull.stretch,
         rtl: rtl,
-        swell: _swell,
       );
     }
 
+    final shiftCurve = _shiftProgress <= 0
+        ? 0.0
+        : _transitionCurve.transform(_shiftProgress.clamp(0.0, 1.0));
+
     final button = MouseRegion(
-      onEnter: (_) {
+      onEnter: (event) {
+        _updateAim(event.position);
         if (_hovered) return;
         _hovered = true;
         _wake();
       },
+      onHover: (event) => _updateAim(event.position),
       onExit: (_) {
         if (!_hovered) return;
         _hovered = false;
@@ -708,47 +831,33 @@ class _DropletActionButtonState extends State<DropletActionButton>
       },
       child: Listener(
         onPointerDown: (event) {
-          if (!_enabled || _pointer != null) return;
+          if (_enabled) _updateAim(event.position);
+          if (!_enabled ||
+              _reduced ||
+              _pointer != null ||
+              event.buttons & kPrimaryButton == 0) {
+            return;
+          }
           _pointer = event.pointer;
-          final ro = _hostKey.currentContext?.findRenderObject();
-          if (ro is RenderBox && ro.hasSize) {
-            _pullTracking.begin(event.position);
-          }
-          final nextTarget = _target;
-          if (nextTarget != _prevTarget) {
-            _prevTarget = nextTarget;
-            _triggerNod();
-          }
+          _pullTracking.begin(event.position);
           _wake();
         },
         onPointerMove: (event) {
           if (_pointer != event.pointer) return;
-          final ro = _hostKey.currentContext?.findRenderObject();
-          if (ro is RenderBox && ro.hasSize) {
-            _pullTracking.move(event.position);
-            _wake();
-          }
+          _updateAim(event.position);
+          _pullTracking.move(event.position);
+          _wake();
         },
         onPointerUp: (event) {
           if (_pointer != event.pointer) return;
           _pointer = null;
           _pullTracking.release();
-          final nextTarget = _target;
-          if (nextTarget != _prevTarget) {
-            _prevTarget = nextTarget;
-            _triggerNod();
-          }
           _wake();
         },
         onPointerCancel: (event) {
           if (_pointer != event.pointer) return;
           _pointer = null;
           _pullTracking.release();
-          final nextTarget = _target;
-          if (nextTarget != _prevTarget) {
-            _prevTarget = nextTarget;
-            _triggerNod();
-          }
           _wake();
         },
         child: KeyedSubtree(
@@ -768,8 +877,7 @@ class _DropletActionButtonState extends State<DropletActionButton>
                           if (size.isEmpty || !size.isFinite) {
                             return const SizedBox.shrink();
                           }
-                          final press = _press.x.clamp(-0.12, 1.15);
-                          final shape = geometry(size, press);
+                          final shape = geometry(size);
                           final outSize = shape.geometry.opticalFrame.size;
                           final animatedMaterial =
                               _currentTint != null &&
@@ -786,17 +894,58 @@ class _DropletActionButtonState extends State<DropletActionButton>
                               (explicitSource != null && explicitSource.isValid)
                               ? explicitSource
                               : _resolveSceneSource(outSize) ?? neutral;
-                          final pc = press.clamp(0.0, 1.0);
-                          final shadow = animatedMaterial.isSolid
-                              ? DropletMergedShadow.none
-                              : DropletMergedShadow(
-                                  opacity: 0.12 * (0.55 + 0.45 * pc),
-                                  softness: 34 * (0.6 + 0.4 * pc),
-                                  offset: 22 * (0.5 + 0.5 * pc),
-                                );
+                          final showShadows =
+                              !animatedMaterial.isSolid && !highContrast;
                           final body = Stack(
                             fit: StackFit.expand,
+                            clipBehavior: Clip.none,
                             children: [
+                              // The reference canvas pads the union and paints
+                              // the shared exterior shadow around every shape.
+                              if (showShadows)
+                                for (var i = 0;
+                                    i < shape.geometry.shapes.length;
+                                    i++)
+                                  Positioned.fromRect(
+                                    key: ValueKey(
+                                      i == 0
+                                          ? 'action-shadow-body'
+                                          : 'action-shadow-drop',
+                                    ),
+                                    rect: shape.geometry.shapes[i].bounds,
+                                    child: IgnorePointer(
+                                      child: ExcludeSemantics(
+                                        child: DropletButtonShadow(
+                                          shape: i == 0
+                                              ? const StadiumBorder()
+                                              : RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        shape
+                                                                .geometry
+                                                                .shapes[i]
+                                                                .bounds
+                                                                .width /
+                                                            2,
+                                                      ),
+                                                ),
+                                          restSize: Size(
+                                            shape
+                                                .geometry
+                                                .shapes[i]
+                                                .bounds
+                                                .width,
+                                            size.height,
+                                          ),
+                                          bodySize:
+                                              shape.geometry.shapes[i].bounds.size,
+                                          press: _press.x,
+                                          enabled: true,
+                                          child: const SizedBox.expand(),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                               if (opticsEligible &&
                                   resolvedSource != null &&
                                   !highContrast)
@@ -813,7 +962,8 @@ class _DropletActionButtonState extends State<DropletActionButton>
                                         material: animatedMaterial,
                                         quality:
                                             widget.quality ?? theme.quality,
-                                        shadow: shadow,
+                                        cursorDirection: _lightPoint,
+                                        cursorMix: _hoverAimMix,
                                       );
                                     }
                                     return CustomPaint(
@@ -878,21 +1028,18 @@ class _DropletActionButtonState extends State<DropletActionButton>
                   child: AnimatedBuilder(
                     animation: _frame,
                     builder: (context, child) {
-                      final press = _press.x.clamp(-0.12, 1.15);
-                      final scale = 1 + 0.04 * press + 0.025 * _swell;
-                      final bendX = _pulsing
-                          ? 1 + 0.04 * (_hoverX.x - 1).clamp(-0.6, 0.8)
-                          : 1.0;
-                      final bendY = _pulsing
-                          ? 1 + 0.06 * (_hoverY.x - 1).clamp(-0.6, 0.8)
-                          : 1.0;
+                      // Host scale (hover 1.04 / press 1.08, capped at 12px
+                      // of width) and the success bend multiply as upstream's
+                      // CSS `scale` on the host and `--glass-bend` on content.
+                      final sx = _scale.x * _pull.stretch.dx;
+                      final sy = _scale.x * _pull.stretch.dy;
                       return Transform.translate(
                         offset: _pull.offset,
                         child: Transform(
                           alignment: Alignment.center,
                           transform: Matrix4.diagonal3Values(
-                            scale * bendX * _pull.stretch.dx,
-                            scale * bendY * _pull.stretch.dy,
+                            sx * _bendX,
+                            sy * _bendY,
                             1.0,
                           ),
                           child: child,
@@ -910,26 +1057,20 @@ class _DropletActionButtonState extends State<DropletActionButton>
                             child: animateContraction
                                 ? AnimatedSize(
                                     duration: const Duration(milliseconds: 300),
-                                    curve: const Cubic(0.2, 0.8, 0.2, 1.0),
+                                    curve: _transitionCurve,
                                     alignment: AlignmentDirectional.centerStart,
-                                    child: DropletContentSwap(
-                                      motion: quickMotion,
-                                      child: label,
-                                    ),
+                                    child: labelVisual,
                                   )
-                                : DropletContentSwap(
-                                    motion: quickMotion,
-                                    child: label,
-                                  ),
+                                : labelVisual,
                           ),
                         ),
-                        // Upstream glass-action-button.tsx: contracts trailing
-                        // spacer from apart (78) to merged (42) as droplet joins.
+                        // Upstream glass-action-button.tsx: the spacer spring
+                        // closes from apart (78) to merged (42) over 300 ms.
                         AnimatedContainer(
                           duration: animateContraction
                               ? const Duration(milliseconds: 300)
                               : Duration.zero,
-                          curve: const Cubic(0.2, 0.8, 0.2, 1.0),
+                          curve: _transitionCurve,
                           width: fixedWidth != null ? 56 : (_joined ? 42 : 78),
                           height: 48,
                         ),
@@ -938,8 +1079,8 @@ class _DropletActionButtonState extends State<DropletActionButton>
                   ),
                 ),
               ),
-              // Place the real icon at the droplet's actual center with the
-              // upstream 3px inward shift on joining and smooth icon swap.
+              // The icon is the host's trailing 48px slot, scaled with the
+              // host and shifted inward 3px over 300ms once merged.
               Positioned.fill(
                 child: IgnorePointer(
                   child: ExcludeSemantics(
@@ -949,49 +1090,48 @@ class _DropletActionButtonState extends State<DropletActionButton>
                         child: IconTheme.merge(
                           data: IconThemeData(
                             color: foreground,
-                            size: style.iconSize?.resolve(states),
+                            size: iconSize,
                           ),
-                          child: Center(
-                            child: DropletContentSwap(
-                              motion: quickMotion,
-                              child: icon,
-                            ),
-                          ),
+                          child: Center(child: icon),
                         ),
                         builder: (context, child) {
                           final size = constraints.biggest;
                           if (size.isEmpty || !size.isFinite) {
                             return const SizedBox.shrink();
                           }
-                          final press = _press.x.clamp(-0.12, 1.15);
-                          final shape = geometry(size, press);
-                          final outSize = shape.geometry.opticalFrame.size;
-                          final dx = (outSize.width - size.width) / 2;
-                          final dy = (outSize.height - size.height) / 2;
+                          geometry(size);
+                          final sx = _scale.x * _pull.stretch.dx;
+                          final sy = _scale.x * _pull.stretch.dy;
                           final center =
-                              shape.iconCenter -
-                              Offset(dx, dy) +
-                              _pull.offset +
+                              size.center(Offset.zero) +
                               Offset(
-                                (rtl ? 1 : -1) *
-                                    3 *
-                                    (1 - _apart.x.clamp(0.0, 1.0)),
+                                (rtl ? -1 : 1) *
+                                    (size.width / 2 - size.height / 2) *
+                                    sx +
+                                    (rtl ? 1 : -1) *
+                                        _mergedShift *
+                                        shiftCurve *
+                                        sx,
                                 0,
-                              );
-                          final diameter =
-                              shape.geometry.shapes.first.bounds.height;
-                          final iconScale = 1 + 0.04 * press + 0.025 * _swell;
+                              ) +
+                              _pull.offset;
+                          final slot = size.height;
                           return Stack(
                             clipBehavior: Clip.none,
                             children: [
                               Positioned.fromRect(
                                 rect: Rect.fromCenter(
                                   center: center,
-                                  width: diameter,
-                                  height: diameter,
+                                  width: slot,
+                                  height: slot,
                                 ),
-                                child: Transform.scale(
-                                  scale: iconScale,
+                                child: Transform(
+                                  alignment: Alignment.center,
+                                  transform: Matrix4.diagonal3Values(
+                                    sx * _bendX,
+                                    sy * _bendY,
+                                    1.0,
+                                  ),
                                   child: child,
                                 ),
                               ),
@@ -1017,6 +1157,235 @@ class _DropletActionButtonState extends State<DropletActionButton>
   }
 }
 
+double _smoothStep(double a, double b, double x) {
+  final t = ((x - a) / (b - a)).clamp(0.0, 1.0);
+  return t * t * (3 - 2 * t);
+}
+
+/// Exact upstream Action Button contour (glass-layer.tsx:835–908): separate
+/// body and droplet when apart, one smooth-min body while melted, with the
+/// host scale and pull stretch carried in screen pixels.
+final class _ActionGeometry {
+  _ActionGeometry._(this.geometry, this.iconCenter);
+
+  factory _ActionGeometry.solve({
+    required Size size,
+    required double press,
+    required double scale,
+    required double hoverX,
+    required double hoverY,
+    required double apart,
+    required double closing,
+    required Offset stretch,
+    required bool rtl,
+  }) {
+    final w = size.width.isFinite && size.width > 0 ? size.width : 120.0;
+    final h = size.height.isFinite && size.height > 0 ? size.height : 48.0;
+    final pressCap = math.min(.08, 12 / math.max(w, 1.0));
+    final p = press.isFinite ? press.clamp(-0.12, 1.15) : 0.0;
+    final pScale = 1 + pressCap * p;
+    final grow = h * .08;
+    final sx = stretch.dx.isFinite && stretch.dx > 0 ? stretch.dx : 1.0;
+    final sy = stretch.dy.isFinite && stretch.dy > 0 ? stretch.dy : 1.0;
+    final hx = hoverX.isFinite ? hoverX : 0.0;
+    final hy = hoverY.isFinite ? hoverY : 0.0;
+    final c = closing.isFinite ? closing.clamp(0.0, 1.0) : 0.0;
+    final s = scale.isFinite && scale > 0 ? scale : 1.0;
+    final t = apart.isFinite ? apart.clamp(0.0, 1.06) : 0.0;
+    final pull = h * 1.25 * t; // DROPLET_GAP = .25
+    var halfW = ((w / 2 - pull / 2) * pScale + grow * hx) * sx;
+    if (!halfW.isFinite) halfW = w / 2;
+    var halfH = ((h / 2) * pScale + grow * hy) * sy;
+    if (!halfH.isFinite) halfH = h / 2;
+    // Spring overshoots or a very narrow host can close the gap past zero;
+    // keep both primitives nonempty instead of handing invalid shapes to
+    // the cohesion surface during a contraction frame.
+    halfW = math.max(halfW, .25);
+    halfH = math.max(halfH, .25);
+    final bodyCenter = Offset(
+      rtl ? (pull / 2) * pScale * sx : -(pull / 2) * pScale * sx,
+      0,
+    );
+    final bodyW = math.max(1.0, halfW * 2);
+    final bodyH = math.max(1.0, halfH * 2);
+    final dropRadius = math.max(.25, halfH);
+    final dropSlope = (hx - hy) * (1 - _smoothStep(0, .15, t)) +
+        (hx * .5) * _smoothStep(0, .15, t);
+    var dropX =
+        ((w / 2 - h / 2) * pScale + grow * dropSlope) * sx;
+    if (!dropX.isFinite) dropX = 0;
+    final dropCenter = Offset(rtl ? -dropX : dropX, 0);
+    final hasDrop = t > .001;
+    final bridge =
+        h * .34 * sy * _smoothStep(0, .15, t) * (1 - _smoothStep(.8, 1, t)) *
+        math.max(s, .5);
+    final dip =
+        math.sqrt(
+          halfH * halfH +
+              math.pow((pull * pScale * sx) / 2, 2),
+        ) -
+        halfH;
+    var softness = math.max(
+      0.0,
+      bridge + (math.min(bridge, 4 * dip) - bridge) * c,
+    );
+    if (!softness.isFinite) softness = 0;
+
+    // Center the fixed output canvas on the host centre. It must contain the
+    // whole union plus antialiasing room; shadow padding is painted outside.
+    final left = math.min(
+      -w / 2,
+      math.min(
+        bodyCenter.dx - bodyW / 2,
+        hasDrop ? dropCenter.dx - dropRadius : double.infinity,
+      ),
+    );
+    final right = math.max(
+      w / 2,
+      math.max(
+        bodyCenter.dx + bodyW / 2,
+        hasDrop ? dropCenter.dx + dropRadius : double.negativeInfinity,
+      ),
+    );
+    final halfHeight = math.max(
+      h / 2,
+      math.max(bodyH / 2, hasDrop ? dropRadius : 0.0),
+    );
+    const margin = 4.0;
+    final halfFrameW = math.max(right, -left) + margin;
+    final halfFrameH = halfHeight + margin;
+    final frame = Size(halfFrameW * 2, halfFrameH * 2);
+    final center = frame.center(Offset.zero);
+    final shapes = <DropletCohesionShape>[
+      DropletCohesionShape.roundedRect(
+        Rect.fromCenter(
+          center: center + bodyCenter,
+          width: bodyW,
+          height: bodyH,
+        ),
+        corners: BorderRadius.circular(math.min(bodyH, bodyW) / 2),
+      ),
+      if (hasDrop)
+        DropletCohesionShape.circle(
+          center: center + dropCenter,
+          radius: dropRadius,
+        ),
+    ];
+    return _ActionGeometry._(
+      DropletCohesionGeometry(
+        shapes: shapes,
+        smoothness: hasDrop ? softness : 0,
+        opticalFrame: Offset.zero & frame,
+      ),
+      center + dropCenter,
+    );
+  }
+
+  final DropletCohesionGeometry geometry;
+  final Offset iconCenter;
+
+  /// Bounded non-optical fallback: traces the same smooth-min zero contour
+  /// as DropletActionGeometry, in the current optical frame's coordinates.
+  Path contour(Size size) {
+    final shapes = geometry.shapes;
+    final centerY = size.height / 2;
+    final k = geometry.smoothness;
+    double distance(double x, double y) {
+      double capsule(Rect r) {
+        final radius = r.height / 2;
+        final dx = math.max(0.0, (x - r.center.dx).abs() - r.width / 2 + radius);
+        final dy = y - r.center.dy;
+        return math.sqrt(dx * dx + dy * dy) - radius;
+      }
+
+      final a = capsule(shapes.first.bounds);
+      if (shapes.length == 1) return a;
+      final b = capsule(shapes.last.bounds);
+      if (k <= 0) return math.min(a, b);
+      final t = (.5 + .5 * (b - a) / k).clamp(0.0, 1.0);
+      return b * (1 - t) + a * t - k * t * (1 - t);
+    }
+
+    final path = Path();
+    if (k == 0) {
+      for (final shape in shapes) {
+        path.addRRect(shape.corners.toRRect(shape.bounds));
+      }
+      return path;
+    }
+    final bounds = geometry.bounds;
+    final left = math.max(0.0, bounds.left);
+    final right = math.min(size.width, bounds.right);
+    final top = math.min(centerY, bounds.height / 2);
+    final samples = <double>{
+      left,
+      right,
+      for (var i = 1; i < 128; i++) left + (right - left) * i / 128,
+      for (final s in shapes) ...[
+        s.bounds.left,
+        s.bounds.center.dx,
+        s.bounds.right,
+      ],
+      (shapes.first.bounds.center.dx + shapes.last.bounds.center.dx) / 2,
+    }.where((x) => x >= left && x <= right).toList()..sort();
+    final upper = <Offset>[];
+    void flush() {
+      if (upper.length < 2) {
+        upper.clear();
+        return;
+      }
+      path.moveTo(upper.first.dx, upper.first.dy);
+      for (final p in upper.skip(1)) {
+        path.lineTo(p.dx, p.dy);
+      }
+      for (final p in upper.reversed) {
+        path.lineTo(p.dx, 2 * centerY - p.dy);
+      }
+      path.close();
+      upper.clear();
+    }
+
+    double edge(double a, double b) {
+      final insideA = distance(a, 0) <= 0;
+      for (var i = 0; i < 12; i++) {
+        final mid = (a + b) / 2;
+        if ((distance(mid, 0) <= 0) == insideA) {
+          a = mid;
+        } else {
+          b = mid;
+        }
+      }
+      return (a + b) / 2;
+    }
+
+    var prior = left;
+    var wasInside = false;
+    for (final x in samples) {
+      final inside = distance(x, 0) <= 0;
+      if (inside != wasInside) {
+        upper.add(Offset(edge(prior, x), centerY));
+        if (!inside) flush();
+      }
+      if (inside) {
+        var lo = 0.0, hi = top;
+        for (var i = 0; i < 12; i++) {
+          final mid = (lo + hi) / 2;
+          if (distance(x, mid) <= 0) {
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+        }
+        upper.add(Offset(x, centerY - (lo + hi) / 2));
+      }
+      prior = x;
+      wasInside = inside;
+    }
+    flush();
+    return path;
+  }
+}
+
 class _ActionContourPainter extends CustomPainter {
   const _ActionContourPainter(
     this.shape,
@@ -1024,7 +1393,7 @@ class _ActionContourPainter extends CustomPainter {
     this.stroke, {
     this.strokeWidth = 1,
   });
-  final DropletActionGeometry shape;
+  final _ActionGeometry shape;
   final Color fill, stroke;
   final double strokeWidth;
 
@@ -1054,10 +1423,151 @@ class _ActionContourPainter extends CustomPainter {
       strokeWidth != oldDelegate.strokeWidth;
 }
 
+class _ActionArrow extends StatelessWidget {
+  const _ActionArrow({required this.size, required this.color});
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: CustomPaint(painter: _ActionArrowPainter(color)),
+  );
+}
+
+class _ActionArrowPainter extends CustomPainter {
+  const _ActionArrowPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final unit = size.shortestSide / 24;
+    canvas.scale(unit, unit);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    // glass-action-button.tsx Arrow: M4 12h14 / m11 5 7 7-7 7.
+    canvas.drawLine(const Offset(4, 12), const Offset(18, 12), paint);
+    canvas.drawPath(
+      Path()
+        ..moveTo(11, 5)
+        ..lineTo(18, 12)
+        ..lineTo(11, 19),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ActionArrowPainter oldDelegate) =>
+      color != oldDelegate.color;
+}
+
+class _ActionSpinner extends StatefulWidget {
+  const _ActionSpinner({
+    required this.size,
+    required this.color,
+    required this.still,
+  });
+  final double size;
+  final Color color;
+  final bool still;
+
+  @override
+  State<_ActionSpinner> createState() => _ActionSpinnerState();
+}
+
+class _ActionSpinnerState extends State<_ActionSpinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _turn = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_ActionSpinner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.still != widget.still) _sync();
+  }
+
+  void _sync() {
+    if (widget.still || !TickerMode.valuesOf(context).enabled) {
+      _turn.stop();
+      _turn.value = 0;
+    } else if (!_turn.isAnimating) {
+      _turn.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _turn,
+    builder: (context, child) => Transform.rotate(
+      angle: widget.still ? 0 : _turn.value * math.pi * 2,
+      child: child,
+    ),
+    child: SizedBox.square(
+      dimension: widget.size,
+      child: CustomPaint(painter: _ActionSpinnerPainter(widget.color)),
+    ),
+  );
+}
+
+class _ActionSpinnerPainter extends CustomPainter {
+  const _ActionSpinnerPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final unit = size.shortestSide / 24;
+    canvas.scale(unit, unit);
+    // glass-action-button.tsx Spinner: M21 12a9 9 0 1 1-6.22-8.56.
+    final arc = Path()
+      ..arcTo(
+        Rect.fromCircle(center: const Offset(12, 12), radius: 9),
+        0,
+        math.pi * 2 - 72 * math.pi / 180,
+        true,
+      );
+    canvas.drawPath(
+      arc,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ActionSpinnerPainter oldDelegate) =>
+      color != oldDelegate.color;
+}
+
 class _ActionCheckPainter extends CustomPainter {
-  const _ActionCheckPainter(this.progress, this.color);
+  const _ActionCheckPainter(
+    this.progress,
+    this.color, {
+    this.strokeWidth = 2,
+  });
   final double progress;
   final Color color;
+  final double strokeWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1072,7 +1582,7 @@ class _ActionCheckPainter extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
+        ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
@@ -1080,5 +1590,80 @@ class _ActionCheckPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ActionCheckPainter oldDelegate) =>
-      progress != oldDelegate.progress || color != oldDelegate.color;
+      progress != oldDelegate.progress ||
+      color != oldDelegate.color ||
+      strokeWidth != oldDelegate.strokeWidth;
+}
+
+/// GlassSwap's icon/label change: rises 4px out of a 3px blur over 250ms
+/// with the quick ease, and fades over 150ms under reduced motion.
+class _ActionIconSwap extends StatefulWidget {
+  const _ActionIconSwap({
+    required this.swapKey,
+    required this.animate,
+    required this.reduced,
+    required this.child,
+  });
+  final Object swapKey;
+  final bool animate, reduced;
+  final Widget child;
+
+  @override
+  State<_ActionIconSwap> createState() => _ActionIconSwapState();
+}
+
+class _ActionIconSwapState extends State<_ActionIconSwap>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    value: 1,
+  );
+  bool _reduced = false;
+
+  @override
+  void didUpdateWidget(_ActionIconSwap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _reduced = widget.reduced;
+    if (oldWidget.swapKey != widget.swapKey && widget.animate) {
+      _enter.duration = Duration(milliseconds: widget.reduced ? 150 : 250);
+      _enter.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _enter.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_enter.value >= 1) return widget.child;
+    return AnimatedBuilder(
+      animation: _enter,
+      builder: (context, child) {
+        final t = _enter.value;
+        if (widget.reduced || _reduced) {
+          final opacity = Curves.easeOut.transform(t.clamp(0.0, 1.0));
+          return Opacity(opacity: opacity, child: child);
+        }
+        final phase = const Cubic(.23, 1, .32, 1)
+            .transform(t.clamp(0.0, 1.0))
+            .clamp(0.0, 1.0);
+        final sigma = 3 * (1 - phase);
+        Widget painted = Opacity(opacity: phase, child: child);
+        if (sigma > .01) {
+          painted = ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+            child: painted,
+          );
+        }
+        return Transform.translate(
+          offset: Offset(0, 4 * (1 - phase)),
+          child: painted,
+        );
+      },
+      child: widget.child,
+    );
+  }
 }
