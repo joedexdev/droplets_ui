@@ -7,8 +7,9 @@ Future<void> main() async {
       'package:shiki_flutter/src/async/web/prebuilt/shiki_tokenize_worker.js',
     ),
   );
-  if (uri == null)
+  if (uri == null) {
     throw StateError('Resolve the pinned shiki_flutter package first.');
+  }
   final expected = await File.fromUri(uri).readAsBytes();
   final installed = File('web/shiki_tokenize_worker.js');
   if (!installed.existsSync()) {
