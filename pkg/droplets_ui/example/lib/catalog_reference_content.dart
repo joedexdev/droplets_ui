@@ -582,7 +582,8 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
   ),
   "carousel_basic_demo": CatalogReferenceContent(
     upstreamSlug: "carousel",
-    apiName: "DropletCarousel / DropletCarouselControls / DropletCarouselPlayPause",
+    apiName:
+        "DropletCarousel / DropletCarouselControls / DropletCarouselPlayPause",
     description: "A paged row or column of slides with peeking neighbours, optional autoplay and composable glass controls.",
     useFor: [
       "A short set of peers such as products, photos or case studies where visible neighbours hint at more.",
