@@ -2,11 +2,11 @@
 
 **Glass that bends, blends and reacts.** Native Flutter widgets for expressive optical interfaces, with calibrated refraction, editable source components, and a real documentation Gallery.
 
-> **Development prerelease** — [Flutter package · 0.1.0-dev.2](https://pub.dev/packages/droplets_ui) and [source CLI · 0.1.0-dev.3](https://pub.dev/packages/droplets_ui_cli). This is not a production/RC1 claim.
+> **Development prerelease** — [Flutter package · 0.2.0-dev.1](https://pub.dev/packages/droplets_ui) and [source CLI · 0.2.0-dev.1](https://pub.dev/packages/droplets_ui_cli). This is not a production/RC1 claim.
 
 ## Droplet API preview
 
-The examples on this branch target **0.2.0-dev.1**. The 0.1 releases above use Liquid names. Try `droplet add settings-card --example` with the checkout CLI.
+The examples on this branch target **0.2.0-dev.1**. The previous 0.1 releases use Liquid names. Try `droplet add settings-card --example` with the checkout CLI.
 
 ## Visual demos
 

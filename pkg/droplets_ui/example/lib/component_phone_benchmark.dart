@@ -224,6 +224,11 @@ class _BenchmarkHostState extends State<_BenchmarkHost>
   bool _started = false;
   int _budgetUs = kNominalBudgetUs;
   int _toleranceUs = kNominalBudgetUs + kBudgetToleranceUs;
+  double _logicalWidth = 0;
+  double _logicalHeight = 0;
+  double _dpr = 0;
+  double _physicalWidth = 0;
+  double _physicalHeight = 0;
 
   @override
   void initState() {
@@ -315,22 +320,45 @@ class _BenchmarkHostState extends State<_BenchmarkHost>
   @override
   Widget build(BuildContext context) {
     if (_countingBuilds) _windowBuilds++;
-    return ColoredBox(
-      color: const Color(0xffececee),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        child: Center(
-          child: _active
-              ? KeyedSubtree(
-                  key: ValueKey<int>(_generation),
-                  child: KeyedSubtree(
-                    key: _stageKey,
-                    child: _buildDemo(_component),
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-      ),
+    // Capture real layout constraints and metrics during build so startup
+    // metadata never reads an unpropagated zero-size MediaQuery snapshot.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final media = MediaQuery.maybeOf(context);
+        final view = View.maybeOf(context);
+        final platformView =
+            WidgetsBinding.instance.platformDispatcher.implicitView;
+        var dpr = media?.devicePixelRatio ?? view?.devicePixelRatio ?? 1.0;
+        final platformDpr = platformView?.devicePixelRatio ?? 0;
+        final physicalWidth = platformView?.physicalSize.width ?? 0;
+        if (platformDpr > dpr) dpr = platformDpr;
+        if (physicalWidth > 0 && constraints.maxWidth > 0) {
+          final ratio = physicalWidth / constraints.maxWidth;
+          if (ratio > 0 && (ratio - dpr).abs() < 0.5) dpr = ratio;
+        }
+        _logicalWidth = constraints.maxWidth;
+        _logicalHeight = constraints.maxHeight;
+        _dpr = dpr;
+        _physicalWidth = constraints.maxWidth * dpr;
+        _physicalHeight = constraints.maxHeight * dpr;
+        return ColoredBox(
+          color: const Color(0xffececee),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            child: Center(
+              child: _active
+                  ? KeyedSubtree(
+                      key: ValueKey<int>(_generation),
+                      child: KeyedSubtree(
+                        key: _stageKey,
+                        child: _buildDemo(_component),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -736,13 +764,24 @@ class _BenchmarkHostState extends State<_BenchmarkHost>
   }
 
   Future<void> _run() async {
-    final media = MediaQuery.of(context);
-    final size = media.size;
-    final dpr = media.devicePixelRatio;
+    final media = MediaQuery.maybeOf(context);
     final platformView =
         WidgetsBinding.instance.platformDispatcher.implicitView ??
         WidgetsBinding.instance.platformDispatcher.views.first;
-    _viewId = View.of(context).viewId;
+    final logicalWidth = _logicalWidth > 0
+        ? _logicalWidth
+        : (media?.size.width ?? 0);
+    final logicalHeight = _logicalHeight > 0
+        ? _logicalHeight
+        : (media?.size.height ?? 0);
+    final dpr = _dpr > 0 ? _dpr : (media?.devicePixelRatio ?? 1.0);
+    final physicalWidth = _physicalWidth > 0
+        ? _physicalWidth
+        : logicalWidth * dpr;
+    final physicalHeight = _physicalHeight > 0
+        ? _physicalHeight
+        : logicalHeight * dpr;
+    _viewId = View.maybeOf(context)?.viewId ?? platformView.viewId;
     final refreshHz = platformView.display.refreshRate > 0
         ? platformView.display.refreshRate
         : 60.0;
@@ -755,10 +794,10 @@ class _BenchmarkHostState extends State<_BenchmarkHost>
     _emit('START', {
       'sdk': Platform.version,
       'os': Platform.operatingSystem,
-      'logicalWidth': size.width,
-      'logicalHeight': size.height,
-      'physicalWidth': platformView.physicalSize.width,
-      'physicalHeight': platformView.physicalSize.height,
+      'logicalWidth': logicalWidth,
+      'logicalHeight': logicalHeight,
+      'physicalWidth': physicalWidth,
+      'physicalHeight': physicalHeight,
       'dpr': dpr,
       'refreshHz': refreshHz,
       'budgetUs': budgetUs,
@@ -789,8 +828,8 @@ class _BenchmarkHostState extends State<_BenchmarkHost>
         'rounds': rounds,
         'trials': schedule.length,
         'errors': _errors.length,
-        'logicalWidth': size.width,
-        'logicalHeight': size.height,
+        'logicalWidth': logicalWidth,
+        'logicalHeight': logicalHeight,
         'dpr': dpr,
         'refreshHz': refreshHz,
         'budgetUs': budgetUs,

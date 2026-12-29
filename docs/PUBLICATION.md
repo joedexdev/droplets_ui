@@ -1,3 +1,11 @@
+# Publication update · 2026-12-29
+
+Runtime **0.2.0-dev.1** and source CLI **0.2.0-dev.1** were both accepted by pub.dev. Both publish dry-runs returned zero warnings and one expected prerelease-version hint. The runtime payload is approximately 481 KB compressed. The release uses Flutter >=3.50.4 / Dart ^3.14.4 and contains breaking Droplet API names, shared source-calibrated face shaders, gamma-aware cached frost, popup-only shared frost, cached optical lenses and 38 editable-source CLI items.
+
+Source runtime commit: 23b54865209402bbcae9a783182c38be809f2aed, followed by a worker-check lint-only commit. Hosted versions are immutable. MIT and complete third-party notices remain in both payloads and copied CLI source. Physical phone evidence and fidelity residuals are recorded in the dated measurement reports.
+
+---
+
 # Public source and evidence custody
 
 The independent public development-preview snapshot contains reviewed current project code and documentation, not the preceding private Git objects, raw third-party reference media or raw private captures. Original history stays in the private archive.
@@ -24,3 +32,7 @@ The independent public development-preview snapshot contains reviewed current pr
 - Gallery evidence: the release-time intrinsic-width change of 15.39 logical pixels in Play/Pause is now continuous over 200 ms, with the existing hover/press springs and text reveal retained. The matched 60 Hz widget-test clock confirms geometry continuity, not real GPU frame performance.
 
 The live interactive Gallery and documentation is served at [droplets.makerr.site](https://droplets.makerr.site). The new immutable archives include the current documentation URL. Older published archives remain unchanged.
+
+## Hosted clean-consumer verification for 0.2
+
+Both pub.dev version endpoints and downloaded archive SHA-256 values were verified. Runtime archive: 2bd42b5eaae53395f54e709560ca963bfa99ea078abc1fad5b8486662d569264 (492960 bytes). CLI archive: a39d24aeba11b13b9b502bfcc7b00cfcdf19c1a8c54c97cc417e75b2140e4541 (491846 bytes). A fresh app resolved the hosted runtime, analyzed without issues, rendered a Widgets-only glass surface and interactive button, and loaded gamma-aware frost assets. Hosted CLI activation succeeded, and a separate clean app installed Carousel, Tabs and Action Target with examples and copied shaders; its analysis passed without the runtime package dependency.

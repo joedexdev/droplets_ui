@@ -129,3 +129,7 @@ Sanitized raw evidence (no serial, PID or system logs): PRIVATE
 `reference/results/phone-components-2026-12-29/native-final-9f21f9ea.json` and
 `chrome-final-9f21f9ea.json`.
 
+
+## Final popup optimization remeasurement blocked
+
+The runtime then added an opt-in cached Gaussian for anchored popup cohesion at commit 23b54865209402bbcae9a783182c38be809f2aed. The physical phone disconnected before its rerun; ADB and the host USB inventory no longer listed it. An ARM64 profile APK was prepared (SHA-256 9327da30c12927f7a8ff74204ccb4270e909636549a76d5d4880f8202bf51ed4), but no optimized-device numbers are claimed. The tables above measure 9f21f9ea. Shader fixture, sharing, lifetime and fallback tests pass for the optimization; see popup-prefilter-2026-12-29.md. Reconnect the phone to complete the same 54-window before/after run. The prior profiling session had already restored shell adbd and removed the test package.

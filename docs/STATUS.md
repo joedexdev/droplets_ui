@@ -1,5 +1,16 @@
 # Development preview status
 
+## Source fidelity, physical Android and actual Wasm · 2026-12-29
+
+The current pass adds source-derived frosted/hybrid face shaders with a gamma-aware shared cache, reflection and dye fixes, bounded rim sampling and normal-based hairlines. Carousel gains corrected edge refraction/chromatic splitting, spring glide and pause/resume timing. Lens foreground captures are retained across geometry ticks, with source-like fade, grace and cancellation. Independent DeepSeek and Helium reviews and their fixes are recorded under docs/reviews.
+
+The Gallery has 33 pages in five groups, 92 preview placements and 71 editable demo sources. Dedicated Carousel and Floating Tab Bar pages show install commands and real source. Both desktop and mobile complex-source walkthroughs passed after fixing the bundled syntax worker. The source CLI owns copied Dart and shader files, with 71 fixed-frame matches to the package.
+
+Full light comparison covers all 59 source demos: eight crops improve, 48 stay unchanged at reported precision, and three have small recorded increases. All five changed new components improve in dark captures; Select resting pixels stay unchanged. Motion remains approximate, including floating-bar deformation and Carousel release trajectories. See [fidelity evidence](measurements/fidelity-completion-2026-12-29.md).
+
+Physical Android profiling covers 54 windows with rooted read-only GED counters and restored device state. All six demos are idle with zero frames and zero host rebuilds. Select popup opening remains the measured hotspot in the initial run; a bounded popup-only prefilter is being measured separately. Native FrameTiming and React browser rAF are kept separate. See [phone evidence](measurements/phone-components-2026-12-29.md).
+
+
 
 ## Fidelity follow-up with independent Helium review · 2026-12-28
 

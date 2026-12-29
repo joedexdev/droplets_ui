@@ -50,3 +50,7 @@ The floating bars still move less than the reference (energy ratios 0.469 and 0.
 The initial Carousel regression was caught before release: a trailing mask stop caused double composition. The corrected mask, exterior shadow pixels, scroll fallback, cache invalidation and autoplay timer have permanent tests. Independent face review F1–F8 and Carousel/lens H1–H4/M1–M7 are recorded under docs/reviews and in the component completion notes. The face re-review found no high/medium blockers.
 
 Phone frame timing and browser Wasm/CanvasKit CPU/rAF are separate measurements. See phone-components-2026-12-29.md and the final browser report. Raw numeric static and motion evidence is in reference/results/fidelity-completion-2026-12-29. Local capture artifacts remain under build/fidelity-04, including all before/after screenshots and readiness records.
+
+## Published popup-cache follow-up
+
+The 59-demo and six-motion tables measure 9f21f9ea. Published runtime 23b5486 then adds the popup-only cached cohesion frost optimization. A refreshed Select resting capture was taken using the published implementation, while the optimization's actual animated field is covered by the real-shader pixel fixture at source scales 2 and 2.75. Other cohesion consumers retain their legacy kernel. The physical phone disconnected before the optimized rerun; no native speedup is claimed. Wasm and CanvasKit final cost runs use the published implementation.
