@@ -9,8 +9,14 @@ import 'droplet_adaptive_quality.dart';
 import 'droplet_cohesion_painter.dart';
 import 'droplet_material.dart';
 import 'droplet_merged_surface.dart' show DropletMergedShadow;
+import 'droplet_prefilter.dart';
 import 'droplet_shader_programs.dart';
 import 'droplet_source.dart';
+
+typedef _CohesionPrograms = ({
+  ui.FragmentProgram legacy,
+  ui.FragmentProgram? prefiltered,
+});
 
 /// Axis-aligned rounded rectangle (including a circle). Coordinates are in
 /// the output canvas, not relative to another independently painted widget.
@@ -204,6 +210,7 @@ class DropletCohesionSurface extends StatefulWidget {
     this.quality = DropletQuality.reference,
     this.cursorDirection,
     this.cursorMix = 0,
+    this.prefilterFrost = false,
     this._rim = BorderSide.none,
     this.child,
   });
@@ -218,6 +225,11 @@ class DropletCohesionSurface extends StatefulWidget {
   final DropletQuality quality;
   final Offset? cursorDirection;
   final double cursorMix;
+
+  /// Opt into the cached shared Gaussian prefilter for a default frosted edge
+  /// (`frostEdge == 1`, pure frost, no reflection or press light). Unsupported
+  /// materials and failed leases keep the exact legacy frost shader.
+  final bool prefilterFrost;
   final Widget? child;
 
   static String _asset(DropletMaterial material) {
@@ -237,11 +249,56 @@ class DropletCohesionSurface extends StatefulWidget {
         : 'clear'}.frag';
   }
 
+  static const _prefilteredFrostAsset =
+      'packages/droplets_ui/shaders/cohesion_edge_frost_prefiltered.frag';
+
+  static bool _canPrefilter(DropletMaterial material) {
+    if (material.isSolid || material.isTinted || material.blurSigma <= .01) {
+      return false;
+    }
+    final o = material.optics;
+    return o.bendMode == DropletBendMode.edge &&
+        o.reflection == 0 &&
+        o.pressLight == null &&
+        (o.frostEdge - 1.0).abs() <= 0.001 &&
+        o.frostMix >= 0.9999;
+  }
+
+  static String? _prefilterAsset(DropletMaterial material) =>
+      _canPrefilter(material) ? _prefilteredFrostAsset : null;
+
   static Future<ui.FragmentProgram> _load(String asset) =>
       DropletShaderPrograms.loadAsset(asset);
 
+  static Future<ui.FragmentProgram?> _tryLoad(String? asset) async {
+    if (asset == null) return null;
+    try {
+      return await _load(asset);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<_CohesionPrograms> _loadPrograms(
+    String legacyAsset,
+    String? prefilterAsset,
+  ) async {
+    final legacy = _load(legacyAsset);
+    final prefiltered = _tryLoad(prefilterAsset);
+    return (legacy: await legacy, prefiltered: await prefiltered);
+  }
+
   static Future<void> precache(DropletMaterial material) async {
-    await _load(_asset(material));
+    final legacy = _load(_asset(material));
+    final prefilter = _prefilterAsset(material);
+    if (prefilter == null) {
+      await legacy;
+      return;
+    }
+    await Future.wait<void>([
+      legacy.then((_) {}),
+      _tryLoad(prefilter).then((_) {}),
+    ]);
   }
 
   @override
@@ -251,28 +308,100 @@ class DropletCohesionSurface extends StatefulWidget {
 class _DropletCohesionSurfaceState extends State<DropletCohesionSurface> {
   late ui.Image _image;
   late String _asset;
-  late Future<ui.FragmentProgram> _loading;
+  String? _prefilterAsset;
+  late Future<_CohesionPrograms> _loading;
   Object? _reportedError;
   final _shaders = <ui.FragmentProgram, ui.FragmentShader>{};
+  SharedExplicitBlur? _blurLease;
+  Object? _blurSourceKey;
+  ui.Image? _blurImage;
+  Rect? _blurRegion;
+  Size? _blurOutput;
+  DropletMaterial? _blurMaterial;
+  double? _blurDpr;
 
   @override
   void initState() {
     super.initState();
     _asset = DropletCohesionSurface._asset(widget.material);
-    _loading = DropletCohesionSurface._load(_asset);
+    _prefilterAsset = widget.prefilterFrost
+        ? DropletCohesionSurface._prefilterAsset(widget.material)
+        : null;
+    _loading = DropletCohesionSurface._loadPrograms(_asset, _prefilterAsset);
     _image = widget.source.image.clone();
+  }
+
+  void _releaseBlur() {
+    _blurLease?.release();
+    _blurLease = null;
+    _blurSourceKey = null;
+    _blurImage = null;
+    _blurRegion = null;
+    _blurOutput = null;
+    _blurMaterial = null;
+    _blurDpr = null;
+  }
+
+  SharedExplicitBlur? _blurFor(
+    Rect region,
+    Size output,
+    double dpr,
+    bool enabled,
+  ) {
+    if (!enabled) {
+      _releaseBlur();
+      return null;
+    }
+    final sourceKey = widget.source.image;
+    if (_blurLease != null &&
+        identical(_blurSourceKey, sourceKey) &&
+        identical(_blurImage, _image) &&
+        _blurRegion == region &&
+        _blurOutput == output &&
+        _blurMaterial == widget.material &&
+        _blurDpr == dpr) {
+      return _blurLease;
+    }
+    final sigmaX = widget.material.blurSigma * region.width / output.width;
+    final sigmaY = widget.material.blurSigma * region.height / output.height;
+    final next = SharedExplicitBlur.acquire(
+      sourceKey,
+      _image,
+      sigmaX,
+      sigmaY,
+      gamma: 1,
+    );
+    if (next == null) {
+      _releaseBlur();
+      return null;
+    }
+    _blurLease?.release();
+    _blurLease = next;
+    _blurSourceKey = sourceKey;
+    _blurImage = _image;
+    _blurRegion = region;
+    _blurOutput = output;
+    _blurMaterial = widget.material;
+    _blurDpr = dpr;
+    return next;
   }
 
   @override
   void didUpdateWidget(DropletCohesionSurface oldWidget) {
     super.didUpdateWidget(oldWidget);
     final asset = DropletCohesionSurface._asset(widget.material);
-    if (asset != _asset) {
+    final prefilter = widget.prefilterFrost
+        ? DropletCohesionSurface._prefilterAsset(widget.material)
+        : null;
+    if (asset != _asset || prefilter != _prefilterAsset) {
       _asset = asset;
-      _loading = DropletCohesionSurface._load(asset);
+      _prefilterAsset = prefilter;
+      _loading = DropletCohesionSurface._loadPrograms(asset, prefilter);
       _reportedError = null;
+      _releaseBlur();
     }
     if (!identical(widget.source.image, oldWidget.source.image)) {
+      _releaseBlur();
       final next = widget.source.image.clone();
       final previous = _image;
       _image = next;
@@ -282,6 +411,7 @@ class _DropletCohesionSurfaceState extends State<DropletCohesionSurface> {
 
   @override
   void dispose() {
+    _releaseBlur();
     for (final shader in _shaders.values) {
       shader.dispose();
     }
@@ -334,10 +464,22 @@ class _DropletCohesionSurfaceState extends State<DropletCohesionSurface> {
         MediaQuery.maybeDevicePixelRatioOf(context) ??
         View.of(context).devicePixelRatio;
     final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final cached = highContrast
+    final legacyCached = highContrast
         ? null
         : DropletShaderPrograms.cachedAsset(_asset);
-    Widget optical(ui.FragmentProgram program) {
+    final prefilterCached = highContrast || _prefilterAsset == null
+        ? null
+        : DropletShaderPrograms.cachedAsset(_prefilterAsset!);
+    Widget tinted() => CustomPaint(
+      painter: _CohesionTintPainter(
+        widget.geometry,
+        highContrast
+            ? widget.material.tint.withValues(alpha: 1)
+            : widget.material.tint,
+      ),
+      child: const SizedBox.expand(),
+    );
+    Widget optical(ui.FragmentProgram program, {ui.Image? blurredImage}) {
       final shader = _shaders.putIfAbsent(program, program.fragmentShader);
       final expand = widget._extendShadow && s.opacity > 0;
       final reach = expand ? (1.5 * s.softness + 1).ceilToDouble() : 0.0;
@@ -346,6 +488,7 @@ class _DropletCohesionSurfaceState extends State<DropletCohesionSurface> {
         overflow: EdgeInsets.fromLTRB(reach, reach, reach, below),
         shader: shader,
         image: _image,
+        blurredImage: blurredImage,
         region: region,
         output: output,
         geometry: widget.geometry,
@@ -375,42 +518,54 @@ class _DropletCohesionSurfaceState extends State<DropletCohesionSurface> {
       );
     }
 
-    final background = cached != null
-        ? optical(cached)
-        : FutureBuilder<ui.FragmentProgram>(
-            future: _loading,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.done &&
-                  snapshot.hasError &&
-                  !identical(_reportedError, snapshot.error)) {
-                _reportedError = snapshot.error;
-                if (kDebugMode) {
-                  debugPrint(
-                    'DropletCohesionSurface shader unavailable: ${snapshot.error}',
-                  );
-                }
-              }
-              // FutureBuilder can retain the previous profile's data while the
-              // next program loads. Never bind that program using the new profile.
-              final program =
-                  snapshot.connectionState == ConnectionState.done &&
-                      !highContrast
-                  ? snapshot.data
-                  : null;
-              if (program == null) {
-                return CustomPaint(
-                  painter: _CohesionTintPainter(
-                    widget.geometry,
-                    highContrast
-                        ? widget.material.tint.withValues(alpha: 1)
-                        : widget.material.tint,
-                  ),
-                  child: const SizedBox.expand(),
-                );
-              }
-              return optical(program);
-            },
-          );
+    Widget resolve(_CohesionPrograms? bundle) {
+      if (highContrast) return tinted();
+      final legacy = bundle?.legacy ?? legacyCached;
+      final prefiltered = bundle?.prefiltered ?? prefilterCached;
+      if (legacy == null) return tinted();
+      if (prefiltered != null) {
+        final lease = _blurFor(region, output, dpr, true);
+        if (lease != null) {
+          return optical(prefiltered, blurredImage: lease.image);
+        }
+      } else {
+        _blurFor(region, output, dpr, false);
+      }
+      return optical(legacy);
+    }
+
+    final Widget background;
+    if (highContrast) {
+      background = tinted();
+    } else if (legacyCached != null &&
+        (_prefilterAsset == null || prefilterCached != null)) {
+      background = resolve((
+        legacy: legacyCached,
+        prefiltered: prefilterCached,
+      ));
+    } else {
+      background = FutureBuilder<_CohesionPrograms>(
+        future: _loading,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.done &&
+              snapshot.hasError &&
+              !identical(_reportedError, snapshot.error)) {
+            _reportedError = snapshot.error;
+            if (kDebugMode) {
+              debugPrint(
+                'DropletCohesionSurface shader unavailable: ${snapshot.error}',
+              );
+            }
+          }
+          // FutureBuilder can retain the previous profile's data while the
+          // next program loads. Never bind that program using the new profile.
+          final bundle = snapshot.connectionState == ConnectionState.done
+              ? snapshot.data
+              : null;
+          return resolve(bundle);
+        },
+      );
+    }
     // Keep the editor in the same element slot while the program loads,
     // high contrast changes or a shadow animates to zero.
     return SizedBox.fromSize(

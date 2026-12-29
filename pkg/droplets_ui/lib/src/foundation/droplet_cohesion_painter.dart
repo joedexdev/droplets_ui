@@ -28,11 +28,13 @@ class DropletCohesionPainter extends CustomPainter {
     this.cursorMix = 0,
     this.rim = BorderSide.none,
     this.overflow = EdgeInsets.zero,
+    this.blurredImage,
   });
   final BorderSide rim;
   final EdgeInsets overflow;
   final ui.FragmentShader shader;
   final ui.Image image;
+  final ui.Image? blurredImage;
   final Rect region;
   final Size output;
   final DropletCohesionGeometry geometry;
@@ -131,6 +133,10 @@ class DropletCohesionPainter extends CustomPainter {
       ..setFloat(slot++, aimY)
       ..setFloat(slot++, aimMix)
       ..setImageSampler(0, image, filterQuality: FilterQuality.low);
+    final blurred = blurredImage;
+    if (blurred != null) {
+      shader.setImageSampler(1, blurred, filterQuality: FilterQuality.low);
+    }
     if (!material.isTinted && material.blurSigma <= .01) {
       for (var field = 0; field < 4; field++) {
         for (var i = 0; i < 5; i++) {
@@ -197,6 +203,7 @@ class DropletCohesionPainter extends CustomPainter {
   bool shouldRepaint(DropletCohesionPainter old) =>
       shader != old.shader ||
       image != old.image ||
+      blurredImage != old.blurredImage ||
       region != old.region ||
       output != old.output ||
       geometry != old.geometry ||

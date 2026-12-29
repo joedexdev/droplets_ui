@@ -614,25 +614,13 @@ async function enterCatalogQuery(label, query = 'range') {
   });
   report.interactions.push({viewport:activeViewport.name,step:activeStep,
     label,method:'focused empty editor before insertion',observed:editor});
-  await page.send('Page.bringToFront');
   await page.send('Input.insertText', {text:query});
-  try {
-    await until('trusted query feedback '+query,()=>catalogQueryValue(label,query),3500);
-  } catch(error) {
-    // The semantics proxy can briefly own focus while the native editor is
-    // being recreated after Clear. Reacquire it through real pointer input.
-    await page.send('Page.bringToFront');
-    await click(label,{roles:['textbox'],contains:true,scroll:-1});
-    await pause(250);
-    await page.send('Input.insertText',{text:query});
-    await until('retried trusted query feedback '+query,()=>catalogQueryValue(label,query),3500);
-  }
 }
-async function catalogQueryValue(label, query = 'range') {
+async function catalogQueryValue(label) {
   const nodes = await axNames();
   const named = nodes.find(n => n.role === 'textbox' && matchLabel(n,label,true));
   if (!named) return null;
-  if (String(named.value ?? '').trim() === query) return named;
+  if (String(named.value ?? '').trim() === 'range') return named;
   // Some Wasm engine frames expose the labelled semantics placeholder as
   // disabled while the actual native input owns the entered text. Observe
   // the real input through DOM and shadow roots, without writing app state.
@@ -640,7 +628,7 @@ async function catalogQueryValue(label, query = 'range') {
     const found = [];
     function visit(root) {
       for (const element of root.querySelectorAll('*')) {
-        if (element.matches('input,textarea') && element.value === ${JSON.stringify(query)}) {
+        if (element.matches('input,textarea') && element.value === 'range') {
           const r = element.getBoundingClientRect();
           if (r.width > 0 && r.height > 0) found.push({
             value: element.value, tag: element.tagName,
@@ -1504,7 +1492,12 @@ async function runDocs(v, labels) {
   await step('Docs trusted search and result count', async () => {
     await click(searchLabel, { roles: ['textbox'], contains: true });
     await enterCatalogQuery(searchLabel);
-    const field = await until('catalog search value range', () => catalogQueryValue(searchLabel));
+    const field = await until('trusted range input filters the real catalog',async()=>{
+      const nodes=await axNames();
+      const count=nodes.find(n=>matchLabel(n,'1 live demonstration'));
+      return count?{observation:'filtered app result after trusted range text',count,
+        editor:nodes.find(n=>n.role==='textbox'&&matchLabel(n,searchLabel,true))}:null;
+    });
     report.interactions.push({
       viewport: v.name, step: activeStep, label: searchLabel,
       method: 'trusted CDP text input', text: 'range', observed: field,
@@ -1585,9 +1578,15 @@ async function runDocs(v, labels) {
     {title:'Floating Tab Bar',query:'floating tab bar',asset:'lib/catalog_variants/tab_bar_basic_demo.dart',sentinel:'class TabBarBasicDemo',command:'droplet add tabs action-target'},
   ]) {
     await step('Docs editable recipe '+component.title, async () => {
-      await click('Navigation',{roles:['button'],scroll:1});
-      await requireLabel('7 live demonstrations');
-      await click('Explore '+component.title,{roles:['button'],scroll:1});
+      if(v.name !== 'desktop') {
+        await click('Documentation index',{roles:['button'],contains:true});
+        await pause(550);
+      }
+      const indexOptions={roles:['button'],scroll:1,scrollAttempts:22,
+        scrollPoint:{x:v.name==='desktop'?110:Math.round(v.width/2),y:Math.round(v.height*.65)},
+        rectFilter:r=>r&&r.top>=64&&r.bottom<=v.height-8&&
+          (v.name!=='desktop'||r.right<=232)};
+      await click(component.title,indexOptions);
       await requireLabel('Live preview: '+component.asset);
       await locate(component.command,{contains:true,scroll:1});
       await locate('Copy CLI command',{roles:['button'],contains:true,scroll:1});
@@ -1604,7 +1603,6 @@ async function runDocs(v, labels) {
         sha256:createHash('sha256').update(bundled).digest('hex'),exactBundleMatchesSource:true};
       await screenshot('docs-recipe-'+component.query.replaceAll(' ','-'));
       await catalogBack();
-      await click('All',{roles:['button'],scroll:-1});
       await requireLabel(count);
     });
   }

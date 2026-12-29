@@ -975,6 +975,7 @@ class _DropletAnchoredUnfoldState extends State<DropletAnchoredUnfold>
                       material: widget.material,
                       rim: widget.rim,
                       quality: DropletTheme.of(context).quality,
+                      prefilterFrost: true,
                     ),
                   ),
                 ),

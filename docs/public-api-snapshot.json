@@ -11926,6 +11926,12 @@
                 "default": "0"
               },
               {
+                "name": "prefilterFrost",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "rim",
                 "type": "BorderSide",
                 "kind": "optionalNamed",
@@ -11984,6 +11990,14 @@
             "kind": "field",
             "name": "outputSize",
             "type": "Size",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "prefilterFrost",
+            "type": "bool",
             "final": true,
             "readable": true,
             "writable": false
@@ -43321,6 +43335,12 @@
                 "default": "0"
               },
               {
+                "name": "prefilterFrost",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
                 "name": "rim",
                 "type": "BorderSide",
                 "kind": "optionalNamed",
@@ -43379,6 +43399,14 @@
             "kind": "field",
             "name": "outputSize",
             "type": "Size",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "prefilterFrost",
+            "type": "bool",
             "final": true,
             "readable": true,
             "writable": false

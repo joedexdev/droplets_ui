@@ -38,6 +38,8 @@ echo "=== 4. Flutter analyze (package, example, interop and pure Widgets consume
 (cd experiments/clean_consumer && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
 (cd experiments/widgets_consumer && "$FLUTTER" pub get --enforce-lockfile && "$FLUTTER" analyze --no-pub)
 
+(cd pkg/droplets_ui/example && "$DART" run tool/check_web_worker.dart)
+
 echo "=== 5. Pinned Dart formatting, Gallery snippets and source CLI ==="
 (cd pkg/droplets_ui && "$DART" format --output=none --set-exit-if-changed lib test example/lib example/test example/integration_test example/tool)
 (cd pkg/droplets_ui/example && "$DART" run tool/check_catalog_snippets.dart)
