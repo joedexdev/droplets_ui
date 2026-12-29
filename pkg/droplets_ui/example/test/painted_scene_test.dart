@@ -71,8 +71,15 @@ void main() {
     final first = frame();
     expect(first.image.width, 128);
     expect(blurs, isNotEmpty);
-    final blur = first.prefilteredForSigma(12)!;
-    expect(blurs.every((image) => image.isCloneOf(blur)), isTrue);
+    final blur = first.prefilteredForSigma(
+      12,
+      gamma: frost.optics.face!.gamma,
+    )!;
+    // Gamma encoding adds a temporary texture which must be retired. Only
+    // retained outputs (including each lens lease) share the Gaussian image.
+    final retained = blurs.where((image) => !image.debugDisposed).toList();
+    expect(retained, isNotEmpty);
+    expect(retained.every((image) => image.isCloneOf(blur)), isTrue);
     await tester.pumpWidget(tree(_Bands(color)));
     controller.invalidateGeometry();
     await tester.pump();
