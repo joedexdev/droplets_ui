@@ -12,6 +12,12 @@ Physical Android profiling covers 54 windows with rooted read-only GED counters 
 
 
 
+The published runtime and CLI are both **0.2.0-dev.1**, verified from downloaded pub.dev archives and clean hosted consumers. Final full checks pass in both repositories (592 runtime, 134 public Gallery / 129 private Gallery, 25 CLI, eight consumer tests); optional GPU tests pass 43. All 71 source-installed render pairs match the package at the fixed fixture frame.
+
+Live release **09aef9007dc0c2e2** is deployed at https://droplets.makerr.site from runtime 23b5486. Desktop/mobile actual Wasm and forced JavaScript docs walkthroughs pass, including new Carousel/Floating Tab Bar pages and the large-source syntax worker. Served bytes, cache/security/compression and missing/private artifact behavior pass verification. The phone was disconnected before the popup-only optimization rerun; the user chose to finish with the recorded measurements. No on-device speedup is claimed for that final change.
+
+The [final browser report](measurements/browser-final-2026-12-29.md) records 144 warm samples across actual Skwasm and CanvasKit, both themes and six demos. Both runs have zero page/network errors, verified backend requests and Flutter interaction rAF p95 near 16.67 ms without >50 ms intervals. CPU remains component-dependent. CanvasKit has no host-contention flag; Skwasm carries a flagged host-load limitation. Whole-browser process CPU, GPU process CPU and main-thread work are kept distinct. No universal 50× speedup is claimed.
+
 ## Fidelity follow-up with independent Helium review · 2026-12-28
 
 The [follow-up report](measurements/fidelity-follow-up-2026-12-28.md) records the DeepSeek Flash implementations, independent Helium reviews and the [review dispositions](measurements/review-dispositions-2026-12-28.md). All six newly added reference examples have matched light/dark resting captures and light-mode interaction traces. Eleven of twelve resting comparisons improved. One dark vertical-Tabs comparison regressed slightly and remains reported.
