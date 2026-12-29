@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+  "gallerySourceCommit": "c0db9f23624ccce6cdc5f45dcf3b2f9c9d152dce",
+  "release": "7991a16de96dd901",
+  "referenceRepeatMAE": 0,
+  "restingComparisons": 12,
+  "restingComparisonsImproved": 11,
+  "motionRecipesResponsive": 6,
+  "browserSamplesFinal": 72,
+  "browserSamplesProvisional": 72,
+  "browserFinalModes": [
+    "warm"
+  ],
+  "browserFinalThemes": [
+    "light",
+    "dark"
+  ],
+  "browserFinalBackend": "dart2js CanvasKit on ANGLE/Metal Apple M5",
+  "browserFinalContentionSuspected": false,
+  "runtimeTestsPublic": 557,
+  "galleryTests": 125,
+  "cliTests": 25,
+  "consumerTests": 8,
+  "gpuTests": 43,
+  "editableSourcePairsMatched": 71,
+  "wasmWalkthroughs": [
+    "desktop",
+    "mobile"
+  ],
+  "javascriptWalkthroughs": [
+    "desktop",
+    "mobile"
+  ],
+  "liveBytesAndHeadersVerified": true,
+  "unmeasured": [
+    "physical-phone frame time",
+    "Wasm performance",
+    "GPU/external memory",
+    "energy use"
+  ],
+  "runtimeTestsPrivate": 557,
+  "bothRepositoryVerificationSuites": "passed"
+}

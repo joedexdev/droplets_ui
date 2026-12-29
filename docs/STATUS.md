@@ -1,5 +1,18 @@
 # Development preview status
 
+
+## Fidelity follow-up with independent Helium review · 2026-12-28
+
+The [follow-up report](measurements/fidelity-follow-up-2026-12-28.md) records the DeepSeek Flash implementations, independent Helium reviews and the [review dispositions](measurements/review-dispositions-2026-12-28.md). All six newly added reference examples have matched light/dark resting captures and light-mode interaction traces. Eleven of twelve resting comparisons improved. One dark vertical-Tabs comparison regressed slightly and remains reported.
+
+The [final browser-cost report](measurements/browser-final-2026-12-28.md) contains 72 warm-context samples across both themes on ANGLE/Metal, with no contention flagged. It records rAF pacing, main-thread durations, JS heap/DOM metrics, transfer sizes and artifact hashes. Flutter Carousel passive work is lower on this fixture, while Tabs and Select interaction CPU remains higher. This is a dart2js/CanvasKit measurement. The hosted Wasm build is functionally tested, with phone/Wasm performance still unmeasured.
+
+The [live Gallery](https://droplets.makerr.site) is updated to release 7991a16de96dd901, built from the tested c0db9f2 Gallery revision. Desktop/mobile Wasm and forced JavaScript walkthroughs passed.
+
+The latest public runtime run passed 557 tests. Gallery tests passed 125, CLI tests 25, consumer fixtures eight and optional GPU tests 43. All 71 editable-source examples matched the package at the fixed test frame. New mouse-drag tests cover horizontal/vertical paging, idle settlement and explicit ScrollBehavior overrides.
+
+DropletCard now defaults to the current frosted face. Its explicit radial factory is DropletCard.liquidMaterial(brightness), replacing DropletCard.referenceMaterial without an alias. Dark frosted is calibrated separately from hybrid. Its closer source match carries documented contrast tradeoffs over bright imagery.
+
 ## Gallery fidelity review · 2026-12-28
 
 The [fidelity review](fidelity-2026-12-28.md) records the latest reference revision, visual evidence, remaining optical gaps and reproduction commands. All 59 reference examples now have previews. The Gallery has 60 variants across 92 route placements. All 71 demo source files match their CLI-installed versions at the tested frame. The guides compile 48 examples and check 457 property names.
