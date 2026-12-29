@@ -580,6 +580,171 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       "Both builders must return content for every index, and itemCount must be greater than zero.",
     ],
   ),
+  "carousel_basic_demo": CatalogReferenceContent(
+    upstreamSlug: "carousel",
+    apiName: "DropletCarousel / DropletCarouselControls / DropletCarouselPlayPause",
+    description: "A paged row or column of slides with peeking neighbours, optional autoplay and composable glass controls.",
+    useFor: [
+      "A short set of peers such as products, photos or case studies where visible neighbours hint at more.",
+      "A gallery browsed by drag, flick, trackpad swipe or explicit previous and next controls.",
+      "Highlights that rotate themselves with visible play/pause and pause rules.",
+    ],
+    notFor: [
+      "Mandatory steps or forms; a carousel has no required finish line.",
+      "Long lists where users must see every item; show a grid or list instead.",
+    ],
+    notes: [
+      CatalogReferenceSection(
+        "Composition and dependencies",
+        "DropletCarousel.builder is the public paged control. Compose DropletCarouselPrevious, DropletCarouselNext, DropletCarouselPlayPause, DropletCarouselIndicators or the ready-made DropletCarouselControls inside its subtree; each control connects to the nearest carousel or accepts a controller and itemCount to work anywhere. The Gallery's two reference slideshows are source-authored compositions built on these public controls with flat-colour artwork, while the editable carousel recipe installs the control, its dependencies and shaders.",
+        language: CatalogCodeLanguage.shell,
+        code: "droplet add carousel",
+        codeTitle: "Editable source",
+      ),
+      CatalogReferenceSection(
+        "State and autoplay",
+        "The carousel is controlled through an optional caller-owned PageController and reports page changes with onPageChanged. Without a controller it owns and disposes one. autoplay defaults to false and autoplayInterval defaults to 4 seconds; the block recipe starts with autoplay off. Autoplay suspends while the user touches or scrolls, while focus is inside, when the route is not current, when TickerMode is off, while the app is not resumed and for reduced motion, then restarts from a fresh interval. loop defaults to true.",
+      ),
+      CatalogReferenceSection(
+        "Customization and motion",
+        "The axis is scrollDirection: Axis.horizontal is the default and Axis.vertical stacks pages along the vertical axis. scrollBehavior overrides paging gestures while mouse dragging remains enabled by default. Transitions default to 320 ms with Curves.easeOutCubic, and reduced motion or disabled theme motion jumps immediately. Controls accept size, variant, style and semanticLabel so you can match your own toolbar tokens.",
+        code: "DropletCarousel.builder(\n  itemCount: 3,\n  autoplay: true,\n  autoplayInterval: const Duration(seconds: 3),\n  itemBuilder: (context, index) => Center(child: Text('Slide \$index')),\n)",
+      ),
+      CatalogReferenceSection(
+        "Custom slide layout",
+        "The Gallery reference slides size from the available width, keep neighbours visible with a viewport fraction, scale and dim off-centre pages, and let the current indicator fill over the autoplay interval. Reproduce or replace that layout by editing the installed demo source in the Code tab; the package owns paging, focus, timers and semantics, while your app owns slide artwork, captions and routing.",
+      ),
+    ],
+    usage: "DropletCarousel.builder(\n  itemCount: 3,\n  itemBuilder: (context, index) => Center(child: Text('Slide \$index')),\n)",
+    properties: [
+      CatalogReferenceProperty(
+        "itemCount / itemBuilder",
+        "int / IndexedWidgetBuilder",
+        "Required page count and lazy page builder; only pages near the viewport are built.",
+      ),
+      CatalogReferenceProperty(
+        "controller / onPageChanged",
+        "PageController? / ValueChanged<int>?",
+        "Optional caller-owned controller (never disposed by the carousel) and page change callback.",
+      ),
+      CatalogReferenceProperty(
+        "scrollDirection / scrollBehavior",
+        "Axis / ScrollBehavior?",
+        "Horizontal (default) or vertical paging and an optional gesture/scroll behavior override.",
+      ),
+      CatalogReferenceProperty(
+        "autoplay / autoplayInterval",
+        "bool / Duration",
+        "Autoplay disabled by default (false) with a 4 second default interval.",
+      ),
+      CatalogReferenceProperty(
+        "duration / curve / loop",
+        "Duration / Curve / bool",
+        "Page transition timing (320 ms default), easing (easeOutCubic) and wrap-around (true).",
+      ),
+      CatalogReferenceProperty(
+        "showPrevious / showIndicators / showNext / showPlayPause",
+        "bool",
+        "Slots shown by DropletCarouselControls; all default to true.",
+      ),
+      CatalogReferenceProperty(
+        "playing / onPlayPause / semanticLabel",
+        "bool? / VoidCallback? / String?",
+        "Play state, toggle callback and accessible label for the composed play/pause control.",
+      ),
+      CatalogReferenceProperty(
+        "alignment / spacing",
+        "WrapAlignment / double",
+        "Controls row alignment and gap between buttons and indicators.",
+      ),
+    ],
+    accessibility: [
+      "Give the carousel a meaningful label and keep Previous, Next and Play/Pause semantic labels specific to the content.",
+      "Keyboard users can step through slides; do not rely on drag alone. Captions and slide meaning stay visible without motion.",
+      "Autoplay starts off in the block demo and pauses for reduced motion, focus, scrolling, inactive routes and muted tickers.",
+    ],
+    limitations: [
+      "Endpoint refraction and some source glide springs are approximated; the current fidelity record tracks those gaps.",
+      "The Gallery reference slides use flat-colour demo artwork rather than shipping product images.",
+    ],
+  ),
+  "tab_bar_basic_demo": CatalogReferenceContent(
+    upstreamSlug: "tab-bar",
+    apiName: "DropletActionTarget / DropletAnimatedLens<T>",
+    description: "A floating glass bar for an app's main sections with a selection lens that follows taps, drags and arrow keys.",
+    useFor: [
+      "Two to five top-level app sections such as Home, Library, Saved and Profile.",
+      "Mobile or compact desktop shells that need persistent primary navigation over content.",
+    ],
+    notFor: [
+      "Switching views within one section; use Tabs or a segmented control.",
+      "One-off actions such as Share or New; use Button or Button group.",
+    ],
+    notes: [
+      CatalogReferenceSection(
+        "Editable composition and dependencies",
+        "DropletFloatingTabBar currently ships as an editable helper composition in tab_bar_support.dart beside the Gallery demos, not as a package export. The source installs that helper together with the public controls it composes, including DropletActionTarget for stable hit regions and semantics and DropletAnimatedLens for the selection highlight. The recipe command is shown in the page header; keep the helper in your app and adapt it there until a public widget is promoted.",
+        language: CatalogCodeLanguage.shell,
+        code: "droplet add tabs action-target",
+        codeTitle: "Install editable source",
+      ),
+      CatalogReferenceSection(
+        "State and customization",
+        "The bar is controlled: pass items with a value, label and glyph, the selected value and onChanged, plus a semanticLabel for the group. Each destination stays normal Flutter state owned by your shell, while page content lives outside the bar. Set lens to frosted or liquid to choose the lifted glass treatment, and adjust labels, glyphs and item order by editing the installed helper. Keep the last row of page content scrollable clear of the bar.",
+      ),
+      CatalogReferenceSection(
+        "Animation and gesture behavior",
+        "A copied lens follows the selected slot; pressing lifts it, dragging along the bar moves the target, and releasing selects the nearest destination. Dragging past either end stretches the bar with soft limits and springs back. Arrow Left/Right with RTL awareness plus Home/End move focus and selection, while reduced motion, accessible navigation or disabled theme motion snap selection without travel. Tickers stop on settle and no idle animation runs.",
+        code: "DropletAnimatedLens<String>.follow(\n  value: period,\n  child: Row(\n    mainAxisSize: MainAxisSize.min,\n    children: [\n      DropletLensTarget<String>(\n        value: 'day',\n        child: DropletActionTarget(\n          selected: period == 'day',\n          onPressed: onPlay,\n          child: const Padding(\n            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),\n            child: Text('Day'),\n          ),\n        ),\n      ),\n      DropletLensTarget<String>(\n        value: 'week',\n        child: DropletActionTarget(\n          selected: period == 'week',\n          onPressed: onPause,\n          child: const Padding(\n            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),\n            child: Text('Week'),\n          ),\n        ),\n      ),\n    ],\n  ),\n)",
+      ),
+      CatalogReferenceSection(
+        "Accessibility",
+        "Each tab is one labeled, selectable button inside a labeled group, so assistive technology can move between destinations without simulating drag. Provide a unique short label and a recognizable glyph for each item; do not rely on icon shape alone. The selected state is exposed to semantics and the hit area stays fixed while the lens moves.",
+      ),
+    ],
+    usage: "DropletAnimatedLens<String>.follow(\n  value: period,\n  child: Row(\n    mainAxisSize: MainAxisSize.min,\n    children: [\n      DropletLensTarget<String>(\n        value: 'day',\n        child: DropletActionTarget(\n          selected: period == 'day',\n          onPressed: onPlay,\n          child: const Padding(\n            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),\n            child: Text('Day'),\n          ),\n        ),\n      ),\n    ],\n  ),\n)",
+    properties: [
+      CatalogReferenceProperty(
+        "child / onPressed",
+        "Widget / VoidCallback?",
+        "Stable hit and semantics region for each destination and its activation callback.",
+      ),
+      CatalogReferenceProperty(
+        "selected",
+        "bool?",
+        "Marks the active destination for semantics and state-dependent styling.",
+      ),
+      CatalogReferenceProperty(
+        "style",
+        "DropletButtonStyle",
+        "State-dependent style overrides for the target's visual face.",
+      ),
+      CatalogReferenceProperty(
+        "value",
+        "T?",
+        "Selected value followed by DropletAnimatedLens.follow; each target must have a unique DropletLensTarget value.",
+      ),
+      CatalogReferenceProperty(
+        "restingColor / material / cornerRadius",
+        "Color? / DropletMaterial? / double?",
+        "Flat resting highlight, traveling glass material and lens corner radius.",
+      ),
+      CatalogReferenceProperty(
+        "snap / motion",
+        "bool / DropletMotion?",
+        "Snap selection without spring travel and override the inherited motion policy.",
+      ),
+    ],
+    accessibility: [
+      "Expose each destination as a labeled, selectable button inside a labeled group; keep labels short and meaningful.",
+      "Support arrow keys, Home and End, and let reduced motion or disabled animations snap selection instead of animating.",
+      "Keep page content readable without relying on the lens or colour alone to show the current section.",
+    ],
+    limitations: [
+      "The floating bar is currently editable Gallery helper source rather than a public package widget, so its constructor may change when promoted.",
+      "The light floating surface uses a calibrated local frosted profile; exact upstream lens magnification and motion amplitude remain approximated.",
+    ],
+  ),
   "press_demo": CatalogReferenceContent(
     upstreamSlug: "button",
     apiName: "DropletButton",
@@ -2256,6 +2421,10 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
     description:
         "Native Flutter glass surfaces, motion and familiar Widgets controls.",
     sections: [
+      CatalogReferenceSection(
+        "Library layers and page anatomy",
+        "The catalog is grouped into five layers: Primitives (glass foundations and basic actions), Controls (inputs, choices and feedback), Navigation (tabs, carousels and overlays), Motion (content transitions) and Blocks (complete editable workflows). Every page follows the same anatomy: a live Preview with a Code tab containing exact bundled source, a copyable install command that adds editable widget source to your app, a short Usage snippet, dependency and customization notes, state and animation guidance, API properties, accessibility notes and current limitations.",
+      ),
       CatalogReferenceSection(
         "How it works",
         "Droplets UI is a Widgets-only Flutter implementation of Liquid Glass controls. Each control has one job, such as press, merge, travel, slide, stretch, unfold, find, type or turn, and combines the shared optical model with native Flutter input, focus, text editing and semantics. The runtime depends only on Flutter and intl and is imported from package:droplets_ui/droplets_ui.dart; no Material or Cupertino UI package is required.",

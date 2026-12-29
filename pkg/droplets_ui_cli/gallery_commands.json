@@ -203,10 +203,10 @@
     "card"
   ],
   "lib/catalog_variants/carousel_basic_demo.dart": [
-    "gallery-carousel"
+    "carousel"
   ],
   "lib/catalog_variants/carousel_vertical_demo.dart": [
-    "gallery-carousel"
+    "carousel"
   ],
   "lib/catalog_variants/checkbox_basic_demo.dart": [
     "checkbox"

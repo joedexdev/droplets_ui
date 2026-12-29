@@ -105,15 +105,27 @@ class _Entry {
 
   String get source => sourcePath ?? 'lib/catalog_demos/$file.dart';
   String get category => switch (file) {
+    'press_demo' ||
+    'badge_demo' ||
+    'card_demo' ||
+    'surface_demo' => 'Primitives',
+    'selection_demo' ||
+    'tab_bar_basic_demo' ||
+    'carousel_basic_demo' ||
+    'dropdown_demo' ||
+    'popover_demo' ||
+    'menu_demo' ||
+    'dialog_demo' => 'Navigation',
+    'animated_counter_demo' ||
+    'animated_swap_demo' ||
+    'animated_reveal_demo' ||
+    'animated_lens_demo' ||
+    'optical_page_demo' => 'Motion',
     'settings_card_demo' ||
     'media_toolbar_demo' ||
     'checkout_confirmation_demo' ||
     'gallery_carousel_demo' => 'Blocks',
-    'animated_counter_demo' ||
-    'animated_swap_demo' ||
-    'animated_reveal_demo' ||
-    'animated_lens_demo' => 'Motion',
-    _ => 'Components',
+    _ => 'Controls',
   };
   bool matches(String query) {
     final needle = query.toLowerCase().trim();
@@ -304,24 +316,6 @@ const _catalogEntries = [
         'tabs_vertical_demo',
         TabsVerticalDemo(),
         sourcePath: 'lib/catalog_variants/tabs_vertical_demo.dart',
-      ),
-      _Entry(
-        'Tab Bar · Navigation',
-        'Navigate with a floating row of icons.',
-        'Select a destination to change the active icon.',
-        'Keep the selected destination in sync with the current page.',
-        'tab_bar_basic_demo',
-        TabBarBasicDemo(),
-        sourcePath: 'lib/catalog_variants/tab_bar_basic_demo.dart',
-      ),
-      _Entry(
-        'Tab Bar · Lens',
-        'Follow the selection with a glass lens.',
-        'Select a destination and watch the lens move.',
-        'Use distinct icons and give each destination a spoken label.',
-        'tab_bar_lens_demo',
-        TabBarLensDemo(),
-        sourcePath: 'lib/catalog_variants/tab_bar_lens_demo.dart',
       ),
     ],
   ),
@@ -974,16 +968,16 @@ const _catalogEntries = [
     'Autoplay starts off. Keep captions useful without motion.',
     'gallery_carousel_demo',
     GalleryCarouselDemo(),
+  ),
+  _Entry(
+    'Carousel',
+    'Browse a row or column of slides with peeking neighbours.',
+    'Drag, flick or use the step controls; start playback when offered.',
+    'Endpoint optics and some source glide springs remain approximated; the block demo starts with autoplay off.',
+    'carousel_basic_demo',
+    CarouselBasicDemo(),
+    sourcePath: 'lib/catalog_variants/carousel_basic_demo.dart',
     variants: [
-      _Entry(
-        'Carousel · Horizontal',
-        'Browse a row of slides.',
-        'Swipe left or right to change slides.',
-        'The first and last slides mark the limits of the list.',
-        'carousel_basic_demo',
-        CarouselBasicDemo(),
-        sourcePath: 'lib/catalog_variants/carousel_basic_demo.dart',
-      ),
       _Entry(
         'Carousel · Vertical',
         'Browse slides along the vertical axis.',
@@ -995,38 +989,78 @@ const _catalogEntries = [
       ),
     ],
   ),
+  _Entry(
+    'Floating Tab Bar',
+    'Navigate main app sections with a floating glass bar and moving lens.',
+    'Tap, drag or use the arrow keys to move the selection.',
+    'The floating bar ships as an editable helper composition in the Gallery; its recipe installs the source plus the public controls it composes.',
+    'tab_bar_basic_demo',
+    TabBarBasicDemo(),
+    sourcePath: 'lib/catalog_variants/tab_bar_basic_demo.dart',
+    variants: [
+      _Entry(
+        'Floating Tab Bar · Lens',
+        'Compare frosted and liquid selection lenses.',
+        'Press, hold or drag across either bar.',
+        'Both bars are controlled and keep their lifts independent.',
+        'tab_bar_lens_demo',
+        TabBarLensDemo(),
+        sourcePath: 'lib/catalog_variants/tab_bar_lens_demo.dart',
+      ),
+    ],
+  ),
 ];
 
-// Pinned documentation order; the Flutter-only dual-thumb range comes last.
+// Documentation order follows the five library layers so each index heading
+// matches a contiguous run of pages and filtered counts stay predictable.
+const _categories = [
+  'Primitives',
+  'Controls',
+  'Navigation',
+  'Motion',
+  'Blocks',
+];
+
+const _categoryDescriptions = <String, String>{
+  'Primitives': 'Glass foundations and basic actions: buttons, badges, cards and materials.',
+  'Controls': 'Inputs, choices, selection, feedback and disclosure controls.',
+  'Navigation':
+      'Tabs, carousels and anchored overlays for moving through content.',
+  'Motion': 'Content motion and page transitions that respect reduced motion.',
+  'Blocks': 'Complete editable workflows composed from the controls above.',
+};
+
 final _entries =
     [
           'press_demo',
-          'action_demo',
-          'selection_demo',
+          'surface_demo',
           'badge_demo',
-          'slide_demo',
           'card_demo',
+          'action_demo',
+          'slide_demo',
+          'group_demo',
           'slider_demo',
+          'range_demo',
           'switch_demo',
           'checkbox_demo',
           'select_demo',
-          'group_demo',
-          'dropdown_demo',
-          'popover_demo',
-          'menu_demo',
           'search_demo',
           'input_demo',
-          'dialog_demo',
           'accordion_demo',
           'toast_demo',
           'date_reel_demo',
-          'optical_page_demo',
-          'range_demo',
-          'surface_demo',
+          'selection_demo',
+          'tab_bar_basic_demo',
+          'carousel_basic_demo',
+          'dropdown_demo',
+          'popover_demo',
+          'menu_demo',
+          'dialog_demo',
           'animated_counter_demo',
           'animated_swap_demo',
           'animated_reveal_demo',
           'animated_lens_demo',
+          'optical_page_demo',
           'settings_card_demo',
           'media_toolbar_demo',
           'checkout_confirmation_demo',
@@ -1110,6 +1144,9 @@ const _referenceSignatures = <String, String>{
   'date_reel_demo':
       'Flick a wheel of dates: it glides on and lands on an entry.',
   'optical_page_demo': 'A wave of colour crosses the screen, and the next page is there behind it.',
+  'carousel_basic_demo':
+      'Drag a row of slides: the next one grows into the middle.',
+  'tab_bar_basic_demo': 'Drag the selection past either end and the bar stretches after you, then springs back.',
 };
 
 /// Live catalog: the tile and the detail page mount the same demo widget.
@@ -1374,8 +1411,76 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
               width - inset * 2 >= 680 &&
               MediaQuery.textScalerOf(context).scale(16) <= 24;
           final lead = entries.isNotEmpty && entries.first == _entries.first;
-          final rest = entries.skip(lead ? 1 : 0).toList();
           final columns = two ? 2 : 1;
+          // Grouped rows keep the five library layers visible even while
+          // filtering or searching, without mounting off-screen demos.
+          final rows = <Object>[];
+          for (var i = 0; i < entries.length;) {
+            final category = entries[i].category;
+            final group = <_Entry>[];
+            while (i < entries.length && entries[i].category == category) {
+              group.add(entries[i]);
+              i++;
+            }
+            rows.add(category);
+            if (lead && group.isNotEmpty && group.first == _entries.first) {
+              rows.add(group.removeAt(0));
+            }
+            for (var j = 0; j < group.length; j += columns) {
+              rows.add(
+                group.sublist(
+                  j,
+                  j + columns < group.length ? j + columns : group.length,
+                ),
+              );
+            }
+          }
+          final leadEntry = lead ? rows[1] as _Entry : null;
+          String? leadHeader;
+          if (leadEntry != null) {
+            leadHeader = rows.removeAt(0) as String;
+            rows.removeAt(0);
+            if (rows.isNotEmpty && rows.first == leadHeader) rows.removeAt(0);
+          }
+          Widget buildRow(Object row) {
+            if (row is String) {
+              return _CategoryHeading(
+                key: ValueKey('catalog-section-$row'),
+                category: row,
+              );
+            }
+            if (row is _Entry) {
+              return Padding(
+                key: ValueKey(row.file),
+                padding: const EdgeInsets.only(bottom: 16),
+                child: _Tile(key: ValueKey(row.file), entry: row, lead: true),
+              );
+            }
+            final pair = row as List<_Entry>;
+            return Padding(
+              key: ValueKey(pair.first.file),
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _Tile(
+                      key: ValueKey(pair.first.file),
+                      entry: pair.first,
+                      wide: two && pair.length == 1,
+                    ),
+                  ),
+                  if (two && pair.length > 1) ...[
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _Tile(key: ValueKey(pair[1].file), entry: pair[1]),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          }
+
           final catalog = CustomScrollView(
             key: const ValueKey('catalog-scroll'),
             slivers: [
@@ -1438,12 +1543,7 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
                             spacing: 2,
                             runSpacing: 6,
                             children: [
-                              for (final group in [
-                                'All',
-                                'Components',
-                                'Motion',
-                                'Blocks',
-                              ])
+                              for (final group in ['All', ..._categories])
                                 DropletActionTarget(
                                   key: ValueKey('catalog-filter-$group'),
                                   selected: (_section ?? 'All') == group,
@@ -1485,13 +1585,6 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
                   ),
                 ),
               ),
-              if (lead)
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(inset, 0, inset, 16),
-                  sliver: SliverToBoxAdapter(
-                    child: _Tile(entry: entries.first, lead: true),
-                  ),
-                ),
               if (entries.isEmpty)
                 SliverPadding(
                   padding: EdgeInsets.symmetric(horizontal: inset),
@@ -1501,39 +1594,39 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
                     ),
                   ),
                 ),
+              if (leadEntry != null)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(inset, 0, inset, 16),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _CategoryHeading(
+                          key: ValueKey('catalog-section-$leadHeader'),
+                          category: leadHeader!,
+                        ),
+                        _Tile(
+                          key: ValueKey(leadEntry.file),
+                          entry: leadEntry,
+                          lead: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(inset, 0, inset, 32),
-                sliver: SliverList.builder(
-                  itemCount: (rest.length / columns).ceil(),
-                  itemBuilder: (context, index) {
-                    final first = index * columns;
-                    return Padding(
-                      key: ValueKey(rest[first].file),
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: _Tile(
-                              key: ValueKey(rest[first].file),
-                              entry: rest[first],
-                              wide: two && first + 1 == rest.length,
-                            ),
-                          ),
-                          if (two && first + 1 < rest.length) ...[
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: _Tile(
-                                key: ValueKey(rest[first + 1].file),
-                                entry: rest[first + 1],
-                              ),
-                            ),
-                          ],
-                        ],
+                sliver: entries.length <= 4
+                    ? SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [for (final row in rows) buildRow(row)],
+                        ),
+                      )
+                    : SliverList.builder(
+                        itemCount: rows.length,
+                        itemBuilder: (context, index) => buildRow(rows[index]),
                       ),
-                    );
-                  },
-                ),
               ),
             ],
           );
@@ -1684,28 +1777,27 @@ class _CatalogIndexState extends State<_CatalogIndex> {
             ),
           ),
         ),
-        SizedBox(height: compact ? 10 : 8),
-        for (final entry in _entries) ...[
-          if (entry.file == 'animated_counter_demo' ||
-              entry.file == 'settings_card_demo')
-            Padding(
-              padding: EdgeInsets.only(
-                top: 20,
-                bottom: 10,
-                left: compact ? 12 : 0,
-              ),
-              child: Text(
-                entry.file == 'settings_card_demo' ? 'Blocks' : 'Motion',
-                style: CatalogType.labelSmall.copyWith(
-                  color: CatalogAppearance.of(context).secondaryInk,
-                  fontWeight: FontWeight.w600,
-                ),
+        for (final category in _categories) ...[
+          Padding(
+            padding: EdgeInsets.only(
+              top: 20,
+              bottom: 10,
+              left: compact ? 12 : 0,
+            ),
+            child: Text(
+              category,
+              style: CatalogType.labelSmall.copyWith(
+                color: CatalogAppearance.of(context).secondaryInk,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: _row(context, entry.title, () => widget.onSelect(entry)),
           ),
+          for (final entry in _entries)
+            if (entry.category == category)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: _row(context, entry.title, () => widget.onSelect(entry)),
+              ),
         ],
       ],
     );
@@ -2564,6 +2656,42 @@ class _ArticleProperties extends StatelessWidget {
   }
 }
 
+class _CategoryHeading extends StatelessWidget {
+  const _CategoryHeading({super.key, required this.category});
+  final String category;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = CatalogAppearance.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              category,
+              style: CatalogType.titleMedium.copyWith(
+                fontWeight: FontWeight.w600,
+                letterSpacing: -.25,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            _categoryDescriptions[category] ?? '',
+            style: CatalogType.bodyMedium.copyWith(
+              color: colors.secondaryInk,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Tile extends StatelessWidget {
   const _Tile({
     super.key,
@@ -3357,7 +3485,7 @@ class _DetailState extends State<_Detail> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Components',
+                        '${entry.category} / Library',
                         style: TextStyle(
                           fontFamily: 'Geist Mono',
                           fontSize: 12,
@@ -3410,6 +3538,13 @@ class _DetailState extends State<_Detail> {
                   ],
                 ),
                 const SizedBox(height: 12),
+                Text(
+                  'Install editable source',
+                  style: CatalogType.labelMedium.copyWith(
+                    color: theme.secondaryInk,
+                  ),
+                ),
+                const SizedBox(height: 6),
                 _ArticleCliCommand(entry: entry),
                 const SizedBox(height: 32),
                 // Do not borrow the upstream release number or imply a

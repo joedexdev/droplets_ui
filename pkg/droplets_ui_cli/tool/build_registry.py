@@ -135,6 +135,7 @@ def make_registry():
     # All the current common shader variants are chosen dynamically. Explicit
     # families, not guessing literals like surface_${mode.name}_${frost}.frag.
     shader_groups = {
+        'droplet_prefilter.dart': lambda n: n == 'prefilter_gamma.frag',
         'droplet_shader_programs.dart': lambda n: n.startswith('surface'),
         'droplet_auto_merge.dart': lambda n: n.startswith('cohesion_edge_'),
         'droplet_cohesion_surface.dart': lambda n: n.startswith('cohesion_edge_'),
@@ -143,6 +144,7 @@ def make_registry():
         'droplet_sweep_surface.dart': lambda n: n == 'page_sweep.frag',
         'droplet_gather_surface.dart': lambda n: n == 'page_gather.frag',
         'droplet_button_shadow.dart': lambda n: n == 'button_shadow.frag',
+        'droplet_carousel_edge.dart': lambda n: n == 'carousel_edge.frag',
     }
     spec=(CORE/'pubspec.yaml').read_text()
     declared = set(re.findall(r'^    - shaders/([^\s]+\.frag)\s*$', spec, re.M))

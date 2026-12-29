@@ -64,6 +64,8 @@ class _DropletSlidingSegmentedControlState<T extends Object>
   bool _dragging = false;
   int? _pointer;
   Timer? _hold;
+  Timer? _grace;
+  bool _settle = false;
   T? _pressedValue;
   T? _previewValue;
   Offset? _dragPosition;
@@ -90,6 +92,14 @@ class _DropletSlidingSegmentedControlState<T extends Object>
   void didUpdateWidget(DropletSlidingSegmentedControl<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     _keys.removeWhere((value, _) => !widget.children.containsKey(value));
+    if (oldWidget.groupValue != widget.groupValue && _previewValue != null) {
+      // The click that follows an apart release chose the option: the lens
+      // settles on the new selection instead of running out its grace.
+      _grace?.cancel();
+      _grace = null;
+      _settle = false;
+      _clearGesture();
+    }
     if (!identical(oldWidget.children, widget.children) ||
         oldWidget.groupValue != widget.groupValue ||
         oldWidget.padding != widget.padding ||
@@ -162,6 +172,9 @@ class _DropletSlidingSegmentedControlState<T extends Object>
   }
 
   void _down(PointerDownEvent event) {
+    _grace?.cancel();
+    _grace = null;
+    _settle = false;
     if (_pointer != null) return;
     final local = _local(event.position);
     final value = _at(local);
@@ -215,6 +228,8 @@ class _DropletSlidingSegmentedControlState<T extends Object>
   void _clearGesture() {
     _hold?.cancel();
     _hold = null;
+    _grace?.cancel();
+    _grace = null;
     _pointer = null;
     _pressedValue = null;
     _previewValue = null;
@@ -228,12 +243,43 @@ class _DropletSlidingSegmentedControlState<T extends Object>
     if (event.pointer != _pointer) return;
     // Drag recognizer owns release and callback after the pointer-up event.
     if (_dragging && event is PointerUpEvent) return;
-    setState(_clearGesture);
+    final pressed = _pressedValue;
+    final preview = _previewValue;
+    final apart =
+        preview != null &&
+        pressed != widget.groupValue &&
+        preview != widget.groupValue;
+    if (event is PointerCancelEvent || !apart) {
+      // A cancelled press chooses nothing: the apart glass shrinks back at once.
+      _settle = false;
+      setState(_clearGesture);
+      return;
+    }
+    // GlassLens GRACE = 80 ms: the click that chooses follows pointer-up; if
+    // no click arrives, the glass that appeared returns into the press point.
+    _hold?.cancel();
+    _hold = null;
+    // Keep _pressedValue and _appearX through the grace so the apart lens
+    // holds its press-point position, clear, while pressed is now false.
+    _pointer = null;
+    _downX = null;
+    _grace?.cancel();
+    _grace = Timer(const Duration(milliseconds: 80), () {
+      _grace = null;
+      if (!mounted || _dragging) return;
+      if (_previewValue != widget.groupValue) {
+        _settle = false;
+        setState(_clearGesture);
+      }
+    });
   }
 
   void _dragStart(DragStartDetails details) {
     if (_pressedValue == null) return;
     _hold?.cancel();
+    _grace?.cancel();
+    _grace = null;
+    _settle = false;
     final local = _local(details.globalPosition);
     setState(() {
       _dragging = true;
@@ -255,13 +301,22 @@ class _DropletSlidingSegmentedControlState<T extends Object>
   void _dragEnd(DragEndDetails details) {
     if (!_dragging) return;
     final value = _previewValue;
-    setState(_clearGesture);
+    final wasApart =
+        _pressedValue != null && _pressedValue != widget.groupValue;
+    final settleBack = wasApart && value == widget.groupValue;
+    setState(() {
+      _settle = settleBack;
+      _clearGesture();
+    });
+    if (settleBack) return; // dragged back over the selected option: settle
+    _settle = false;
     if (value != null && value != widget.groupValue && _enabled(value)) {
       widget.onValueChanged!(value);
     }
   }
 
   void _dragCancel() {
+    _settle = false;
     if (_pointer != null || _dragging) setState(_clearGesture);
   }
 
@@ -282,6 +337,7 @@ class _DropletSlidingSegmentedControlState<T extends Object>
   @override
   void dispose() {
     _hold?.cancel();
+    _grace?.cancel();
     super.dispose();
   }
 
@@ -387,9 +443,10 @@ class _DropletSlidingSegmentedControlState<T extends Object>
             restingColor:
                 widget.thumbColor ??
                 (dark ? const Color(0xff131416) : const Color(0xffffffff)),
-            pressed: preview != null,
+            pressed: preview != null && _pointer != null,
             dragging: _dragging,
             apart: preview != null && _pressedValue != widget.groupValue,
+            settle: _settle,
             snap: _keyboard && !_dragging,
             child: _foreground!,
           ),

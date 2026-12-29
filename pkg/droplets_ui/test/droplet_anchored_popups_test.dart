@@ -42,6 +42,38 @@ Rect _panelRect(WidgetTester tester) =>
     tester.getRect(find.byType(DropletPopupPanelMarker));
 
 void main() {
+  testWidgets('popover radius aligns optical and native outlines', (
+    tester,
+  ) async {
+    for (final radius in [26.0, 24.0, 0.0]) {
+      await tester.pumpWidget(
+        _host(
+          DropletPopover(
+            cornerRadius: radius,
+            material: _solid,
+            builder: (context, controller, child) => const Text('Open'),
+            content: const Text('Panel'),
+          ),
+        ),
+      );
+      final unfold = tester.widget<DropletAnchoredUnfold>(
+        find.byType(DropletAnchoredUnfold),
+      );
+      expect(unfold.panelRadius, radius);
+      expect(
+        (unfold.shape as RoundedRectangleBorder).borderRadius,
+        BorderRadius.circular(radius),
+      );
+    }
+    expect(
+      const DropletPopover(
+        builder: _radiusBuilder,
+        content: Text('Panel'),
+      ).cornerRadius,
+      26,
+    );
+  });
+
   group('opening families', () {
     testWidgets('popover, menu anchor and popup button map every opening', (
       tester,
@@ -724,3 +756,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+
+Widget _radiusBuilder(
+  BuildContext context,
+  MenuController controller,
+  Widget? child,
+) => const Text('Open');

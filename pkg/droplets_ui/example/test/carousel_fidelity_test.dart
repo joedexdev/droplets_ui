@@ -36,6 +36,12 @@ Future<void> _pumpDemo(
     ),
   );
   await tester.pumpAndSettle();
+  // The carousel shader asset loads through the engine; give the test's
+  // event loop a turn so the cached glass paints before assertions.
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 15)),
+  );
+  await tester.pumpAndSettle();
 }
 
 double _fillFactor(WidgetTester tester, int slide, {required bool vertical}) {
@@ -122,19 +128,31 @@ void main() {
         vertical ? const Size(8, 24) : const Size(24, 8),
       );
 
-      // The pinned demos pass `bend` without `fade`, so the ends are plain
-      // (no fade mask, no backdrop blur layers) and the window is clipped
-      // to 20 px; bend refraction is a documented residual.
+      // The pinned demos pass `bend` without `fade`: the ends are thick glass
+      // (one cached-source shader pass over each end plus the source handover
+      // mask on the slides) and never the source's 4-layer backdrop blur.
       final clipFinder = find
           .ancestor(of: find.byType(PageView), matching: find.byType(ClipRRect))
           .first;
       expect(
         find.descendant(of: clipFinder, matching: find.byType(ShaderMask)),
-        findsNothing,
+        findsOneWidget,
       );
       expect(
         find.descendant(of: clipFinder, matching: find.byType(BackdropFilter)),
         findsNothing,
+      );
+      // Controls carry the source exterior shadow without a backdrop shadow.
+      expect(
+        find.descendant(
+          of: find.byType(CarouselDemoIndicators),
+          matching: find.byType(CarouselDemoExteriorShadow),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byType(CarouselDemoExteriorShadow),
+        findsNWidgets(vertical ? 4 : 2),
       );
       final clip = tester.widget<ClipRRect>(clipFinder);
       expect(clip.borderRadius, BorderRadius.circular(20));

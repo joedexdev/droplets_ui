@@ -272,7 +272,9 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
   double? _lensY;
   bool _active = false, _apart = false, _dragging = false, _moved = false;
   bool _reduced = false, _snapNext = false, _suppressTap = false;
+  bool _settleNext = false;
   Timer? _holdTimer;
+  Timer? _graceTimer;
 
   double get _trackHeight =>
       2 * _pad +
@@ -304,10 +306,12 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
       // updated the local index) takes upstream GlassLens' sync(true) path:
       // the lens travels there instead of jumping.
       _selectedIndex = next;
+      _cancelGrace();
       _active = false;
       _apart = false;
       _dragging = false;
       _moved = false;
+      _settleNext = false;
       _lensY = null;
     }
     if (oldWidget.values.length != widget.values.length) {
@@ -336,12 +340,14 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     if (reduced && !_reduced) {
       _holdTimer?.cancel();
       _holdTimer = null;
+      _cancelGrace();
       _pointer = null;
       _pressIndex = null;
       _active = false;
       _apart = false;
       _dragging = false;
       _moved = false;
+      _settleNext = false;
       _lensY = null;
     }
     _reduced = reduced;
@@ -350,6 +356,7 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
   @override
   void dispose() {
     _holdTimer?.cancel();
+    _graceTimer?.cancel();
     for (final node in _focusNodes) {
       node.dispose();
     }
@@ -408,14 +415,46 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     );
   }
 
+  Rect _restRect() {
+    final count = widget.values.length;
+    final index = _selectedIndex.clamp(0, count - 1);
+    return Rect.fromLTWH(
+      _pad,
+      _topOf(index),
+      widget.itemWidth,
+      widget.itemHeight,
+    );
+  }
+
   void _cancelHold() {
     _holdTimer?.cancel();
     _holdTimer = null;
   }
 
+  void _cancelGrace() {
+    _graceTimer?.cancel();
+    _graceTimer = null;
+  }
+
   void _applyActionSelection(int index) {
-    if (index == _selectedIndex) return;
+    if (index == _selectedIndex) {
+      // A click on the held option during the 80 ms grace confirms it; the
+      // apart glass settles into the controlled selection.
+      if (_apart) {
+        _cancelGrace();
+        setState(() {
+          _active = false;
+          _apart = false;
+          _dragging = false;
+          _moved = false;
+          _settleNext = false;
+          _lensY = null;
+        });
+      }
+      return;
+    }
     _cancelHold();
+    _cancelGrace();
     setState(() {
       _selectedIndex = index;
       // A quick click sends the lens travelling as upstream GlassLens does:
@@ -425,6 +464,7 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
       _apart = false;
       _dragging = false;
       _moved = false;
+      _settleNext = false;
       _lensY = null;
       _pointer = null;
       _pressIndex = null;
@@ -441,12 +481,14 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
   void _selectByKeyboard(int index) {
     if (index == _selectedIndex) return;
     _cancelHold();
+    _cancelGrace();
     setState(() {
       _selectedIndex = index;
       _active = false;
       _apart = false;
       _dragging = false;
       _moved = false;
+      _settleNext = false;
       _lensY = null;
       _snapNext = true;
     });
@@ -457,6 +499,8 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
 
   void _onDown(PointerDownEvent event) {
     if (event.buttons & kPrimaryButton == 0 || _reduced) return;
+    _cancelGrace();
+    _settleNext = false;
     if (_pointer != null) return;
     _suppressTap = false;
     final local = event.localPosition;
@@ -526,7 +570,6 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     if (event.pointer != _pointer) return;
     final cancelled = event is PointerCancelEvent;
     final old = _selectedIndex;
-    final pressIndex = _pressIndex;
     final wasActive = _active;
     final wasApart = _apart;
     final wasMoved = _moved;
@@ -537,11 +580,15 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
     _cancelHold();
 
     if (cancelled) {
+      // Pointer-cancel chooses nothing; the apart glass shrinks back into
+      // the press point on the press spring (GlassLens leave()).
+      _cancelGrace();
       setState(() {
         _active = false;
         _apart = false;
         _dragging = false;
         _moved = false;
+        _settleNext = false;
         _lensY = null;
       });
       return;
@@ -552,26 +599,51 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
       _moved = false;
       _dragging = false;
       _apart = false;
+      _settleNext = false;
       _lensY = null;
       return;
     }
 
-    int? chosen;
-    if (wasMoved && wasDragging) {
-      chosen = _nearestIndex(lensY ?? _moveY);
-    } else if (wasApart && pressIndex != null) {
-      chosen = pressIndex;
+    if (wasApart && !wasMoved) {
+      // Let go where it appeared: the click that follows chooses the option.
+      // pressed drops now (pointer released), while apart holds the glass up;
+      // if no click arrives inside GRACE (80 ms), it fades back out.
+      _cancelGrace();
+      setState(() {
+        _dragging = false;
+        _moved = false;
+        _settleNext = false;
+      });
+      _graceTimer = Timer(const Duration(milliseconds: 80), () {
+        _graceTimer = null;
+        if (!mounted || _pointer != null || !_apart) return;
+        setState(() {
+          _active = false;
+          _apart = false;
+          _dragging = false;
+          _moved = false;
+          _settleNext = false;
+          _lensY = null;
+        });
+      });
+      return;
     }
+    final int? chosen = (wasMoved && wasDragging)
+        ? _nearestIndex(lensY ?? _moveY)
+        : null;
+    final settleBack = wasMoved && wasDragging && wasApart && chosen == old;
+    _cancelGrace();
     _suppressTap = true;
     scheduleMicrotask(() => _suppressTap = false);
 
     if (chosen != null && chosen != old) {
       setState(() {
-        _selectedIndex = chosen!;
+        _selectedIndex = chosen;
         _active = false;
         _apart = false;
         _dragging = false;
         _moved = false;
+        _settleNext = false;
         _lensY = null;
       });
       _syncTabStops();
@@ -582,6 +654,7 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
         _apart = false;
         _dragging = false;
         _moved = false;
+        _settleNext = settleBack;
         _lensY = null;
       });
     }
@@ -655,17 +728,26 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
                   child: SizedBox(
                     width: widget.trackWidth,
                     height: trackHeight,
-                    child: DropletAnimatedLens<String>(
+                    child: DropletTabsOpticalLens(
                       target: _lensRect(),
-                      cornerRadius: null,
+                      selectedTarget: _restRect(),
+                      axis: Axis.vertical,
+                      trackColor: dark
+                          ? const Color(0xFF25272B)
+                          : const Color(0xFFF3F3F5),
+                      surfaceColor: tabBarStageColor(brightness),
                       material: DropletMaterial.clear,
                       restingColor: dark
                           ? const Color(0x57000000)
                           : const Color(0x13000000),
-                      pressed: _active,
+                      pressed: _active && _pointer != null,
                       dragging: _dragging && _active,
-                      pressScale: const Size(1.12, 1.35),
+                      apart: _apart,
+                      settle: _settleNext,
                       snap: reduced || _snapNext,
+                      paintTrack: false,
+                      trackInset: EdgeInsets.zero,
+                      trackRadius: 24,
                       child: SizedBox(
                         width: widget.trackWidth,
                         height: trackHeight,

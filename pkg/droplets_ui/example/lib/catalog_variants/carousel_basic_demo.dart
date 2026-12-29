@@ -73,7 +73,6 @@ class _BasicCarouselBodyState extends State<_BasicCarouselBody>
   // Upstream defaultPage is one-based. Flutter pages start at zero.
   static const int _initialPage = 1;
   static const Duration _interval = Duration(milliseconds: 3000);
-  static const Duration _slideDuration = Duration(milliseconds: 320);
 
   late PageController _controller;
   late final AnimationController _progress;
@@ -199,8 +198,8 @@ class _BasicCarouselBodyState extends State<_BasicCarouselBody>
     } else {
       controller.animateToPage(
         target,
-        duration: _slideDuration,
-        curve: Curves.easeOutCubic,
+        duration: DropletCarouselGlide.duration,
+        curve: DropletCarouselGlide.curve,
       );
     }
   }
@@ -280,6 +279,8 @@ class _BasicCarouselBodyState extends State<_BasicCarouselBody>
                           // Steps stop at the ends; rotation wraps like the
                           // pinned carousel, whose autoplay steps past the last.
                           loop: true,
+                          bend: DropletCarouselBend.standard,
+                          slideGap: carouselDemoSlideGap,
                           onPageChanged: _onPageChanged,
                           itemBuilder: _buildSlide,
                         ),

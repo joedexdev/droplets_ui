@@ -1471,7 +1471,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8))"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.0, face: DropletFaceProfile.frostedLight))"
           },
           {
             "kind": "field",
@@ -1481,7 +1481,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x94464646), blurSigma: 10, optics: DropletOptics(saturation: 2.3, light: 1.0))"
+            "constant": "DropletMaterial(tint: Color(0x94464646), blurSigma: 10, optics: DropletOptics(saturation: 2.3, light: 1.0, face: DropletFaceProfile.frostedDark))"
           },
           {
             "kind": "field",
@@ -1491,7 +1491,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.5))"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.5, face: DropletFaceProfile.hybridLight))"
           },
           {
             "kind": "field",
@@ -1501,7 +1501,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0xA3282828), blurSigma: 10, optics: DropletOptics(saturation: 2.6, light: 1.0))"
+            "constant": "DropletMaterial(tint: Color(0xA3282828), blurSigma: 10, optics: DropletOptics(saturation: 2.6, light: 1.0, face: DropletFaceProfile.hybridDark))"
           },
           {
             "kind": "field",
@@ -1584,6 +1584,18 @@
                 "type": "bool?",
                 "kind": "optionalNamed",
                 "default": "null"
+              },
+              {
+                "name": "dye",
+                "type": "Color?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "clearDye",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
               }
             ],
             "returnType": "DropletMaterial"
@@ -1777,6 +1789,12 @@
                 "type": "DropletPressLight?",
                 "kind": "optionalNamed",
                 "default": "null"
+              },
+              {
+                "name": "face",
+                "type": "DropletFaceProfile?",
+                "kind": "optionalNamed",
+                "default": "null"
               }
             ],
             "returnType": "DropletOptics"
@@ -1849,6 +1867,14 @@
             "kind": "field",
             "name": "dispersion",
             "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "face",
+            "type": "DropletFaceProfile?",
             "final": true,
             "readable": true,
             "writable": false
@@ -2085,6 +2111,18 @@
               },
               {
                 "name": "clearPressLight",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "face",
+                "type": "DropletFaceProfile?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "clearFace",
                 "type": "bool",
                 "kind": "optionalNamed",
                 "default": "false"
@@ -9001,19 +9039,31 @@
                 "name": "duration",
                 "type": "Duration",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 320)"
+                "default": "DropletCarouselGlide.duration"
               },
               {
                 "name": "curve",
                 "type": "Curve",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "DropletCarouselGlide.curve"
               },
               {
                 "name": "loop",
                 "type": "bool",
                 "kind": "optionalNamed",
                 "default": "true"
+              },
+              {
+                "name": "bend",
+                "type": "DropletCarouselBend?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "slideGap",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0"
               }
             ],
             "returnType": "DropletCarousel"
@@ -9030,6 +9080,14 @@
             "kind": "field",
             "name": "autoplayInterval",
             "type": "Duration",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "bend",
+            "type": "DropletCarouselBend?",
             "final": true,
             "readable": true,
             "writable": false
@@ -9107,11 +9165,189 @@
             "writable": false
           },
           {
+            "kind": "field",
+            "name": "slideGap",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
             "kind": "method",
             "name": "createState",
             "typeParameters": [],
             "parameters": [],
             "returnType": "State<DropletCarousel>"
+          }
+        ]
+      },
+      "DropletCarouselBend": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_carousel_edge.dart",
+        "kind": "class",
+        "name": "DropletCarouselBend",
+        "typeParameters": [],
+        "abstract": false,
+        "base": false,
+        "final": false,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "Object",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": true,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "push",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "2"
+              },
+              {
+                "name": "reach",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "2"
+              },
+              {
+                "name": "swell",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0.095"
+              },
+              {
+                "name": "swellReach",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0.89"
+              },
+              {
+                "name": "bow",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0.31"
+              },
+              {
+                "name": "depth",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "3.15"
+              },
+              {
+                "name": "split",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "1.255"
+              },
+              {
+                "name": "meet",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0.4"
+              }
+            ],
+            "returnType": "DropletCarouselBend"
+          },
+          {
+            "kind": "field",
+            "name": "bow",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "depth",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "meet",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "push",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "reach",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "split",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "standard",
+            "type": "DropletCarouselBend",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletCarouselBend()"
+          },
+          {
+            "kind": "field",
+            "name": "swell",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "swellReach",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "getter",
+            "name": "hashCode",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int"
+          },
+          {
+            "kind": "method",
+            "name": "==",
+            "operator": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "other",
+                "type": "Object",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "bool"
           }
         ]
       },
@@ -9385,6 +9621,62 @@
           }
         ]
       },
+      "DropletCarouselGlide": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
+        "kind": "class",
+        "name": "DropletCarouselGlide",
+        "typeParameters": [],
+        "abstract": true,
+        "base": false,
+        "final": true,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "Object",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": false,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "DropletCarouselGlide"
+          },
+          {
+            "kind": "field",
+            "name": "curve",
+            "type": "Curve",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "_CriticallyDampedGlideCurve(omega, duration)"
+          },
+          {
+            "kind": "field",
+            "name": "duration",
+            "type": "Duration",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "Duration(milliseconds: 2300)"
+          },
+          {
+            "kind": "field",
+            "name": "omega",
+            "type": "double",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "5"
+          }
+        ]
+      },
       "DropletCarouselIndicator": {
         "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
         "kind": "typedef",
@@ -9496,13 +9788,13 @@
                 "name": "duration",
                 "type": "Duration",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 320)"
+                "default": "DropletCarouselGlide.duration"
               },
               {
                 "name": "curve",
                 "type": "Curve",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "DropletCarouselGlide.curve"
               }
             ],
             "returnType": "DropletCarouselIndicators"
@@ -9696,13 +9988,13 @@
                 "name": "duration",
                 "type": "Duration",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 320)"
+                "default": "DropletCarouselGlide.duration"
               },
               {
                 "name": "curve",
                 "type": "Curve",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "DropletCarouselGlide.curve"
               },
               {
                 "name": "size",
@@ -10278,13 +10570,13 @@
                 "name": "duration",
                 "type": "Duration",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 320)"
+                "default": "DropletCarouselGlide.duration"
               },
               {
                 "name": "curve",
                 "type": "Curve",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "DropletCarouselGlide.curve"
               },
               {
                 "name": "size",
@@ -14078,6 +14370,444 @@
           }
         ]
       },
+      "DropletFaceProfile": {
+        "definedIn": "package:droplets_ui/src/foundation/droplet_material.dart",
+        "kind": "class",
+        "name": "DropletFaceProfile",
+        "typeParameters": [],
+        "abstract": false,
+        "base": false,
+        "final": true,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "Object",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": true,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "gamma",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "lift",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "gain",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "curve",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "saturation",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "shine",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "sheen",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "hairline",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0"
+              },
+              {
+                "name": "hairlineCap",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0"
+              },
+              {
+                "name": "follow",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0"
+              },
+              {
+                "name": "kitLight",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "-1"
+              },
+              {
+                "name": "spill",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "1"
+              },
+              {
+                "name": "dye",
+                "type": "Color?",
+                "kind": "optionalNamed",
+                "default": "null"
+              }
+            ],
+            "returnType": "DropletFaceProfile"
+          },
+          {
+            "kind": "field",
+            "name": "curve",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "dye",
+            "type": "Color?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "follow",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "frostedDark",
+            "type": "DropletFaceProfile",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletFaceProfile(gamma: 0.8, lift: 30 / 255, gain: 0.83, curve: 0.405, saturation: 1.3, shine: 0.275, sheen: 0.0825, hairline: 0.46, hairlineCap: 0.0)"
+          },
+          {
+            "kind": "field",
+            "name": "frostedLight",
+            "type": "DropletFaceProfile",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletFaceProfile(gamma: 1.4, lift: 128 / 255, gain: 0.55, curve: 0.06, saturation: 1.2, shine: 0.198, sheen: 0.099, hairline: 0.38, hairlineCap: 0.3)"
+          },
+          {
+            "kind": "field",
+            "name": "gain",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "gamma",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "hairline",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "hairlineCap",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "hybridDark",
+            "type": "DropletFaceProfile",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletFaceProfile(gamma: 0.8, lift: 30 / 255, gain: 0.62, curve: 0.34, saturation: 1.3, shine: 0.275 * 1.5, sheen: 0.0825, hairline: 0.0, hairlineCap: 0.0, kitLight: 0.6)"
+          },
+          {
+            "kind": "field",
+            "name": "hybridLight",
+            "type": "DropletFaceProfile",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletFaceProfile(gamma: 1.4, lift: 128 / 255, gain: 0.55, curve: 0.06, saturation: 1.2, shine: 0.198 * 1.5, sheen: 0.099, hairline: 0.38, hairlineCap: 0.3, follow: 1.0)"
+          },
+          {
+            "kind": "field",
+            "name": "kitLight",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "lift",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "saturation",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "sheen",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "shine",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "spill",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "getter",
+            "name": "hashCode",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int"
+          },
+          {
+            "kind": "method",
+            "name": "==",
+            "operator": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "other",
+                "type": "Object",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "bool"
+          },
+          {
+            "kind": "method",
+            "name": "copyWith",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "gamma",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "lift",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "gain",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "curve",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "saturation",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "shine",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "sheen",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "hairline",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "hairlineCap",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "follow",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "kitLight",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "spill",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "dye",
+                "type": "Color?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "clearDye",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              }
+            ],
+            "returnType": "DropletFaceProfile"
+          },
+          {
+            "kind": "method",
+            "name": "frostedFor",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "brightness",
+                "type": "Brightness",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "DropletFaceProfile"
+          },
+          {
+            "kind": "method",
+            "name": "hairlineAlpha",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "pageLuma",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "normalY",
+                "type": "double",
+                "kind": "requiredNamed"
+              }
+            ],
+            "returnType": "double"
+          },
+          {
+            "kind": "method",
+            "name": "hybridFor",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "brightness",
+                "type": "Brightness",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "DropletFaceProfile"
+          },
+          {
+            "kind": "method",
+            "name": "lerp",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "a",
+                "type": "DropletFaceProfile?",
+                "kind": "requiredPositional"
+              },
+              {
+                "name": "b",
+                "type": "DropletFaceProfile?",
+                "kind": "requiredPositional"
+              },
+              {
+                "name": "t",
+                "type": "double",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "DropletFaceProfile?"
+          },
+          {
+            "kind": "method",
+            "name": "toneMap",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "input",
+                "type": "Color",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "Color"
+          }
+        ]
+      },
       "DropletFilledButton": {
         "definedIn": "package:droplets_ui/src/controls/droplet_button.dart",
         "kind": "class",
@@ -17088,7 +17818,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8))"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.0, face: DropletFaceProfile.frostedLight))"
           },
           {
             "kind": "field",
@@ -17098,7 +17828,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x94464646), blurSigma: 10, optics: DropletOptics(saturation: 2.3, light: 1.0))"
+            "constant": "DropletMaterial(tint: Color(0x94464646), blurSigma: 10, optics: DropletOptics(saturation: 2.3, light: 1.0, face: DropletFaceProfile.frostedDark))"
           },
           {
             "kind": "field",
@@ -17108,7 +17838,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.5))"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.5, face: DropletFaceProfile.hybridLight))"
           },
           {
             "kind": "field",
@@ -17118,7 +17848,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0xA3282828), blurSigma: 10, optics: DropletOptics(saturation: 2.6, light: 1.0))"
+            "constant": "DropletMaterial(tint: Color(0xA3282828), blurSigma: 10, optics: DropletOptics(saturation: 2.6, light: 1.0, face: DropletFaceProfile.hybridDark))"
           },
           {
             "kind": "field",
@@ -17201,6 +17931,18 @@
                 "type": "bool?",
                 "kind": "optionalNamed",
                 "default": "null"
+              },
+              {
+                "name": "dye",
+                "type": "Color?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "clearDye",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
               }
             ],
             "returnType": "DropletMaterial"
@@ -18972,6 +19714,12 @@
                 "type": "DropletPressLight?",
                 "kind": "optionalNamed",
                 "default": "null"
+              },
+              {
+                "name": "face",
+                "type": "DropletFaceProfile?",
+                "kind": "optionalNamed",
+                "default": "null"
               }
             ],
             "returnType": "DropletOptics"
@@ -19044,6 +19792,14 @@
             "kind": "field",
             "name": "dispersion",
             "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "face",
+            "type": "DropletFaceProfile?",
             "final": true,
             "readable": true,
             "writable": false
@@ -19280,6 +20036,18 @@
               },
               {
                 "name": "clearPressLight",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "face",
+                "type": "DropletFaceProfile?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "clearFace",
                 "type": "bool",
                 "kind": "optionalNamed",
                 "default": "false"
@@ -20306,6 +21074,12 @@
                 "type": "bool",
                 "kind": "optionalNamed",
                 "default": "false"
+              },
+              {
+                "name": "cornerRadius",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "26"
               }
             ],
             "returnType": "DropletPopover"
@@ -20370,6 +21144,14 @@
             "kind": "field",
             "name": "controller",
             "type": "MenuController?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "cornerRadius",
+            "type": "double",
             "final": true,
             "readable": true,
             "writable": false
@@ -28791,6 +29573,316 @@
               }
             ],
             "returnType": "DropletTabController"
+          }
+        ]
+      },
+      "DropletTabsOpticalLens": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_tabs_optical_lens.dart",
+        "kind": "class",
+        "name": "DropletTabsOpticalLens",
+        "typeParameters": [],
+        "abstract": false,
+        "base": false,
+        "final": false,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "StatefulWidget",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": true,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "key",
+                "type": "Key?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "target",
+                "type": "Rect?",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "selectedTarget",
+                "type": "Rect?",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "trackColor",
+                "type": "Color",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "surfaceColor",
+                "type": "Color",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "restingColor",
+                "type": "Color",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "child",
+                "type": "Widget",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "material",
+                "type": "DropletMaterial?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "motion",
+                "type": "DropletMotion?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "pressed",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "dragging",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "apart",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "settle",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "snap",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "axis",
+                "type": "Axis",
+                "kind": "optionalNamed",
+                "default": "Axis.horizontal"
+              },
+              {
+                "name": "cornerRadius",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "paintTrack",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "true"
+              },
+              {
+                "name": "trackInset",
+                "type": "EdgeInsets",
+                "kind": "optionalNamed",
+                "default": "const EdgeInsets.symmetric(vertical: 8)"
+              },
+              {
+                "name": "trackRadius",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "100"
+              }
+            ],
+            "returnType": "DropletTabsOpticalLens"
+          },
+          {
+            "kind": "field",
+            "name": "apart",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "axis",
+            "type": "Axis",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "child",
+            "type": "Widget",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "cornerRadius",
+            "type": "double?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "debugCaptureCount",
+            "type": "int",
+            "static": true,
+            "readable": true,
+            "writable": true
+          },
+          {
+            "kind": "field",
+            "name": "debugTickCount",
+            "type": "int",
+            "static": true,
+            "readable": true,
+            "writable": true
+          },
+          {
+            "kind": "field",
+            "name": "dragging",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "material",
+            "type": "DropletMaterial?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "motion",
+            "type": "DropletMotion?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "paintTrack",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "pressed",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "restingColor",
+            "type": "Color",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "selectedTarget",
+            "type": "Rect?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "settle",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "snap",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "surfaceColor",
+            "type": "Color",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "target",
+            "type": "Rect?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "trackColor",
+            "type": "Color",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "trackInset",
+            "type": "EdgeInsets",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "trackRadius",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "method",
+            "name": "createState",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "State<DropletTabsOpticalLens>"
+          },
+          {
+            "kind": "method",
+            "name": "resetDebugCounters",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "void"
           }
         ]
       },
@@ -39342,19 +40434,31 @@
                 "name": "duration",
                 "type": "Duration",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 320)"
+                "default": "DropletCarouselGlide.duration"
               },
               {
                 "name": "curve",
                 "type": "Curve",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "DropletCarouselGlide.curve"
               },
               {
                 "name": "loop",
                 "type": "bool",
                 "kind": "optionalNamed",
                 "default": "true"
+              },
+              {
+                "name": "bend",
+                "type": "DropletCarouselBend?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "slideGap",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0"
               }
             ],
             "returnType": "DropletCarousel"
@@ -39371,6 +40475,14 @@
             "kind": "field",
             "name": "autoplayInterval",
             "type": "Duration",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "bend",
+            "type": "DropletCarouselBend?",
             "final": true,
             "readable": true,
             "writable": false
@@ -39448,11 +40560,189 @@
             "writable": false
           },
           {
+            "kind": "field",
+            "name": "slideGap",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
             "kind": "method",
             "name": "createState",
             "typeParameters": [],
             "parameters": [],
             "returnType": "State<DropletCarousel>"
+          }
+        ]
+      },
+      "DropletCarouselBend": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_carousel_edge.dart",
+        "kind": "class",
+        "name": "DropletCarouselBend",
+        "typeParameters": [],
+        "abstract": false,
+        "base": false,
+        "final": false,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "Object",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": true,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "push",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "2"
+              },
+              {
+                "name": "reach",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "2"
+              },
+              {
+                "name": "swell",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0.095"
+              },
+              {
+                "name": "swellReach",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0.89"
+              },
+              {
+                "name": "bow",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0.31"
+              },
+              {
+                "name": "depth",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "3.15"
+              },
+              {
+                "name": "split",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "1.255"
+              },
+              {
+                "name": "meet",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0.4"
+              }
+            ],
+            "returnType": "DropletCarouselBend"
+          },
+          {
+            "kind": "field",
+            "name": "bow",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "depth",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "meet",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "push",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "reach",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "split",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "standard",
+            "type": "DropletCarouselBend",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletCarouselBend()"
+          },
+          {
+            "kind": "field",
+            "name": "swell",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "swellReach",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "getter",
+            "name": "hashCode",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int"
+          },
+          {
+            "kind": "method",
+            "name": "==",
+            "operator": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "other",
+                "type": "Object",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "bool"
           }
         ]
       },
@@ -39726,6 +41016,62 @@
           }
         ]
       },
+      "DropletCarouselGlide": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
+        "kind": "class",
+        "name": "DropletCarouselGlide",
+        "typeParameters": [],
+        "abstract": true,
+        "base": false,
+        "final": true,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "Object",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": false,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "DropletCarouselGlide"
+          },
+          {
+            "kind": "field",
+            "name": "curve",
+            "type": "Curve",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "_CriticallyDampedGlideCurve(omega, duration)"
+          },
+          {
+            "kind": "field",
+            "name": "duration",
+            "type": "Duration",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "Duration(milliseconds: 2300)"
+          },
+          {
+            "kind": "field",
+            "name": "omega",
+            "type": "double",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "5"
+          }
+        ]
+      },
       "DropletCarouselIndicator": {
         "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
         "kind": "typedef",
@@ -39837,13 +41183,13 @@
                 "name": "duration",
                 "type": "Duration",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 320)"
+                "default": "DropletCarouselGlide.duration"
               },
               {
                 "name": "curve",
                 "type": "Curve",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "DropletCarouselGlide.curve"
               }
             ],
             "returnType": "DropletCarouselIndicators"
@@ -40037,13 +41383,13 @@
                 "name": "duration",
                 "type": "Duration",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 320)"
+                "default": "DropletCarouselGlide.duration"
               },
               {
                 "name": "curve",
                 "type": "Curve",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "DropletCarouselGlide.curve"
               },
               {
                 "name": "size",
@@ -40619,13 +41965,13 @@
                 "name": "duration",
                 "type": "Duration",
                 "kind": "optionalNamed",
-                "default": "const Duration(milliseconds: 320)"
+                "default": "DropletCarouselGlide.duration"
               },
               {
                 "name": "curve",
                 "type": "Curve",
                 "kind": "optionalNamed",
-                "default": "Curves.easeOutCubic"
+                "default": "DropletCarouselGlide.curve"
               },
               {
                 "name": "size",
@@ -44419,6 +45765,444 @@
           }
         ]
       },
+      "DropletFaceProfile": {
+        "definedIn": "package:droplets_ui/src/foundation/droplet_material.dart",
+        "kind": "class",
+        "name": "DropletFaceProfile",
+        "typeParameters": [],
+        "abstract": false,
+        "base": false,
+        "final": true,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "Object",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": true,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "gamma",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "lift",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "gain",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "curve",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "saturation",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "shine",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "sheen",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "hairline",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0"
+              },
+              {
+                "name": "hairlineCap",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0"
+              },
+              {
+                "name": "follow",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0"
+              },
+              {
+                "name": "kitLight",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "-1"
+              },
+              {
+                "name": "spill",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "1"
+              },
+              {
+                "name": "dye",
+                "type": "Color?",
+                "kind": "optionalNamed",
+                "default": "null"
+              }
+            ],
+            "returnType": "DropletFaceProfile"
+          },
+          {
+            "kind": "field",
+            "name": "curve",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "dye",
+            "type": "Color?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "follow",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "frostedDark",
+            "type": "DropletFaceProfile",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletFaceProfile(gamma: 0.8, lift: 30 / 255, gain: 0.83, curve: 0.405, saturation: 1.3, shine: 0.275, sheen: 0.0825, hairline: 0.46, hairlineCap: 0.0)"
+          },
+          {
+            "kind": "field",
+            "name": "frostedLight",
+            "type": "DropletFaceProfile",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletFaceProfile(gamma: 1.4, lift: 128 / 255, gain: 0.55, curve: 0.06, saturation: 1.2, shine: 0.198, sheen: 0.099, hairline: 0.38, hairlineCap: 0.3)"
+          },
+          {
+            "kind": "field",
+            "name": "gain",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "gamma",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "hairline",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "hairlineCap",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "hybridDark",
+            "type": "DropletFaceProfile",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletFaceProfile(gamma: 0.8, lift: 30 / 255, gain: 0.62, curve: 0.34, saturation: 1.3, shine: 0.275 * 1.5, sheen: 0.0825, hairline: 0.0, hairlineCap: 0.0, kitLight: 0.6)"
+          },
+          {
+            "kind": "field",
+            "name": "hybridLight",
+            "type": "DropletFaceProfile",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletFaceProfile(gamma: 1.4, lift: 128 / 255, gain: 0.55, curve: 0.06, saturation: 1.2, shine: 0.198 * 1.5, sheen: 0.099, hairline: 0.38, hairlineCap: 0.3, follow: 1.0)"
+          },
+          {
+            "kind": "field",
+            "name": "kitLight",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "lift",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "saturation",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "sheen",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "shine",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "spill",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "getter",
+            "name": "hashCode",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int"
+          },
+          {
+            "kind": "method",
+            "name": "==",
+            "operator": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "other",
+                "type": "Object",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "bool"
+          },
+          {
+            "kind": "method",
+            "name": "copyWith",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "gamma",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "lift",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "gain",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "curve",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "saturation",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "shine",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "sheen",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "hairline",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "hairlineCap",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "follow",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "kitLight",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "spill",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "dye",
+                "type": "Color?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "clearDye",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              }
+            ],
+            "returnType": "DropletFaceProfile"
+          },
+          {
+            "kind": "method",
+            "name": "frostedFor",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "brightness",
+                "type": "Brightness",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "DropletFaceProfile"
+          },
+          {
+            "kind": "method",
+            "name": "hairlineAlpha",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "pageLuma",
+                "type": "double",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "normalY",
+                "type": "double",
+                "kind": "requiredNamed"
+              }
+            ],
+            "returnType": "double"
+          },
+          {
+            "kind": "method",
+            "name": "hybridFor",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "brightness",
+                "type": "Brightness",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "DropletFaceProfile"
+          },
+          {
+            "kind": "method",
+            "name": "lerp",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "a",
+                "type": "DropletFaceProfile?",
+                "kind": "requiredPositional"
+              },
+              {
+                "name": "b",
+                "type": "DropletFaceProfile?",
+                "kind": "requiredPositional"
+              },
+              {
+                "name": "t",
+                "type": "double",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "DropletFaceProfile?"
+          },
+          {
+            "kind": "method",
+            "name": "toneMap",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "input",
+                "type": "Color",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "Color"
+          }
+        ]
+      },
       "DropletFilledButton": {
         "definedIn": "package:droplets_ui/src/controls/droplet_button.dart",
         "kind": "class",
@@ -47429,7 +49213,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8))"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.0, face: DropletFaceProfile.frostedLight))"
           },
           {
             "kind": "field",
@@ -47439,7 +49223,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x94464646), blurSigma: 10, optics: DropletOptics(saturation: 2.3, light: 1.0))"
+            "constant": "DropletMaterial(tint: Color(0x94464646), blurSigma: 10, optics: DropletOptics(saturation: 2.3, light: 1.0, face: DropletFaceProfile.frostedDark))"
           },
           {
             "kind": "field",
@@ -47449,7 +49233,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.5))"
+            "constant": "DropletMaterial(tint: Color(0x80FFFFFF), blurSigma: 10, optics: DropletOptics(saturation: 1.8, light: 1.5, face: DropletFaceProfile.hybridLight))"
           },
           {
             "kind": "field",
@@ -47459,7 +49243,7 @@
             "const": true,
             "readable": true,
             "writable": false,
-            "constant": "DropletMaterial(tint: Color(0xA3282828), blurSigma: 10, optics: DropletOptics(saturation: 2.6, light: 1.0))"
+            "constant": "DropletMaterial(tint: Color(0xA3282828), blurSigma: 10, optics: DropletOptics(saturation: 2.6, light: 1.0, face: DropletFaceProfile.hybridDark))"
           },
           {
             "kind": "field",
@@ -47542,6 +49326,18 @@
                 "type": "bool?",
                 "kind": "optionalNamed",
                 "default": "null"
+              },
+              {
+                "name": "dye",
+                "type": "Color?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "clearDye",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
               }
             ],
             "returnType": "DropletMaterial"
@@ -49313,6 +51109,12 @@
                 "type": "DropletPressLight?",
                 "kind": "optionalNamed",
                 "default": "null"
+              },
+              {
+                "name": "face",
+                "type": "DropletFaceProfile?",
+                "kind": "optionalNamed",
+                "default": "null"
               }
             ],
             "returnType": "DropletOptics"
@@ -49385,6 +51187,14 @@
             "kind": "field",
             "name": "dispersion",
             "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "face",
+            "type": "DropletFaceProfile?",
             "final": true,
             "readable": true,
             "writable": false
@@ -49621,6 +51431,18 @@
               },
               {
                 "name": "clearPressLight",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "face",
+                "type": "DropletFaceProfile?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "clearFace",
                 "type": "bool",
                 "kind": "optionalNamed",
                 "default": "false"
@@ -50647,6 +52469,12 @@
                 "type": "bool",
                 "kind": "optionalNamed",
                 "default": "false"
+              },
+              {
+                "name": "cornerRadius",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "26"
               }
             ],
             "returnType": "DropletPopover"
@@ -50711,6 +52539,14 @@
             "kind": "field",
             "name": "controller",
             "type": "MenuController?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "cornerRadius",
+            "type": "double",
             "final": true,
             "readable": true,
             "writable": false
@@ -59132,6 +60968,316 @@
               }
             ],
             "returnType": "DropletTabController"
+          }
+        ]
+      },
+      "DropletTabsOpticalLens": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_tabs_optical_lens.dart",
+        "kind": "class",
+        "name": "DropletTabsOpticalLens",
+        "typeParameters": [],
+        "abstract": false,
+        "base": false,
+        "final": false,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "StatefulWidget",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": true,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "key",
+                "type": "Key?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "target",
+                "type": "Rect?",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "selectedTarget",
+                "type": "Rect?",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "trackColor",
+                "type": "Color",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "surfaceColor",
+                "type": "Color",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "restingColor",
+                "type": "Color",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "child",
+                "type": "Widget",
+                "kind": "requiredNamed"
+              },
+              {
+                "name": "material",
+                "type": "DropletMaterial?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "motion",
+                "type": "DropletMotion?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "pressed",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "dragging",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "apart",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "settle",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "snap",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "false"
+              },
+              {
+                "name": "axis",
+                "type": "Axis",
+                "kind": "optionalNamed",
+                "default": "Axis.horizontal"
+              },
+              {
+                "name": "cornerRadius",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "paintTrack",
+                "type": "bool",
+                "kind": "optionalNamed",
+                "default": "true"
+              },
+              {
+                "name": "trackInset",
+                "type": "EdgeInsets",
+                "kind": "optionalNamed",
+                "default": "const EdgeInsets.symmetric(vertical: 8)"
+              },
+              {
+                "name": "trackRadius",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "100"
+              }
+            ],
+            "returnType": "DropletTabsOpticalLens"
+          },
+          {
+            "kind": "field",
+            "name": "apart",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "axis",
+            "type": "Axis",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "child",
+            "type": "Widget",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "cornerRadius",
+            "type": "double?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "debugCaptureCount",
+            "type": "int",
+            "static": true,
+            "readable": true,
+            "writable": true
+          },
+          {
+            "kind": "field",
+            "name": "debugTickCount",
+            "type": "int",
+            "static": true,
+            "readable": true,
+            "writable": true
+          },
+          {
+            "kind": "field",
+            "name": "dragging",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "material",
+            "type": "DropletMaterial?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "motion",
+            "type": "DropletMotion?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "paintTrack",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "pressed",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "restingColor",
+            "type": "Color",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "selectedTarget",
+            "type": "Rect?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "settle",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "snap",
+            "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "surfaceColor",
+            "type": "Color",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "target",
+            "type": "Rect?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "trackColor",
+            "type": "Color",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "trackInset",
+            "type": "EdgeInsets",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "trackRadius",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "method",
+            "name": "createState",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "State<DropletTabsOpticalLens>"
+          },
+          {
+            "kind": "method",
+            "name": "resetDebugCounters",
+            "static": true,
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "void"
           }
         ]
       },

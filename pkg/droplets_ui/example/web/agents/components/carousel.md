@@ -19,5 +19,7 @@ The local entry is `lib/ui/droplet/carousel.dart`. Use the package import printe
 
 Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
 
+- [carousel_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/carousel_basic_demo.dart) — `droplet add carousel`.
+- [carousel_vertical_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/carousel_vertical_demo.dart) — `droplet add carousel`.
 
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

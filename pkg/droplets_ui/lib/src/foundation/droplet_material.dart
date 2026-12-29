@@ -125,6 +125,284 @@ final class DropletPressLight {
   int get hashCode => Object.hash(direction, directionalMix, glow, white);
 }
 
+/// Source-derived optical face and tone-mapping profile for frosted and hybrid
+/// surfaces (`glass-surface.tsx` FROSTED/HYBRID and `engine.ts` `faceFrost`,
+/// `faceGlass`, `faceFinish`, and `faceHairline` at `64e81488`).
+///
+/// When attached to [DropletOptics.face] on an edge-frost material, the
+/// surface shader evaluates the upstream face pipeline directly:
+/// - `tabProfile` bezel bend (`bezel = min(20, shorter * 0.25)`,
+///   `pull = min(1, 120 / shorter)`),
+/// - gamma-weighted Gaussian frost (`pow(c, gamma)` averaged and inverted) on
+///   full explicit and live programs (the 1-read prefiltered explicit shader
+///   reuses the separable linear blur sampler),
+/// - chroma-compressed saturation
+///   (`saturation * (1 - 0.38 * smoothstep(0.12, 0.72, chroma))`),
+/// - nonlinear lift/gain/curve tone mapping
+///   (`lift + luma * (gain - curve * luma)`),
+/// - outer edge bleed within 1 logical px of the rim (`0.6 * (1 - within)`),
+/// - optional [dye] tint blend (`mix(seen, dye * (0.75 + 0.5 * luma), alpha)`),
+/// - post-tone `faceFinish` top/directional rim sheen and bevel highlight (or
+///   the kit's edge lighting at [kitLight] when `[kitLight] >= 0`, matching
+///   upstream `HYBRID.dark`),
+/// - exterior `faceHairline` stroke painted outside the surface clip when
+///   [hairline] > 0.
+@immutable
+final class DropletFaceProfile {
+  const DropletFaceProfile({
+    required this.gamma,
+    required this.lift,
+    required this.gain,
+    required this.curve,
+    required this.saturation,
+    required this.shine,
+    required this.sheen,
+    this.hairline = 0,
+    this.hairlineCap = 0,
+    this.follow = 0,
+    this.kitLight = -1,
+    this.spill = 1,
+    this.dye,
+  }) : assert(gamma > 0 && gamma <= 4),
+       assert(lift >= 0 && lift <= 1),
+       assert(gain >= 0 && gain <= 4),
+       assert(curve >= -2 && curve <= 4),
+       assert(saturation >= 0 && saturation <= 4),
+       assert(shine >= 0 && shine <= 4),
+       assert(sheen >= 0 && sheen <= 4),
+       assert(hairline >= 0 && hairline <= 2),
+       assert(hairlineCap >= 0 && hairlineCap <= 1),
+       assert(follow >= 0 && follow <= 1),
+       assert(kitLight == -1 || (kitLight >= 0 && kitLight <= 2)),
+       assert(spill >= 0 && spill <= 1);
+
+  final double gamma;
+  final double lift;
+  final double gain;
+  final double curve;
+  final double saturation;
+  final double shine;
+  final double sheen;
+  final double hairline;
+  final double hairlineCap;
+
+  /// Pointer-direction follow share (`0` = straight from above, `1` = follow).
+  final double follow;
+
+  /// When `>= 0`, suppresses `faceFinish` and rim spill and applies the kit's
+  /// own edge lighting at this strength (upstream `HYBRID.dark`: `0.6`).
+  final double kitLight;
+
+  /// Rim surround color-spill factor (`0` disables, `1` matches upstream).
+  final double spill;
+
+  /// Optional dye applied after tone mapping (`uFaceTint` in `engine.ts`).
+  final Color? dye;
+
+  /// Upstream `FROSTED.light` (`glass-surface.tsx:86`).
+  static const frostedLight = DropletFaceProfile(
+    gamma: 1.4,
+    lift: 128 / 255,
+    gain: 0.55,
+    curve: 0.06,
+    saturation: 1.2,
+    shine: 0.198,
+    sheen: 0.099,
+    hairline: 0.38,
+    hairlineCap: 0.3,
+  );
+
+  /// Upstream `FROSTED.dark` (`glass-surface.tsx:87`).
+  static const frostedDark = DropletFaceProfile(
+    gamma: 0.8,
+    lift: 30 / 255,
+    gain: 0.83,
+    curve: 0.405,
+    saturation: 1.3,
+    shine: 0.275,
+    sheen: 0.0825,
+    hairline: 0.46,
+    hairlineCap: 0.0,
+  );
+
+  /// Upstream `HYBRID.light` (`glass-surface.tsx:114,147-150`).
+  static const hybridLight = DropletFaceProfile(
+    gamma: 1.4,
+    lift: 128 / 255,
+    gain: 0.55,
+    curve: 0.06,
+    saturation: 1.2,
+    shine: 0.198 * 1.5,
+    sheen: 0.099,
+    hairline: 0.38,
+    hairlineCap: 0.3,
+    follow: 1.0,
+  );
+
+  /// Upstream `HYBRID.dark` (`glass-surface.tsx:114,146,152`).
+  static const hybridDark = DropletFaceProfile(
+    gamma: 0.8,
+    lift: 30 / 255,
+    gain: 0.62,
+    curve: 0.34,
+    saturation: 1.3,
+    shine: 0.275 * 1.5,
+    sheen: 0.0825,
+    hairline: 0.0,
+    hairlineCap: 0.0,
+    kitLight: 0.6,
+  );
+
+  /// Resolves the upstream `FROSTED` face profile for [brightness].
+  static DropletFaceProfile frostedFor(Brightness brightness) =>
+      brightness == Brightness.dark ? frostedDark : frostedLight;
+
+  /// Resolves the upstream `HYBRID` face profile for [brightness].
+  static DropletFaceProfile hybridFor(Brightness brightness) =>
+      brightness == Brightness.dark ? hybridDark : hybridLight;
+
+  /// Evaluates upstream's chroma-compressed lift/gain/curve tone stage
+  /// (`engine.ts:1639-1651`) on an sRGB-domain input color.
+  Color toneMap(Color input) {
+    final r = input.r, g = input.g, b = input.b;
+    final luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    final hi = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    final lo = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    final chroma = hi - lo;
+    final s = ((chroma - 0.12) / (0.72 - 0.12)).clamp(0.0, 1.0);
+    final smooth = s * s * (3.0 - 2.0 * s);
+    final effectiveSat = saturation * (1.0 - 0.38 * smooth);
+    double outR = r, outG = g, outB = b;
+    if (lift > 0) {
+      final base = lift + luma * (gain - curve * luma);
+      outR = (base + (r - luma) * effectiveSat).clamp(0.0, 1.0);
+      outG = (base + (g - luma) * effectiveSat).clamp(0.0, 1.0);
+      outB = (base + (b - luma) * effectiveSat).clamp(0.0, 1.0);
+    }
+    final tint = dye;
+    if (tint != null && tint.a > 0) {
+      final seenLuma = 0.2126 * outR + 0.7152 * outG + 0.0722 * outB;
+      final k = 0.75 + 0.5 * seenLuma;
+      outR = outR + ((tint.r * k).clamp(0.0, 1.0) - outR) * tint.a;
+      outG = outG + ((tint.g * k).clamp(0.0, 1.0) - outG) * tint.a;
+      outB = outB + ((tint.b * k).clamp(0.0, 1.0) - outB) * tint.a;
+    }
+    return Color.from(alpha: input.a, red: outR, green: outG, blue: outB);
+  }
+
+  /// Evaluates upstream's exterior `faceHairline` opacity (`engine.ts:1286`).
+  double hairlineAlpha({required double pageLuma, required double normalY}) {
+    if (hairline <= 0) return 0;
+    final edge = hairlineCap + (1.0 - hairlineCap) * (1.0 - normalY.abs());
+    final denom = pageLuma > 0.35 ? pageLuma : 0.35;
+    final v = hairline * edge / denom;
+    return v > 0.9 ? 0.9 : v;
+  }
+
+  DropletFaceProfile copyWith({
+    double? gamma,
+    double? lift,
+    double? gain,
+    double? curve,
+    double? saturation,
+    double? shine,
+    double? sheen,
+    double? hairline,
+    double? hairlineCap,
+    double? follow,
+    double? kitLight,
+    double? spill,
+    Color? dye,
+    bool clearDye = false,
+  }) => DropletFaceProfile(
+    gamma: gamma ?? this.gamma,
+    lift: lift ?? this.lift,
+    gain: gain ?? this.gain,
+    curve: curve ?? this.curve,
+    saturation: saturation ?? this.saturation,
+    shine: shine ?? this.shine,
+    sheen: sheen ?? this.sheen,
+    hairline: hairline ?? this.hairline,
+    hairlineCap: hairlineCap ?? this.hairlineCap,
+    follow: follow ?? this.follow,
+    kitLight: kitLight ?? this.kitLight,
+    spill: spill ?? this.spill,
+    dye: clearDye ? null : dye ?? this.dye,
+  );
+
+  static DropletFaceProfile? lerp(
+    DropletFaceProfile? a,
+    DropletFaceProfile? b,
+    double t,
+  ) {
+    if (t == 0) return a;
+    if (t == 1) return b;
+    if (a == null || b == null) return t < 0.5 ? a : b;
+    final sameKitMode = (a.kitLight < 0) == (b.kitLight < 0);
+    final kitLight = sameKitMode
+        ? lerpDouble(a.kitLight, b.kitLight, t)!
+        : (t < 0.5 ? a.kitLight : b.kitLight);
+    final hairline = !sameKitMode && kitLight >= 0
+        ? 0.0
+        : lerpDouble(a.hairline, b.hairline, t)!;
+    return DropletFaceProfile(
+      gamma: lerpDouble(a.gamma, b.gamma, t)!,
+      lift: lerpDouble(a.lift, b.lift, t)!,
+      gain: lerpDouble(a.gain, b.gain, t)!,
+      curve: lerpDouble(a.curve, b.curve, t)!,
+      saturation: lerpDouble(a.saturation, b.saturation, t)!,
+      shine: lerpDouble(a.shine, b.shine, t)!,
+      sheen: lerpDouble(a.sheen, b.sheen, t)!,
+      hairline: hairline,
+      hairlineCap: lerpDouble(a.hairlineCap, b.hairlineCap, t)!,
+      follow: lerpDouble(a.follow, b.follow, t)!,
+      kitLight: kitLight,
+      spill: lerpDouble(a.spill, b.spill, t)!,
+      dye: (a.dye == null && b.dye == null)
+          ? null
+          : Color.lerp(
+              a.dye ?? b.dye!.withValues(alpha: 0),
+              b.dye ?? a.dye!.withValues(alpha: 0),
+              t,
+            ),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is DropletFaceProfile &&
+      gamma == other.gamma &&
+      lift == other.lift &&
+      gain == other.gain &&
+      curve == other.curve &&
+      saturation == other.saturation &&
+      shine == other.shine &&
+      sheen == other.sheen &&
+      hairline == other.hairline &&
+      hairlineCap == other.hairlineCap &&
+      follow == other.follow &&
+      kitLight == other.kitLight &&
+      spill == other.spill &&
+      dye == other.dye;
+
+  @override
+  int get hashCode => Object.hash(
+    gamma,
+    lift,
+    gain,
+    curve,
+    saturation,
+    shine,
+    sheen,
+    hairline,
+    hairlineCap,
+    follow,
+    kitLight,
+    spill,
+    dye,
+  );
+}
+
 /// Optical controls. Distances are logical pixels except [refraction] and
 /// [bendDepth], which are multipliers of the selected reference profile.
 @immutable
@@ -149,6 +427,7 @@ final class DropletOptics {
     this.reflection = 0,
     this.reflectionReach = 0,
     this.pressLight,
+    this.face,
   }) : assert(refraction >= 0 && refraction <= 4),
        assert(dispersion >= 0 && dispersion <= 4),
        assert(magnify >= 0 && magnify <= 4),
@@ -198,6 +477,12 @@ final class DropletOptics {
   /// This describes an interior light, not an exterior halo or shadow.
   final DropletPressLight? pressLight;
 
+  /// Optional upstream face/tone profile for edge-frost surfaces. When non-null
+  /// on an edge-frost material, the surface shader executes the source-derived
+  /// `faceFrost` / `faceGlass` / `faceFinish` pipeline instead of the legacy
+  /// flat alpha-tint approximation.
+  final DropletFaceProfile? face;
+
   DropletOptics copyWith({
     double? refraction,
     double? dispersion,
@@ -219,6 +504,8 @@ final class DropletOptics {
     double? reflectionReach,
     DropletPressLight? pressLight,
     bool clearPressLight = false,
+    DropletFaceProfile? face,
+    bool clearFace = false,
   }) => DropletOptics(
     refraction: refraction ?? this.refraction,
     dispersion: dispersion ?? this.dispersion,
@@ -239,6 +526,7 @@ final class DropletOptics {
     reflection: reflection ?? this.reflection,
     reflectionReach: reflectionReach ?? this.reflectionReach,
     pressLight: clearPressLight ? null : pressLight ?? this.pressLight,
+    face: clearFace ? null : face ?? this.face,
   );
 
   static DropletOptics lerp(DropletOptics a, DropletOptics b, double t) =>
@@ -262,6 +550,7 @@ final class DropletOptics {
         reflection: lerpDouble(a.reflection, b.reflection, t)!,
         reflectionReach: lerpDouble(a.reflectionReach, b.reflectionReach, t)!,
         pressLight: DropletPressLight.lerp(a.pressLight, b.pressLight, t),
+        face: DropletFaceProfile.lerp(a.face, b.face, t),
       );
 
   @override
@@ -285,7 +574,8 @@ final class DropletOptics {
       bezelShine == other.bezelShine &&
       reflection == other.reflection &&
       reflectionReach == other.reflectionReach &&
-      pressLight == other.pressLight;
+      pressLight == other.pressLight &&
+      face == other.face;
 
   @override
   int get hashCode => Object.hash(
@@ -308,6 +598,7 @@ final class DropletOptics {
     reflection,
     reflectionReach,
     pressLight,
+    face,
   );
 }
 
@@ -325,97 +616,74 @@ final class DropletMaterial {
 
   static const clear = DropletMaterial(tint: Color(0x1FFFFFFF));
 
-  /// Light-page frosted glass, calibrated to the upstream `frosted` face
-  /// (`glass-surface.tsx:84–95` FROSTED and `:134–163` faceOf; shader
-  /// `engine.ts:1265–1282,1633–1700` faceFinish/faceGlass at 64e81488).
+  /// Light-page frosted glass using upstream `FROSTED.light`
+  /// (`glass-surface.tsx:86` and `engine.ts:1616-1686` at `64e81488`).
   ///
-  /// Upstream blurs the backdrop with a 10 px gaussian and maps its luma
-  /// through `lift + luma * (gain - curve * luma)` with `lift = 128 / 255`,
-  /// `gain = 0.55`, `curve = 0.06` and `saturation = 1.2` (reduced on vivid
-  /// colours). This edge-frost shader has no lift/gain/curve stage, so the
-  /// same milky body is encoded as a 50.2% white tint (the upstream black
-  /// point, 128 / 255) over the blurred backdrop, with [DropletOptics.light]
-  /// and the shader's top reflection supplying the edge shading.
-  ///
-  /// [DropletOptics.saturation] is 1.8 because saturation is applied before
-  /// the alpha tint: the effective chroma scale is
-  /// `(1 - 128 / 255) * 1.8 = 0.90`, the middle of upstream's chroma-reduced
-  /// range (about 0.74–1.2). The tint alone is within 3 levels (8-bit) of
-  /// upstream's tone curve on neutral greys; the shader's top reflection at
-  /// light 1.0 then lowers mid-to-white greys by another 8–11 levels.
-  /// Saturated colours cannot go below the tint's 50% floor without a shader
-  /// tone stage.
+  /// The edge-frost surface shader evaluates [DropletFaceProfile.frostedLight]
+  /// (`lift: 128/255, gain: 0.55, curve: 0.06, saturation: 1.2, gamma: 1.4`),
+  /// chroma compression, outer edge bleed, `faceFinish`, and exterior hairline.
+  /// [tint] (`0x80FFFFFF`) and legacy [DropletOptics.saturation] (`1.8`) /
+  /// [DropletOptics.light] (`1.0`) stay at their calibrated legacy values so
+  /// cohesion, radial/bezel, fallback, and high-contrast consumers are
+  /// unaffected.
   static const frosted = DropletMaterial(
     tint: Color(0x80FFFFFF),
     blurSigma: 10,
-    optics: DropletOptics(saturation: 1.8),
+    optics: DropletOptics(
+      saturation: 1.8,
+      light: 1.0,
+      face: DropletFaceProfile.frostedLight,
+    ),
   );
 
-  /// [frosted] with upstream `hybrid`'s brighter rim (`HYBRID.shine = 1.5`):
-  /// the 10 px frost, 50.2% white body and saturation are the same, and the
-  /// light multiplier is 1.5 so the rim line is half again as bright as
-  /// [frosted]'s. Upstream's hybrid leans that light towards the pointer
-  /// (`HYBRID.follow = 1`); this static surface keeps the shader's fixed
-  /// studio light, while controls add their pointer-driven press light on top.
-  /// This is the light-page reference; see [hybridFor] for the
-  /// brightness-scoped equivalent that stays darker on a dark page.
+  /// [frosted] with upstream `HYBRID.light` (`HYBRID.shine = 1.5`,
+  /// `HYBRID.follow = 1`): identical tone curve and frost to [frosted], with
+  /// brighter rim light that leans toward an active pointer press light.
+  /// Legacy [DropletOptics.saturation] (`1.8`) / [DropletOptics.light] (`1.5`)
+  /// stay calibrated for cohesion and non-face renderers.
   static const hybrid = DropletMaterial(
     tint: Color(0x80FFFFFF),
     blurSigma: 10,
-    optics: DropletOptics(saturation: 1.8, light: 1.5),
+    optics: DropletOptics(
+      saturation: 1.8,
+      light: 1.5,
+      face: DropletFaceProfile.hybridLight,
+    ),
   );
 
-  /// The dark-page `hybrid`, calibrated to upstream `HYBRID.dark`
-  /// (`glass-surface.tsx:114`: `gain: 0.62`, `curve: 0.34`) over
-  /// `FROSTED.dark` (`:87–88`: `lift: 30 / 255`, `saturation: 1.3`,
-  /// `gamma: 0.8`) with the kit's own light at normal strength (`kitLight`
-  /// in `faceOf`, not the 1.5 light-page rim factor; `engine.ts:4192,4345`).
+  /// Dark-page `hybrid` using upstream `HYBRID.dark` (`glass-surface.tsx:114`:
+  /// `gain: 0.62, curve: 0.34`, `kitLight: 0.6`, `hairline: 0`) over
+  /// `FROSTED.dark` (`lift: 30/255, saturation: 1.3, gamma: 0.8`).
   ///
-  /// Without a shader tone stage the dark tone curve is encoded as a 63.9%
-  /// grey tint (#282828). `surface_edge_frost.frag` applies its `top` dim
-  /// (`dimRG ≈ 0.905`, `dimB ≈ 0.932` at body centre for `light = 1.0`) before
-  /// the alpha tint blend, so at body centre it lands at 26 / 67 / 109 over
-  /// black / mid grey / white (flat pre-dim `Color.alphaBlend`: 25.6 / 71.8 /
-  /// 117.6; upstream `HYBRID.dark` before kit dim: 30 / 88 / 101), while
-  /// keeping white text at least 4.5:1 over white, pale yellow and saturated
-  /// bright backdrops. Saturation 2.6 gives an effective chroma scale of
-  /// `(1 - 163 / 255) * 2.6 = 0.94` pre-dim (`0.85` post-dim at body centre),
-  /// inside upstream's dark range (0.81–1.3). The tint alpha stays below 0.70
-  /// on purpose so button paths that treat opaque tints specially keep their
-  /// existing behavior.
+  /// [tint] (`0xA3282828`) and legacy [DropletOptics.saturation] (`2.6`) /
+  /// [DropletOptics.light] (`1.0`) stay calibrated for cohesion, fallback
+  /// (4.6:1 white contrast), and high-contrast opaque mode (14.8:1).
   static const hybridDark = DropletMaterial(
     tint: Color(0xA3282828),
     blurSigma: 10,
-    optics: DropletOptics(saturation: 2.6, light: 1.0),
+    optics: DropletOptics(
+      saturation: 2.6,
+      light: 1.0,
+      face: DropletFaceProfile.hybridDark,
+    ),
   );
 
-  /// Dark-page frosted glass, calibrated separately from [hybridDark] to
-  /// upstream `FROSTED.dark` (`glass-surface.tsx:87`: `lift: 30 / 255`,
-  /// `gain: 0.83`, `curve: 0.405`, `saturation: 1.3`, `gamma: 0.8`).
+  /// Dark-page frosted glass using upstream `FROSTED.dark`
+  /// (`glass-surface.tsx:87`: `lift: 30/255, gain: 0.83, curve: 0.405,
+  /// saturation: 1.3, gamma: 0.8, shine: 0.275, sheen: 0.0825,
+  /// hairline: 0.46, hairlineCap: 0.0`).
   ///
-  /// Upstream's `FROSTED.dark` is brighter than `HYBRID.dark` (`gain: 0.62`,
-  /// `curve: 0.34`): at body centre it reaches 30 / 110 / 138 over black /
-  /// mid grey / white (white contrast 3.44:1 over white, 3.38:1 over
-  /// `#FFE082`). Because this edge-frost shader has no gamma/lift/gain/curve
-  /// stage and applies its `top` dim (`dimRG ≈ 0.905`, `dimB ≈ 0.932` at body
-  /// centre) before blending [tint], a flat grey tint cannot match both the
-  /// black point and the curved midtones or saturated channel peaks.
-  ///
-  /// `0x94464646` (58.0% `#464646`) keeps `0.35 < alpha < 0.70` and matches
-  /// upstream's white-text contrast floor over `#FFFFFF` (3.47:1 at body
-  /// centre vs upstream 3.44:1; 3.09:1 at the bottom edge where `top` dim
-  /// fades). At body centre it lands at 41 / 48 / 89 / 137 over black /
-  /// `#121315` / mid grey / white (upstream 30 / 44 / 110 / 138), cutting
-  /// 10-point grey RMSE from 32.89 (when aliased to [hybridDark]) to 13.68 and
-  /// 15-colour saturated RMSE from 58.65 to 41.53. Saturation 2.3 gives an
-  /// effective chroma scale of `(1 - 148 / 255) * 0.905 * 2.3 = 0.87` at body
-  /// centre (inside upstream's 0.81–1.24 vivid-to-mild range). Callers that
-  /// require 4.5:1 white text over arbitrary bright backdrops should use
-  /// [hybridDark] / [hybridFor].
+  /// [tint] (`0x94464646`) and legacy [DropletOptics.saturation] (`2.3`) /
+  /// [DropletOptics.light] (`1.0`) stay calibrated for cohesion, fallback,
+  /// and high-contrast opaque mode (9.4:1 white contrast).
   static const frostedDark = DropletMaterial(
     tint: Color(0x94464646),
     blurSigma: 10,
-    optics: DropletOptics(saturation: 2.3, light: 1.0),
+    optics: DropletOptics(
+      saturation: 2.3,
+      light: 1.0,
+      face: DropletFaceProfile.frostedDark,
+    ),
   );
 
   /// Frosted glass for the brightness of its background.
@@ -453,18 +721,67 @@ final class DropletMaterial {
   /// Set by [DropletMaterial.tinted] and preserved by copies.
   final bool isTinted;
 
+  static Color? _defaultTintForFace(DropletFaceProfile face) {
+    if (face.lift == DropletFaceProfile.frostedLight.lift &&
+        face.gain == DropletFaceProfile.frostedLight.gain &&
+        face.curve == DropletFaceProfile.frostedLight.curve &&
+        face.gamma == DropletFaceProfile.frostedLight.gamma) {
+      return const Color(0x80FFFFFF);
+    }
+    if (face.lift == DropletFaceProfile.frostedDark.lift &&
+        face.gain == DropletFaceProfile.frostedDark.gain &&
+        face.curve == DropletFaceProfile.frostedDark.curve &&
+        face.gamma == DropletFaceProfile.frostedDark.gamma) {
+      return const Color(0x94464646);
+    }
+    if (face.lift == DropletFaceProfile.hybridDark.lift &&
+        face.gain == DropletFaceProfile.hybridDark.gain &&
+        face.curve == DropletFaceProfile.hybridDark.curve &&
+        face.gamma == DropletFaceProfile.hybridDark.gamma) {
+      return const Color(0xA3282828);
+    }
+    return null;
+  }
+
+  /// Creates a copy. Pass [dye] / [clearDye] to control `DropletFaceProfile.dye`
+  /// explicitly. When neither is given on a face material whose dye tracks
+  /// [tint] (absent or equal to the previous `tint`), updating [tint] keeps
+  /// [DropletFaceProfile.dye] synchronized and clears it when [tint] returns
+  /// to the preset's fallback tint.
   DropletMaterial copyWith({
     Color? tint,
     double? blurSigma,
     DropletOptics? optics,
     bool? isSolid,
-  }) => DropletMaterial._(
-    tint ?? this.tint,
-    blurSigma ?? this.blurSigma,
-    optics ?? this.optics,
-    isSolid ?? this.isSolid,
-    isTinted,
-  );
+    Color? dye,
+    bool clearDye = false,
+  }) {
+    var nextOptics = optics ?? this.optics;
+    final face = nextOptics.face;
+    if (face != null) {
+      if (clearDye) {
+        nextOptics = nextOptics.copyWith(face: face.copyWith(clearDye: true));
+      } else if (dye != null) {
+        nextOptics = nextOptics.copyWith(face: face.copyWith(dye: dye));
+      } else if (tint != null &&
+          optics == null &&
+          (face.dye == null || face.dye == this.tint)) {
+        final fallback = _defaultTintForFace(face);
+        nextOptics = nextOptics.copyWith(
+          face: fallback != null && tint == fallback
+              ? face.copyWith(clearDye: true)
+              : face.copyWith(dye: tint),
+        );
+      }
+    }
+    return DropletMaterial._(
+      tint ?? this.tint,
+      blurSigma ?? this.blurSigma,
+      nextOptics,
+      isSolid ?? this.isSolid,
+      isTinted,
+    );
+  }
 
   static DropletMaterial lerp(DropletMaterial a, DropletMaterial b, double t) =>
       DropletMaterial._(

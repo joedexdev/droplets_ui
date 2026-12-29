@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -13,6 +14,42 @@ double _contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
   final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
   return (hi + .05) / (lo + .05);
+}
+
+// Independent upstream `glass-surface.tsx` / `engine.ts:1639-1645` reference
+// equation (commit 64e81488), intentionally not calling DropletFaceProfile.
+(double, double, double) _upstreamToneMap(
+  double r,
+  double g,
+  double b, {
+  required double lift,
+  required double gain,
+  required double curve,
+  required double saturation,
+}) {
+  final luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  final most = math.max(r, math.max(g, b));
+  final least = math.min(r, math.min(g, b));
+  final chroma = most - least;
+  final t = ((chroma - 0.12) / 0.6).clamp(0.0, 1.0);
+  final smooth = t * t * (3.0 - 2.0 * t);
+  final sat = saturation * (1.0 - 0.38 * smooth);
+  final base = lift + luma * (gain - curve * luma);
+  return (
+    (base + (r - luma) * sat).clamp(0.0, 1.0),
+    (base + (g - luma) * sat).clamp(0.0, 1.0),
+    (base + (b - luma) * sat).clamp(0.0, 1.0),
+  );
+}
+
+// Independent upstream `engine.ts:2178-2180` kit top-dim at body centre.
+(double, double, double) _upstreamKitTopDimCenter(double kl) {
+  final t = ((0.0 - (-0.05)) / (0.75 - (-0.05))).clamp(0.0, 1.0);
+  final s = t * t * (3.0 - 2.0 * t);
+  final top = ((1.0 - s) * 0.3 * 0.6 + 0.02) * kl;
+  final rg = math.pow(1.0 - top, 1.0 / 2.2).toDouble();
+  final b = math.pow(1.0 - 0.72 * top, 1.0 / 2.2).toDouble();
+  return (rg, rg, b);
 }
 
 Future<ui.Image> _flatImage(WidgetTester tester, Color color) async {
@@ -31,7 +68,7 @@ Future<ui.Image> _flatImage(WidgetTester tester, Color color) async {
 }
 
 /// Renders [material] over a flat explicit backdrop and returns the body-centre
-/// RGBA pixel. Explicit sources use the 1-read prefiltered frost program.
+/// RGBA pixel.
 Future<Color> _centerPixel(
   WidgetTester tester,
   DropletMaterial material,
@@ -119,36 +156,42 @@ Widget _host(
 );
 
 void main() {
-  test('presets carry the calibrated upstream face values', () {
+  test('presets carry the exact upstream 64e81488 face values', () {
     expect(DropletMaterial.clear.tint, const Color(0x1FFFFFFF));
     expect(DropletMaterial.clear.blurSigma, 0);
+    expect(DropletMaterial.clear.optics.face, isNull);
 
     const frosted = DropletMaterial.frosted;
     expect(frosted.tint, const Color(0x80FFFFFF));
     expect(frosted.blurSigma, 10);
+    // Legacy optics stay calibrated for cohesion/non-face renderers (F1).
     expect(frosted.optics.saturation, 1.8);
     expect(frosted.optics.light, 1.0);
     expect(frosted.optics.bendMode, DropletBendMode.edge);
     expect(frosted.optics.reflection, 0);
     expect(frosted.optics.pressLight, isNull);
+    expect(frosted.optics.face, DropletFaceProfile.frostedLight);
+    expect(frosted.optics.face!.saturation, 1.2);
 
     const hybrid = DropletMaterial.hybrid;
     expect(hybrid.tint, frosted.tint);
     expect(hybrid.blurSigma, frosted.blurSigma);
-    expect(hybrid.optics.saturation, frosted.optics.saturation);
+    expect(hybrid.optics.saturation, 1.8);
     expect(hybrid.optics.light, 1.5);
-    expect(hybrid.optics.bendMode, DropletBendMode.edge);
-    expect(hybrid.optics.reflection, 0);
-    expect(hybrid.optics.pressLight, isNull);
+    expect(hybrid.optics.face, DropletFaceProfile.hybridLight);
+    expect(hybrid.optics.face!.saturation, 1.2);
+    expect(hybrid.optics.face!.shine, closeTo(0.198 * 1.5, 1e-9));
+    expect(hybrid.optics.face!.follow, 1.0);
 
     const dark = DropletMaterial.hybridDark;
     expect(dark.tint, const Color(0xA3282828));
     expect(dark.blurSigma, 10);
     expect(dark.optics.saturation, 2.6);
     expect(dark.optics.light, 1.0);
-    expect(dark.optics.bendMode, DropletBendMode.edge);
-    expect(dark.optics.reflection, 0);
-    expect(dark.optics.pressLight, isNull);
+    expect(dark.optics.face, DropletFaceProfile.hybridDark);
+    expect(dark.optics.face!.saturation, 1.3);
+    expect(dark.optics.face!.kitLight, 0.6);
+    expect(dark.optics.face!.hairline, 0.0);
     expect(DropletMaterial.hybridFor(Brightness.light), hybrid);
     expect(DropletMaterial.hybridFor(Brightness.dark), dark);
 
@@ -158,9 +201,10 @@ void main() {
     expect(frostedDark.blurSigma, 10);
     expect(frostedDark.optics.saturation, 2.3);
     expect(frostedDark.optics.light, 1.0);
-    expect(frostedDark.optics.bendMode, DropletBendMode.edge);
-    expect(frostedDark.optics.reflection, 0);
-    expect(frostedDark.optics.pressLight, isNull);
+    expect(frostedDark.optics.face, DropletFaceProfile.frostedDark);
+    expect(frostedDark.optics.face!.saturation, 1.3);
+    expect(frostedDark.optics.face!.hairline, 0.46);
+    expect(frostedDark.optics.face!.hairlineCap, 0.0);
     expect(DropletMaterial.frostedFor(Brightness.light), frosted);
     expect(DropletMaterial.frostedFor(Brightness.dark), frostedDark);
 
@@ -204,7 +248,7 @@ void main() {
     }
   });
 
-  test('dark and light hybrid tints keep 4.5:1 text contrast', () {
+  test('dark and light hybrid fallback tints keep 4.5:1 text contrast', () {
     const dark = DropletMaterial.hybridDark;
     final overWhite = Color.alphaBlend(dark.tint, _white);
     expect(_contrast(_white, overWhite), greaterThanOrEqualTo(4.5));
@@ -217,95 +261,99 @@ void main() {
     }
   });
 
-  testWidgets('rendered presets match the upstream body tone anchors', (
+  testWidgets('rendered presets match upstream 64e81488 body tone equations', (
     tester,
   ) async {
-    const frosted = DropletMaterial.frosted;
-    const hybrid = DropletMaterial.hybrid;
-    const dark = DropletMaterial.hybridDark;
     const black = Color(0xFF000000);
+    const stage = Color(0xFF121315);
     const mid = Color(0xFF808080);
+    const hi = Color(0xFFC0C0C0);
+    const yellow = Color(0xFFFFE082);
+    const red = Color(0xFFFF0000);
+    const sky = Color(0xFF38BDF7);
+    const darkBlue = Color(0xFF0D1F4D);
 
-    // Light faces: 128/255 black point (upstream lift), milky mid tones.
-    final frostedBlack = await _centerPixel(tester, frosted, black);
-    final hybridBlack = await _centerPixel(tester, hybrid, black);
-    final frostedMid = await _centerPixel(tester, frosted, mid);
-    final frostedWhite = await _centerPixel(tester, frosted, _white);
-    expect(frostedBlack.r * 255, closeTo(128, 2));
-    expect(hybridBlack.r * 255, closeTo(128, 2));
-    expect(frostedMid.r * 255, closeTo(186, 3));
-    expect(frostedWhite.r * 255, closeTo(243, 3));
-    expect(_contrast(_ink, frostedWhite), greaterThanOrEqualTo(4.5));
-    expect(_contrast(_ink, frostedMid), greaterThanOrEqualTo(4.5));
+    // FROSTED.light / HYBRID.light: exact lift/gain/curve with no global top dim.
+    for (final material in [DropletMaterial.frosted, DropletMaterial.hybrid]) {
+      for (final backdrop in [black, mid, hi, _white, red, sky]) {
+        final px = await _centerPixel(tester, material, backdrop);
+        final (er, eg, eb) = _upstreamToneMap(
+          backdrop.r,
+          backdrop.g,
+          backdrop.b,
+          lift: 128 / 255,
+          gain: 0.55,
+          curve: 0.06,
+          saturation: 1.2,
+        );
+        expect(px.r * 255, closeTo(er * 255, 2.0));
+        expect(px.g * 255, closeTo(eg * 255, 2.0));
+        expect(px.b * 255, closeTo(eb * 255, 2.0));
+      }
+      final overWhite = await _centerPixel(tester, material, _white);
+      expect(_contrast(_ink, overWhite), greaterThanOrEqualTo(4.5));
+    }
 
-    // Dark face: lifted off black, capped at white, white text still 4.5:1.
-    final darkBlack = await _centerPixel(tester, dark, black);
-    final darkMid = await _centerPixel(tester, dark, mid);
-    final darkWhite = await _centerPixel(tester, dark, _white);
-    final darkYellow = await _centerPixel(
+    // FROSTED.dark: exact upstream FROSTED.dark curve (no more 20-38 level gap!).
+    for (final backdrop in [
+      black,
+      stage,
+      mid,
+      hi,
+      _white,
+      yellow,
+      red,
+      sky,
+      darkBlue,
+    ]) {
+      final px = await _centerPixel(
+        tester,
+        DropletMaterial.frostedDark,
+        backdrop,
+      );
+      final (er, eg, eb) = _upstreamToneMap(
+        backdrop.r,
+        backdrop.g,
+        backdrop.b,
+        lift: 30 / 255,
+        gain: 0.83,
+        curve: 0.405,
+        saturation: 1.3,
+      );
+      expect(px.r * 255, closeTo(er * 255, 2.0));
+      expect(px.g * 255, closeTo(eg * 255, 2.0));
+      expect(px.b * 255, closeTo(eb * 255, 2.0));
+    }
+    final fdWhite = await _centerPixel(
       tester,
-      dark,
-      const Color(0xFFFFE082),
+      DropletMaterial.frostedDark,
+      _white,
     );
-    expect(darkBlack.r * 255, closeTo(26, 2));
-    expect(darkMid.r * 255, closeTo(67, 3));
-    expect(darkWhite.r * 255, closeTo(109, 4));
-    expect(_contrast(_white, darkBlack), greaterThanOrEqualTo(4.5));
-    expect(_contrast(_white, darkMid), greaterThanOrEqualTo(4.5));
-    expect(_contrast(_white, darkWhite), greaterThanOrEqualTo(4.5));
-    expect(_contrast(_white, darkYellow), greaterThanOrEqualTo(4.5));
+    expect(_contrast(_white, fdWhite), greaterThanOrEqualTo(3.4));
+
+    // HYBRID.dark: exact upstream HYBRID.dark tone curve * kit topDim(0.6).
+    final (dr, dg, db) = _upstreamKitTopDimCenter(0.6);
+    for (final backdrop in [black, mid, _white, yellow, red, sky]) {
+      final px = await _centerPixel(
+        tester,
+        DropletMaterial.hybridDark,
+        backdrop,
+      );
+      final (er, eg, eb) = _upstreamToneMap(
+        backdrop.r,
+        backdrop.g,
+        backdrop.b,
+        lift: 30 / 255,
+        gain: 0.62,
+        curve: 0.34,
+        saturation: 1.3,
+      );
+      expect(px.r * 255, closeTo(er * dr * 255, 2.0));
+      expect(px.g * 255, closeTo(eg * dg * 255, 2.0));
+      expect(px.b * 255, closeTo(eb * db * 255, 2.0));
+      expect(_contrast(_white, px), greaterThanOrEqualTo(4.5));
+    }
   });
-
-  testWidgets(
-    'rendered dark frosted preset matches its calibrated gray and saturated profile',
-    (tester) async {
-      const frostedDark = DropletMaterial.frostedDark;
-      const hybridDark = DropletMaterial.hybridDark;
-      const black = Color(0xFF000000);
-      const stage = Color(0xFF121315);
-      const mid = Color(0xFF808080);
-      const yellow = Color(0xFFFFE082);
-      const red = Color(0xFFFF0000);
-      const sky = Color(0xFF38BDF7);
-      const darkBlue = Color(0xFF0D1F4D);
-
-      // Neutral ramp at body centre: distinct from hybridDark and closer to
-      // upstream FROSTED.dark (30 / 44 / 110 / 138).
-      final fdBlack = await _centerPixel(tester, frostedDark, black);
-      final fdStage = await _centerPixel(tester, frostedDark, stage);
-      final fdMid = await _centerPixel(tester, frostedDark, mid);
-      final fdWhite = await _centerPixel(tester, frostedDark, _white);
-      final hdMid = await _centerPixel(tester, hybridDark, mid);
-      expect(fdBlack.r * 255, closeTo(41, 2));
-      expect(fdStage.r * 255, closeTo(48, 2));
-      expect(fdMid.r * 255, closeTo(89, 3));
-      expect(fdWhite.r * 255, closeTo(137, 4));
-      expect(fdMid.r * 255 - hdMid.r * 255, greaterThan(18));
-
-      // Preserves upstream FROSTED.dark's own white-text contrast (~3.44:1
-      // over white, ~3.38:1 over #FFE082).
-      expect(_contrast(_white, fdWhite), greaterThanOrEqualTo(3.4));
-      final fdYellow = await _centerPixel(tester, frostedDark, yellow);
-      expect(_contrast(_white, fdYellow), greaterThanOrEqualTo(4.0));
-
-      // Saturated backdrops (measured residual documented in
-      // docs/measurements/dark-frosted-2026-12-28.md).
-      final fdRed = await _centerPixel(tester, frostedDark, red);
-      expect(fdRed.r * 255, closeTo(137, 4));
-      expect(fdRed.g * 255, closeTo(41, 3));
-      expect(fdRed.b * 255, closeTo(41, 3));
-
-      final fdSky = await _centerPixel(tester, frostedDark, sky);
-      expect(fdSky.r * 255, closeTo(41, 3));
-      expect(fdSky.g * 255, closeTo(124, 4));
-      expect(fdSky.b * 255, closeTo(140, 4));
-
-      final fdDarkBlue = await _centerPixel(tester, frostedDark, darkBlue);
-      expect(fdDarkBlue.r * 255, closeTo(41, 3));
-      expect(fdDarkBlue.g * 255, closeTo(52, 3));
-      expect(fdDarkBlue.b * 255, closeTo(94, 4));
-    },
-  );
 
   testWidgets('fallback and high contrast paths use the new presets safely', (
     tester,

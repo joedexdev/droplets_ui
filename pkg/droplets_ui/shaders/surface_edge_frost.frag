@@ -14,6 +14,11 @@ uniform vec2 uOptions;
 uniform vec4 uProfile;
 uniform vec4 uDetail;
 uniform vec4 uEnvironment;
+// Append-only upstream face ABI (16 floats after base/press/live).
+uniform vec4 uFaceTone;
+uniform vec4 uFaceLook;
+uniform vec4 uFaceMeta;
+uniform vec4 uFaceTint;
 uniform sampler2D uInput;
 out vec4 fragColor;
 
@@ -269,6 +274,207 @@ vec4 shadeLens(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
 }
 
 
+// Append-only upstream face pipeline (engine.ts at 64e81488, MIT).
+vec3 facePow(vec3 c, float e) {
+  return vec3(
+    c.r > 0.0 ? pow(c.r, e) : 0.0,
+    c.g > 0.0 ? pow(c.g, e) : 0.0,
+    c.b > 0.0 ? pow(c.b, e) : 0.0
+  );
+}
+float faceTabProfile(float within, float band) {
+  float t = clamp(within / max(band, 0.0001), 0.0, 1.0);
+  return 1.0 - sqrt(t * (2.0 - t));
+}
+float faceCover(float d, float px) {
+  return 1.0 - smoothstep(-0.8 * px, 0.8 * px, d);
+}
+float faceLine(float d, float width, float px) {
+  float line = 7.0 * (faceCover(d - width * 0.173, px) + faceCover(d - width * 0.827, px))
+             + 16.0 * faceCover(d - width * 0.5, px);
+  return max(line / 30.0 - faceCover(d, px), 0.0);
+}
+float faceLuma(vec3 c) {
+  return dot(c, vec3(0.2126, 0.7152, 0.0722));
+}
+vec3 faceToneMap(vec3 frost, vec4 tone) {
+  float luma = faceLuma(frost);
+  float most = max(max(frost.r, frost.g), frost.b);
+  float chroma = most - min(min(frost.r, frost.g), frost.b);
+  float saturation = tone.w * (1.0 - 0.38 * smoothstep(0.12, 0.72, chroma));
+  return clamp(vec3(tone.x + luma * (tone.y - tone.z * luma)) + (frost - luma) * saturation, 0.0, 1.0);
+}
+vec3 faceFinish(vec3 seen, vec2 n, float d, float px, vec2 light, float follow, vec2 lightDir) {
+  if (d <= -18.0 || follow < 0.0) return seen;
+  float depth = max(-d, 0.0);
+  vec2 from = normalize(mix(vec2(0.0, -1.0), lightDir, follow) + vec2(0.0001, 0.0));
+  float facing = follow > 0.0 ? dot(n, from) : -n.y;
+  float flank = 1.0 - abs(facing);
+  float bump = depth < 7.0 ? smoothstep(0.0, 7.0, depth) : 1.0 - smoothstep(7.0, 18.0, depth);
+  seen *= 1.0 - 0.019 * (max(facing, 0.0) * bump + flank * (1.0 - smoothstep(5.0, 17.0, depth)));
+  float shine = abs(facing * facing * facing);
+  shine *= mix(1.0, facing > 0.0 ? 2.8 : 0.6, follow);
+  seen += (1.0 - seen) * light.y * shine * max(1.0 - depth / 6.0, 0.0);
+  return min(seen + light.x * shine * faceLine(-d, 1.02, px) / max(faceCover(d, px), 0.0001), vec3(1.0));
+}
+vec3 faceAround(vec2 p, float r) {
+  vec4 c = r <= 0.0 ? sampleAt( p) : (sampleAt( p + vec2(-r, -r)) + sampleAt( p + vec2(r, r))) * 0.5;
+  return c.rgb + (1.0 - c.a);
+}
+vec4 faceFrost(vec2 p, float sigma, float taps, float devicePx, float gamma) {
+  float lod = max(log2(sigma * 0.8 / devicePx) - 0.5, 0.0);
+  float count = taps >= 32.0 ? 32.0 : 24.0;
+  float wide = (taps >= 24.0 && taps < 32.0 && lod > 0.01)
+      ? (exp2(lod) - 1.0) * devicePx * 0.5
+      : 0.0;
+  vec3 sum = vec3(0.0);
+  float sumA = 0.0;
+  float total = 0.0;
+  for (int i = 0; i < 32; i++) {
+    if (float(i) < count) {
+      float f = float(i) + 0.5;
+      float r = sqrt(f / count) * 2.5;
+      float a = f * 2.39996323;
+      float ca = cos(a);
+      float sa = sin(a);
+      float w = exp(-0.5 * r * r);
+      vec2 at = p + (sigma * r) * vec2(ca, sa);
+      vec4 c;
+      if (taps >= 32.0) {
+        c = lensSample( at, lod, devicePx);
+      } else if (wide > 0.0) {
+        vec2 offset = wide * vec2(-sa, ca);
+        c = (sampleAt( at + offset) + sampleAt( at - offset)) * 0.5;
+      } else {
+        c = sampleAt( at);
+      }
+      float caMax = max(c.a, 0.0001);
+      vec3 straight = c.a > 0.0001 ? clamp(c.rgb / caMax, 0.0, 1.0) : vec3(0.0);
+      sum += facePow(straight, gamma) * (w * c.a);
+      sumA += c.a * w;
+      total += w;
+    }
+  }
+  float outA = sumA / max(total, 0.0001);
+  vec3 rgb = sumA > 0.0001 ? facePow(sum / sumA, 1.0 / gamma) : vec3(0.0);
+  return vec4(rgb * outA, outA);
+}
+
+vec4 shadeFace(vec2 p, vec2 halfSize, vec4 corners, float bevel,
+               float sigma, float unit, float devicePx, float taps) {
+  vec2 local = p - halfSize;
+  float d = lensDistance(local, halfSize, corners);
+  float aa = max(devicePx, 0.001);
+  vec4 base = d >= -aa ? sampleAt( p) : vec4(0.0);
+  if (d >= aa) return base;
+  float halfMin = max(min(halfSize.x, halfSize.y), 0.5);
+  float shorter = halfMin * 2.0;
+  float e = 0.5;
+  vec2 n = normalize(vec2(
+      lensDistance(local + vec2(e, 0.0), halfSize, corners) - lensDistance(local - vec2(e, 0.0), halfSize, corners),
+      lensDistance(local + vec2(0.0, e), halfSize, corners) - lensDistance(local - vec2(0.0, e), halfSize, corners))
+      + vec2(0.000001));
+  float within = max(-d, 0.0);
+  float faceBezel = min(20.0, shorter * 0.25);
+  float pullScale = min(1.0, 120.0 / shorter);
+  float pull = halfMin * pullScale * faceTabProfile(within, clamp(faceBezel, 1.0, halfMin));
+  vec2 at = p - n * pull;
+  float gamma = max(uFaceLook.x, 0.001);
+  vec4 frostSample = faceFrost(at, sigma, taps, devicePx, gamma);
+  float fa = frostSample.a;
+  vec3 frostRgb = fa > 0.0001 ? clamp(frostSample.rgb / fa, 0.0, 1.0) : vec3(0.0);
+  vec3 seen = uFaceTone.x > 0.0 ? faceToneMap(frostRgb, uFaceTone) : frostRgb;
+  if (within < 1.0 && uFaceTone.x > 0.0) {
+    float outer = max(16.0, halfMin * 0.5) * faceTabProfile(within, max(16.0, halfMin * 0.4));
+    vec4 outerSample = faceFrost(p + n * outer, sigma, taps, devicePx, gamma);
+    float oa = outerSample.a;
+    vec3 outerRgb = oa > 0.0001 ? clamp(outerSample.rgb / oa, 0.0, 1.0) : vec3(0.0);
+    seen = mix(seen, outerRgb, 0.6 * (1.0 - within));
+  }
+  if (uFaceTint.a > 0.0) {
+    seen = mix(seen, clamp(uFaceTint.rgb * (0.75 + 0.5 * faceLuma(seen)), 0.0, 1.0), uFaceTint.a);
+  }
+  vec3 lit = seen;
+  if (uFaceMeta.y < 0.0) {
+    float follow = uFaceLook.w * 0.0;
+    lit = faceFinish(seen, n, d, devicePx, uFaceLook.yz, follow, vec2(0.0, -1.0));
+    float reach = min(12.0, 0.6 * halfMin);
+    if (uFaceMeta.z > 0.0 && within < reach) {
+      float wash = 1.0 - within / reach;
+      vec2 edge = p - n * d;
+      vec2 ray = n * 60.0;
+      float soft = sigma * 1.6;
+      vec3 far = faceAround(edge + ray, soft);
+      vec3 nearby = max(
+          0.42 * faceAround(edge + ray * 0.33, soft)
+        + 0.34 * faceAround(edge + ray * 0.66, soft)
+        + 0.24 * far,
+          0.62 * far);
+      float hue = max(max(nearby.r, nearby.g), nearby.b) - min(min(nearby.r, nearby.g), nearby.b);
+      if (hue > 0.008) {
+        vec3 delta = max(nearby - faceAround(edge, soft), vec3(0.0));
+        float peak = max(max(delta.r, delta.g), delta.b);
+        if (peak > 0.0) {
+          float spillBevel = faceLine(-d, 1.2, devicePx) / max(faceCover(d, devicePx), 0.0001);
+          vec2 off = (local - n * d) / max(halfSize, vec2(0.001));
+          float glint = 1.0 - smoothstep(0.0, 0.75, abs(dot(off, vec2(-n.y, n.x))));
+          lit += (1.0 - lit) * delta * (uFaceMeta.z * inversesqrt(0.05 + peak)
+              * smoothstep(0.008, 0.075, hue)
+              * (0.3 * wash * wash + (0.66 + 0.2 * glint) * spillBevel));
+        }
+      }
+    }
+
+  } else {
+    float kl = uFaceMeta.y;
+    if (kl > 0.0) {
+      float ny = local.y / max(halfSize.y, aa);
+      float nx = local.x / max(halfSize.x, aa);
+      float top = ((1.0 - smoothstep(-0.05, 0.75, ny)) * (1.0 - nx * 0.12) * 0.3 * 0.6 + 0.02) * kl;
+      lit *= lensDim(1.0 - vec3(1.0, 1.0, 0.72) * top);
+      float rimW = max(devicePx * 1.1, unit);
+      if (within <= max(bevel, 3.6 * rimW) + max(1.25 * unit, 0.001)) {
+        float up = clamp(-n.y, 0.0, 1.0);
+        float right = clamp(n.x, 0.0, 1.0);
+        float left = clamp(-n.x, 0.0, 1.0);
+        float down = clamp(n.y, 0.0, 1.0);
+        float inner = 0.1 * kl;
+        float innerBand = smoothstep(bevel * -0.19, bevel * -0.024, d);
+        float k1 = clamp(1.0 - innerBand * (up + left * 0.6 + right * 0.3 + down * 0.15) * (inner * 2.2), 0.0, 1.0);
+        float deepBand = smoothstep(bevel * -0.73, bevel * -0.13, d);
+        float k2 = clamp(1.0 - deepBand * left * (inner * 2.0), 0.0, 1.0);
+        float hx = (d + bevel * 0.45) / max(bevel * 0.26, 0.001);
+        float k3 = clamp(1.0 - exp(-hx * hx) * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * (inner * 1.5), 0.0, 1.0);
+        lit *= pow(k1 * k2 * k3, 1.0 / 2.2);
+        float eh = lensHeight(d, bevel);
+        float ge = max(1.25 * unit, 0.001);
+        float dx = lensDistance(local + vec2(ge, 0.0), halfSize, corners);
+        float dy = lensDistance(local + vec2(0.0, ge), halfSize, corners);
+        vec2 grad = vec2(lensHeight(dx, bevel) - eh, lensHeight(dy, bevel) - eh) / ge;
+        vec2 gv = grad * (42.0 * unit);
+        float normalZ = inversesqrt(dot(gv, gv) + 1.0);
+        float f1 = clamp(1.0 - normalZ, 0.0, 1.0);
+        float f2 = f1 * f1;
+        float fresnel = f2 * f2 * f2;
+        float rimLine = 1.0 - smoothstep(0.0, rimW * 1.6, abs(d + rimW * 1.8));
+        float ly = local.y / max(30.0 * unit, 0.001);
+        float studio = right * right * exp(-ly * ly) * 0.9 + down * down * 0.2 + left * left * 0.55;
+        float rimDir = studio;
+        float front = right;
+        float back = left;
+        vec3 rimCol = mix(vec3(1.0), vec3(0.6), back * 0.85);
+        lit += rimCol * (rimLine * rimDir * 0.55 + fresnel * front * 0.02) * kl;
+        lit += vec3(1.0, 0.92, 0.86) * smoothstep(0.72, 0.98, 1.0 - eh) * down * 0.08 * kl;
+      }
+    }
+
+  }
+
+  lit = clamp(lit, 0.0, 1.0);
+  vec4 glass = vec4(lit * fa, fa);
+  return d < -aa ? glass : mix(base, glass, 1.0 - smoothstep(-aa, aa, d));
+}
+
 void main() {
   vec2 size = lensSize();
   gUvOrigin = uSource.xy;
@@ -294,8 +500,13 @@ void main() {
   // Live filters see only their supplied input region, not a wider viewport.
   vec2 viewport = size / max(uSource.zw, vec2(0.0001));
   vec4 environment = vec4(0.065 * uOptics.x * viewport, uEnvironment.zw);
-  fragColor = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
-      44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
-      uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
-      uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+  if (uFaceMeta.x > 0.5) {
+    fragColor = shadeFace(p, halfSize, corners, bevel, uLook.x, unit,
+        1.0 / max(uLook.w, 0.001), uOptions.x);
+  } else {
+    fragColor = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
+        44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
+        uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
+        uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+  }
 }

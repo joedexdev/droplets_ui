@@ -2,17 +2,25 @@
 
 [Explore the live interactive Droplets UI Gallery and documentation](https://droplets.makerr.site).
 
-Use the ordinary [droplets_ui](https://pub.dev/packages/droplets_ui) Flutter package when you want a normal dependency. Use this tool when you want to own and edit the actual widget and its supporting files.
+Use the ordinary [droplets_ui](https://pub.dev/packages/droplets_ui) Flutter package when you want a versioned dependency. Use this tool when you want to own and edit the actual widget source. The workflow is shadcn/ui-style for Flutter: the CLI copies the real canonical Dart files and the fragment shaders they load into your existing app once, and from then on that source in your repository is yours to read, edit and commit. No runtime dependency on `droplets_ui`, Node toolchain or registry server is added.
 
 Install the public CLI once (Dart 3.14.4+; Flutter 3.50.4+ for consuming apps):
+
+```sh
+dart install droplets_ui_cli@0.2.0-dev.1
+```
+
+Then run `droplet` commands from your Flutter app directory. To install a checkout of this repository instead, run this from the repository root:
 
 ```sh
 dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"
 ```
 
-Run this from the repository root for the 0.2 source preview. If you have a 0.1 project, keep its old dependencies resolved and run `droplet migrate --dry-run` first. Review the list, then run `droplet migrate`. A conflicting local edit stops the migration. The local backup under `.droplet/` may contain private code. Keep it out of version control.
+`0.2.0-dev.1` is a breaking update from the 0.1 packages: runtime APIs, installed exports and source paths use the `Droplet*` names and `lib/ui/droplet/`, with no deprecated aliases. If you have a 0.1 project, keep its old dependencies resolved, run `droplet migrate --dry-run`, review the list, then run `droplet migrate`. Migration stops if a local edit conflicts. The local backup under `.droplet/` may contain private code; keep it out of version control.
 
 ## Blocks and motion
+
+The registry contains 38 editable items: 30 components, 4 explicitly named `animated-*` motion helpers and 4 composable blocks. Run `droplet list` (optionally with `--type component`, `motion` or `block`) to inspect the current set.
 
 ```sh
 droplet list --type block
@@ -26,7 +34,7 @@ droplet update settings-card --dry-run
 droplet remove settings-card --dry-run
 ```
 
-Blocks include editable interaction state and callback wiring. Each block can include a runnable example with `--example`. Shared files are installed once. The optional `droplet init` and `droplet doctor` commands help inspect a project. For the original component catalog continue below.
+Blocks include editable interaction state and callback wiring. Each block can include a runnable example with `--example`. Shared files are installed once. The optional `droplet init` and `droplet doctor` commands help inspect a project. The component catalog continues below.
 
 Then, in the consuming Flutter app:
 
@@ -42,7 +50,7 @@ import 'package:shop/ui/droplet/button.dart';
 DropletButton(onPressed: save, child: const Text('Save changes'))
 ```
 
-The original 22 families remain available alongside surface, carousel and the new items above.
+The original 22 component families remain available alongside `surface`, `carousel`, the four motion items, the four blocks above and six shared ingredients:
 
 ```text
 accordion      action-button  badge      button        button-group   card
@@ -54,9 +62,9 @@ slider         sweep          switch     tabs          toast
 For example `droplet add range-slider` prints an import like
 `package:shop/ui/droplet/range_slider.dart`. Compound demos can use additional
 ingredients in the same command, such as `droplet add toast progress button`.
-The six other installable ingredients are `action-target`, `app-bar`, `glyph`,
-`group`, `progress` and `tooltip`. See [the generated commands for every actual
-Gallery source example](gallery_commands.json). These commands install the real,
+The six shared ingredients are `action-target`, `app-bar`, `glyph`, `group`,
+`progress` and `tooltip`. See [the generated commands for every actual Gallery
+source example](https://github.com/joedexdev/droplets_ui/blob/main/pkg/droplets_ui_cli/gallery_commands.json). These commands install the real,
 editable widget implementations and supporting runtime sources; demonstration-only
 backgrounds, icons, fonts, helpers and example state are not component dependencies
 and are not installed. Source recipes that use localized date labels (`date-reel` and
@@ -73,9 +81,11 @@ Read the [agent index](llms.txt) in this checkout or fetch [the Gallery’s plai
 - `droplet list`: list available components. `droplet add button --dry-run`: preview without writing. `droplet diff button`: read-only status of new, changed and user-edited paths; use your ordinary Git diff for line-level comparison. `--cwd DIR` targets a specific app, `--no-pub` skips dependency resolution.
 - Identical reinstall is a no-op. A local customization is kept. If both sides changed, an unknown file conflicts, or the dependency constraint conflicts, preflight aborts without applying the plan. Do not delete `.droplet/registry.lock.json` if you want this behavior. Commit installed code and receipt to the consumer’s own repo. There is no background update or automatic merge.
 - The receipt records original installed-source digests, the component registry revision and the optical reference pin. Existing top-level pubspec content/comments and other shaders are preserved. A failed dependency resolution does not silently roll back your source: command exits non-zero and tells you to retry `flutter pub get`.
-- Original Flutter project code is MIT licensed (see LICENSE); third-party terms are preserved in NOTICE.md. The installer carries the package’s LICENSE/NOTICE into the local source set. No public registry or server is involved.
+- Original Flutter project code is MIT licensed (see LICENSE); third-party terms are preserved in NOTICE.md and attributions in Credits.md. The installer copies LICENSE, NOTICE.md and Credits.md into `lib/ui/droplet/` in the consumer’s source set so installed code stays with its notices. No public registry or server is involved.
 
 ### Maintainers
+
+Run these steps from a source repository checkout (the `tool/`, `integration/` and `test/` harnesses are not part of the pub package).
 
 1. Update the canonical controls on a reviewed revision. `python3 pkg/droplets_ui_cli/tool/build_registry.py` builds the bundled, deterministic registry from actual Dart dependencies; `--check` detects stale output. The catalog is embedded so the installed executable works outside the source checkout without a network registry.
 2. The exporter relocates Dart URI paths and the package-prefixed shader asset keys. It declares shader **families** selected at runtime and rejects unknown dependency kinds instead of silently omitting files. The original drawing code and shader bytes are not rewritten for appearance.

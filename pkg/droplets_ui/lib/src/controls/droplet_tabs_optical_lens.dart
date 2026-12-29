@@ -36,14 +36,52 @@ class DropletTabsOpticalLens extends StatefulWidget {
     this.pressed = false,
     this.dragging = false,
     this.apart = false,
+    this.settle = false,
     this.snap = false,
-  });
+    this.axis = Axis.horizontal,
+    this.cornerRadius,
+    this.paintTrack = true,
+    this.trackInset = const EdgeInsets.symmetric(vertical: 8),
+    this.trackRadius = 100,
+  }) : assert(cornerRadius == null || cornerRadius >= 0),
+       assert(trackRadius >= 0);
+
+  /// Source-relative counts for cache/CPU regression tests. Capture count
+  /// rises only when the foreground actually repaints or config changes;
+  /// tick count rises only while the lens ticker is live.
+  static int debugCaptureCount = 0;
+  static int debugTickCount = 0;
+
+  static void resetDebugCounters() {
+    debugCaptureCount = 0;
+    debugTickCount = 0;
+  }
 
   final Rect? target, selectedTarget;
   final Color trackColor, surfaceColor, restingColor;
   final DropletMaterial? material;
   final DropletMotion? motion;
-  final bool pressed, dragging, apart, snap;
+  final bool pressed, dragging, apart;
+
+  /// True for the frame a dragged-back press releases onto the already
+  /// selected option: the apart glass settles onto the selection instead of
+  /// shrinking away (upstream onUp sets `apart = false` without leave()).
+  final bool settle;
+  final bool snap;
+
+  /// Travel threshold axis (GlassLens: vertical uses target.height, horizontal
+  /// uses target.width for the 6% arrival band).
+  final Axis axis;
+
+  /// Null is a pill (StadiumBorder), as source `r: null`. Otherwise the
+  /// corner radius springs with the lens and grows with the swell.
+  final double? cornerRadius;
+
+  /// False when an outer glass surface already paints the track (the vertical
+  /// tabs demo); the foreground snapshot still composites [trackColor].
+  final bool paintTrack;
+  final EdgeInsets trackInset;
+  final double trackRadius;
   final Widget child;
 
   @override
@@ -55,7 +93,20 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
   final _key = GlobalKey();
   final _x = DropletSpringState(0), _y = DropletSpringState(0);
   final _w = DropletSpringState(0), _h = DropletSpringState(0);
+  final _r = DropletSpringState(0);
   final _open = DropletSpringState(0), _bud = DropletSpringState(1);
+  // Geometry ticks notify only the two thin lens layers below/above the
+  // foreground boundary. The foreground subtree, capture boundary and track
+  // are never rebuilt by a spring frame.
+  final _frame = ValueNotifier<int>(0);
+  // Highlight fade opacity: 1 shown, 0 hidden. Both directions use a fresh
+  // 140 ms Curves.easeOut segment from the current opacity (source fade /
+  // fade.reverse()), independent of the bud spring.
+  double _fade = 1;
+  double _fadeFrom = 1;
+  double _fadeTarget = 1;
+  double _fadeElapsed = 0;
+  bool _fadeAnimating = false;
   late final Ticker _ticker;
   Duration _last = Duration.zero;
   bool _initialized = false, _reduced = false, _active = false;
@@ -133,12 +184,21 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     if (previous != _material ||
         wasReduced != _reduced ||
         oldWidget.trackColor != widget.trackColor ||
-        oldWidget.surfaceColor != widget.surfaceColor) {
+        oldWidget.surfaceColor != widget.surfaceColor ||
+        oldWidget.trackInset != widget.trackInset ||
+        oldWidget.trackRadius != widget.trackRadius) {
       _invalidate();
     }
     if (_leaving &&
-        (widget.selectedTarget != oldWidget.selectedTarget || widget.pressed)) {
+        (widget.selectedTarget != oldWidget.selectedTarget ||
+            widget.pressed ||
+            oldWidget.axis != widget.axis ||
+            oldWidget.cornerRadius != widget.cornerRadius)) {
       _leaving = false;
+      _fade = 1;
+      _fadeFrom = 1;
+      _fadeTarget = 1;
+      _fadeAnimating = false;
       if (widget.pressed && widget.selectedTarget != null) {
         _place(widget.selectedTarget!);
         _open.snap(0);
@@ -156,13 +216,33 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         _active &&
         !_reduced &&
         widget.target != null) {
-      _leaving = true;
+      if (widget.settle) {
+        // Drag-back release onto the selected option: keep the lens and let
+        // it settle on the target rather than shrinking it out of existence.
+        _leaving = false;
+        _fade = 1;
+        _fadeFrom = 1;
+        _fadeTarget = 1;
+        _fadeAnimating = false;
+      } else {
+        // Cancelled or grace expired with no selection: fade.reverse() the
+        // highlight back toward visible while bud shrinks on the press spring.
+        _leaving = true;
+      }
+    } else if (oldWidget.apart && !widget.apart && !_leaving) {
+      // A committed selection cancels the fade and restores the highlight.
+      _fade = 1;
+      _fadeFrom = 1;
+      _fadeTarget = 1;
+      _fadeAnimating = false;
     }
     if (widget.apart &&
         !oldWidget.apart &&
         !_reduced &&
         !_active &&
         widget.target != null) {
+      // Glass apart grows from the press point on the press spring (bud 0->1)
+      // already clear: _open is 1 so only _bud scales the lens.
       _place(widget.target!);
       _open.snap(1);
       _bud.snap(0);
@@ -171,11 +251,17 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     _sync();
   }
 
+  double _radiusFor(Rect rect) => math.min(
+    widget.cornerRadius ?? rect.shortestSide / 2,
+    rect.shortestSide / 2,
+  );
+
   void _place(Rect target) {
     _x.snap(target.center.dx);
     _y.snap(target.center.dy);
     _w.snap(target.width);
     _h.snap(target.height);
+    _r.snap(_radiusFor(target));
     _initialized = true;
   }
 
@@ -186,19 +272,33 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
       if (target != null) _place(target);
       _open.snap(0);
       _bud.snap(1);
+      _fade = 1;
+      _fadeFrom = 1;
+      _fadeTarget = 1;
+      _fadeAnimating = false;
       _active = false;
       _leaving = false;
       if (target == null) _initialized = false;
       return;
     }
-    if (!_initialized) _place(target);
+    if (!_initialized) {
+      _place(target);
+    } else if (widget.apart &&
+        !_ticker.isActive &&
+        _bud.x == 1 &&
+        _open.x == 0) {
+      _place(target);
+    }
     if (_x.x != target.center.dx ||
         _y.x != target.center.dy ||
         _w.x != target.width ||
         _h.x != target.height ||
+        _r.x != _radiusFor(target) ||
         widget.pressed ||
         widget.dragging ||
-        _active) {
+        _active ||
+        _fadeAnimating ||
+        (_fade - ((widget.apart && !_leaving) ? 0.0 : 1.0)).abs() > 1e-4) {
       _active = true;
       if (!_ticker.isActive) {
         _last = Duration.zero;
@@ -207,24 +307,58 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     }
   }
 
+  void _startFade(double target) {
+    _fadeFrom = _fade.clamp(0.0, 1.0);
+    _fadeTarget = target;
+    _fadeElapsed = 0;
+    _fadeAnimating = (_fadeFrom - target).abs() > 1e-4;
+    if (!_fadeAnimating) _fade = target;
+  }
+
+  /// Advances the 140 ms highlight opacity ease-out segment. Returns true
+  /// while it still needs frames.
+  bool _stepFade(double dt) {
+    final target = (widget.apart && !_leaving) ? 0.0 : 1.0;
+    if (!_fadeAnimating) {
+      if ((_fade - target).abs() > 1e-4) _startFade(target);
+    } else if (_fadeTarget != target) {
+      _startFade(target);
+    }
+    if (!_fadeAnimating) return false;
+    _fadeElapsed += dt;
+    final t = (_fadeElapsed / 0.14).clamp(0.0, 1.0);
+    _fade = _fadeFrom + (_fadeTarget - _fadeFrom) * Curves.easeOut.transform(t);
+    if (t >= 1) {
+      _fade = _fadeTarget;
+      _fadeAnimating = false;
+    }
+    return true;
+  }
+
   void _tick(Duration elapsed) {
     final target = widget.target;
     if (target == null) {
       _ticker.stop();
       return;
     }
+    DropletTabsOpticalLens.debugTickCount++;
     final dt = (elapsed - _last).inMicroseconds / 1000000;
     _last = elapsed;
+    final h = _stepFade(dt);
     if (_leaving) {
       _bud.step(0, _motion.press, dt);
       if (_bud.x < .02) {
         _place(target);
         _open.snap(0);
         _bud.snap(1);
+        _fade = 1;
+        _fadeFrom = 1;
+        _fadeTarget = 1;
+        _fadeAnimating = false;
         _active = _leaving = false;
         _ticker.stop();
       }
-      setState(() {});
+      _frame.value++;
       return;
     }
     final spec = widget.dragging
@@ -234,18 +368,27 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     final b = _y.step(target.center.dy, spec, dt);
     final c = _w.step(target.width, spec, dt);
     final d = _h.step(target.height, spec, dt);
+    final g = _r.step(_radiusFor(target), spec, dt);
+    // GlassLens: the lens stays clear until within 6 % of an option's size
+    // along its travel axis.
     final travel =
         !widget.dragging &&
-        (Offset(_x.x, _y.x) - target.center).distance > target.width * .06;
+        (Offset(_x.x, _y.x) - target.center).distance >
+            (widget.axis == Axis.vertical ? target.height : target.width) * .06;
     final open = widget.pressed || widget.dragging || travel || widget.apart;
     final e = _open.step(open ? 1 : 0, _motion.press, dt);
     final f = _bud.step(1, _motion.press, dt);
-    if (!(a || b || c || d || e || f)) {
+    if (!(a || b || c || d || g || e || f || h || _fadeAnimating)) {
       // A stationary held lens remains visible, not continuously ticking.
-      if (!open) _active = false;
+      if (!open) {
+        _active = false;
+        _fade = 1;
+        _fadeTarget = 1;
+        _fadeAnimating = false;
+      }
       _ticker.stop();
     }
-    setState(() {});
+    _frame.value++;
   }
 
   // Repaint notification comes from the real foreground boundary, not
@@ -291,10 +434,22 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     if (size.isEmpty || !size.isFinite || size.height <= 16) return;
     final revision = _revision;
     _attempted = revision;
-    // Generous horizontal pad for +12% swell and spring overshoot on edge tabs,
-    // plus vertical room for +35% lens swell.
-    final padX = math.max(28.0, size.height * .65);
-    final padY = (size.height * .3 + 6).ceilToDouble();
+    // Pad from the option extent (not the full stacked container height) so a
+    // tall vertical track or 2x text-scale options still fit the 1M px budget.
+    // The lens can swell +12% wide and +35% tall with spring overshoot inside
+    // an option cell; beyond the track edge it can only hang out by that swell.
+    final options = [
+      widget.target,
+      widget.selectedTarget,
+    ].whereType<Rect>().where((r) => r.isFinite && !r.isEmpty).toList();
+    final optionW = options.isEmpty
+        ? size.width
+        : options.map((r) => r.width).reduce(math.max);
+    final optionH = options.isEmpty
+        ? size.height
+        : options.map((r) => r.height).reduce(math.max);
+    final padX = math.max(16.0, optionW * .25 + 10).ceilToDouble();
+    final padY = math.max(12.0, optionH * .48 + 10).ceilToDouble();
     final ratio = _ratio;
     final w = ((size.width + padX * 2) * ratio).ceil();
     final h = ((size.height + padY * 2) * ratio).ceil();
@@ -314,6 +469,7 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
       return;
     }
     _capturing = true;
+    DropletTabsOpticalLens.debugCaptureCount++;
     final track = widget.trackColor, surface = widget.surfaceColor;
     final material = _material;
     ui.Image? foreground, result;
@@ -325,15 +481,17 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
       canvas.drawColor(surface, BlendMode.src);
       canvas.scale(ratio);
       final trackRect = Rect.fromLTWH(padX, padY, size.width, size.height);
+      final inset = widget.trackInset;
+      final trackBounds = Rect.fromLTRB(
+        trackRect.left + inset.left,
+        trackRect.top + inset.top,
+        trackRect.right - inset.right,
+        trackRect.bottom - inset.bottom,
+      );
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTRB(
-            trackRect.left,
-            trackRect.top + 8,
-            trackRect.right,
-            trackRect.bottom - 8,
-          ),
-          const Radius.circular(100),
+          trackBounds,
+          Radius.circular(widget.trackRadius),
         ),
         Paint()..color = track,
       );
@@ -392,27 +550,18 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
   void dispose() {
     _ticker.dispose();
     _captureCooldown?.cancel();
+    _frame.dispose();
     _snapshot?.dispose();
     _snapshot = null;
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _restingLayer() {
     final target = widget.target;
     final snapshot = _snapshot;
-    final p = _open.x.clamp(0.0, 1.15);
     final bud = _bud.x.clamp(0.0, 1.15);
-    // Pinned glass-lens.tsx:299–343. Geometry is actual lens bounds,
-    // not a scaled image of the original selection.
-    final rect = Rect.fromCenter(
-      center: Offset(_x.x, _y.x),
-      width: math.max(.01, _w.x * (1 + .12 * p) * bud),
-      height: math.max(.01, _h.x * (1 + .35 * p) * bud),
-    );
-    final region = snapshot?.region(rect);
-    // Keep rendering the last valid snapshot across tap selection repaints and
-    // cooldown windows so tap-to-tab droplet swipes never drop out mid-flight.
+    final current = _currentRect(_open.x, bud);
+    final region = snapshot?.region(current);
     final optical =
         target != null &&
         _active &&
@@ -420,21 +569,70 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         snapshot != null &&
         region != null &&
         bud >= .02;
-    // Keep the fallback anchored to the controlled/preview target, not a
-    // fake translucent moving plate. The real foreground remains visible.
-    final resting = _leaving || (widget.apart && bud < .02)
-        ? widget.selectedTarget
-        : target;
+    final apart = widget.apart || _leaving;
+    final resting = apart ? widget.selectedTarget : target;
+    if (resting == null) return const SizedBox.shrink();
+    double opacity;
+    if (_leaving || widget.apart) {
+      // Keep the highlight mounted under the growing/shrinking glass and let
+      // only the 140 ms fade curve control its opacity (no (1 - bud) factor).
+      opacity = _fade.clamp(0.0, 1.0);
+    } else {
+      // Normal travel: the optical lens carries the clearing pill itself.
+      if (optical) return const SizedBox.shrink();
+      opacity = 1.0;
+    }
+    if (opacity <= 0.001) return const SizedBox.shrink();
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fromRect(
+          rect: resting,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: Opacity(
+                opacity: opacity,
+                child: DropletSurface(
+                  material: DropletMaterial.solid(widget.restingColor),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Rect _currentRect(double p, double bud) => Rect.fromCenter(
+    center: Offset(_x.x, _y.x),
+    width: math.max(.01, _w.x * (1 + .12 * p) * bud),
+    height: math.max(.01, _h.x * (1 + .35 * p) * bud),
+  );
+
+  Widget _lensLayer() {
+    final target = widget.target;
+    final snapshot = _snapshot;
+    if (target == null || snapshot == null || !_active || !_canCapture) {
+      return const SizedBox.shrink();
+    }
+    final p = _open.x.clamp(0.0, 1.15);
+    final bud = _bud.x.clamp(0.0, 1.15);
+    final rect = _currentRect(p, bud);
+    final region = snapshot.region(rect);
+    if (region == null || bud < .02) return const SizedBox.shrink();
     final optics = _material.optics;
     final pc = p.clamp(0.0, 1.0);
     // glass-lens.tsx:392–423: OPTION_UNITS=80, OPTICS=1.35*80/120=0.9.
-    // Convert the 80-unit tabs optics to the shader's 120-unit height basis
-    // and keep the swell separate, as the reference does.
     final swell = math.max(1 + .35 * p, .05);
     final designRefraction = (6 + 31 * pc) * .9 * (.06 + .94 * pc);
     final travelRefraction = designRefraction * 1.5 / (44 * swell);
     final bevelDesign = 33.6 + 22.2 * pc;
     final lodAdjustment = math.log(1.5 / swell) / math.ln2;
+    final shadowAlpha = .12 * (.55 + .45 * pc) * pc;
+    final shadowUnit = rect.height / (swell * 80);
+    final shadowSoftness = 34 * .9 * shadowUnit * (.6 + .4 * pc);
+    final shadowOffset = 22 * .9 * shadowUnit * (.5 + .5 * pc);
     final travelMaterial = _material.copyWith(
       optics: optics.copyWith(
         refraction: (optics.refraction * travelRefraction).clamp(0.0, 4.0),
@@ -447,74 +645,98 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         clearBlurEdge: (2.2 + lodAdjustment).clamp(0.0, 8.0),
       ),
     );
-    final shadowAlpha = .12 * (.55 + .45 * pc) * pc;
-    final shadowUnit = rect.height / (swell * 80);
-    final shadowSoftness = 34 * .9 * shadowUnit * (.6 + .4 * pc);
-    final shadowOffset = 22 * .9 * shadowUnit * (.5 + .5 * pc);
+    final radius = widget.cornerRadius == null
+        ? rect.shortestSide / 2
+        : math.min(_r.x * swell * bud, rect.shortestSide / 2);
+    final shape = widget.cornerRadius == null
+        ? const StadiumBorder()
+        : RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Positioned.fill(
-          top: 8,
-          bottom: 8,
+        Positioned.fromRect(
+          rect: rect,
           child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: widget.trackColor,
-                borderRadius: BorderRadius.circular(100),
-              ),
-            ),
-          ),
-        ),
-        if (resting != null && (!optical || _leaving))
-          Positioned.fromRect(
-            rect: resting,
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                child: Opacity(
-                  opacity: _leaving ? (1 - bud).clamp(0.0, 1.0) : 1,
-                  child: DropletSurface(
-                    material: DropletMaterial.solid(widget.restingColor),
-                    child: const SizedBox.expand(),
-                  ),
+            child: ExcludeSemantics(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(radius),
+                  boxShadow: shadowAlpha > 0
+                      ? [
+                          BoxShadow(
+                            color: const Color(0xFF000000)
+                                .withValues(alpha: shadowAlpha),
+                            // Upstream softness is a Gaussian sigma; Flutter
+                            // BoxShadow.blurRadius = (sigma - .5) / .57735.
+                            blurRadius: math.max(
+                              0.0,
+                              (shadowSoftness - 0.5) / 0.57735,
+                            ),
+                            offset: Offset(0, shadowOffset),
+                          ),
+                        ]
+                      : const [],
+                ),
+                child: DropletSurface(
+                  material: travelMaterial,
+                  shape: shape,
+                  source: DropletImageSource(snapshot.image, rect: region),
+                  renderer: DropletRenderMode.explicit,
+                  child: const SizedBox.expand(),
                 ),
               ),
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        if (widget.paintTrack)
+          Positioned.fill(
+            top: widget.trackInset.top,
+            bottom: widget.trackInset.bottom,
+            left: widget.trackInset.left,
+            right: widget.trackInset.right,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: widget.trackColor,
+                  borderRadius: BorderRadius.circular(widget.trackRadius),
+                ),
+              ),
+            ),
+          ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: AnimatedBuilder(
+                animation: _frame,
+                builder: (context, _) => _restingLayer(),
+              ),
+            ),
+          ),
+        ),
         _TabsCaptureBoundary(
           key: _key,
           onPainted: _painted,
           child: widget.child,
         ),
-        if (optical)
-          Positioned.fromRect(
-            rect: rect,
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(rect.height),
-                    boxShadow: shadowAlpha > 0
-                        ? [
-                            BoxShadow(
-                              color: const Color(0xFF000000)
-                                  .withValues(alpha: shadowAlpha),
-                              blurRadius: shadowSoftness,
-                              offset: Offset(0, shadowOffset),
-                            ),
-                          ]
-                        : const [],
-                  ),
-                  child: DropletSurface(
-                    material: travelMaterial,
-                    source: DropletImageSource(snapshot.image, rect: region),
-                    renderer: DropletRenderMode.explicit,
-                    child: const SizedBox.expand(),
-                  ),
-                ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: AnimatedBuilder(
+                animation: _frame,
+                builder: (context, _) => _lensLayer(),
               ),
             ),
           ),
+        ),
       ],
     );
   }

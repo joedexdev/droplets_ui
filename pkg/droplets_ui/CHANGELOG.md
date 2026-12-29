@@ -1,14 +1,21 @@
 ## 0.2.0-dev.1
 
-Breaking change. Renamed the public controls, materials, helpers and animations. Added action callbacks and controllers, button presets, animated counter, swap, reveal, lens tracking, carousel and four composable blocks.
+Development prerelease for Flutter 3.50.4 / Dart 3.14.4. Breaking rename from the 0.1 `Liquid*` API; no deprecated aliases are kept.
 
-## Unreleased
+### Breaking changes
 
-- Share live input across non-overlapping lenses with `LiquidGroup.disjoint`.
-- Paint a decorative scene once with `LiquidScene.painted`. Opt into
-  `regionalCapture` for localized glass over a changing widget background.
-- Bound blur reuse, support refresh-aware adaptive quality and reduce
-  unnecessary button and segmented-control animation work.
+- Public controls, materials, helpers, diagnostics and animations use the `Droplet*` naming: `DropletButton`, `DropletCard`, `DropletSurface`, `DropletScene`, `DropletGroup`, `DropletTheme`, `DropletMaterial`, `showDropletDialog` and the rest of the 166-entry rename map (157 types, 4 show helpers and 5 optional GPU exports) in the 0.2 migration guide. The 0.1 `Liquid*` packages remain available for existing apps.
+- `DropletCard` now defaults to a brightness-aware frosted face. Its explicit radial preset is `DropletCard.liquidMaterial(brightness)` (renamed from `LiquidCard.referenceMaterial`), and the constructor takes `material:` for overrides.
+- Motion helpers carry explicit `Animated` names: `DropletAnimatedSwap`, `DropletAnimatedCounter`, `DropletAnimatedReveal`, `DropletAnimatedLens<T>`, `DropletAnimatedMorph`, `DropletAnimatedSweep` and `DropletAnimatedGather` (formerly `LiquidLens`, `LiquidMorph`, `LiquidSweepTransition` and `LiquidGatherTransition`).
+- Source installation paths moved from `lib/ui/liquid/` to `lib/ui/droplet/` with the `droplet` executable; see the companion `droplets_ui_cli` package and `droplet migrate`.
+
+### Added and changed
+
+- Action APIs: `onPressed` / `onConfirm` return a `Future`; `DropletActionButton`, `DropletSlideToConfirm` and the blocks report `onStarted`, `onCompleted` and `onError(error, stackTrace)`, accept `contentBuilder` for custom phase content, and can share an external `DropletActionController` for coordinated disabled state. `resetKey` reloads when the underlying record changes.
+- Button presets and styling: `DropletButton` `size` / `variant`, `DropletButton.styleFrom`, `DropletButtonGroup`, `DropletActionTarget` / `.builder`, and the `.tonal` / `.tonalIcon` button variants.
+- Composable blocks: `DropletSettingsCard`, `DropletMediaToolbar`, `DropletCheckoutConfirmation` and `DropletGalleryCarousel`; the gallery carousel accepts a standard `PageController` and optional autoplay.
+- Shared optics: `DropletGroup.disjoint` shares live input across non-overlapping lenses. `DropletScene.painted` paints a decorative scene once; opt into `regionalCapture` for localized glass over a changing widget background. Bounded blur reuse, refresh-aware adaptive quality, and reduced unnecessary button and segmented-control animation work.
+- Includes the icon-button label-size continuity from 0.1.0-dev.2.
 
 ## 0.1.0-dev.2
 

@@ -1,3 +1,5 @@
+export 'droplet_tabs_optical_lens.dart' show DropletTabsOpticalLens;
+
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';

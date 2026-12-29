@@ -190,7 +190,8 @@ class DropletPopover extends StatelessWidget {
     this.opening = DropletPopupOpening.morph,
     this.preferredSide = DropletPopupSide.bottom,
     this.matchWidth = false,
-  });
+    this.cornerRadius = 26,
+  }) : assert(cornerRadius >= 0 && cornerRadius < double.infinity);
 
   final RawMenuAnchorChildBuilder builder;
   final Widget content;
@@ -216,6 +217,9 @@ class DropletPopover extends StatelessWidget {
   /// Constrain the popover to the trigger's width (edge-on-edge).
   final bool matchWidth;
 
+  /// Radius shared by the popup outline and its optical panel.
+  final double cornerRadius;
+
   @override
   Widget build(BuildContext context) {
     final brightness = DropletTheme.brightnessOf(context);
@@ -232,9 +236,10 @@ class DropletPopover extends StatelessWidget {
       matchWidth: matchWidth,
       style: _sideStyle(null, preferredSide),
       semanticLabel: semanticLabel,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(26)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
       ),
+      panelRadius: cornerRadius,
       material: material ?? DropletPopupGlass.cardEdgeMaterial(brightness),
       rim: material == null
           ? DropletPopupGlass.hairlineSide(brightness)

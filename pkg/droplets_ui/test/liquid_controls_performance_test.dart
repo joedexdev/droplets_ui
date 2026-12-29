@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui/src/controls/droplet_tabs_optical_lens.dart';
 
 Widget _host(Widget child) => Directionality(
   textDirection: TextDirection.ltr,

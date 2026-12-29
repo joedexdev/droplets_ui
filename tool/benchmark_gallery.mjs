@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Honest browser cost benchmark for the archived React reference gallery and
-// the Flutter web build. Real clocks only; no fake timers. See --help and the
-// checked report in docs/measurements/browser-metrics-2026-12-28.md.
+// the Flutter web build (CanvasKit JS or dart2wasm/Skwasm). Real clocks only;
+// no fake timers. See --help and the checked reports in docs/measurements/.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
@@ -15,16 +15,28 @@ export const VIEWPORT = Object.freeze({ width: 680, height: 520 });
 export const DPR = 1;
 export const MIN_SAMPLE_MS = 1000;
 export const MIN_REPETITIONS = 3;
+export const FLUTTER_BACKENDS = Object.freeze(['auto', 'canvaskit', 'skwasm']);
+export const FRAME_THRESHOLDS_MS = Object.freeze([16.67, 20, 33.33, 50]);
+export const CROSS_ORIGIN_HEADERS = Object.freeze({
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'credentialless',
+});
 export const NEW_SIX = Object.freeze([
   'glass-carousel-basic', 'glass-carousel-vertical', 'glass-select-search',
   'glass-tabs-vertical', 'glass-tab-bar-basic', 'glass-tab-bar-lens',
 ]);
 export const READINESS = Object.freeze({
   react: 'Final readiness: second consecutive rAF timestamp when #root has a visible element child, document.fonts.ready is resolved with status "loaded", AND every [data-glass-host] element carries data-glass-ready (when no glass hosts exist this marker clause is vacuously true). mountMs separately records the first rAF where only the visible #root child + fonts gate holds. A missing glass-ready marker times out rather than timing the CSS fallback.',
-  flutter: 'Final readiness: second consecutive rAF timestamp after flt-glass-pane.shadowRoot contains flt-scene-host > flt-scene > flt-canvas-container > canvas with non-zero backing-store width and height. A pre-timing non-blank canvas pixel probe and scene-host structural check fail hard if the CanvasKit canvas is missing or blank. mountMs separately records the first rAF with the scene canvas allocated.',
-  caveat: 'Framework-specific milestones, not equivalent paint or user-perceived readiness. React waits for DOM mount + web fonts + glass host markers (if any); Flutter waits for scene-canvas allocation + a decoded non-blank canvas + two frames, which still does not prove every asset/font or the first presented GPU frame is complete. Both record the rAF callback timestamp relative to performance.timeOrigin.',
+  flutter: 'Final readiness: second consecutive rAF timestamp after a Flutter rendering <canvas> is found via a robust selector chain covering flt-glass-pane.shadowRoot (flt-scene-host > flt-scene > flt-canvas-container > canvas, flt-scene-host canvas, canvas) and flutter-view canvas layouts AND its CSS box and backing store match at least 90% of the viewport (innerWidth/innerHeight * devicePixelRatio), preventing premature timing on Skwasm\'s initial 300x150 default placeholder <canvas>. mountMs separately records the first rAF where any non-zero canvas exists. Records the matched selector and DOM flags. Standard Flutter web builds do not expose per-widget shader-vs-BackdropFilter fallback state to JS; NO shader-compilation proof is claimed.',
+  caveat: 'Framework-specific milestones, not equivalent paint or user-perceived readiness. React waits for DOM mount + web fonts + glass host markers (if any); Flutter waits for viewport-sized canvas allocation + two rAF frames (plus a one-time post-readiness pixel probe outside measured windows), which still does not prove every asset/font, shader compilation, or the first presented GPU frame is complete. Both record the rAF callback timestamp relative to performance.timeOrigin.',
 });
-export const FLUTTER_HEAP_LIMITATION = 'CDP JSHeapUsedSize/JSHeapTotalSize count JavaScript heap only. For the Flutter dart2js build this excludes the CanvasKit WebAssembly linear memory used by the Skia engine, external/ArrayBuffer allocations, GPU buffers, raster surfaces, fonts and compositor memory. React heap likewise excludes GPU/compositor and CSS backdrop-filter surfaces.';
+export const FLUTTER_HEAP_LIMITATION = 'CDP JSHeapUsedSize/JSHeapTotalSize count V8 JavaScript heap only. For Flutter dart2js/CanvasKit this excludes CanvasKit WebAssembly linear memory; for Flutter dart2wasm/Skwasm this ALSO excludes the Dart WasmGC object heap (main.dart.wasm), Skwasm C++ WebAssembly linear memory (skwasm.wasm/skwasm_heavy.wasm), and Skwasm Web Worker heaps. Both platforms exclude GPU textures/buffers/FBOs/shaders, compositor and backdrop-filter raster surfaces, fonts, decoded images, and external ArrayBuffers.';
+export const MEMORY_LIMITATIONS = Object.freeze({
+  reportedMetric: 'CDP Performance.getMetrics JSHeapUsedSize / JSHeapTotalSize (V8 JS heap only)',
+  excludedReact: ['GPU textures/buffers/shaders', 'compositor and CSS backdrop-filter raster surfaces', 'decoded images and fonts', 'external ArrayBuffers'],
+  excludedFlutterCanvasKit: ['CanvasKit WebAssembly linear memory (canvaskit.wasm)', 'GPU textures/buffers/FBOs/shaders', 'compositor raster surfaces', 'decoded images and fonts', 'external ArrayBuffers'],
+  excludedFlutterSkwasm: ['Dart WasmGC heap (main.dart.wasm)', 'Skwasm WebAssembly linear memory (skwasm.wasm / skwasm_heavy.wasm)', 'Skwasm Web Worker heaps/stacks', 'GPU textures/buffers/FBOs/shaders', 'compositor raster surfaces', 'decoded images and fonts', 'external ArrayBuffers'],
+});
 
 const DEFAULT_CHROME = join(os.homedir(), '.t3/tools/chrome-headless-shell/mac-arm64/159.0.8154.112/chrome-headless-shell');
 const DEFAULT_NODE_MODULES = join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules');
@@ -37,6 +49,8 @@ export const DEFAULT_CONFIG = Object.freeze({
   themes: ['light', 'dark'],
   platforms: ['react', 'flutter'],
   modes: ['cold', 'warm'],
+  flutterBackend: 'auto',
+  processCpu: true,
   repetitions: MIN_REPETITIONS,
   sampleMs: 1500,
   settleMs: 500,
@@ -61,7 +75,7 @@ const CONTENT_TYPES = {
   '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.map': 'application/json',
 };
 const COMPRESSIBLE = new Set(['.js', '.mjs', '.css', '.html', '.json', '.svg', '.txt', '.wasm', '.map', '.symbols']);
-const KEY_FILE = /^(index\.html|flutter_bootstrap\.js|main\.dart\.js|version\.json|assets\/index-[^/]+\.(?:js|css)|canvaskit\/(?:chromium\/)?canvaskit\.(?:js|wasm))$/;
+const KEY_FILE = /^(index\.html|flutter_bootstrap\.js|main\.dart\.(?:js|mjs|wasm)|version\.json|assets\/index-[^/]+\.(?:js|css)|canvaskit\/(?:(?:chromium|webparagraph)\/)?(?:canvaskit|skwasm|skwasm_heavy|wimp)\.(?:js|wasm))$/;
 const CONTENTION_LOAD_FACTOR = 0.75;
 const CONTENTION_LOAD_DELTA = 0.5;
 
@@ -123,6 +137,12 @@ export function parseArgs(argv) {
       case 'themes': cfg.themes = parseList(value, '--themes', ['light', 'dark']); break;
       case 'platforms': cfg.platforms = parseList(value, '--platforms', ['react', 'flutter']); break;
       case 'modes': cfg.modes = parseList(value, '--modes', ['cold', 'warm']); break;
+      case 'flutter-backend':
+        if (!FLUTTER_BACKENDS.includes(value)) argError(`--flutter-backend must be one of: ${FLUTTER_BACKENDS.join(', ')}`);
+        cfg.flutterBackend = value; break;
+      case 'process-cpu':
+        if (!['on', 'off'].includes(value)) argError('--process-cpu must be on or off');
+        cfg.processCpu = value === 'on'; break;
       case 'repetitions': cfg.repetitions = parseIntArg(value, '--repetitions', {min: MIN_REPETITIONS}); break;
       case 'sample-ms': cfg.sampleMs = parseIntArg(value, '--sample-ms', {min: MIN_SAMPLE_MS}); break;
       case 'settle-ms': cfg.settleMs = parseIntArg(value, '--settle-ms', {min: 0}); break;
@@ -153,6 +173,11 @@ Options:
   --themes light,dark    Color schemes (default both)
   --platforms react,flutter
   --modes cold,warm      Startup modes (default both)
+  --flutter-backend auto|canvaskit|skwasm
+                         Required Flutter backend verified from actual network
+                         requests (default auto; fails on fallback or unknown)
+  --process-cpu on|off   Sample browser-root CDP SystemInfo.getProcessInfo CPU
+                         deltas when supported (default on)
   --repetitions N        Integer >= ${MIN_REPETITIONS} (default ${MIN_REPETITIONS})
   --sample-ms N          Passive and interaction window each, integer >= ${MIN_SAMPLE_MS} (default 1500)
   --settle-ms N          Quiet wait after load before passive window (default 500)
@@ -215,6 +240,7 @@ export async function createStaticServer(root, { compression = 'gzip' } = {}) {
       'Content-Type': CONTENT_TYPES[extname(found.file).toLowerCase()] ?? 'application/octet-stream',
       'Cache-Control': 'public, max-age=31536000',
       'X-Content-Type-Options': 'nosniff',
+      ...CROSS_ORIGIN_HEADERS,
     };
     const wantsGzip = compression === 'gzip' && COMPRESSIBLE.has(extname(found.file).toLowerCase())
       && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''));
@@ -280,9 +306,13 @@ export function frameStats(timestamps, { budgetMs = 16.67 } = {}) {
     minMs: sorted.length ? sorted[0] : null,
     maxMs: sorted.length ? sorted[sorted.length - 1] : null,
     over16_67ms: sorted.filter(d => d > budgetMs).length,
+    over20ms: sorted.filter(d => d > 20).length,
+    over33_33ms: sorted.filter(d => d > 33.33).length,
+    over50ms: sorted.filter(d => d > 50).length,
     budgetMs,
     fps: windowMs > 0 ? (frames.length - 1) * 1000 / windowMs : null,
     interpolation: 'linear (R-7 / Excel PERCENTILE.INC) over consecutive rAF callback intervals',
+    thresholdNote: 'Raw >16.67 ms fires on healthy 60 Hz rAF jitter (16.7-16.8 ms). Use >20 ms (slight miss), >33.33 ms (dropped 60 Hz frame / 2+ vsyncs), and >50 ms (severe stall / 3+ vsyncs) alongside raw >16.67 ms.',
   };
 }
 
@@ -372,20 +402,198 @@ export function discoverDemoNames(reactRoot) {
   return [...names].sort();
 }
 
+export function parseFlutterBuildConfig(bootstrapText) {
+  if (typeof bootstrapText !== 'string') return null;
+  const match = bootstrapText.match(/_flutter\.buildConfig\s*=\s*(\{[\s\S]*?\});/);
+  if (!match) return null;
+  try { return JSON.parse(match[1]); } catch { return null; }
+}
+
 export function inspectFlutterArtifact(flutterRoot) {
-  const hasJs = fs.existsSync(join(flutterRoot, 'main.dart.js'));
-  const hasWasm = fs.existsSync(join(flutterRoot, 'main.dart.wasm'));
-  const compileTarget = hasJs ? 'dart2js' : hasWasm ? 'dart2wasm' : 'unknown';
-  let renderer = 'unknown';
+  const hasMainDartJs = fs.existsSync(join(flutterRoot, 'main.dart.js'));
+  const hasMainDartWasm = fs.existsSync(join(flutterRoot, 'main.dart.wasm'));
+  const hasMainDartMjs = fs.existsSync(join(flutterRoot, 'main.dart.mjs'));
+  const hasSkwasm = fs.existsSync(join(flutterRoot, 'canvaskit', 'skwasm.wasm'))
+    || fs.existsSync(join(flutterRoot, 'canvaskit', 'skwasm_heavy.wasm'));
+  const hasCanvasKit = fs.existsSync(join(flutterRoot, 'canvaskit', 'canvaskit.wasm'))
+    || fs.existsSync(join(flutterRoot, 'canvaskit', 'chromium', 'canvaskit.wasm'))
+    || fs.existsSync(join(flutterRoot, 'canvaskit', 'webparagraph', 'canvaskit.wasm'));
+  let buildConfig = null;
+  let bootstrapRenderer = null;
   try {
     const bootstrap = fs.readFileSync(join(flutterRoot, 'flutter_bootstrap.js'), 'utf8');
-    renderer = bootstrap.match(/"renderer"\s*:\s*"([^"]+)"/)?.[1]
-      ?? (bootstrap.includes('skwasm') ? 'skwasm-configured' : 'unknown');
-  } catch { /* leave unknown */ }
-  const label = `Flutter dart2js (${renderer === 'canvaskit' ? 'CanvasKit' : renderer} renderer)`;
+    buildConfig = parseFlutterBuildConfig(bootstrap);
+    bootstrapRenderer = bootstrap.match(/"renderer"\s*:\s*"([^"]+)"/)?.[1]
+      ?? (bootstrap.includes('skwasm') ? 'skwasm-configured' : null);
+  } catch { /* leave null */ }
+  const availableTargets = Array.isArray(buildConfig?.builds)
+    ? buildConfig.builds.map(b => `${b.compileTarget ?? 'unknown'}/${b.renderer ?? 'unknown'}`)
+    : [
+        ...(hasMainDartWasm ? [`dart2wasm/${hasSkwasm ? 'skwasm' : 'unknown'}`] : []),
+        ...(hasMainDartJs ? [`dart2js/${hasCanvasKit ? 'canvaskit' : (bootstrapRenderer ?? 'unknown')}`] : []),
+      ];
+  const compileTarget = hasMainDartWasm && hasMainDartJs ? 'dart2wasm+dart2js'
+    : hasMainDartWasm ? 'dart2wasm'
+    : hasMainDartJs ? 'dart2js'
+    : 'unknown';
+  const renderer = hasSkwasm && hasCanvasKit ? 'dual'
+    : hasSkwasm ? 'skwasm'
+    : hasCanvasKit ? 'canvaskit'
+    : (bootstrapRenderer ?? 'unknown');
+  const label = compileTarget === 'dart2wasm+dart2js'
+    ? `Flutter dual-target artifact (${availableTargets.join(' + ')})`
+    : compileTarget === 'dart2wasm'
+      ? `Flutter dart2wasm artifact (${renderer} renderer files)`
+      : compileTarget === 'dart2js'
+        ? `Flutter dart2js (${renderer === 'canvaskit' ? 'CanvasKit' : renderer} renderer)`
+        : `Flutter artifact (unknown target)`;
   return {
     compileTarget, renderer, label,
-    note: 'Flutter artifact is a dart2js JavaScript compilation, not a Wasm-compiled Flutter build. CanvasKit uses a bundled WebAssembly engine; its linear memory is not part of JS heap metrics.',
+    hasMainDartJs, hasMainDartWasm, hasMainDartMjs, hasSkwasm, hasCanvasKit,
+    availableTargets, buildConfig,
+    note: 'Artifact capability metadata from files on disk only. The actual executed backend (skwasm vs canvaskit) is verified per sample from real browser network requests, not inferred from filenames.',
+  };
+}
+
+export function classifyFlutterBackend(requestedEntries = []) {
+  const normalized = [];
+  const wasmMimeErrors = [];
+  const seenPaths = new Set();
+  for (const raw of requestedEntries) {
+    const entry = typeof raw === 'string' ? { path: raw, status: null, contentType: null } : raw;
+    if (!entry || typeof entry.path !== 'string') continue;
+    let pathname = entry.path;
+    try { pathname = new URL(entry.path, 'http://127.0.0.1').pathname; } catch { /* keep raw */ }
+    const status = entry.status == null ? null : Number(entry.status);
+    if (status != null && (!Number.isFinite(status) || status < 200 || status >= 400)) continue;
+    seenPaths.add(pathname);
+    normalized.push({ path: pathname, status, contentType: entry.contentType ?? null });
+    if (/\.wasm$/i.test(pathname) && entry.contentType != null) {
+      const mime = String(entry.contentType).split(';')[0].trim().toLowerCase();
+      if (mime !== 'application/wasm') wasmMimeErrors.push({ path: pathname, contentType: entry.contentType });
+    }
+  }
+  const paths = [...seenPaths].sort();
+  const requested = {
+    mainDartWasm: paths.some(p => /(?:^|\/)main\.dart\.wasm$/.test(p)),
+    mainDartMjs: paths.some(p => /(?:^|\/)main\.dart\.mjs$/.test(p)),
+    mainDartJs: paths.some(p => /(?:^|\/)main\.dart\.js$/.test(p)),
+    skwasmWasm: paths.some(p => /(?:^|\/)canvaskit\/skwasm(?:_heavy)?\.wasm$/.test(p)),
+    skwasmJs: paths.some(p => /(?:^|\/)canvaskit\/skwasm(?:_heavy)?\.js$/.test(p)),
+    canvasKitWasm: paths.some(p => /(?:^|\/)canvaskit\/(?:(?:chromium|webparagraph)\/)?canvaskit\.wasm$/.test(p)),
+    canvasKitJs: paths.some(p => /(?:^|\/)canvaskit\/(?:(?:chromium|webparagraph)\/)?canvaskit\.js$/.test(p)),
+  };
+  let observedBackend = 'unknown';
+  let observedCompileTarget = 'unknown';
+  let observedRenderer = 'unknown';
+  if (requested.mainDartWasm && requested.mainDartJs) {
+    observedBackend = 'ambiguous-dual-requested';
+    observedCompileTarget = 'dart2wasm+dart2js';
+    observedRenderer = 'ambiguous';
+  } else if (requested.mainDartWasm && requested.skwasmWasm) {
+    observedBackend = 'skwasm';
+    observedCompileTarget = 'dart2wasm';
+    observedRenderer = 'skwasm';
+  } else if (requested.mainDartWasm) {
+    observedBackend = 'dart2wasm-other';
+    observedCompileTarget = 'dart2wasm';
+    observedRenderer = requested.canvasKitWasm ? 'canvaskit' : 'unknown';
+  } else if (requested.mainDartJs && requested.canvasKitWasm) {
+    observedBackend = 'canvaskit';
+    observedCompileTarget = 'dart2js';
+    observedRenderer = 'canvaskit';
+  } else if (requested.mainDartJs) {
+    observedBackend = 'dart2js-other';
+    observedCompileTarget = 'dart2js';
+    observedRenderer = requested.skwasmWasm ? 'skwasm' : 'unknown';
+  }
+  const relevantFiles = paths.filter(p =>
+    /(?:^|\/)(?:main\.dart\.(?:js|mjs|wasm)|flutter_bootstrap\.js|canvaskit\/(?:(?:chromium|webparagraph)\/)?(?:canvaskit|skwasm|skwasm_heavy|wimp)\.(?:js|wasm))$/.test(p));
+  return {
+    observedBackend, observedCompileTarget, observedRenderer,
+    requested, relevantFiles,
+    wasmMimeValid: wasmMimeErrors.length === 0,
+    wasmMimeErrors,
+  };
+}
+
+export function validateFlutterBackendPolicy(policy, observed) {
+  if (!FLUTTER_BACKENDS.includes(policy)) {
+    return { ok: false, reason: `Unknown --flutter-backend policy "${policy}"` };
+  }
+  if (!observed || typeof observed !== 'object') {
+    return { ok: false, reason: 'Missing observed Flutter backend classification' };
+  }
+  if (Array.isArray(observed.wasmMimeErrors) && observed.wasmMimeErrors.length > 0) {
+    return { ok: false, reason: `Invalid Content-Type for WebAssembly asset(s): ${JSON.stringify(observed.wasmMimeErrors)}` };
+  }
+  const { observedBackend, requested } = observed;
+  if (policy === 'skwasm') {
+    if (observedBackend === 'skwasm' && requested?.mainDartWasm && requested?.skwasmWasm && !requested?.mainDartJs) {
+      return { ok: true, reason: null };
+    }
+    if (requested?.mainDartJs && !requested?.mainDartWasm) {
+      return { ok: false, reason: `Requested --flutter-backend skwasm, but page fell back to dart2js (${observedBackend}): main.dart.js was requested without main.dart.wasm` };
+    }
+    return { ok: false, reason: `Requested --flutter-backend skwasm, but observed "${observedBackend}" (requested=${JSON.stringify(requested)})` };
+  }
+  if (policy === 'canvaskit') {
+    if (observedBackend === 'canvaskit' && requested?.mainDartJs && requested?.canvasKitWasm && !requested?.mainDartWasm) {
+      return { ok: true, reason: null };
+    }
+    if (requested?.mainDartWasm && !requested?.mainDartJs) {
+      return { ok: false, reason: `Requested --flutter-backend canvaskit, but page loaded dart2wasm (${observedBackend}): main.dart.wasm was requested without main.dart.js; pass a JS-only build or --flutter-backend auto|skwasm` };
+    }
+    return { ok: false, reason: `Requested --flutter-backend canvaskit, but observed "${observedBackend}" (requested=${JSON.stringify(requested)})` };
+  }
+  if (observedBackend === 'unknown' || observedBackend === 'ambiguous-dual-requested') {
+    return { ok: false, reason: `Could not unambiguously verify Flutter backend under --flutter-backend auto (observed="${observedBackend}", requested=${JSON.stringify(requested)})` };
+  }
+  return { ok: true, reason: null };
+}
+
+export function processInfoDeltas(beforeList, afterList) {
+  if (!Array.isArray(beforeList) || !Array.isArray(afterList)) {
+    return { available: false, reason: 'processInfo arrays unavailable' };
+  }
+  const keyOf = (p) => `${p?.type ?? 'unknown'}:${p?.id ?? 'unknown'}`;
+  const beforeMap = new Map();
+  for (const p of beforeList) {
+    if (p && Number.isFinite(Number(p.cpuTime))) beforeMap.set(keyOf(p), { type: p.type ?? 'unknown', id: p.id, cpuTime: Number(p.cpuTime) });
+  }
+  const byType = {};
+  const matched = [];
+  const newProcesses = [];
+  const exitedProcesses = [];
+  const afterKeys = new Set();
+  for (const p of afterList) {
+    if (!p || !Number.isFinite(Number(p.cpuTime))) continue;
+    const key = keyOf(p);
+    afterKeys.add(key);
+    const type = p.type ?? 'unknown';
+    const afterCpu = Number(p.cpuTime);
+    const prev = beforeMap.get(key);
+    if (!prev) {
+      newProcesses.push({ type, id: p.id, cpuTime: afterCpu });
+      continue;
+    }
+    const delta = afterCpu - prev.cpuTime;
+    const safeDelta = Number.isFinite(delta) ? delta : null;
+    matched.push({ type, id: p.id, deltaSec: safeDelta });
+    if (safeDelta != null) byType[type] = (byType[type] ?? 0) + safeDelta;
+  }
+  for (const [key, prev] of beforeMap.entries()) {
+    if (!afterKeys.has(key)) exitedProcesses.push({ type: prev.type, id: prev.id, cpuTime: prev.cpuTime });
+  }
+  const totalMatchedCpuDeltaSec = Object.values(byType).reduce((a, b) => a + b, 0);
+  return {
+    available: true,
+    matchedCount: matched.length,
+    totalMatchedCpuDeltaSec,
+    byTypeSec: byType,
+    newProcesses,
+    exitedProcesses,
+    caveat: 'Browser-root CDP SystemInfo.getProcessInfo aggregates all Chromium processes/threads (including GPU process and Skwasm Web Workers) and cannot isolate per-widget cost. Processes started/exited mid-window are reported separately and excluded from matched totals.',
   };
 }
 
@@ -430,11 +638,53 @@ function initProbe(platform) {
     const box = child.getBoundingClientRect();
     return box.width > 0 && box.height > 0;
   };
-  const flutterReady = () => {
+  const findFlutterCanvas = () => {
     const pane = document.querySelector('flt-glass-pane');
-    const shadow = pane && pane.shadowRoot;
-    const canvas = shadow && shadow.querySelector('flt-scene-host flt-scene flt-canvas-container canvas');
-    return !!(canvas && canvas.width > 0 && canvas.height > 0);
+    const sr = pane && pane.shadowRoot;
+    const flutterView = document.querySelector('flutter-view');
+    const viewSr = flutterView && flutterView.shadowRoot;
+    const attempts = [
+      ['flt-glass-pane.shadowRoot > flt-scene-host flt-scene flt-canvas-container canvas', () => sr && sr.querySelector('flt-scene-host flt-scene flt-canvas-container canvas')],
+      ['flt-glass-pane.shadowRoot > flt-scene-host canvas', () => sr && sr.querySelector('flt-scene-host canvas')],
+      ['flt-glass-pane.shadowRoot > canvas', () => sr && sr.querySelector('canvas')],
+      ['flutter-view.shadowRoot > canvas', () => viewSr && viewSr.querySelector('canvas')],
+      ['flt-glass-pane canvas', () => pane && pane.querySelector('canvas')],
+      ['flutter-view canvas', () => flutterView && flutterView.querySelector('canvas')],
+      ['flt-scene-host canvas', () => document.querySelector('flt-scene-host canvas')],
+    ];
+    for (const [selector, fn] of attempts) {
+      let el = null;
+      try { el = fn(); } catch { el = null; }
+      if (el) {
+        return {
+          canvas: el, selector,
+          hasGlassPane: !!pane, hasShadowRoot: !!sr, hasFlutterView: !!flutterView,
+          hasSceneHost: !!((sr && sr.querySelector('flt-scene-host')) || (viewSr && viewSr.querySelector('flt-scene-host')) || document.querySelector('flt-scene-host')),
+        };
+      }
+    }
+    return {
+      canvas: null, selector: null,
+      hasGlassPane: !!pane, hasShadowRoot: !!sr, hasFlutterView: !!flutterView,
+      hasSceneHost: !!((sr && sr.querySelector('flt-scene-host')) || (viewSr && viewSr.querySelector('flt-scene-host')) || document.querySelector('flt-scene-host')),
+    };
+  };
+  const flutterReady = () => {
+    const found = findFlutterCanvas();
+    return !!(found.canvas && found.canvas.width > 0 && found.canvas.height > 0);
+  };
+  const flutterSized = () => {
+    const found = findFlutterCanvas();
+    const canvas = found.canvas;
+    if (!canvas) return false;
+    const rect = canvas.getBoundingClientRect();
+    const vw = window.innerWidth || 0;
+    const vh = window.innerHeight || 0;
+    const dpr = window.devicePixelRatio || 1;
+    // Reject the default HTML 300x150 placeholder canvas created by Skwasm
+    // before its first layout/frame resize.
+    return rect.width >= vw * 0.9 && rect.height >= vh * 0.9
+      && canvas.width >= vw * dpr * 0.9 && canvas.height >= vh * dpr * 0.9;
   };
   const check = platform === 'react' ? reactReady : flutterReady;
   const glassReady = () => {
@@ -442,7 +692,7 @@ function initProbe(platform) {
     for (const host of hosts) if (!host.hasAttribute('data-glass-ready')) return false;
     return true;
   };
-  const finalCheck = platform === 'react' ? glassReady : () => true;
+  const finalCheck = platform === 'react' ? glassReady : flutterSized;
   let candidateAt = null;
   const glassCounts = () => {
     const hosts = document.querySelectorAll('[data-glass-host]');
@@ -471,14 +721,22 @@ function initProbe(platform) {
   window.__bench = {
     get readyAt() { return state.readyAt; },
     snapshot() {
-      const pane = document.querySelector('flt-glass-pane');
-      const canvas = pane && pane.shadowRoot && pane.shadowRoot.querySelector('flt-scene-host flt-scene flt-canvas-container canvas');
+      const found = findFlutterCanvas();
+      const canvas = found.canvas;
       return {
         mountAt: state.mountAt, readyAt: state.readyAt, now: performance.now(), readyState: document.readyState,
         fontsStatus: document.fonts ? document.fonts.status : 'unsupported',
         fontsSettled, probeErrors: state.probeErrors.slice(),
         reactRootChildren: document.querySelector('#root')?.children.length ?? 0,
-        flutterCanvas: canvas ? { width: canvas.width, height: canvas.height } : null,
+        flutterCanvas: canvas ? { width: canvas.width, height: canvas.height, selector: found.selector } : null,
+        flutterDom: { hasGlassPane: found.hasGlassPane, hasShadowRoot: found.hasShadowRoot, hasFlutterView: found.hasFlutterView, hasSceneHost: found.hasSceneHost },
+        crossOriginIsolated: Boolean(window.crossOriginIsolated),
+        hasSharedArrayBuffer: typeof SharedArrayBuffer === 'function',
+        workerAvailable: typeof Worker === 'function',
+        webAssemblyAvailable: typeof WebAssembly === 'object',
+        supportsDart2Wasm: window._flutter && 'supportsDart2Wasm' in window._flutter ? Boolean(window._flutter.supportsDart2Wasm) : null,
+        hasFlutterCanvasKit: Boolean(window.flutterCanvasKit),
+        hasSkwasmInstance: Boolean(window._flutter_skwasmInstance),
         ...glassCounts(),
       };
     },
@@ -612,17 +870,29 @@ async function cdpMetrics(cdp) {
   return out;
 }
 
+async function sampleProcessInfo(browserCdp) {
+  if (!browserCdp) return null;
+  try {
+    const res = await browserCdp.send('SystemInfo.getProcessInfo');
+    return Array.isArray(res?.processInfo) ? res.processInfo : null;
+  } catch {
+    return null;
+  }
+}
+
 function resourceSummary(page) {
   return page.evaluate(() => {
     const nav = performance.getEntriesByType('navigation')[0];
     const entries = [];
     if (nav) entries.push({
-      name: '(navigation)', transferSize: nav.transferSize, encodedBodySize: nav.encodedBodySize,
+      name: '(navigation)', path: '(navigation)', transferSize: nav.transferSize, encodedBodySize: nav.encodedBodySize,
       decodedBodySize: nav.decodedBodySize, duration: nav.duration,
     });
     for (const r of performance.getEntriesByType('resource')) {
+      let path = r.name;
+      try { path = new URL(r.name).pathname; } catch { /* keep raw */ }
       entries.push({
-        name: new URL(r.name).pathname, transferSize: r.transferSize,
+        name: path, path, transferSize: r.transferSize,
         encodedBodySize: r.encodedBodySize, decodedBodySize: r.decodedBodySize, duration: r.duration,
       });
     }
@@ -636,12 +906,13 @@ function resourceSummary(page) {
       decodedBodyBytes: sum('decodedBodySize'),
       cacheHits: entries.filter(e => e.transferSize === 0 && (e.encodedBodySize > 0 || e.decodedBodySize > 0)).length,
       slowestResources: timed,
+      resourcePaths: entries.filter(e => e.path !== '(navigation)').map(e => e.path),
     };
   });
 }
 
-async function renderProbe(page, platform) {
-  return page.evaluate((kind) => {
+async function renderProbe(page, platform, observedBackend = null) {
+  return page.evaluate(({ kind, backend }) => {
     if (kind === 'react') {
       const root = document.getElementById('root');
       const child = root && root.firstElementChild;
@@ -655,16 +926,35 @@ async function renderProbe(page, platform) {
         ok: visible && (hosts.length === 0 || readyHosts === hosts.length), kind: 'dom-layout-box',
         box: { width: box.width, height: box.height }, display: style.display, visibility: style.visibility,
         glassHosts: hosts.length, glassReadyHosts: readyHosts,
+        shaderReadiness: hosts.length > 0 ? (readyHosts === hosts.length ? 'data-glass-ready' : 'incomplete') : 'no-glass-host',
+        shaderProofClaimed: false,
         reason: visible ? (hosts.length && readyHosts !== hosts.length ? `glass hosts not ready (${readyHosts}/${hosts.length})` : undefined) : 'root child has zero box or is hidden',
       };
     }
     const pane = document.querySelector('flt-glass-pane');
-    const shadow = pane && pane.shadowRoot;
-    const host = shadow && shadow.querySelector('flt-scene-host');
-    const scene = shadow && shadow.querySelector('flt-scene-host flt-scene');
-    const container = shadow && shadow.querySelector('flt-scene-host flt-scene flt-canvas-container');
-    const canvas = container && container.querySelector('canvas');
-    if (!host || !scene || !container || !canvas) return { ok: false, reason: 'missing CanvasKit scene-host/scene/canvas structure' };
+    const sr = pane && pane.shadowRoot;
+    const flutterView = document.querySelector('flutter-view');
+    const viewSr = flutterView && flutterView.shadowRoot;
+    const attempts = [
+      ['flt-glass-pane.shadowRoot > flt-scene-host flt-scene flt-canvas-container canvas', () => sr && sr.querySelector('flt-scene-host flt-scene flt-canvas-container canvas')],
+      ['flt-glass-pane.shadowRoot > flt-scene-host canvas', () => sr && sr.querySelector('flt-scene-host canvas')],
+      ['flt-glass-pane.shadowRoot > canvas', () => sr && sr.querySelector('canvas')],
+      ['flutter-view.shadowRoot > canvas', () => viewSr && viewSr.querySelector('canvas')],
+      ['flt-glass-pane canvas', () => pane && pane.querySelector('canvas')],
+      ['flutter-view canvas', () => flutterView && flutterView.querySelector('canvas')],
+      ['flt-scene-host canvas', () => document.querySelector('flt-scene-host canvas')],
+    ];
+    let canvas = null, canvasSelector = null;
+    for (const [selector, fn] of attempts) {
+      let el = null;
+      try { el = fn(); } catch { el = null; }
+      if (el) { canvas = el; canvasSelector = selector; break; }
+    }
+    if (!canvas || !(canvas.width > 0 && canvas.height > 0)) {
+      return { ok: false, reason: 'missing Flutter rendering canvas or zero backing store', canvasSelector };
+    }
+    const rect = canvas.getBoundingClientRect();
+    const hasSceneHost = !!((sr && sr.querySelector('flt-scene-host')) || (viewSr && viewSr.querySelector('flt-scene-host')) || document.querySelector('flt-scene-host'));
     let pixelProbe = { available: false };
     try {
       const size = 24;
@@ -680,11 +970,20 @@ async function renderProbe(page, platform) {
       }
       pixelProbe = { available: true, minLuma: min, maxLuma: max, nonUniform: max - min > 2 };
     } catch (error) { pixelProbe = { available: false, error: String(error) }; }
+    const isSkwasm = backend === 'skwasm' || Boolean(window._flutter_skwasmInstance);
     return {
-      ok: true, kind: 'canvaskit-scene-canvas', canvas: { width: canvas.width, height: canvas.height },
-      sceneHost: true, pixelProbe,
+      ok: true,
+      kind: isSkwasm ? 'skwasm-canvas' : 'canvaskit-scene-canvas',
+      canvas: { width: canvas.width, height: canvas.height, cssWidth: Math.round(rect.width), cssHeight: Math.round(rect.height) },
+      canvasSelector,
+      sceneHost: hasSceneHost,
+      flutterView: Boolean(flutterView),
+      pixelProbe,
+      shaderReadiness: 'unobserved-public-api',
+      shaderProofClaimed: false,
+      note: 'Canvas presence and optional 2D drawImage sample do NOT prove custom shader execution (vs BackdropFilter fallback) via public JS API. For Skwasm, OffscreenCanvas swap buffers may appear blank/uniform or throw on main-thread drawImage.',
     };
-  }, platform);
+  }, { kind: platform, backend: observedBackend });
 }
 
 async function gpuInfo(browser) {
@@ -750,8 +1049,25 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
   });
   const launchArgs = ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'];
   const browser = await chromium.launch({ executablePath: cfg.chromePath, headless: true, args: launchArgs });
+  let browserCdp = null;
+  let processCpuCapability = { available: false, reason: 'disabled via --process-cpu off' };
+  if (cfg.processCpu) {
+    try {
+      browserCdp = await browser.newBrowserCDPSession();
+      const probe = await browserCdp.send('SystemInfo.getProcessInfo');
+      if (Array.isArray(probe?.processInfo) && probe.processInfo.length > 0) {
+        processCpuCapability = { available: true, initialProcessCount: probe.processInfo.length };
+      } else {
+        processCpuCapability = { available: false, reason: 'SystemInfo.getProcessInfo returned no processes' };
+        browserCdp = null;
+      }
+    } catch (error) {
+      processCpuCapability = { available: false, reason: String(error) };
+      browserCdp = null;
+    }
+  }
   const gpu = await gpuInfo(browser);
-  const browserInfo = { executablePath: cfg.chromePath, version: browser.version?.() ?? 'unknown', launchArgs, gpu };
+  const browserInfo = { executablePath: cfg.chromePath, version: browser.version?.() ?? 'unknown', launchArgs, gpu, processCpuCapability };
   const samples = [];
   const hostLoads = [hostStart.loadavg[0]];
   const startedAt = new Date().toISOString();
@@ -761,7 +1077,6 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
   try {
     for (const task of schedule) {
       const loadBefore = os.loadavg();
-      const root = task.platform === 'react' ? reactDir : flutterDir;
       const origin = task.platform === 'react' ? reactServer.url : flutterServer.url;
       const url = `${origin}/?demo=${encodeURIComponent(task.demo)}`;
       const context = await browser.newContext({
@@ -770,7 +1085,27 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
       });
       const page = await context.newPage();
       const pageErrors = [];
+      let navResponses = [];
+      const failedRequests = [];
       page.on('pageerror', error => pageErrors.push(String(error)));
+      page.on('response', response => {
+        try {
+          const parsed = new URL(response.url());
+          if (parsed.origin !== origin) return;
+          const headers = response.headers();
+          navResponses.push({
+            path: parsed.pathname,
+            status: response.status(),
+            contentType: headers['content-type'] ?? null,
+            coop: headers['cross-origin-opener-policy'] ?? null,
+            coep: headers['cross-origin-embedder-policy'] ?? null,
+            fromServiceWorker: response.fromServiceWorker(),
+          });
+        } catch { /* ignore non-http URLs */ }
+      });
+      page.on('requestfailed', req => {
+        failedRequests.push({ url: req.url(), failure: req.failure()?.errorText ?? 'unknown' });
+      });
       let sample;
       try {
         await context.addInitScript(initProbe, task.platform);
@@ -795,29 +1130,73 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
           await waitReady();
           await sleep(250);
         }
+        navResponses = [];
         await page.goto(url, { waitUntil: 'commit', timeout: navTimeout });
         const snap = await waitReady();
         const startupMs = snap.readyAt;
         if (!Number.isFinite(startupMs) || startupMs <= 0) throw Error(`Invalid readiness timestamp for ${task.platform} ${task.demo}`);
-        const render = await renderProbe(page, task.platform);
+        const networkRaw = await resourceSummary(page);
+        const navEntry = navResponses.find(r => r.path === '/' || r.path === '/index.html') ?? navResponses[0] ?? null;
+        const crossOriginHeadersObserved = {
+          coop: navEntry?.coop ?? null,
+          coep: navEntry?.coep ?? null,
+          coopOk: String(navEntry?.coop ?? '').toLowerCase() === 'same-origin',
+          coepOk: String(navEntry?.coep ?? '').toLowerCase() === 'credentialless',
+        };
+        let flutterRuntime = null;
+        if (task.platform === 'flutter') {
+          // Combine live Playwright response events (which carry Content-Type
+          // and HTTP status) with Resource Timing paths (which also capture
+          // cache-served entries).
+          const combined = [
+            ...navResponses,
+            ...(networkRaw.resourcePaths ?? []).map(p => ({ path: p, status: null, contentType: null })),
+          ];
+          const classified = classifyFlutterBackend(combined);
+          const policyCheck = validateFlutterBackendPolicy(cfg.flutterBackend, classified);
+          if (!policyCheck.ok) {
+            throw Error(`${policyCheck.reason}; failedRequests=${JSON.stringify(failedRequests)}`);
+          }
+          flutterRuntime = {
+            requestedPolicy: cfg.flutterBackend,
+            ...classified,
+            crossOriginIsolated: snap.crossOriginIsolated,
+            hasSharedArrayBuffer: snap.hasSharedArrayBuffer,
+            workerAvailable: snap.workerAvailable,
+            webAssemblyAvailable: snap.webAssemblyAvailable,
+            supportsDart2Wasm: snap.supportsDart2Wasm,
+            hasFlutterCanvasKit: snap.hasFlutterCanvasKit,
+            hasSkwasmInstance: snap.hasSkwasmInstance,
+            flutterDom: snap.flutterDom,
+            flutterCanvasSelector: snap.flutterCanvas?.selector ?? null,
+            crossOriginHeadersObserved,
+          };
+        }
+        const render = await renderProbe(page, task.platform, flutterRuntime?.observedBackend ?? null);
         if (!render.ok) throw Error(`Readiness render gate failed for ${task.platform} ${task.demo}: ${render.reason || JSON.stringify(render)}`);
-        if (task.platform === 'flutter' && render.pixelProbe?.available && render.pixelProbe.nonUniform === false) {
-          throw Error(`Flutter canvas pixel probe is uniform/blank for ${task.demo}; refusing to time a possible fallback or unpainted canvas`);
+        if (task.platform === 'flutter' && flutterRuntime?.observedBackend === 'canvaskit'
+          && render.pixelProbe?.available && render.pixelProbe.nonUniform === false) {
+          throw Error(`CanvasKit canvas pixel probe is uniform/blank for ${task.demo}; refusing to time a possible fallback or unpainted canvas`);
         }
         await sleep(cfg.settleMs);
         const network = await resourceSummary(page);
+        const { resourcePaths: _omitPaths, ...networkSummary } = network;
 
         const cdpPassiveBefore = await cdpMetrics(cdp);
+        const procPassiveBefore = await sampleProcessInfo(browserCdp);
         const passiveStartedAt = await page.evaluate(() => window.__bench.start());
         await sleep(cfg.sampleMs);
         const passiveStopped = await page.evaluate(() => window.__bench.stop());
+        const procPassiveAfter = await sampleProcessInfo(browserCdp);
         const cdpPassiveAfter = await cdpMetrics(cdp);
 
         const plan = interactionPlan(task.demo, cfg.sampleMs);
         const cdpInteractionBefore = cdpPassiveAfter;
+        const procInteractionBefore = procPassiveAfter;
         const interactionStartedAt = await page.evaluate(() => window.__bench.start());
         const pointer = await runPlan(page, plan);
         const interactionStopped = await page.evaluate(() => window.__bench.stop());
+        const procInteractionAfter = await sampleProcessInfo(browserCdp);
         const cdpInteractionAfter = await cdpMetrics(cdp);
 
         const passiveDurationMs = passiveStopped.stoppedAt - passiveStartedAt;
@@ -826,13 +1205,28 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
         const interactionFrames = frameStats(interactionStopped.frames);
         const passiveDeltas = deltaMetrics(cdpPassiveBefore, cdpPassiveAfter);
         const interactionDeltas = deltaMetrics(cdpInteractionBefore, cdpInteractionAfter);
-        const perSecond = (seconds) => seconds == null ? null : seconds * 1000 / (passiveDurationMs / 1000) / 1000 * 1000;
+        const passiveProcessCpu = cfg.processCpu && browserCdp
+          ? processInfoDeltas(procPassiveBefore, procPassiveAfter)
+          : { available: false, reason: processCpuCapability.reason };
+        const interactionProcessCpu = cfg.processCpu && browserCdp
+          ? processInfoDeltas(procInteractionBefore, procInteractionAfter)
+          : { available: false, reason: processCpuCapability.reason };
         const loadAfter = os.loadavg();
         hostLoads.push(loadAfter[0]);
+        const platformLabel = task.platform === 'react'
+          ? 'React reference build'
+          : `Flutter ${flutterRuntime.observedCompileTarget} (${flutterRuntime.observedRenderer} observed)`;
         sample = {
           order: task.order, demo: task.demo, theme: task.theme, platform: task.platform,
-          platformLabel: task.platform === 'react' ? 'React reference build' : flutterRenderer.label,
+          platformLabel,
           repetition: task.repetition, mode: task.mode, url: `/?demo=${task.demo}`,
+          crossOriginIsolation: {
+            crossOriginIsolated: snap.crossOriginIsolated,
+            hasSharedArrayBuffer: snap.hasSharedArrayBuffer,
+            workerAvailable: snap.workerAvailable,
+            ...crossOriginHeadersObserved,
+          },
+          flutterRuntime,
           startup: {
             ms: startupMs, mountMs: snap.mountAt, readyState: snap.readyState, fontsStatus: snap.fontsStatus,
             readyAt: snap.readyAt, glassHosts: snap.glassHosts, glassReadyHosts: snap.glassReadyHosts,
@@ -840,17 +1234,22 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
           },
           host: { loadavgBefore: loadBefore, loadavgAfter: loadAfter, logicalCpus: hostStart.logicalCpus },
           wasmLinearMemoryBytes: null,
-          network,
+          wasmGcHeapBytes: null,
+          gpuMemoryBytes: null,
+          network: networkSummary,
+          failedRequests,
           phases: {
             passive: {
               durationMs: passiveDurationMs, frames: passiveFrames,
               cdp: { before: cdpPassiveBefore, after: cdpPassiveAfter, deltas: passiveDeltas },
+              processCpu: passiveProcessCpu,
             },
             interaction: {
               id: plan.id, description: plan.description, durationMs: interactionDurationMs,
               pointerEventsSent: pointer.sent, pointerElapsedMs: pointer.elapsedMs,
               frames: interactionFrames,
               cdp: { before: cdpInteractionBefore, after: cdpInteractionAfter, deltas: interactionDeltas },
+              processCpu: interactionProcessCpu,
             },
           },
           idleRendererWork: {
@@ -896,8 +1295,9 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
   }
   const scheduleRecord = schedule.map(({ order, demo, theme, platform, mode, repetition }) =>
     ({ order, demo, theme, platform, mode, repetition }));
+  const observedFlutterBackends = [...new Set(samples.filter(s => s.platform === 'flutter').map(s => s.flutterRuntime?.observedBackend).filter(Boolean))];
   const report = {
-    schema: 'benchmark_gallery/1',
+    schema: 'benchmark_gallery/2',
     generatedAt: new Date().toISOString(),
     startedAt, finishedAt: new Date().toISOString(),
     host: { ...hostStart, end: hostEnd },
@@ -906,25 +1306,37 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
       viewport: { ...VIEWPORT }, dpr: DPR, compression: cfg.compression,
       sampleMs: cfg.sampleMs, settleMs: cfg.settleMs, repetitions: cfg.repetitions,
       seed: cfg.seed, themes: cfg.themes, platforms: cfg.platforms, modes: cfg.modes,
+      flutterBackendPolicy: cfg.flutterBackend, processCpu: cfg.processCpu,
+      crossOriginHeaders: { ...CROSS_ORIGIN_HEADERS },
       demos, readyTimeoutMs: cfg.readyTimeoutMs,
-      node: process.version, platformNote: 'serviceWorkers blocked; fresh ephemeral context per sample; warm mode performs one unmeasured prior navigation in the same context; one Chromium process, tasks strictly sequential (no concurrent pages)',
-      measurementOverhead: 'No CDP Tracing, no screenshots, no readPixels, no fake timers. One rAF probe loop runs from document start; CDP Performance.getMetrics snapshots are taken only at phase boundaries outside the frame windows. A one-time DOM/canvas render probe runs after readiness and before settle (outside measured windows).',
+      node: process.version,
+      platformNote: 'serviceWorkers blocked; COOP same-origin + COEP credentialless + application/wasm MIME served on both origins; fresh ephemeral context per sample; warm mode performs one unmeasured prior navigation in the same context; one Chromium process, tasks strictly sequential (no concurrent pages)',
+      cacheHeaderNote: 'Local benchmark server sends Cache-Control: public, max-age=31536000 for reproducible warm HTTP cache behavior, which differs from production hosting no-cache headers in tool/hosting/gallery.inc.',
+      measurementOverhead: 'No CDP Tracing, no screenshots, no readPixels, no fake timers. One rAF probe loop runs from document start; CDP Performance.getMetrics and optional browser-root SystemInfo.getProcessInfo snapshots are taken only at phase boundaries outside the frame windows. A one-time DOM/canvas render probe runs after readiness and before settle (outside measured windows).',
     },
     labels: {
       react: 'React reference build',
-      flutter: flutterRenderer.label,
+      flutter: observedFlutterBackends.length
+        ? `Flutter observed backend(s): ${observedFlutterBackends.join(', ')}`
+        : flutterRenderer.label,
+      flutterArtifactLabel: flutterRenderer.label,
       flutterCompileTarget: flutterRenderer.compileTarget,
       flutterRenderer: flutterRenderer.renderer,
+      flutterObservedBackends: observedFlutterBackends,
       flutterNote: flutterRenderer.note,
     },
     readiness: { react: READINESS.react, flutter: READINESS.flutter, caveat: READINESS.caveat },
+    memoryLimitations: MEMORY_LIMITATIONS,
     limitations: [
       FLUTTER_HEAP_LIMITATION,
-      'CDP Performance durations describe the renderer main thread: TaskDuration, ScriptDuration, LayoutDuration and RecalcStyleDuration. Flutter paints into a CanvasKit canvas, so its near-zero DOM layout/style deltas are not evidence of less layout or paint work; Skia/WebGL work can run off the measured DOM path or on worker/GPU threads. Do not read these columns as React event-loop time versus total Flutter raster cost.',
-      'rAF interval percentiles describe callback pacing on this headless Chrome build, not GPU presentation timestamps or input-to-photon latency. Background load can cause missed frames on either platform.',
-      'Startup readiness definitions differ (see readiness). They are deterministic framework milestones, not equivalent user-perceived first paint.',
-      'The Flutter artifact is a dart2js build using the CanvasKit renderer, not a Wasm-compiled Flutter build. No Skwasm run or COOP/COEP headers were used; do not conflate this row with Wasm parity.',
-      'Wasm linear memory is not exposed by this dart2js CanvasKit build (wasmLinearMemoryBytes is null); only JS heap is reported for both platforms and cannot be added to GPU/Skia memory.',
+      'CDP Performance durations describe the renderer main thread only: TaskDuration, ScriptDuration, LayoutDuration and RecalcStyleDuration. Flutter paints into a CanvasKit or Skwasm canvas, so its near-zero DOM layout/style deltas are NOT evidence of less layout or paint work; Skwasm Web Workers and Skia/WebGL/Metal GPU work run off the main thread. Do not compare React main-thread ScriptDuration directly against Flutter Skwasm main-thread ScriptDuration without process-level CPU deltas.',
+      'Browser-root CDP SystemInfo.getProcessInfo CPU deltas (when available) aggregate all Chromium processes/threads (including gpu-process and renderer workers). They help expose off-main-thread Skwasm and GPU work, but cannot isolate per-widget cost or exclude background browser housekeeping.',
+      'Raw >16.67 ms rAF interval count fires on healthy 60 Hz frames due to normal 16.7-16.8 ms callback jitter. Interpret >20 ms (slight miss), >33.33 ms (dropped 60 Hz frame / 2+ vsyncs), and >50 ms (severe stall / 3+ vsyncs) alongside raw >16.67 ms. rAF timestamps are callback pacing on headless Chrome, not GPU presentation timestamps or input-to-photon latency.',
+      'Startup readiness definitions differ by framework (see readiness). They are deterministic milestones, not equivalent user-perceived first paint. No shader-compilation proof (vs BackdropFilter fallback) is claimed for Flutter because public JS API does not expose per-widget fallback state.',
+      'Desktop headless Chrome with ANGLE/Metal is NOT representative of mobile Chrome/Android GPUs, touch latency, thermal throttling, or real display compositor vsync.',
+      'Wasm linear memory, Dart WasmGC heap, Skwasm Web Worker heaps, and GPU memory are NOT measured (wasmLinearMemoryBytes, wasmGcHeapBytes, gpuMemoryBytes are all null).',
+      'Local server sends Cache-Control: public, max-age=31536000 for reproducible warm HTTP cache behavior, which differs from production hosting no-cache headers.',
+      'With repetitions=3 (n=3), across-repetition p95 is close to the observed maximum; report medians, IQRs, and min-max ranges rather than treating n=3 p95 as a reliable tail estimate.',
       'Network bytes come from same-origin Resource Timing; warm samples start from an already-warmed context HTTP cache (service workers blocked). Transfer sizes include response headers and are rounded by the browser.',
       'Sequential isolation: one Chromium process, one page/context at a time, no concurrent React/Flutter pages. Host loadavg is sampled before/after each task; background compilation contention may still add noise and is flagged from 1-min loadavg, not eliminated.',
     ],
@@ -952,8 +1364,9 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
 const fmt = (value, digits = 1) => value == null || !Number.isFinite(value) ? '—' : Number(value).toFixed(digits);
 const fmtBytes = (bytes) => {
   if (bytes == null || !Number.isFinite(bytes)) return '—';
-  if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(2)} MiB`;
-  if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
+  const abs = Math.abs(bytes);
+  if (abs >= 1048576) return `${(bytes / 1048576).toFixed(2)} MiB`;
+  if (abs >= 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
   return `${Math.round(bytes)} B`;
 };
 const fmtDuration = (seconds) => seconds == null ? '—' : `${fmt(seconds * 1000, 1)} ms`;
@@ -976,13 +1389,29 @@ export function buildSummary(report) {
   lines.push(`- Generated: ${report.generatedAt}`);
   lines.push(`- Scope: ${config.demos.length} demo(s) [${config.demos.join(', ')}], themes ${config.themes.join('/')}, platforms ${config.platforms.join('/')}, modes ${config.modes.join('/')}, ${config.repetitions} repetitions, seed ${config.seed}.`);
   lines.push(`- Viewport: ${config.viewport.width}×${config.viewport.height} CSS px, DPR ${config.dpr}; sample window ${config.sampleMs} ms passive + ${config.sampleMs} ms pointer interaction, settle ${config.settleMs} ms; server compression: ${config.compression}.`);
+  lines.push(`- Cross-origin isolation headers (both origins): COOP \`${config.crossOriginHeaders?.['Cross-Origin-Opener-Policy'] ?? 'none'}\`, COEP \`${config.crossOriginHeaders?.['Cross-Origin-Embedder-Policy'] ?? 'none'}\`. Flutter backend policy: \`${config.flutterBackendPolicy ?? 'auto'}\`; observed: ${(labels.flutterObservedBackends ?? []).join(', ') || 'none'}.`);
   lines.push(`- Host: ${host.logicalCpus} logical CPUs, loadavg(1m/5m/15m) start ${host.loadavg.map(v => v.toFixed(2)).join('/')} → end ${host.end.loadavg.map(v => v.toFixed(2)).join('/')}; max 1-min sample load ${fmt(host.end.contention.maxLoad1, 2)}; background compilation contention suspected: **${host.end.contention.suspected ? 'YES' : 'no'}** (${host.end.contention.heuristic}).`);
   const gpu = report.browser?.gpu;
-  lines.push(`- Browser: ${report.browser?.version ?? 'unknown'} at \`${report.browser?.executablePath ?? '—'}\`; launch args: ${(report.browser?.launchArgs ?? []).join(' ') || 'none'}; GPU renderer: ${gpu?.renderer ?? 'unavailable'}${gpu?.swiftshader ? ' (software/SwiftShader)' : gpu ? ' (hardware/ANGLE)' : ''}.`);
-  lines.push(`- Labels: ${labels.react}; ${labels.flutter}. ${labels.flutterNote}`);
+  const procCap = report.browser?.processCpuCapability;
+  lines.push(`- Browser: ${report.browser?.version ?? 'unknown'} at \`${report.browser?.executablePath ?? '—'}\`; launch args: ${(report.browser?.launchArgs ?? []).join(' ') || 'none'}; GPU renderer: ${gpu?.renderer ?? 'unavailable'}${gpu?.swiftshader ? ' (software/SwiftShader)' : gpu ? ' (hardware/ANGLE)' : ''}; process CPU deltas: ${procCap?.available ? 'enabled (CDP SystemInfo.getProcessInfo)' : `unavailable (${procCap?.reason ?? 'not sampled'})`}.`);
+  lines.push(`- Labels: ${labels.react}; ${labels.flutter} (disk artifact: ${labels.flutterArtifactLabel ?? labels.flutter}). ${labels.flutterNote}`);
   lines.push(`- Overhead disclosure: ${config.measurementOverhead}`);
+  lines.push(`- Cache disclosure: ${config.cacheHeaderNote ?? 'max-age=31536000'}`);
   lines.push(`- React tree sha256 \`${artifacts.react.treeSha256}\` (${artifacts.react.fileCount} files, ${fmtBytes(artifacts.react.rawBytes)}); Flutter tree sha256 \`${artifacts.flutter.treeSha256}\` (${artifacts.flutter.fileCount} files, ${fmtBytes(artifacts.flutter.rawBytes)}). Artifacts unchanged during run.`);
   lines.push(`- Sample order: ${report.schedule.total} seeded interleaved tasks recorded in raw.json schedule.order.`, '');
+  const flutterSamples = report.samples.filter(s => s.platform === 'flutter' && s.flutterRuntime);
+  if (flutterSamples.length) {
+    lines.push('## Verified Flutter runtime backends (from actual network requests)', '');
+    const backends = [...new Set(flutterSamples.map(s => s.flutterRuntime.observedBackend))];
+    const coiCount = flutterSamples.filter(s => s.flutterRuntime.crossOriginIsolated).length;
+    const sabCount = flutterSamples.filter(s => s.flutterRuntime.hasSharedArrayBuffer).length;
+    const workerCount = flutterSamples.filter(s => s.flutterRuntime.workerAvailable).length;
+    const selectors = [...new Set(flutterSamples.map(s => s.flutterRuntime.flutterCanvasSelector).filter(Boolean))];
+    lines.push(`- Observed backend(s): ${backends.join(', ')} (${flutterSamples.length}/${flutterSamples.length} passed \`--flutter-backend ${config.flutterBackendPolicy ?? 'auto'}\` network verification).`);
+    lines.push(`- Cross-origin isolated: ${coiCount}/${flutterSamples.length}; \`SharedArrayBuffer\`: ${sabCount}/${flutterSamples.length}; \`Worker\`: ${workerCount}/${flutterSamples.length}.`);
+    lines.push(`- Matched canvas selector(s): ${selectors.map(s => `\`${s}\``).join(', ') || 'none'}.`);
+    lines.push(`- Shader compilation proof: **not claimed** (\`unobserved-public-api\`).`, '');
+  }
   lines.push('## Readiness definitions (different by design)', '');
   lines.push(`- React: ${readiness.react}`);
   lines.push(`- Flutter (${labels.flutter}): ${readiness.flutter}`);
@@ -1045,7 +1474,8 @@ export function buildSummary(report) {
   lines.push('');
 
   lines.push('## Passive frames and idle renderer work (median across repetitions; no pointer input)', '');
-  header(['demo / theme', 'platform', 'frames', 'p50 ms', 'p95 ms', 'p99 ms', '>16.67 ms', 'rAF/s', 'Task ms/s', 'Script ms/s', 'Layout ms/s', 'Recalc ms/s']);
+  lines.push('Raw `>16.67 ms` fires on healthy 60 Hz rAF jitter (16.7–16.8 ms); `>20 ms`, `>33.33 ms`, and `>50 ms` provide nominal jitter tolerance.', '');
+  header(['demo / theme', 'platform', 'frames', 'p50 ms', 'p95 ms', 'p99 ms', '>16.67', '>20', '>33.33', '>50', 'rAF/s', 'Task ms/s', 'Script ms/s', 'Layout ms/s', 'Recalc ms/s']);
   for (const dt of demoThemes) {
     const [demo, theme] = dt.split('|');
     for (const platform of config.platforms) {
@@ -1053,7 +1483,8 @@ export function buildSummary(report) {
       const idle = (pick) => median(xs.map(s => pick(s.idleRendererWork)));
       const frames = (pick) => median(xs.map(s => pick(s.phases.passive.frames)));
       row([dt, platform,
-        fmt(frames(f => f.frames), 0), fmt(frames(f => f.p50Ms)), fmt(frames(f => f.p95Ms)), fmt(frames(f => f.p99Ms)), fmt(frames(f => f.over16_67ms), 0),
+        fmt(frames(f => f.frames), 0), fmt(frames(f => f.p50Ms)), fmt(frames(f => f.p95Ms)), fmt(frames(f => f.p99Ms)),
+        fmt(frames(f => f.over16_67ms), 0), fmt(frames(f => f.over20ms), 0), fmt(frames(f => f.over33_33ms), 0), fmt(frames(f => f.over50ms), 0),
         fmt(idle(w => w.rafCallbacksPerSecond)), fmt(idle(w => w.taskMsPerSecond)), fmt(idle(w => w.scriptMsPerSecond)),
         fmt(idle(w => w.layoutMsPerSecond)), fmt(idle(w => w.recalcStyleMsPerSecond))]);
     }
@@ -1061,7 +1492,7 @@ export function buildSummary(report) {
   lines.push('');
 
   lines.push('## Matched real pointer interaction: frame pacing and CDP main-thread deltas (median)', '');
-  header(['demo / theme', 'platform', 'recipe', 'p50 ms', 'p95 ms', 'p99 ms', '>16.67 ms', 'Task ms', 'Script ms', 'Layout ms', 'Recalc ms', 'JS heap Δ', 'DOM Nodes Δ', 'Documents Δ']);
+  header(['demo / theme', 'platform', 'recipe', 'p50 ms', 'p95 ms', 'p99 ms', '>16.67', '>20', '>33.33', '>50', 'Task ms', 'Script ms', 'Layout ms', 'Recalc ms', 'JS heap Δ', 'DOM Nodes Δ', 'Documents Δ']);
   for (const dt of demoThemes) {
     const [demo, theme] = dt.split('|');
     for (const platform of config.platforms) {
@@ -1069,12 +1500,40 @@ export function buildSummary(report) {
       const medPhase = (pick) => median(xs.map(s => pick(s.phases.interaction)));
       const medDelta = (key) => median(xs.map(s => s.phases.interaction.cdp.deltas[key]));
       row([dt, platform, xs[0]?.phases.interaction.id ?? '—',
-        fmt(medPhase(p => p.frames.p50Ms)), fmt(medPhase(p => p.frames.p95Ms)), fmt(medPhase(p => p.frames.p99Ms)), fmt(medPhase(p => p.frames.over16_67ms), 0),
+        fmt(medPhase(p => p.frames.p50Ms)), fmt(medPhase(p => p.frames.p95Ms)), fmt(medPhase(p => p.frames.p99Ms)),
+        fmt(medPhase(p => p.frames.over16_67ms), 0), fmt(medPhase(p => p.frames.over20ms), 0), fmt(medPhase(p => p.frames.over33_33ms), 0), fmt(medPhase(p => p.frames.over50ms), 0),
         fmtDuration(medDelta('TaskDuration')), fmtDuration(medDelta('ScriptDuration')), fmtDuration(medDelta('LayoutDuration')), fmtDuration(medDelta('RecalcStyleDuration')),
         fmtBytes(medDelta('JSHeapUsedSize')), fmt(medDelta('Nodes'), 0), fmt(medDelta('Documents'), 0)]);
     }
   }
   lines.push('');
+
+  const hasProcessCpu = report.samples.some(s => s.phases.passive.processCpu?.available || s.phases.interaction.processCpu?.available);
+  if (hasProcessCpu) {
+    lines.push('## Browser-root CDP process CPU deltas (median ms; includes workers & GPU process)', '');
+    lines.push('Aggregates all matched Chromium processes via `SystemInfo.getProcessInfo` (not per-widget attribution; started/exited PIDs excluded).', '');
+    header(['demo / theme', 'platform', 'passive total ms', 'passive renderer ms', 'passive gpu ms', 'passive browser ms', 'interaction total ms', 'interaction renderer ms', 'interaction gpu ms', 'interaction browser ms']);
+    for (const dt of demoThemes) {
+      const [demo, theme] = dt.split('|');
+      for (const platform of config.platforms) {
+        const xs = report.samples.filter(s => s.demo === demo && s.theme === theme && s.platform === platform);
+        const cpuMs = (phase, key) => median(xs.map(s => {
+          const pc = s.phases[phase].processCpu;
+          if (!pc?.available) return null;
+          const v = key === 'total'
+            ? pc.totalMatchedCpuDeltaSec
+            : key === 'gpu'
+              ? (pc.byTypeSec?.GPU ?? pc.byTypeSec?.['gpu-process'])
+              : pc.byTypeSec?.[key];
+          return Number.isFinite(v) ? v * 1000 : null;
+        }));
+        row([dt, platform,
+          fmt(cpuMs('passive', 'total')), fmt(cpuMs('passive', 'renderer')), fmt(cpuMs('passive', 'gpu')), fmt(cpuMs('passive', 'browser')),
+          fmt(cpuMs('interaction', 'total')), fmt(cpuMs('interaction', 'renderer')), fmt(cpuMs('interaction', 'gpu')), fmt(cpuMs('interaction', 'browser'))]);
+      }
+    }
+    lines.push('');
+  }
 
   lines.push('## Passive CDP deltas (median): DOM + JS heap', '');
   header(['demo / theme', 'platform', 'Task ms', 'Script ms', 'Layout ms', 'Recalc ms', 'JS heap used Δ', 'JS heap total Δ', 'Nodes Δ', 'Documents Δ', 'LayoutCount Δ', 'RecalcStyleCount Δ']);
@@ -1104,6 +1563,11 @@ export function buildSummary(report) {
 
   lines.push('## Interaction recipes', '');
   for (const [id, recipe] of Object.entries(report.interactionRecipes)) lines.push(`- \`${id}\`: ${recipe.description}`);
+  lines.push('', '## Memory exclusions (explicit)', '');
+  lines.push(`- Reported metric: ${MEMORY_LIMITATIONS.reportedMetric}.`);
+  lines.push(`- Excluded (React): ${MEMORY_LIMITATIONS.excludedReact.join(', ')}.`);
+  lines.push(`- Excluded (Flutter dart2js/CanvasKit): ${MEMORY_LIMITATIONS.excludedFlutterCanvasKit.join(', ')}.`);
+  lines.push(`- Excluded (Flutter dart2wasm/Skwasm): ${MEMORY_LIMITATIONS.excludedFlutterSkwasm.join(', ')}.`);
   lines.push('', '## Limits and interpretation', '');
   for (const limit of report.limitations) lines.push(`- ${limit}`);
   lines.push('');

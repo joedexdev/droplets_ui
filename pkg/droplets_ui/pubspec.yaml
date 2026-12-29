@@ -33,6 +33,8 @@ flutter:
     - shaders/surface_edge_tinted_press.frag
     - shaders/surface_edge_tinted_press_live.frag
     - shaders/surface_edge_clear.frag
+    - shaders/prefilter_gamma.frag
+    - shaders/carousel_edge.frag
     - shaders/surface_edge_frost.frag
     - shaders/surface_edge_frost_prefiltered.frag
     - shaders/surface_radial_clear.frag

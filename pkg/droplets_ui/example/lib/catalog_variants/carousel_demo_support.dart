@@ -348,30 +348,101 @@ DropletButtonStyle _discStyle(
   );
 }
 
+/// Tailwind `shadow-sm` exterior shadow for carousel controls. It paints only
+/// outside the control's own shape (foreground pass) so it never enters the
+/// live DropletSurface backdrop and darkens the glass interior.
+class CarouselDemoExteriorShadow extends StatelessWidget {
+  const CarouselDemoExteriorShadow({
+    super.key,
+    required this.child,
+    this.circle = false,
+    this.radius = 999,
+  });
+
+  final Widget child;
+  final bool circle;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    foregroundPainter: _ExteriorShadowPainter(
+      color: _isDark(context)
+          ? const Color(0x40000000)
+          : const Color(0x1A000000),
+      circle: circle,
+      radius: radius,
+    ),
+    child: child,
+  );
+}
+
+/// Paints the source `shadow-sm` exterior for carousel controls using
+/// `BlurStyle.outer` on one path: no boolean path operation, no clip, and no
+/// overlap with the control interior, so the live glass is never darkened.
+@visibleForTesting
+void paintCarouselExteriorShadow(
+  Canvas canvas,
+  Size size, {
+  required Color color,
+  bool circle = false,
+  double radius = 999,
+}) {
+  if (size.isEmpty) return;
+  final bounds = Offset.zero & size;
+  final shape = Path();
+  if (circle) {
+    shape.addOval(bounds);
+  } else {
+    shape.addRRect(RRect.fromRectAndRadius(bounds, Radius.circular(radius)));
+  }
+  canvas.drawPath(
+    shape,
+    Paint()
+      ..color = color
+      ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 3.4),
+  );
+}
+
+class _ExteriorShadowPainter extends CustomPainter {
+  const _ExteriorShadowPainter({
+    required this.color,
+    required this.circle,
+    required this.radius,
+  });
+
+  final Color color;
+  final bool circle;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    paintCarouselExteriorShadow(
+      canvas,
+      size,
+      color: color,
+      circle: circle,
+      radius: radius,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ExteriorShadowPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.circle != circle ||
+      oldDelegate.radius != radius;
+}
+
 /// Upstream GlassButton's own fallback rim and shadow (`shadow-sm`, dark
-/// shadow deeper), drawn behind the live button so the disc stays legible
-/// over the stage when no scene-backed optics are present.
+/// shadow deeper), outside the live button so the disc stays legible over the
+/// stage without touching the glass interior.
 class _GlassDiscShell extends StatelessWidget {
   const _GlassDiscShell({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      boxShadow: [
-        BoxShadow(
-          color: _isDark(context)
-              ? const Color(0x40000000)
-              : const Color(0x1A000000),
-          blurRadius: 5,
-          offset: const Offset(0, 2),
-        ),
-      ],
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      CarouselDemoExteriorShadow(circle: true, child: child);
 }
 
 /// Play/pause disc backed by the real [DropletCarouselPlayPause] control.
@@ -529,33 +600,43 @@ class CarouselDemoIndicators extends StatelessWidget {
     // Rim and sheen sit in front so the live DropletSurface keeps sampling
     // the page; a box-shadow behind this host is avoided because the live
     // backdrop pass reads a transparent shadow layer and darkens the glass.
-    final pill = DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: dark
-              ? const [Color(0x1FFFFFFF), Color(0x00000000), Color(0x29FFFFFF)]
-              : const [Color(0x0A000000), Color(0x00FFFFFF), Color(0x40FFFFFF)],
-          stops: const [0, 0.4, 1],
+    final pill = CarouselDemoExteriorShadow(
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: dark
+                ? const [
+                    Color(0x1FFFFFFF),
+                    Color(0x00000000),
+                    Color(0x29FFFFFF),
+                  ]
+                : const [
+                    Color(0x0A000000),
+                    Color(0x00FFFFFF),
+                    Color(0x40FFFFFF),
+                  ],
+            stops: const [0, 0.4, 1],
+          ),
+          border: Border.all(
+            color: dark ? const Color(0x26FFFFFF) : const Color(0x1A000000),
+            width: 1,
+          ),
         ),
-        border: Border.all(
-          color: dark ? const Color(0x26FFFFFF) : const Color(0x1A000000),
-          width: 1,
+        child: DropletSurface(
+          shape: const StadiumBorder(),
+          material: carouselDemoGlass(context),
+          padding: EdgeInsets.symmetric(
+            horizontal: vertical ? 0 : pillPadding,
+            vertical: vertical ? pillPadding : 0,
+          ),
+          child: vertical
+              ? Column(mainAxisSize: MainAxisSize.min, children: cells)
+              : Row(mainAxisSize: MainAxisSize.min, children: cells),
         ),
-      ),
-      child: DropletSurface(
-        shape: const StadiumBorder(),
-        material: carouselDemoGlass(context),
-        padding: EdgeInsets.symmetric(
-          horizontal: vertical ? 0 : pillPadding,
-          vertical: vertical ? pillPadding : 0,
-        ),
-        child: vertical
-            ? Column(mainAxisSize: MainAxisSize.min, children: cells)
-            : Row(mainAxisSize: MainAxisSize.min, children: cells),
       ),
     );
     return Semantics(

@@ -46,25 +46,31 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('31 live demonstrations'), findsOneWidget);
+        expect(find.text('33 live demonstrations'), findsOneWidget);
         for (final (section, count) in const [
+          ('Primitives', 4),
+          ('Controls', 13),
+          ('Navigation', 7),
+          ('Motion', 5),
           ('Blocks', 4),
-          ('Motion', 4),
-          ('Components', 23),
-          ('All', 31),
+          ('All', 33),
         ]) {
           final filter = find.byKey(ValueKey('catalog-filter-$section'));
           await tester.ensureVisible(filter);
           await tester.pump();
           await tester.tap(filter);
-          await tester.pumpAndSettle();
+          // Primitives includes the looping Card background, so settle for a
+          // fixed frame budget instead of waiting for every preview to idle.
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 350));
           expect(find.text('$count live demonstrations'), findsOneWidget);
         }
         final clear = find.widgetWithText(DropletButton, 'Play');
         await tester.ensureVisible(clear);
         await tester.pump();
         await tester.tap(clear);
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 900));
         expect(find.text('Pause'), findsOneWidget);
 
         final search = find.byKey(const ValueKey('catalog-search'));
@@ -239,7 +245,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.text('31 live demonstrations'), findsOneWidget);
+          expect(find.text('33 live demonstrations'), findsOneWidget);
 
           // Only a nested variant mentions scrim. Searching finds its parent
           // without inflating the component count or duplicating the hero.
@@ -317,7 +323,7 @@ void main() {
           );
           await tester.tap(find.bySemanticsLabel('Clear search'));
           await tester.pumpAndSettle();
-          expect(find.text('31 live demonstrations'), findsOneWidget);
+          expect(find.text('33 live demonstrations'), findsOneWidget);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
         } finally {

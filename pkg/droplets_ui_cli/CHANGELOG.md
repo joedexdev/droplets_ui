@@ -1,10 +1,20 @@
 ## 0.2.0-dev.1
 
-Breaking change. Added installable blocks and runnable examples, item inspection, migration, conflict checks and lifecycle commands. New source installs use ui/droplet and a version 2 receipt.
+Development prerelease. Breaking update from the 0.1 packages; the executable remains `droplet`.
 
-## Unreleased
+### Breaking changes
 
-- Refresh editable sources and shaders for the new scene and control APIs.
+- Bundled sources, installed exports and shader locations follow the runtime 0.2 `Droplet*` API: entries install to `lib/ui/droplet/<id>.dart`, shared implementation files live under `lib/src/droplet/`, and shaders live under `shaders/droplet/`. No `Liquid*` aliases are installed.
+- New source installs use a version 2 receipt (`.droplet/registry.lock.json`) recording source digests, the registry revision and the optical reference pin. Existing version 1 receipts (`.liquid/registry.lock.json`) are detected so `droplet migrate` can update 0.1 source trees.
+- For a 0.1 project, install this CLI, keep the old dependencies resolved, review `droplet migrate --dry-run`, then run `droplet migrate`. Conflicting local edits stop migration; `.droplet/` backups may contain private code and should stay out of version control.
+
+### Added and changed
+
+- Four installable blocks with editable state and callbacks: `settings-card`, `media-toolbar`, `checkout-confirmation` and `gallery-carousel`. Add `--example` for a runnable entry and `flutter run -t <printed path>`.
+- Four motion items: `animated-counter`, `animated-swap`, `animated-reveal` and `animated-lens`; the registry now has 38 items (30 components, 4 motion, 4 blocks) and embeds the complete runtime shader set.
+- Commands: `droplet list --type component|motion|block`, `droplet view <id>`, `droplet update`, `droplet diff`, `droplet remove`, `droplet add --example`, plus the optional `droplet init` and `droplet doctor`.
+- Registry synchronized with runtime 0.2.0-dev.1, including the new scene, action, button-preset and animated-control sources. Every item carries `LICENSE`, `NOTICE.md` and `Credits.md` into `lib/ui/droplet/`; `intl` is added only for the localized `card`, `date-reel` and `settings-card` recipes, and no path dependencies are introduced.
+- `gallery_commands.json` regenerated for the current Gallery source examples; `--dry-run`, `--no-pub`, `--cwd` and conflict-safe idempotent reinstall remain available.
 
 ## 0.1.0-dev.3
 

@@ -5,7 +5,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/controls/droplet_reference_track.dart';
-import 'package:droplets_ui/src/controls/droplet_tabs_optical_lens.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _host(Widget child, {TextDirection direction = TextDirection.ltr}) =>
@@ -377,7 +376,8 @@ void main() {
     expect(optics.clearBlurEdge, closeTo(2.2 + lod, .002));
     final shadow = _lensShadow(tester);
     expect(shadow.color.a, closeTo(.12, .005));
-    expect(shadow.blurRadius, closeTo(34 * .9 * .4, .1));
+    // Upstream softness is sigma; BoxShadow blurRadius = (sigma - .5)/.57735.
+    expect(shadow.blurRadius, closeTo((34 * .9 * .4 - .5) / .57735, .1));
     expect(shadow.offset.dy, closeTo(22 * .9 * .4, .1));
     await gesture.cancel();
     await tester.pumpAndSettle();

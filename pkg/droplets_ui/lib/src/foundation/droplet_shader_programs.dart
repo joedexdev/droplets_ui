@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'droplet_material.dart';
+import 'droplet_prefilter.dart' show warmUpPrefilterGamma;
 
 /// Internal, process-scoped program cache. Programs are immutable; surfaces
 /// retain their own mutable fragment shaders.
@@ -76,6 +77,9 @@ abstract final class DropletShaderPrograms {
     if (cached != null) return Future<ui.FragmentProgram>.value(cached);
     return _programs.putIfAbsent(asset, () async {
       try {
+        if (asset.contains('_frost') && asset.contains('_prefiltered')) {
+          await warmUpPrefilterGamma();
+        }
         final program = await ui.FragmentProgram.fromAsset(asset);
         _resolved[asset] = program;
         return program;

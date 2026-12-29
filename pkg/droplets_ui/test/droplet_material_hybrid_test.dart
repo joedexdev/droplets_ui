@@ -90,6 +90,8 @@ void main() {
       expect(dark.blurSigma, light.blurSigma);
       expect(dark.optics.light, 1.0);
       expect(dark.optics.bendMode, DropletBendMode.edge);
+      expect(dark.optics.face, DropletFaceProfile.hybridDark);
+      expect(dark.optics.face!.kitLight, 0.6);
       expect(dark.optics.saturation, greaterThan(light.optics.saturation));
       expect(dark.tint.a, greaterThan(light.tint.a));
       expect(
@@ -131,7 +133,7 @@ void main() {
     expect(DropletMaterial.lerp(light, dark, 1), dark);
     final mid = DropletMaterial.lerp(light, dark, .5);
     expect(mid.blurSigma, light.blurSigma);
-    expect(mid.optics.light, 1.25);
+    expect(mid.optics.light, closeTo(1.25, 1e-9));
     expect(mid.optics.bendMode, DropletBendMode.edge);
     expect(mid.isTinted, isFalse);
     expect(light.copyWith(tint: light.tint), light);
@@ -175,6 +177,8 @@ void main() {
     expect(material.blurSigma, DropletMaterial.hybridDark.blurSigma);
     expect(material.optics.light, 1.0);
     expect(material.optics.saturation, 2.6);
+    expect(material.optics.face, DropletFaceProfile.hybridDark);
+    expect(material.optics.face!.kitLight, 0.6);
     expect(material.optics.bendMode, DropletBendMode.edge);
 
     // The base theme.material path scopes hybrid too.

@@ -390,8 +390,13 @@ void main() {
     tester,
   ) async {
     await _pump(tester, open: true);
+    final listElement = tester.element(_list);
     var rebuilds = 0;
-    debugOnRebuildDirtyWidget = (element, builtByOwner) => rebuilds++;
+    var fieldRebuilds = 0;
+    debugOnRebuildDirtyWidget = (element, builtByOwner) {
+      rebuilds++;
+      if (element.widget is EditableText) fieldRebuilds++;
+    };
     addTearDown(() => debugOnRebuildDirtyWidget = null);
 
     rebuilds = 0;
@@ -411,9 +416,11 @@ void main() {
     final secondEdit = rebuilds;
 
     rebuilds = 0;
+    fieldRebuilds = 0;
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
     final arrowMove = rebuilds;
+    expect(fieldRebuilds, 0);
 
     // Deterministic work counts are recorded in the measurement note; guard
     // against accidental unbounded rebuild fan-out.
@@ -422,8 +429,8 @@ void main() {
     );
     expect(perEdit, lessThanOrEqualTo(400));
     expect(secondEdit, lessThanOrEqualTo(400));
-    expect(arrowMove, lessThanOrEqualTo(300));
-    expect(identical(tester.element(_list), tester.element(_list)), isTrue);
+    expect(arrowMove, lessThanOrEqualTo(64));
+    expect(identical(listElement, tester.element(_list)), isTrue);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

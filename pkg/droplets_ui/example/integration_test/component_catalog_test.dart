@@ -82,7 +82,7 @@ void main() {
         });
       }
 
-      expect(find.text('31 live demonstrations'), findsOneWidget);
+      expect(find.text('33 live demonstrations'), findsOneWidget);
       await capture('initial');
       final clear = find.widgetWithText(DropletButton, 'Play');
       await tester.ensureVisible(clear);

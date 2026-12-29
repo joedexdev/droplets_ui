@@ -102,7 +102,12 @@ class TabBarGlassSurface extends StatelessWidget {
           ),
         ),
       ),
-      if (rim != null)
+      // Live hybrid/frosted faces draw their own face hairline and kitLight
+      // rim in DropletSurface once the shader program is ready (upstream
+      // GlassLayer clears the fallback ring-1 ring-inset). Keep the explicit
+      // painter only for the solid no-shader fallback so live surfaces do not
+      // get a second inset ring.
+      if (rim != null && material.isSolid)
         Positioned.fill(
           child: IgnorePointer(
             child: ExcludeSemantics(
@@ -393,32 +398,9 @@ _TabBarWeight _weigh(double w, double h) {
   );
 }
 
-/// Upstream's light `hybrid` face (glass-surface.tsx FROSTED.light/HYBRID)
-/// composites to about #F3F3F5 over the #ECECEE stage: a 50.2% white lift
-/// over a 10 px blur, saturation 1.2, and the hybrid rim at shine 1.5. The
-/// package's `DropletMaterial.hybrid` shares that tint and blur but its edge
-/// shader maps `light: 1.5` into a broad bevel across the whole 62 px bar
-/// (the bevel reaches the centre), landing near #D8D8DE instead. Keep the
-/// frosted body while scaling `light` down so the body stays flat and the
-/// explicit rim/shadow below supply upstream's 1 px shine and hairline.
-const _lightTabSurface = DropletMaterial(
-  tint: Color(0x61FFFFFF),
-  blurSigma: 10,
-  optics: DropletOptics(saturation: 1.8, light: 0.12),
-);
-
-/// Light frosted lens: frosted body with a restrained light so a lifted lens
-/// reads milky rather than as the package's stronger convex bevel.
-const _lightFrostedLens = DropletMaterial(
-  tint: Color(0x80FFFFFF),
-  blurSigma: 10,
-  optics: DropletOptics(saturation: 1.8, light: 0.38),
-);
-
+/// The bar uses the source-calibrated shared hybrid face.
 DropletMaterial tabBarSurfaceMaterial(Brightness brightness) =>
-    brightness == Brightness.dark
-    ? DropletMaterial.hybridDark
-    : _lightTabSurface;
+    DropletMaterial.hybridFor(brightness);
 
 /// Upstream FROSTED.shadow: floating (a tab bar) is y 8, sigma 24,
 /// alpha 0.12 light / 0.18 dark. The vertical track is ~104 x 184, so
@@ -445,20 +427,17 @@ List<BoxShadow> tabBarShadow(Brightness brightness, {required bool floating}) {
   ];
 }
 
-/// Light surfaces carry upstream's inset ring-black/10 and the face's thin
-/// white top/bottom shine. Dark `hybridDark` already draws its own rim in
-/// the shader; only the weaker bottom shine is topped up there.
-TabBarRim tabBarRim(Brightness brightness) => brightness == Brightness.dark
-    ? const TabBarRim(bottom: 0.18)
-    : const TabBarRim(hairline: Color(0x1A000000), top: 0.52, bottom: 0.38);
+/// Source host inset ring. Face shine and hairline come from the material.
+TabBarRim tabBarRim(Brightness brightness) => TabBarRim(
+  hairline: brightness == Brightness.dark
+      ? const Color(0x26FFFFFF)
+      : const Color(0x1A000000),
+);
 
-DropletMaterial _lensMaterial(TabBarLensKind lens, Brightness brightness) {
-  if (lens == TabBarLensKind.liquid) return DropletMaterial.clear;
-  // Dark surfaces share the package's calibrated studio light.
-  return brightness == Brightness.dark
-      ? DropletMaterial.hybridDark
-      : _lightFrostedLens;
-}
+DropletMaterial _lensMaterial(TabBarLensKind lens, Brightness brightness) =>
+    lens == TabBarLensKind.liquid
+    ? DropletMaterial.clear
+    : DropletMaterial.frostedFor(brightness);
 
 /// A floating glass tab bar matching the pinned GlassTabBar: icon over a
 /// short label, a translucent resting pill that lifts into an optical lens,
@@ -493,6 +472,8 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
 
   late List<FocusNode> _focusNodes;
   late int _selectedIndex;
+  final _frame = ValueNotifier<int>(0);
+  final _lensFrame = ValueNotifier<int>(0);
   late final Ticker _ticker;
   Duration _lastTick = Duration.zero;
   bool _tickerRunning = false;
@@ -612,6 +593,8 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
   void dispose() {
     _lowerTimer?.cancel();
     _ticker.dispose();
+    _frame.dispose();
+    _lensFrame.dispose();
     for (final node in _focusNodes) {
       node.dispose();
     }
@@ -693,7 +676,9 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       _ticker.stop();
       _tickerRunning = false;
     }
-    if (mounted) setState(() {});
+    // Only the bar's transform layer listens to spring frames. The tab row,
+    // glass surface and icon/text children are never rebuilt by a tick.
+    if (mounted) _frame.value++;
   }
 
   double _along(double now, double start, double length, double threshold) {
@@ -778,7 +763,9 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     final wait = math.max(remainingHang, arrival);
     _lowerTimer = Timer(Duration(microseconds: (wait * 1000000).round()), () {
       if (!mounted || _held) return;
-      setState(() => _raised = false);
+      _raised = false;
+      _lensFrame.value++;
+      _frame.value++;
     });
     _startTicker();
   }
@@ -836,7 +823,8 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     _moveX = _downX;
     _cancelLower();
     _raisedFor = 0;
-    setState(() => _raised = true);
+    _raised = true;
+    _lensFrame.value++;
     _setBarTargets(_weigh(_barWidth, _barHeight).scale, 0, 0, 0);
   }
 
@@ -846,11 +834,11 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     _moveX = local.dx;
     if (!_holdMoved && local.dx != _downX) _holdMoved = true;
     final at = _slotAt(local.dx, _selectedIndex);
-    final over = at >= 0 ? at : _nearestSlot(local.dx);
-    setState(() {
-      _overIndex = over;
-      _dragging = _holdMoved;
-    });
+    _overIndex = at >= 0 ? at : _nearestSlot(local.dx);
+    _dragging = _holdMoved;
+    // Only the lens wrapper listens to pointer-target changes; the tab row,
+    // labels and glass never rebuild while dragging.
+    _lensFrame.value++;
     _pullTo(local);
   }
 
@@ -877,14 +865,14 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       _syncTabStops();
       widget.onChanged(widget.items[next].value);
     } else {
-      setState(() {
-        _overIndex = next;
-        _raised = true;
-      });
+      _overIndex = next;
+      _raised = true;
+      _lensFrame.value++;
     }
     _setBarTargets(1, 0, 0, 0);
     if (_reduced) {
-      setState(() => _raised = false);
+      _raised = false;
+      _lensFrame.value++;
       return;
     }
     _scheduleLower((_slotCenter(next) - visualCenter).abs());
@@ -928,17 +916,6 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
             : _maxBarWidth;
         _barWidth = width;
         _column = (width - 2 * _rowIn) / widget.items.length;
-        final sx = math.max(0.01, _grow.x + _strain.x);
-        final sy = math.max(0.01, _grow.x - _strain.x);
-        final lensTarget = Rect.fromCenter(
-          center: Offset(_activeLensCenter(), _barHeight / 2),
-          width: _pillWidth,
-          height: _barHeight - 2 * _pillOver,
-        );
-        final pressScale = Size(
-          1 + _lift / _pillWidth,
-          (_barHeight - 2 * _pillOver + _lift) / (_barHeight - 2 * _pillOver),
-        );
         return SizedBox(
           width: width,
           height: _barHeight,
@@ -954,51 +931,74 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
               onHorizontalDragStart: (_) {},
               onHorizontalDragUpdate: (_) {},
               onHorizontalDragEnd: (_) {},
-              child: Transform.translate(
-                offset: Offset(_pullX.x * sx, _pullY.x * sy),
-                child: Transform.scale(
-                  scaleX: sx,
-                  scaleY: sy,
-                  alignment: Alignment.center,
-                  child: TabBarGlassSurface(
-                    material: tabBarSurfaceMaterial(brightness),
-                    shape: const StadiumBorder(),
-                    shadows: tabBarShadow(brightness, floating: true),
-                    rim: tabBarRim(brightness),
-                    child: SizedBox(
-                      width: width,
-                      height: _barHeight,
-                      child: DropletAnimatedLens<String>(
-                        target: lensTarget,
-                        cornerRadius: null,
-                        material: _lensMaterial(widget.lens, brightness),
-                        restingColor: dark ? _pillDark : _pillLight,
-                        pressed: _raised,
-                        dragging: _dragging && _held,
-                        pressScale: pressScale,
-                        snap: _reduced || _snapNext,
-                        child: SizedBox(
-                          width: width,
-                          height: _barHeight,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: _pillOver,
-                              horizontal: _rowIn,
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (var i = 0; i < widget.items.length; i++)
-                                  Expanded(
-                                    child: _tab(
-                                      i,
-                                      widget.items[i],
-                                      accent: accent,
-                                      baseInk: baseInk,
-                                    ),
+              child: AnimatedBuilder(
+                animation: _frame,
+                builder: (context, child) {
+                  final sx = math.max(0.01, _grow.x + _strain.x);
+                  final sy = math.max(0.01, _grow.x - _strain.x);
+                  return Transform.translate(
+                    offset: Offset(_pullX.x * sx, _pullY.x * sy),
+                    child: Transform.scale(
+                      scaleX: sx,
+                      scaleY: sy,
+                      alignment: Alignment.center,
+                      child: child,
+                    ),
+                  );
+                },
+                child: TabBarGlassSurface(
+                  material: tabBarSurfaceMaterial(brightness),
+                  shape: const StadiumBorder(),
+                  shadows: tabBarShadow(brightness, floating: true),
+                  rim: tabBarRim(brightness),
+                  child: SizedBox(
+                    width: width,
+                    height: _barHeight,
+                    child: AnimatedBuilder(
+                      animation: _lensFrame,
+                      builder: (context, tabs) {
+                        final ps = Size(
+                          1 + _lift / _pillWidth,
+                          (_barHeight - 2 * _pillOver + _lift) /
+                              (_barHeight - 2 * _pillOver),
+                        );
+                        return DropletAnimatedLens<String>(
+                          target: Rect.fromCenter(
+                            center: Offset(_activeLensCenter(), _barHeight / 2),
+                            width: _pillWidth,
+                            height: _barHeight - 2 * _pillOver,
+                          ),
+                          cornerRadius: null,
+                          material: _lensMaterial(widget.lens, brightness),
+                          restingColor: dark ? _pillDark : _pillLight,
+                          pressed: _raised,
+                          dragging: _dragging && _held,
+                          pressScale: ps,
+                          snap: _reduced || _snapNext,
+                          child: tabs!,
+                        );
+                      },
+                      child: SizedBox(
+                        width: width,
+                        height: _barHeight,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: _pillOver,
+                            horizontal: _rowIn,
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < widget.items.length; i++)
+                                Expanded(
+                                  child: _tab(
+                                    i,
+                                    widget.items[i],
+                                    accent: accent,
+                                    baseInk: baseInk,
                                   ),
-                              ],
-                            ),
+                                ),
+                            ],
                           ),
                         ),
                       ),

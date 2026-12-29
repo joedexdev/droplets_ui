@@ -15,10 +15,33 @@ int _divisor(double x, double y) {
       : 1;
 }
 
-typedef PrefilterKey = (int, int, int);
+/// Gamma belongs to the key because the retained texture is power-encoded.
+typedef PrefilterKey = (int, int, int, int);
 
-PrefilterKey prefilterSigmaKey(double sigmaX, double sigmaY) =>
-    ((sigmaX * 4).round(), (sigmaY * 4).round(), _divisor(sigmaX, sigmaY));
+const prefilterGammaAsset = 'packages/droplets_ui/shaders/prefilter_gamma.frag';
+ui.FragmentProgram? _gammaProgram;
+Future<void>? _gammaLoading;
+
+/// Load once before a prefiltered face shader can become ready.
+Future<void> warmUpPrefilterGamma() => _gammaLoading ??= () async {
+  try {
+    _gammaProgram = await ui.FragmentProgram.fromAsset(prefilterGammaAsset);
+  } catch (_) {
+    _gammaLoading = null;
+    rethrow;
+  }
+}();
+
+PrefilterKey prefilterSigmaKey(
+  double sigmaX,
+  double sigmaY, {
+  double gamma = 1,
+}) => (
+  (sigmaX * 4).round(),
+  (sigmaY * 4).round(),
+  _divisor(sigmaX, sigmaY),
+  (gamma * 10000).round(),
+);
 
 /// Resolves the downsampled output extent and RGBA byte cost for [sigmaX] and
 /// [sigmaY] source texels without allocating pixels. Returns null when the
@@ -73,7 +96,19 @@ ui.Image? createPrefilteredBlurImage(
   double sigmaY, {
   int maxDimension = 1024,
   int? maxBytes,
+  double gamma = 1,
 }) {
+  if (!gamma.isFinite || gamma <= 0) return null;
+  if ((gamma - 1).abs() > 0.00001) {
+    return _createGammaBlur(
+      source,
+      sigmaX,
+      sigmaY,
+      gamma: gamma,
+      maxDimension: maxDimension,
+      maxBytes: maxBytes,
+    );
+  }
   final blur = _recordBlur(
     source,
     sigmaX,
@@ -88,6 +123,61 @@ ui.Image? createPrefilteredBlurImage(
     return null;
   } finally {
     blur.picture.dispose();
+  }
+}
+
+/// Applies the power before the Gaussian once per cache entry. The caller
+/// decodes after sampling, so each surface still needs one blurred read.
+ui.Image? _createGammaBlur(
+  ui.Image source,
+  double sigmaX,
+  double sigmaY, {
+  required double gamma,
+  required int maxDimension,
+  int? maxBytes,
+}) {
+  final extent = prefilteredBlurExtent(
+    source.width,
+    source.height,
+    sigmaX,
+    sigmaY,
+    maxDimension: maxDimension,
+    maxBytes: maxBytes,
+  );
+  final program = _gammaProgram;
+  if (extent == null || program == null) return null;
+  final shader = program.fragmentShader()
+    ..setFloat(0, extent.width.toDouble())
+    ..setFloat(1, extent.height.toDouble())
+    ..setFloat(2, gamma)
+    ..setImageSampler(0, source);
+  final recorder = ui.PictureRecorder();
+  ui.Image? encoded;
+  ui.Picture? picture;
+  ({ui.Picture picture, int width, int height})? blur;
+  try {
+    ui.Canvas(recorder).drawRect(
+      ui.Rect.fromLTWH(0, 0, extent.width.toDouble(), extent.height.toDouble()),
+      ui.Paint()..shader = shader,
+    );
+    picture = recorder.endRecording();
+    encoded = picture.toImageSync(extent.width, extent.height);
+    blur = _recordBlur(
+      encoded,
+      sigmaX * extent.width / source.width,
+      sigmaY * extent.height / source.height,
+      maxDimension,
+      maxBytes: maxBytes,
+      fixedExtent: extent,
+    );
+    return blur?.picture.toImageSync(extent.width, extent.height);
+  } catch (_) {
+    return null;
+  } finally {
+    blur?.picture.dispose();
+    picture?.dispose();
+    encoded?.dispose();
+    shader.dispose();
   }
 }
 
@@ -113,15 +203,18 @@ Future<ui.Image?> createGpuPrefilteredBlurImage(
   double sigmaY,
   int maxDimension, {
   int? maxBytes,
+  ({int width, int height, int bytes})? fixedExtent,
 }) {
-  final extent = prefilteredBlurExtent(
-    source.width,
-    source.height,
-    sigmaX,
-    sigmaY,
-    maxDimension: maxDimension,
-    maxBytes: maxBytes,
-  );
+  final extent =
+      fixedExtent ??
+      prefilteredBlurExtent(
+        source.width,
+        source.height,
+        sigmaX,
+        sigmaY,
+        maxDimension: maxDimension,
+        maxBytes: maxBytes,
+      );
   if (extent == null) return null;
   final dstW = extent.width;
   final dstH = extent.height;
@@ -173,22 +266,30 @@ final class SharedExplicitBlur {
     ui.Image sourceKey,
     ui.Image retainedSource,
     double sigmaX,
-    double sigmaY,
-  ) {
-    if (!sigmaX.isFinite ||
+    double sigmaY, {
+    double gamma = 1,
+  }) {
+    if (!gamma.isFinite ||
+        gamma <= 0 ||
+        !sigmaX.isFinite ||
         !sigmaY.isFinite ||
         sigmaX <= .01 ||
         sigmaY <= .01) {
       return null;
     }
     final siblings = _sources[sourceKey] ??= {};
-    final key = prefilterSigmaKey(sigmaX, sigmaY);
+    final key = prefilterSigmaKey(sigmaX, sigmaY, gamma: gamma);
     final cached = siblings[key];
     if (cached != null) {
       cached._users++;
       return cached;
     }
-    final image = createPrefilteredBlurImage(retainedSource, sigmaX, sigmaY);
+    final image = createPrefilteredBlurImage(
+      retainedSource,
+      sigmaX,
+      sigmaY,
+      gamma: gamma,
+    );
     if (image == null) return null;
     return siblings[key] = SharedExplicitBlur._(siblings, key, image);
   }

@@ -81,6 +81,8 @@ void main() {
       'media_toolbar_demo': null,
       'checkout_confirmation_demo': null,
       'gallery_carousel_demo': null,
+      'carousel_basic_demo': 'carousel',
+      'tab_bar_basic_demo': 'tab-bar',
     };
     expect(
       catalogReferenceContent.map(
@@ -264,7 +266,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('31 live demonstrations'), findsOneWidget);
+        expect(find.text('33 live demonstrations'), findsOneWidget);
         await tester.enterText(
           find.byKey(const ValueKey('catalog-search')),
           'range',

@@ -6,36 +6,52 @@ A high-fidelity, GPU-accelerated Droplets UI design system for Flutter
 inspired by [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass),
 with real calibrated edge/radial/bezel refraction, 1-read prefiltered Gaussian
 frost, smooth-min SDF cohesion, page-level Gather/Sweep optics, and idiomatic
-Flutter controls.
+Widgets-first Flutter controls with designed defaults.
 
-Requires **Flutter 3.50.4+ / Dart 3.14.4+**. **0.2.0-dev.1** is a source preview. For the former Liquid API use the 0.1 packages.
+Requires **Flutter 3.50.4+ / Dart 3.14.4+**. **0.2.0-dev.1** is a development prerelease with the renamed `Droplet*` API. It is a breaking change from the published 0.1 `Liquid*` packages, which keep their original names; 0.2 keeps no deprecated aliases. See the [0.2 migration guide](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/migration-0.2.md) and `droplet migrate`.
 
 Read the [agent index](llms.txt) in this checkout or fetch [the Gallery’s plain-text index](https://droplets.makerr.site/llms.txt). It links each supported control to its install command and real Dart usage; no JavaScript is required.
 
 ## Compose an interaction
 
+Controls ship with designed defaults: optical hover and press springs, focus and semantics, reduced-motion and high-contrast handling, and standard working/success feedback in action controls. `DropletCard` defaults to a brightness-aware frosted face. Use `DropletButton`'s `size` and `variant`, or `DropletButton.styleFrom`, for common visual overrides; pass `material:` to `DropletCard` or `DropletSurface` to choose a different optical profile.
+
 ```dart
 DropletSettingsCard(
   initialValue: .75,
   onSave: saveBrightness,
+  onStarted: startSaving,
   onCompleted: refreshPreview,
   onError: reportFailure,
 )
 ```
 
-A settings card owns its draft. Its save button and slider share one controller. Use DropletActionButton or DropletSlideToConfirm directly when you already own the form. Return a Future from onPressed or onConfirm and keep side effects in onCompleted and onError. Override contentBuilder only for custom labels.
+A settings card owns its draft, and its save button and slider share one `DropletActionController`. Use `DropletActionButton` or `DropletSlideToConfirm` directly when you already own the form. `onPressed` / `onConfirm` return a `Future`; the control locks before work starts and reports lifecycle through `onStarted`, `onCompleted` and `onError(error, stackTrace)`. Keep side effects in those callbacks because builds may repeat. Standard progress and success feedback is built in; override `contentBuilder` only to customize phase content (`DropletActionPhase`). To disable related inputs while an action runs, pass a `DropletActionController` and listen with a `ValueListenableBuilder`; dispose controllers you create. Change `resetKey` when the underlying record changes.
 
-For playback, checkout and slides see DropletMediaToolbar, DropletCheckoutConfirmation and DropletGalleryCarousel. Use DropletAnimatedSwap for changing keyed children, DropletAnimatedCounter for formatted values and DropletAnimatedReveal for disclosure. Use size, variant and DropletButton.styleFrom for common visual overrides.
+Playback, checkout and slides have ready-made compositions: `DropletMediaToolbar`, `DropletCheckoutConfirmation` and `DropletGalleryCarousel`. Motion helpers use explicit `Animated` names: `DropletAnimatedSwap` for keyed children, `DropletAnimatedCounter` for formatted values, `DropletAnimatedReveal` for disclosure, `DropletAnimatedLens<T>` for a moving selection lens, plus `DropletAnimatedMorph`, `DropletAnimatedSweep` and `DropletAnimatedGather`.
 
 ## Quick start
 
-In an existing Flutter application:
+In an existing Flutter application, add the published development prerelease:
+
+```sh
+flutter pub add droplets_ui:^0.2.0-dev.1
+```
+
+Or set the dependency in `pubspec.yaml`:
+
+```yaml
+dependencies:
+  droplets_ui: ^0.2.0-dev.1
+```
+
+Run `flutter pub get`. The exact prerelease constraint keeps 0.1 projects on their existing `Liquid*` packages until they are ready to rename.
+
+To run against a checkout of this repository instead, use a path dependency:
 
 ```sh
 flutter pub add droplets_ui --path=/absolute/path/to/droplets_ui/pkg/droplets_ui
 ```
-
-Or set the dependency in `pubspec.yaml`:
 
 ```yaml
 dependencies:
@@ -43,7 +59,7 @@ dependencies:
     path: /absolute/path/to/droplets_ui/pkg/droplets_ui
 ```
 
-Run `flutter pub get`. For editable source instead, see the [source installer](https://pub.dev/packages/droplets_ui_cli). The package and CLI are independent alternatives. A development prerelease constraint is intentional. For repository contributors, the checkout Gallery still runs against the local working tree.
+For editable source in your own app instead, see the [source installer](https://pub.dev/packages/droplets_ui_cli). The package and CLI are independent alternatives. For repository contributors, the checkout Gallery still runs against the local working tree.
 
 Native macOS, Chromium and iOS-simulator evidence is not proof of physical mobile devices or native Windows/Linux performance.
 
@@ -129,7 +145,7 @@ await showDropletDialog<bool>(
 
 ## Key Capabilities
 
-- **Calibrated Optical Shaders (`shaders/optics.glsl`)**: Edge, radial, and
+- **Calibrated Optical Shaders (`shaders/*.frag`)**: Edge, radial, and
   spectral bezel refraction, press/cursor specular rim lighting, sibling color
   reflection (`surface_edge_*_press_reflection.frag`), and bounded smooth-min
   SDF cohesion (`cohesion_edge_*.frag`).
@@ -152,12 +168,17 @@ await showDropletDialog<bool>(
 
 ---
 
+## Upgrading from 0.1
+
+0.2 renames the public API to `Droplet*` without deprecated aliases. `DropletCard` now defaults to a brightness-aware frosted face; its radial preset is `DropletCard.liquidMaterial(brightness)`, renamed from `referenceMaterial` with no alias. Motion helpers carry explicit `Animated` names (`DropletAnimatedSwap`, `DropletAnimatedCounter`, `DropletAnimatedReveal`, `DropletAnimatedLens`, `DropletAnimatedMorph`, `DropletAnimatedSweep`, `DropletAnimatedGather`). Install the 0.2 CLI and run `droplet migrate --dry-run` before `droplet migrate`, or follow the [migration guide](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/migration-0.2.md). The published 0.1 packages remain available for existing apps.
+
 ## Documentation & Commands
 
-- Full API guide: [`docs/public-api.md`](https://github.com/joedexdev/droplets_ui/blob/main/docs/public-api.md)
-- Flutter compatibility & contracts: [`docs/flutter-api-compatibility.md`](https://github.com/joedexdev/droplets_ui/blob/main/docs/flutter-api-compatibility.md)
-- Renderer & performance benchmarks: [`docs/performance.md`](https://github.com/joedexdev/droplets_ui/blob/main/docs/performance.md), [`docs/adr/0001-renderer-selection.md`](https://github.com/joedexdev/droplets_ui/blob/main/docs/adr/0001-renderer-selection.md)
-- Latest overhaul & status: [`docs/STATUS.md`](https://github.com/joedexdev/droplets_ui/blob/main/docs/STATUS.md), [`docs/fidelity-overhaul-status.md`](https://github.com/joedexdev/droplets_ui/blob/main/docs/fidelity-overhaul-status.md)
+- 0.2 migration guide: [`docs/migration-0.2.md`](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/migration-0.2.md)
+- Full API guide: [`docs/public-api.md`](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/public-api.md)
+- Flutter compatibility & contracts: [`docs/flutter-api-compatibility.md`](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/flutter-api-compatibility.md)
+- Renderer & performance benchmarks: [`docs/performance.md`](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/performance.md), [`docs/adr/0001-renderer-selection.md`](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/adr/0001-renderer-selection.md)
+- Latest overhaul & status: [`docs/STATUS.md`](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/STATUS.md), [`docs/fidelity-overhaul-status.md`](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/fidelity-overhaul-status.md)
 
 ```bash
 # From the repository root, run package tests and analysis

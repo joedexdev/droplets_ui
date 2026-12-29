@@ -78,6 +78,7 @@ class _CitySelector extends State<SelectSearchDemo> {
                   childFocusNode: _triggerFocus,
                   semanticLabel: 'Choose a city',
                   matchWidth: true,
+                  cornerRadius: 24,
                   constraints: const BoxConstraints.tightFor(width: 256),
                   opening: DropletPopupOpening.stretch,
                   alignmentOffset: const Offset(0, 12),
@@ -265,6 +266,20 @@ class _ResultsState extends State<_Results>
   late List<_VisibleGroup> _visible;
   late List<String> _flat;
   String? _highlighted;
+  late final _highlights = {
+    for (final city in _allCities) city: ValueNotifier(city == _highlighted),
+  };
+
+  void _setHighlight(String? city) {
+    if (_highlighted == city) return;
+    final previous = _highlighted;
+    // Initialize before updating the selected value so each notifier starts
+    // with the state currently painted by its row.
+    final highlights = _highlights;
+    _highlighted = city;
+    if (previous != null) highlights[previous]!.value = false;
+    if (city != null) highlights[city]!.value = true;
+  }
 
   @override
   void initState() {
@@ -284,6 +299,9 @@ class _ResultsState extends State<_Results>
     _controller.dispose();
     _focus.dispose();
     _scroll.dispose();
+    for (final highlight in _highlights.values) {
+      highlight.dispose();
+    }
     super.dispose();
   }
 
@@ -318,7 +336,7 @@ class _ResultsState extends State<_Results>
       _query = value;
       _visible = visible;
       _flat = flat;
-      _highlighted = flat.isEmpty ? null : flat.first;
+      _setHighlight(flat.isEmpty ? null : flat.first);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -336,7 +354,7 @@ class _ResultsState extends State<_Results>
       next = (current + delta) % _flat.length;
     }
     if (next == current) return;
-    setState(() => _highlighted = _flat[next]);
+    _setHighlight(_flat[next]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _revealHighlighted();
     });
@@ -346,7 +364,7 @@ class _ResultsState extends State<_Results>
     if (_flat.isEmpty) return;
     final target = first ? _flat.first : _flat.last;
     if (_highlighted == target) return;
-    setState(() => _highlighted = target);
+    _setHighlight(target);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _revealHighlighted();
     });
@@ -391,7 +409,7 @@ class _ResultsState extends State<_Results>
 
   void _highlight(String city) {
     if (_highlighted == city) return;
-    setState(() => _highlighted = city);
+    _setHighlight(city);
   }
 
   void _chooseHighlighted() {
@@ -573,19 +591,22 @@ class _ResultsState extends State<_Results>
                       ),
                     ),
                     for (final city in visible.cities)
-                      _CityRow(
+                      ValueListenableBuilder<bool>(
                         key: ValueKey('city-$city'),
-                        city: city,
-                        selected: widget.city == city,
-                        highlighted: _highlighted == city,
-                        query: foldedQuery,
-                        labelFolded: visible.group.foldedCities
-                            .firstWhere((entry) => entry.$1 == city)
-                            .$2,
-                        ink: ink,
-                        dark: dark,
-                        onHover: () => _highlight(city),
-                        onPressed: () => widget.select(city),
+                        valueListenable: _highlights[city]!,
+                        builder: (context, highlighted, _) => _CityRow(
+                          city: city,
+                          selected: widget.city == city,
+                          highlighted: highlighted,
+                          query: foldedQuery,
+                          labelFolded: visible.group.foldedCities
+                              .firstWhere((entry) => entry.$1 == city)
+                              .$2,
+                          ink: ink,
+                          dark: dark,
+                          onHover: () => _highlight(city),
+                          onPressed: () => widget.select(city),
+                        ),
                       ),
                   ],
                 ],
@@ -599,7 +620,6 @@ class _ResultsState extends State<_Results>
 
 class _CityRow extends StatelessWidget {
   const _CityRow({
-    super.key,
     required this.city,
     required this.selected,
     required this.highlighted,

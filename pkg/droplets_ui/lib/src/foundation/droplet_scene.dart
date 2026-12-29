@@ -423,8 +423,12 @@ class DropletSceneFrame {
   /// The regular cache is bounded by both entry count and RGBA bytes. A single
   /// entry larger than [prefilterCacheBytes] is kept in a dedicated slot so it
   /// can be reused without evicting the smaller working set on every request.
-  ui.Image? prefilteredForSigma(double sigmaLogical) {
-    if (!sigmaLogical.isFinite || sigmaLogical <= 0.01 || logicalSize.isEmpty) {
+  ui.Image? prefilteredForSigma(double sigmaLogical, {double gamma = 1}) {
+    if (!gamma.isFinite ||
+        gamma <= 0 ||
+        !sigmaLogical.isFinite ||
+        sigmaLogical <= 0.01 ||
+        logicalSize.isEmpty) {
       return null;
     }
     final regional = _regionalPlan;
@@ -436,7 +440,7 @@ class DropletSceneFrame {
         : image.height / logicalSize.height;
     final sigmaX = sigmaLogical * sx;
     final sigmaY = sigmaLogical * sy;
-    final key = prefilterSigmaKey(sigmaX, sigmaY);
+    final key = prefilterSigmaKey(sigmaX, sigmaY, gamma: gamma);
     var cache = _prefilterCaches[this];
     final existing = cache?.entries.remove(key);
     if (existing != null) {
@@ -457,7 +461,12 @@ class DropletSceneFrame {
     _prefilterCaches[this] = cache;
 
     if (extent.bytes > cache.maxBytes) {
-      final built = createPrefilteredBlurImage(image, sigmaX, sigmaY);
+      final built = createPrefilteredBlurImage(
+        image,
+        sigmaX,
+        sigmaY,
+        gamma: gamma,
+      );
       if (built == null) return null;
       // Replacing only the oversized slot preserves the regular working set
       // instead of thrashing it with an entry that can never fit the budget.
@@ -476,7 +485,12 @@ class DropletSceneFrame {
       cache.bytes -= oldest.bytes;
       oldest.image.dispose();
     }
-    final built = createPrefilteredBlurImage(image, sigmaX, sigmaY);
+    final built = createPrefilteredBlurImage(
+      image,
+      sigmaX,
+      sigmaY,
+      gamma: gamma,
+    );
     if (built == null) return null;
     cache.entries[key] = (image: built, bytes: extent.bytes);
     cache.bytes += extent.bytes;

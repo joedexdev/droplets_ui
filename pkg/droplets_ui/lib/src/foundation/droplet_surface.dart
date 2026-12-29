@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -81,6 +82,7 @@ class _DropletSurfaceState extends State<DropletSurface> {
   double? _explicitBlurInputRegionHeight;
   Size? _explicitBlurInputSize;
   double? _explicitBlurInputSigma;
+  double? _explicitBlurInputGamma;
   ui.Image? _explicitBlurOutput;
   bool _explicitBlurCached = false;
   final _ExplicitBindCache _explicitBindCache = _ExplicitBindCache();
@@ -124,6 +126,7 @@ class _DropletSurfaceState extends State<DropletSurface> {
     _explicitBlurInputRegionHeight = null;
     _explicitBlurInputSize = null;
     _explicitBlurInputSigma = null;
+    _explicitBlurInputGamma = null;
     _explicitBlurOutput = null;
     _explicitBlurCached = false;
   }
@@ -133,21 +136,30 @@ class _DropletSurfaceState extends State<DropletSurface> {
     Rect region,
     Size size,
     double blurSigma,
+    double gamma,
   ) {
     if (_explicitBlurCached &&
         identical(_explicitBlurInputImage, image) &&
         _explicitBlurInputRegionWidth == region.width &&
         _explicitBlurInputRegionHeight == region.height &&
         _explicitBlurInputSize == size &&
-        _explicitBlurInputSigma == blurSigma) {
+        _explicitBlurInputSigma == blurSigma &&
+        _explicitBlurInputGamma == gamma) {
       return _explicitBlurOutput;
     }
-    final resolved = _blurredForExplicitImpl(image, region, size, blurSigma);
+    final resolved = _blurredForExplicitImpl(
+      image,
+      region,
+      size,
+      blurSigma,
+      gamma,
+    );
     _explicitBlurInputImage = image;
     _explicitBlurInputRegionWidth = region.width;
     _explicitBlurInputRegionHeight = region.height;
     _explicitBlurInputSize = size;
     _explicitBlurInputSigma = blurSigma;
+    _explicitBlurInputGamma = gamma;
     _explicitBlurOutput = resolved;
     _explicitBlurCached = true;
     return resolved;
@@ -158,13 +170,14 @@ class _DropletSurfaceState extends State<DropletSurface> {
     Rect region,
     Size size,
     double blurSigma,
+    double gamma,
   ) {
     if (size.isEmpty || region.isEmpty || blurSigma <= 0.01) return null;
     final sx = region.width / size.width;
     final sy = region.height / size.height;
     final sigmaX = blurSigma * sx;
     final sigmaY = blurSigma * sy;
-    final key = prefilterSigmaKey(sigmaX, sigmaY);
+    final key = prefilterSigmaKey(sigmaX, sigmaY, gamma: gamma);
     if (_explicitBlurredKey == key && _explicitBlurred != null) {
       return _explicitBlurred!.image;
     }
@@ -173,6 +186,7 @@ class _DropletSurfaceState extends State<DropletSurface> {
       image,
       sigmaX,
       sigmaY,
+      gamma: gamma,
     );
     _explicitBlurred?.release();
     _explicitBlurred = next;
@@ -486,6 +500,23 @@ class _DropletSurfaceState extends State<DropletSurface> {
       return DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: ShapeDecoration(shape: shape),
+        child: clipped,
+      );
+    }
+    final face = material.optics.face;
+    if (program != null &&
+        !highContrast &&
+        _isEdgeFrost(material) &&
+        face != null &&
+        face.hairline > 0) {
+      return CustomPaint(
+        foregroundPainter: _FaceHairlinePainter(
+          shape,
+          direction,
+          radii,
+          face,
+          DropletTheme.brightnessOf(context),
+        ),
         child: clipped,
       );
     }
@@ -871,7 +902,7 @@ class _RenderLiveBackdrop extends RenderProxyBox {
     if (DropletDiagnostics.enabled) {
       DropletDiagnostics.count(DropletDiagnosticCounter.liveShaderCreated);
     }
-    _bind(shader, _material, _radii, _dpr, _taps, size: size);
+    _bind(shader, _material, _radii, _dpr, _taps, size: size, live: true);
     var slot = _material.optics.pressLight == null ? 42 : 53;
     shader
       ..setFloat(slot++, _rootLeft)
@@ -892,6 +923,9 @@ class _RenderLiveBackdrop extends RenderProxyBox {
       ..setFloat(slot++, _firstScaleY)
       ..setFloat(slot++, _secondScaleX)
       ..setFloat(slot++, _secondScaleY);
+    if (_isEdgeFrost(_material)) {
+      _bindFace(shader, slot, _material.optics.face);
+    }
     final next = ui.ImageFilter.shader(
       shader,
       filterQuality: FilterQuality.low,
@@ -1072,6 +1106,7 @@ class _RenderScenePaint extends RenderProxyBox {
   ui.Image? _image;
   ui.Image? _blurred;
   double? _blurredSigma;
+  double? _blurredGamma;
   Object? _boundStatic;
   Rect? _boundRegion;
   final Paint _paint = Paint();
@@ -1113,10 +1148,14 @@ class _RenderScenePaint extends RenderProxyBox {
       _frameChanged();
       if (attached) _frames.addListener(_frameChanged);
     }
-    if (!prefiltered || material.blurSigma != _blurredSigma) {
+    final nextGamma = material.optics.face?.gamma ?? 1.0;
+    if (!prefiltered ||
+        material.blurSigma != _blurredSigma ||
+        nextGamma != _blurredGamma) {
       _blurred?.dispose();
       _blurred = null;
       _blurredSigma = null;
+      _blurredGamma = null;
     }
     _shader = shader;
     _radii = radii;
@@ -1140,6 +1179,7 @@ class _RenderScenePaint extends RenderProxyBox {
     _blurred?.dispose();
     _blurred = null;
     _blurredSigma = null;
+    _blurredGamma = null;
     _frame = frame;
     _boundStatic = null;
     _boundRegion = null;
@@ -1240,12 +1280,20 @@ class _RenderScenePaint extends RenderProxyBox {
           if (withNeighbors != null) sampledImage = withNeighbors;
         }
         ui.Image? blurred;
+        final gamma = _material.optics.face?.gamma ?? 1.0;
+        var decodeGamma = gamma;
         if (_prefiltered) {
-          if (_blurred == null || _blurredSigma != _material.blurSigma) {
+          if (_blurred == null ||
+              _blurredSigma != _material.blurSigma ||
+              _blurredGamma != gamma) {
             _blurred?.dispose();
-            _blurred = frame.prefilteredForSigma(_material.blurSigma)?.clone();
+            _blurred = frame
+                .prefilteredForSigma(_material.blurSigma, gamma: gamma)
+                ?.clone();
             _blurredSigma = _blurred == null ? null : _material.blurSigma;
+            _blurredGamma = _blurred == null ? null : gamma;
           }
+          if (_blurred == null) decodeGamma = 1.0;
           blurred = _blurred ?? sampledImage;
         }
         final binding = (
@@ -1257,6 +1305,7 @@ class _RenderScenePaint extends RenderProxyBox {
           _material,
           _dpr,
           _taps,
+          decodeGamma,
         );
         final fullBind = _boundStatic != binding;
         if (fullBind || _boundRegion != region) {
@@ -1277,6 +1326,7 @@ class _RenderScenePaint extends RenderProxyBox {
               blurredImage: blurred,
               region: region,
               size: size,
+              faceGammaOverride: decodeGamma,
             );
             _boundStatic = binding;
             _paint.shader = _shader;
@@ -1357,9 +1407,62 @@ class _RenderScenePaint extends RenderProxyBox {
   }
 }
 
+bool _isEdgeFrost(DropletMaterial material) =>
+    !material.isSolid &&
+    !material.isTinted &&
+    material.blurSigma > .01 &&
+    material.optics.bendMode == .edge;
+
+void _bindFace(
+  ui.FragmentShader shader,
+  int slot,
+  DropletFaceProfile? face, {
+  double? gammaOverride,
+}) {
+  if (face == null) {
+    shader
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 1)
+      ..setFloat(slot++, 1)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, -1)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 0)
+      ..setFloat(slot++, 0);
+    return;
+  }
+  final dye = face.dye;
+  shader
+    ..setFloat(slot++, face.lift)
+    ..setFloat(slot++, face.gain)
+    ..setFloat(slot++, face.curve)
+    ..setFloat(slot++, face.saturation)
+    ..setFloat(slot++, gammaOverride ?? face.gamma)
+    ..setFloat(slot++, face.shine)
+    ..setFloat(slot++, face.sheen)
+    ..setFloat(slot++, face.follow)
+    ..setFloat(slot++, 1)
+    ..setFloat(slot++, face.kitLight)
+    ..setFloat(slot++, face.spill)
+    ..setFloat(slot++, 0)
+    ..setFloat(slot++, dye?.r ?? 0)
+    ..setFloat(slot++, dye?.g ?? 0)
+    ..setFloat(slot++, dye?.b ?? 0)
+    ..setFloat(slot++, dye?.a ?? 0);
+}
+
 // Float ABI: input size(2), logical size(2), source(4), corners(4),
 // optics(4), look(4), tint(4), tuning(4), options(2),
-// profile(4), detail(4), environment(4).
+// profile(4), detail(4), environment(4), optional press(11),
+// optional live(18), optional edge-frost face(16).
 void _bind(
   ui.FragmentShader shader,
   DropletMaterial material,
@@ -1370,6 +1473,8 @@ void _bind(
   ui.Image? blurredImage,
   Rect? region,
   Size? size,
+  bool live = false,
+  double? faceGammaOverride,
 }) {
   final o = material.optics;
   final tint = material.tint;
@@ -1419,6 +1524,7 @@ void _bind(
     ..setFloat(39, 0)
     ..setFloat(40, o.reflectionReach)
     ..setFloat(41, 0);
+  var nextSlot = 42;
   if (o.pressLight case final press? when o.bendMode == .edge) {
     final direction = press.normalizedDirection;
     shader
@@ -1433,6 +1539,10 @@ void _bind(
       ..setFloat(50, press.white.center.dy)
       ..setFloat(51, press.white.radius)
       ..setFloat(52, press.white.amount);
+    nextSlot = 53;
+  }
+  if (!live && _isEdgeFrost(material)) {
+    _bindFace(shader, nextSlot, o.face, gammaOverride: faceGammaOverride);
   }
   if (image != null) {
     shader.setImageSampler(0, image, filterQuality: FilterQuality.low);
@@ -1473,7 +1583,8 @@ class _ExplicitPainter extends CustomPainter {
   final DropletMaterial material;
   final double dpr;
   final double taps;
-  final ui.Image? Function(ui.Image, Rect, Size, double)? resolveBlurred;
+  final ui.Image? Function(ui.Image, Rect, Size, double, double)?
+  resolveBlurred;
   final _ExplicitBindCache cache;
 
   @override
@@ -1486,11 +1597,23 @@ class _ExplicitPainter extends CustomPainter {
       DropletDiagnostics.count(DropletDiagnosticCounter.explicitPaint);
     }
     final prefiltered = resolveBlurred != null;
+    final gamma = material.optics.face?.gamma ?? 1.0;
     final resolved = prefiltered
-        ? resolveBlurred!(image, region, size, material.blurSigma)
+        ? resolveBlurred!(image, region, size, material.blurSigma, gamma)
         : null;
+    final decodeGamma = (prefiltered && resolved == null) ? 1.0 : gamma;
     final blurred = prefiltered ? (resolved ?? image) : null;
-    final binding = (shader, image, blurred, size, radii, material, dpr, taps);
+    final binding = (
+      shader,
+      image,
+      blurred,
+      size,
+      radii,
+      material,
+      dpr,
+      taps,
+      decodeGamma,
+    );
     final fullBind = cache._boundStatic != binding;
     if (fullBind || cache._boundRegion != region) {
       if (fullBind) {
@@ -1504,6 +1627,7 @@ class _ExplicitPainter extends CustomPainter {
           blurredImage: blurred,
           region: region,
           size: size,
+          faceGammaOverride: decodeGamma,
         );
         cache._boundStatic = binding;
         paintObject.shader = shader;
@@ -1544,6 +1668,148 @@ class _ExplicitPainter extends CustomPainter {
       dpr != oldDelegate.dpr ||
       taps != oldDelegate.taps ||
       (resolveBlurred != null) != (oldDelegate.resolveBlurred != null);
+}
+
+class _FaceHairlinePainter extends CustomPainter {
+  const _FaceHairlinePainter(
+    this.shape,
+    this.direction,
+    this.radii,
+    this.face,
+    this.brightness,
+  );
+  final ShapeBorder shape;
+  final TextDirection direction;
+  final BorderRadius? radii;
+  final DropletFaceProfile face;
+  final Brightness brightness;
+
+  // Upstream faceHairline (engine.ts:1286-1288): 0.85 logical px stroke just
+  // outside the rim (d in [0, 0.85]), modulated by mix(cap, 1, 1 - |n.y|).
+  // Straight vertical sides keep full flank alpha along their entire height;
+  // corner arcs evaluate normalY = sin(theta). Uses a brightness-derived
+  // page luma estimate (0.93 light, 0.08 dark clamped at 0.35 inside
+  // hairlineAlpha).
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty || face.hairline <= 0) return;
+    final pageLuma = brightness == Brightness.dark ? 0.08 : 0.93;
+    final capAlpha = face.hairlineAlpha(pageLuma: pageLuma, normalY: 1.0);
+    final flankAlpha = face.hairlineAlpha(pageLuma: pageLuma, normalY: 0.0);
+    if (capAlpha <= 0 && flankAlpha <= 0) return;
+    final rect = (Offset.zero & size).inflate(0.425);
+    final resolved = radii;
+    if (resolved == null) {
+      final path = shape.getOuterPath(rect, textDirection: direction);
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.85
+        ..shader = ui.Gradient.linear(
+          Offset(0, rect.top),
+          Offset(0, rect.bottom),
+          [
+            Color.from(alpha: capAlpha, red: 0, green: 0, blue: 0),
+            Color.from(alpha: flankAlpha, red: 0, green: 0, blue: 0),
+            Color.from(alpha: capAlpha, red: 0, green: 0, blue: 0),
+          ],
+          const [0.0, 0.5, 1.0],
+        );
+      canvas.drawPath(path, paint);
+      return;
+    }
+    final maxR = rect.shortestSide * 0.5;
+    final tl = math.min(resolved.topLeft.x + 0.425, maxR);
+    final tr = math.min(resolved.topRight.x + 0.425, maxR);
+    final br = math.min(resolved.bottomRight.x + 0.425, maxR);
+    final bl = math.min(resolved.bottomLeft.x + 0.425, maxR);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.85
+      ..strokeCap = StrokeCap.butt;
+    if (capAlpha > 0) {
+      paint.color = Color.from(alpha: capAlpha, red: 0, green: 0, blue: 0);
+      if (rect.right - tr > rect.left + tl) {
+        canvas.drawLine(
+          Offset(rect.left + tl, rect.top),
+          Offset(rect.right - tr, rect.top),
+          paint,
+        );
+      }
+      if (rect.right - br > rect.left + bl) {
+        canvas.drawLine(
+          Offset(rect.left + bl, rect.bottom),
+          Offset(rect.right - br, rect.bottom),
+          paint,
+        );
+      }
+    }
+    if (flankAlpha > 0) {
+      paint.color = Color.from(alpha: flankAlpha, red: 0, green: 0, blue: 0);
+      if (rect.bottom - bl > rect.top + tl) {
+        canvas.drawLine(
+          Offset(rect.left, rect.top + tl),
+          Offset(rect.left, rect.bottom - bl),
+          paint,
+        );
+      }
+      if (rect.bottom - br > rect.top + tr) {
+        canvas.drawLine(
+          Offset(rect.right, rect.top + tr),
+          Offset(rect.right, rect.bottom - br),
+          paint,
+        );
+      }
+    }
+    void drawArc(Offset center, double radius, double start, double sweep) {
+      if (radius <= 0) return;
+      const segments = 6;
+      for (var i = 0; i < segments; i++) {
+        final a0 = start + sweep * (i / segments);
+        final a1 = start + sweep * ((i + 1) / segments);
+        final mid = (a0 + a1) * 0.5;
+        final alpha = face.hairlineAlpha(
+          pageLuma: pageLuma,
+          normalY: math.sin(mid),
+        );
+        if (alpha <= 0) continue;
+        paint.color = Color.from(alpha: alpha, red: 0, green: 0, blue: 0);
+        canvas.drawLine(
+          Offset(
+            center.dx + radius * math.cos(a0),
+            center.dy + radius * math.sin(a0),
+          ),
+          Offset(
+            center.dx + radius * math.cos(a1),
+            center.dy + radius * math.sin(a1),
+          ),
+          paint,
+        );
+      }
+    }
+
+    drawArc(Offset(rect.left + tl, rect.top + tl), tl, math.pi, math.pi / 2);
+    drawArc(
+      Offset(rect.right - tr, rect.top + tr),
+      tr,
+      -math.pi / 2,
+      math.pi / 2,
+    );
+    drawArc(Offset(rect.right - br, rect.bottom - br), br, 0, math.pi / 2);
+    drawArc(
+      Offset(rect.left + bl, rect.bottom - bl),
+      bl,
+      math.pi / 2,
+      math.pi / 2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_FaceHairlinePainter oldDelegate) =>
+      shape != oldDelegate.shape ||
+      direction != oldDelegate.direction ||
+      radii != oldDelegate.radii ||
+      face != oldDelegate.face ||
+      brightness != oldDelegate.brightness;
 }
 
 class _FallbackImagePainter extends CustomPainter {

@@ -31,25 +31,28 @@ DropletAnimatedLens<String> _lens(WidgetTester tester) =>
       find.byType(DropletAnimatedLens<String>),
     );
 
+DropletTabsOpticalLens _verticalLens(WidgetTester tester) =>
+    tester.widget<DropletTabsOpticalLens>(find.byType(DropletTabsOpticalLens));
+
 void main() {
-  testWidgets('tab bar uses the flat light surface, floating shadow and rim', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_host(const TabBarBasicDemo()));
-    await tester.pumpAndSettle();
-    final surface = find.byType(TabBarGlassSurface);
-    expect(surface, findsOneWidget);
-    final widget = tester.widget<TabBarGlassSurface>(surface);
-    expect(widget.material.tint, const Color(0x61FFFFFF));
-    expect(widget.material.blurSigma, 10);
-    expect(widget.material.optics.light, closeTo(0.12, 1e-9));
-    expect(widget.rim?.hairline, const Color(0x1A000000));
-    expect(widget.shadows.single.offset, const Offset(0, 8));
-    expect(widget.shadows.single.color.a, closeTo(0.12, 0.01));
-    final stadium = tester.getSize(surface);
-    expect(stadium.width, 360);
-    expect(stadium.height, 62);
-  });
+  testWidgets(
+    'tab bar uses the shared light hybrid surface, floating shadow and rim',
+    (tester) async {
+      await tester.pumpWidget(_host(const TabBarBasicDemo()));
+      await tester.pumpAndSettle();
+      final surface = find.byType(TabBarGlassSurface);
+      expect(surface, findsOneWidget);
+      final widget = tester.widget<TabBarGlassSurface>(surface);
+      expect(widget.material, DropletMaterial.hybrid);
+      expect(widget.material.blurSigma, 10);
+      expect(widget.rim?.hairline, const Color(0x1A000000));
+      expect(widget.shadows.single.offset, const Offset(0, 8));
+      expect(widget.shadows.single.color.a, closeTo(0.12, 0.01));
+      final stadium = tester.getSize(surface);
+      expect(stadium.width, 360);
+      expect(stadium.height, 62);
+    },
+  );
 
   testWidgets('dark tab bar keeps the dark hybrid surface and shadow', (
     tester,
@@ -106,23 +109,25 @@ void main() {
     expect(find.byType(DropletFloatingTabBar), findsOneWidget);
   });
 
-  testWidgets('vertical track uses the flat surface and panel shadow', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_host(const TabsVerticalDemo()));
-    await tester.pumpAndSettle();
-    final surface = find.byType(TabBarGlassSurface);
-    final widget = tester.widget<TabBarGlassSurface>(surface);
-    expect(widget.material.tint, const Color(0x61FFFFFF));
-    expect(widget.rim?.hairline, const Color(0x1A000000));
-    expect(widget.shadows.single.color.a, closeTo(0.032, 0.005));
-    expect(widget.shadows.single.offset.dy, closeTo(7.4, 0.01));
-    final lens = _lens(tester);
-    expect(lens.material, DropletMaterial.clear);
-    expect(lens.pressScale, const Size(1.12, 1.35));
-    expect(lens.restingColor, const Color(0x13000000));
-    expect(lens.pressed, isFalse);
-  });
+  testWidgets(
+    'vertical track uses the shared hybrid surface and panel shadow',
+    (tester) async {
+      await tester.pumpWidget(_host(const TabsVerticalDemo()));
+      await tester.pumpAndSettle();
+      final surface = find.byType(TabBarGlassSurface);
+      final widget = tester.widget<TabBarGlassSurface>(surface);
+      expect(widget.material, DropletMaterial.hybrid);
+      expect(widget.rim?.hairline, const Color(0x1A000000));
+      expect(widget.shadows.single.color.a, closeTo(0.032, 0.005));
+      expect(widget.shadows.single.offset.dy, closeTo(7.4, 0.01));
+      final lens = _verticalLens(tester);
+      expect(lens.axis, Axis.vertical);
+      expect(lens.material, DropletMaterial.clear);
+      expect(lens.restingColor, const Color(0x13000000));
+      expect(lens.pressed, isFalse);
+      expect(lens.paintTrack, isFalse);
+    },
+  );
 
   testWidgets('vertical quick click travels without a press timer', (
     tester,
@@ -134,9 +139,9 @@ void main() {
     // Selection is immediate; the lens is already travelling (opened by the
     // 6% travel rule) while `pressed` stays false like upstream's quick click.
     expect(find.text('Trim frame to 16:9 or 4:5'), findsOneWidget);
-    expect(_lens(tester).pressed, isFalse);
+    expect(_verticalLens(tester).pressed, isFalse);
     await tester.pumpAndSettle();
-    expect(_lens(tester).pressed, isFalse);
+    expect(_verticalLens(tester).pressed, isFalse);
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
@@ -148,13 +153,13 @@ void main() {
     final crop = tester.getCenter(find.text('Crop'));
     final gesture = await tester.startGesture(crop);
     await tester.pump(const Duration(milliseconds: 60));
-    expect(_lens(tester).pressed, isFalse);
+    expect(_verticalLens(tester).pressed, isFalse);
     await tester.pump(const Duration(milliseconds: 50));
-    expect(_lens(tester).pressed, isTrue);
+    expect(_verticalLens(tester).pressed, isTrue);
     await gesture.up();
     await tester.pumpAndSettle();
     expect(find.text('Trim frame to 16:9 or 4:5'), findsOneWidget);
-    expect(_lens(tester).pressed, isFalse);
+    expect(_verticalLens(tester).pressed, isFalse);
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
@@ -168,17 +173,17 @@ void main() {
     await tester.pump();
     await gesture.moveTo(type + const Offset(0, -8));
     await tester.pump(const Duration(milliseconds: 16));
-    expect(_lens(tester).pressed, isTrue);
+    expect(_verticalLens(tester).pressed, isTrue);
     await gesture.moveTo(type + const Offset(0, -44));
     await tester.pump(const Duration(milliseconds: 16));
-    final target = _lens(tester).target!;
+    final target = _verticalLens(tester).target!;
     expect(target.center.dy, lessThan(type.dy));
     await gesture.moveTo(type + const Offset(0, -88));
     await tester.pump(const Duration(milliseconds: 16));
     await gesture.up();
     await tester.pumpAndSettle();
     expect(find.text('Move, align and resize layers'), findsOneWidget);
-    expect(_lens(tester).pressed, isFalse);
+    expect(_verticalLens(tester).pressed, isFalse);
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
@@ -196,8 +201,8 @@ void main() {
     // A key change snaps: the very next frame already targets Crop, with no
     // in-between travel.
     // Option one sits at y = pad(4) + 40 + gap(4) .. +40, so its centre is 68.
-    expect(_lens(tester).target!.center.dy, closeTo(68, 0.01));
-    expect(_lens(tester).target!.height, 40);
+    expect(_verticalLens(tester).target!.center.dy, closeTo(68, 0.01));
+    expect(_verticalLens(tester).target!.height, 40);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.end);
     await tester.pumpAndSettle();
@@ -226,7 +231,7 @@ void main() {
       _host(const TabsVerticalDemo(), reduceMotion: true),
     );
     await tester.pumpAndSettle();
-    expect(_lens(tester).snap, isTrue);
+    expect(_verticalLens(tester).snap, isTrue);
     await tester.tap(find.text('Layers'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
@@ -250,7 +255,7 @@ void main() {
     expect(liquid.restingColor, const Color(0x13000000));
     expect(frosted.material!.tint, const Color(0x80FFFFFF));
     expect(frosted.material!.blurSigma, 10);
-    expect(frosted.material!.optics.light, closeTo(0.38, 1e-9));
+    expect(frosted.material, DropletMaterial.frosted);
     expect(liquid.material, DropletMaterial.clear);
     // Source-derived lifted geometry: PILL_OVER 4, bar height 62 -> resting
     // pill 94 x 54 (half 47). The lens is 16 px wider and taller, so
@@ -369,4 +374,44 @@ void main() {
     expect(tester.getSize(surface).height, greaterThan(180));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'live glass surface relies on face rim, solid fallback keeps ring',
+    (tester) async {
+      const rim = TabBarRim(hairline: Color(0x1A000000));
+      Widget build(DropletMaterial material) => _host(
+        TabBarGlassSurface(
+          material: material,
+          shape: const StadiumBorder(),
+          rim: rim,
+          child: const SizedBox(width: 200, height: 48),
+        ),
+      );
+      bool hasRimPainter() => find
+          .descendant(
+            of: find.byType(TabBarGlassSurface),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is CustomPaint &&
+                  w.painter != null &&
+                  w.painter.runtimeType.toString().contains('TabRim'),
+            ),
+          )
+          .evaluate()
+          .isNotEmpty;
+      await tester.pumpWidget(
+        build(DropletMaterial.hybridFor(Brightness.light)),
+      );
+      await tester.pumpAndSettle();
+      // Live hybrid face already draws its face hairline in DropletSurface;
+      // no second inset ring is painted above it.
+      expect(hasRimPainter(), isFalse);
+      await tester.pumpWidget(
+        build(const DropletMaterial.solid(Color(0xffffffff))),
+      );
+      await tester.pump();
+      // Solid fallback cannot draw a face hairline, so the explicit ring stays.
+      expect(hasRimPainter(), isTrue);
+    },
+  );
 }

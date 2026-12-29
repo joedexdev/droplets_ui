@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 
@@ -10,6 +11,39 @@ import '../physics/droplet_motion.dart';
 import '../theme/droplet_theme.dart';
 import 'droplet_action_target.dart';
 import 'droplet_button.dart';
+import 'droplet_carousel_edge.dart';
+
+export 'droplet_carousel_edge.dart' show DropletCarouselBend;
+
+/// The critically damped glide a slide is shown arriving on, from upstream
+/// `CAROUSEL.glide` (glass-carousel.tsx, omega 5 rad/s).
+///
+/// The analytic trajectory is `1 - (1 + w t) e^(-w t)`. [duration] is the
+/// point where the residual reaches the source's rest threshold for a full
+/// slide step (under 0.1 px and 1 px/s), so an animation over [duration] with
+/// [curve] follows the source spring to that threshold before snapping to the
+/// final page. A drag release keeps PageView's own spring.
+abstract final class DropletCarouselGlide {
+  static const double omega = 5;
+
+  /// Long enough for a 324 px step to pass the source's 0.05 px / 1 px/s rest.
+  static const Duration duration = Duration(milliseconds: 2300);
+
+  static const Curve curve = _CriticallyDampedGlideCurve(omega, duration);
+}
+
+class _CriticallyDampedGlideCurve extends Curve {
+  const _CriticallyDampedGlideCurve(this.omega, this.duration);
+
+  final double omega;
+  final Duration duration;
+
+  @override
+  double transformInternal(double t) {
+    final x = omega * (duration.inMicroseconds / 1e6) * t;
+    return 1 - (1 + x) * math.exp(-x);
+  }
+}
 
 bool _controllerAttached(PageController controller) =>
     controller.hasClients && controller.positions.length == 1;
@@ -77,8 +111,12 @@ void _goToControllerPage(
 /// Autoplay starts when [autoplay] is true and is suspended while the user is
 /// touching or scrolling the carousel, while focus is inside it, when its route
 /// is not current, when [TickerMode] is disabled, when reduced motion is
-/// requested, and while the application is not resumed. Autoplay resumes from
-/// a fresh interval once the interruption clears.
+/// requested, and while the application is not resumed. Pausing preserves the
+/// unspent part of the interval; a selection or turning autoplay on gives the
+/// current page a full interval. The interval starts when an advance is
+/// selected (not when its glide finishes), rotation wraps only when [loop] is
+/// true and stops at the last page otherwise, and a tick arriving while a
+/// previous glide is still in flight is skipped and re-armed.
 ///
 /// An optional [controller] remains owned by the caller. Page changes made
 /// through that controller, including [PageController.jumpToPage] and
@@ -95,11 +133,14 @@ class DropletCarousel extends StatefulWidget {
     this.scrollBehavior,
     this.autoplay = false,
     this.autoplayInterval = const Duration(seconds: 4),
-    this.duration = const Duration(milliseconds: 320),
-    this.curve = Curves.easeOutCubic,
+    this.duration = DropletCarouselGlide.duration,
+    this.curve = DropletCarouselGlide.curve,
     this.loop = true,
+    this.bend,
+    this.slideGap = 0,
   }) : assert(itemCount >= 0),
-       assert(autoplayInterval > Duration.zero);
+       assert(autoplayInterval > Duration.zero),
+       assert(slideGap >= 0);
 
   /// Number of lazily built pages.
   final int itemCount;
@@ -124,8 +165,8 @@ class DropletCarousel extends StatefulWidget {
   /// Whether the carousel advances on its own.
   final bool autoplay;
 
-  /// Delay between automatic advances, measured after the previous advance
-  /// and any interruption have settled.
+  /// Delay between automatic advances. Rotation wraps; an interruption pauses
+  /// the unspent part of the interval and resuming continues from there.
   final Duration autoplayInterval;
 
   /// Duration of a page transition. Reduced motion always jumps immediately.
@@ -137,6 +178,16 @@ class DropletCarousel extends StatefulWidget {
   /// Whether controls and autoplay wrap from the last page to the first and
   /// from the first page to the last.
   final bool loop;
+
+  /// Optional thick glass on the two ends, with the source's push, swell and
+  /// chromatic split. Off by default; [DropletCarouselBend.standard] is the
+  /// kit's tuned glass (used by the pinned demos).
+  final DropletCarouselBend? bend;
+
+  /// Space between slide faces inside each page extent, in logical pixels.
+  /// Only used to size [bend]'s glass from the middle slide; a PageView page
+  /// that pads its child by half the gap each side passes the same value.
+  final double slideGap;
 
   @override
   State<DropletCarousel> createState() => _DropletCarouselState();
@@ -152,8 +203,14 @@ class _DropletCarouselState extends State<DropletCarousel>
     skipTraversal: true,
   );
   final Set<int> _pointers = <int>{};
-  Timer? _timer;
+  Timer? _autoplayTimer;
+  Stopwatch? _autoplayWatch;
+  Duration _autoplayRemaining = Duration.zero;
+  Duration _autoplayArmed = Duration.zero;
+  bool _autoplayArmedRunning = false;
   int _index = 0;
+  int _reportedIndex = 0;
+  int? _programmaticTarget;
   bool _playing = false;
   bool _reduced = false;
   bool _tickerMode = true;
@@ -172,9 +229,11 @@ class _DropletCarouselState extends State<DropletCarousel>
   void initState() {
     super.initState();
     _playing = widget.autoplay;
+    _autoplayRemaining = widget.autoplayInterval;
     _controller = widget.controller ?? PageController();
     _ownsController = widget.controller == null;
     _index = _clampIndex(_controllerPageIndex(_controller));
+    _reportedIndex = _index;
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
@@ -234,15 +293,21 @@ class _DropletCarouselState extends State<DropletCarousel>
       _scheduleReconcile();
       resync = true;
     }
+    var restart = false;
     if (oldWidget.autoplay != widget.autoplay) {
       _playing = widget.autoplay;
       resync = true;
+      restart = true;
     }
-    if (oldWidget.autoplayInterval != widget.autoplayInterval ||
-        oldWidget.loop != widget.loop) {
+    if (oldWidget.autoplayInterval != widget.autoplayInterval) {
       resync = true;
+      restart = true;
     }
-    if (resync) _syncAutoplay();
+    if (oldWidget.loop != widget.loop) {
+      resync = true;
+      restart = true;
+    }
+    if (resync) _syncAutoplay(restart: restart);
   }
 
   void _retireController(PageController controller) {
@@ -259,6 +324,7 @@ class _DropletCarouselState extends State<DropletCarousel>
       if (!mounted) return;
       _reconcileController();
       if (_pendingClamp == _index && widget.itemCount > 0) {
+        _reportedIndex = _index;
         widget.onPageChanged?.call(_index);
       }
       _pendingClamp = null;
@@ -275,7 +341,10 @@ class _DropletCarouselState extends State<DropletCarousel>
     if (current < 0 || current >= count) {
       _controller.jumpToPage(count - 1);
     } else if (current != _index) {
-      setState(() => _index = current);
+      setState(() {
+        _index = current;
+        _reportedIndex = current;
+      });
     }
   }
 
@@ -339,29 +408,77 @@ class _DropletCarouselState extends State<DropletCarousel>
     if (_pointers.isNotEmpty || _userScrolling || _scrollInProgress) {
       return false;
     }
-    if (_focusWithin || _navigating) return false;
+    if (_focusWithin) return false;
     if (!widget.loop && _index >= widget.itemCount - 1) return false;
     return true;
   }
 
-  void _syncAutoplay() {
-    _timer?.cancel();
-    _timer = null;
-    if (!_canAutoplay) return;
-    _timer = Timer(widget.autoplayInterval, _onAutoplayTick);
+  /// Pauses or resumes autoplay. Pausing preserves the unspent interval, as
+  /// UI SDK's createAutoplay does; [restart] gives the page a full interval.
+  void _syncAutoplay({bool restart = false}) {
+    if (restart) {
+      _cancelAutoplayTimers();
+      _autoplayRemaining = widget.autoplayInterval;
+    }
+    if (_canAutoplay) {
+      if (!_autoplayArmedRunning) {
+        var remaining = _autoplayRemaining;
+        if (remaining <= Duration.zero || remaining > widget.autoplayInterval) {
+          remaining = widget.autoplayInterval;
+        }
+        _armAutoplay(remaining);
+      }
+      return;
+    }
+    if (_autoplayArmedRunning) {
+      final elapsed = _autoplayWatch?.elapsed ?? Duration.zero;
+      final spent = elapsed > _autoplayArmed ? _autoplayArmed : elapsed;
+      _autoplayRemaining = _autoplayArmed - spent;
+      _cancelAutoplayTimers();
+    }
+  }
+
+  void _armAutoplay(Duration remaining) {
+    _cancelAutoplayTimers();
+    _autoplayRemaining = remaining;
+    _autoplayArmed = remaining;
+    _autoplayArmedRunning = true;
+    _autoplayWatch = Stopwatch()..start();
+    _autoplayTimer = Timer(remaining, _onAutoplayTick);
+  }
+
+  void _cancelAutoplayTimers() {
+    _autoplayTimer?.cancel();
+    _autoplayTimer = null;
+    _autoplayWatch?.stop();
+    _autoplayWatch = null;
+    _autoplayArmedRunning = false;
+  }
+
+  void _notifyPageChanged(int index) {
+    if (index == _reportedIndex) return;
+    _reportedIndex = index;
+    widget.onPageChanged?.call(index);
   }
 
   void _onAutoplayTick() {
-    _timer = null;
+    _cancelAutoplayTimers();
+    _autoplayRemaining = widget.autoplayInterval;
     if (!mounted || _disposed || !_canAutoplay) return;
     final count = widget.itemCount;
     if (count <= 1) return;
+    if (_navigating) {
+      // A glide is still arriving (only possible when interval < glide):
+      // skip this turn and give the settled slide a fresh interval.
+      _armAutoplay(widget.autoplayInterval);
+      return;
+    }
     final target = widget.loop ? (_index + 1) % count : _index + 1;
     if (target >= count) return;
-    unawaited(_goToIndex(target));
+    unawaited(_goToIndex(target, autoplay: true));
   }
 
-  Future<void> _goToIndex(int target) async {
+  Future<void> _goToIndex(int target, {bool autoplay = false}) async {
     final count = widget.itemCount;
     if (count <= 0) return;
     final bounded = target.clamp(0, count - 1);
@@ -370,19 +487,33 @@ class _DropletCarouselState extends State<DropletCarousel>
       _syncAutoplay();
       return;
     }
-    _timer?.cancel();
-    _timer = null;
     final request = ++_navigation;
-    // A loop boundary is a single selection. Traversing the entire list
-    // would report unrelated intermediate pages to the host.
+    final previous = _index;
+    final stopAtEnd =
+        !widget.loop && count > 1 && _playing && bounded >= count - 1;
+    if (bounded != _index || stopAtEnd) {
+      setState(() {
+        _index = bounded;
+        if (stopAtEnd) _playing = false;
+      });
+    }
+    _programmaticTarget = bounded;
+    // Source UI SDK changes page state and restarts the autoplay interval at
+    // selection time, not when the glide crosses halfway; the slide's progress
+    // therefore spans the full interval from this moment.
+    _notifyPageChanged(bounded);
+    _syncAutoplay(restart: true);
     final animate =
         !_reduced &&
-        (bounded - _index).abs() == 1 &&
+        (bounded - previous).abs() == 1 &&
         widget.duration.inMicroseconds > 0;
     if (!animate) {
       _navigating = false;
       controller.jumpToPage(bounded);
-      if (request == _navigation && mounted && !_disposed) _syncAutoplay();
+      if (request == _navigation && mounted && !_disposed) {
+        if (_programmaticTarget == bounded) _programmaticTarget = null;
+        _syncAutoplay();
+      }
       return;
     }
     _navigating = true;
@@ -395,6 +526,7 @@ class _DropletCarouselState extends State<DropletCarousel>
     } finally {
       if (mounted && !_disposed && request == _navigation) {
         _navigating = false;
+        if (_programmaticTarget == bounded) _programmaticTarget = null;
         _syncAutoplay();
       }
     }
@@ -404,6 +536,8 @@ class _DropletCarouselState extends State<DropletCarousel>
     if (!mounted || _disposed || widget.itemCount <= 0) return;
     if (index < 0 || index >= widget.itemCount) return;
     _pendingClamp = null;
+    final programmatic = _programmaticTarget == index;
+    if (programmatic) _programmaticTarget = null;
     var stopAtEnd = false;
     if (!widget.loop &&
         widget.itemCount > 1 &&
@@ -415,8 +549,14 @@ class _DropletCarouselState extends State<DropletCarousel>
     if (index != _index || stopAtEnd) {
       setState(() => _index = index);
     }
-    widget.onPageChanged?.call(index);
-    _syncAutoplay();
+    _notifyPageChanged(index);
+    if (programmatic) {
+      _syncAutoplay();
+    } else {
+      // A drag, external controller or other page selection gets a full
+      // interval from the page change.
+      _syncAutoplay(restart: true);
+    }
   }
 
   int? get _previousIndex {
@@ -439,22 +579,21 @@ class _DropletCarouselState extends State<DropletCarousel>
     if (!_canTogglePlayback) return;
     if (_playing) {
       setState(() => _playing = false);
-      _syncAutoplay();
+      _syncAutoplay(restart: true);
       return;
     }
     setState(() => _playing = true);
     if (!widget.loop && _index >= widget.itemCount - 1) {
       unawaited(_goToIndex(0));
     } else {
-      _syncAutoplay();
+      _syncAutoplay(restart: true);
     }
   }
 
   @override
   void dispose() {
     _disposed = true;
-    _timer?.cancel();
-    _timer = null;
+    _cancelAutoplayTimers();
     WidgetsBinding.instance.removeObserver(this);
     _focusNode.removeListener(_handleFocusChange);
     _focusNode.dispose();
@@ -464,7 +603,7 @@ class _DropletCarouselState extends State<DropletCarousel>
 
   @override
   Widget build(BuildContext context) {
-    final pages = PageView.builder(
+    Widget pages = PageView.builder(
       key: ObjectKey(_controller),
       controller: _controller,
       scrollDirection: widget.scrollDirection,
@@ -481,6 +620,16 @@ class _DropletCarouselState extends State<DropletCarousel>
       onPageChanged: _handlePageChanged,
       itemBuilder: widget.itemBuilder,
     );
+    if (widget.bend case final bend?) {
+      pages = DropletCarouselEdge(
+        bend: bend,
+        axis: widget.scrollDirection,
+        slideGap: widget.slideGap,
+        controller: _controller,
+        itemCount: widget.itemCount,
+        child: pages,
+      );
+    }
     return _DropletCarouselScope(
       state: this,
       child: Listener(
@@ -530,8 +679,8 @@ class DropletCarouselPrevious extends StatelessWidget {
     this.loop = true,
     this.child,
     this.semanticLabel = 'Previous slide',
-    this.duration = const Duration(milliseconds: 320),
-    this.curve = Curves.easeOutCubic,
+    this.duration = DropletCarouselGlide.duration,
+    this.curve = DropletCarouselGlide.curve,
     this.size,
     this.variant,
     this.style,
@@ -602,8 +751,8 @@ class DropletCarouselNext extends StatelessWidget {
     this.loop = true,
     this.child,
     this.semanticLabel = 'Next slide',
-    this.duration = const Duration(milliseconds: 320),
-    this.curve = Curves.easeOutCubic,
+    this.duration = DropletCarouselGlide.duration,
+    this.curve = DropletCarouselGlide.curve,
     this.size,
     this.variant,
     this.style,
@@ -903,8 +1052,8 @@ class DropletCarouselIndicators extends StatefulWidget {
     this.activeWidth = 20,
     this.activeColor,
     this.inactiveColor,
-    this.duration = const Duration(milliseconds: 320),
-    this.curve = Curves.easeOutCubic,
+    this.duration = DropletCarouselGlide.duration,
+    this.curve = DropletCarouselGlide.curve,
   }) : assert(spacing >= 0),
        assert(dotSize > 0),
        assert(activeWidth > 0);

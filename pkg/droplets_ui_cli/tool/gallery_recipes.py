@@ -27,9 +27,11 @@ def gallery_routes():
     for m in re.finditer(r"^(  |      )_Entry\(\n(?:[^\n]+\n){4}\s*'([^']+)',\n\s*(\w+)\(\),\n(?:\s*sourcePath:\s*'([^']+)',\n)?",raw,re.M):
         indent,slug,widget,path=m.groups()
         title=m[0].split('\n')[1].strip()[1:-2]
-        if indent=='  ': parent=title.lower().replace(' ','-')
-        result.append((parent if title!='Menu · Button group' else 'button-group',path or 'lib/catalog_demos/'+slug+'.dart',widget))
-    assert len(result)>=70 and len({s for s,_,_ in result})==31, result
+        if indent=='  ':
+            parent={'Floating Tab Bar':'tabs'}.get(title,title.lower().replace(' ','-'))
+        owner='button-group' if title=='Menu · Button group' else parent
+        result.append((owner,path or 'lib/catalog_demos/'+slug+'.dart',widget))
+    assert len(result)>=92 and len({s for s,_,_ in result})==32, result
     return result
 def demo_files(path):
     paths=set(); stack=[(GALLERY/path).resolve()]

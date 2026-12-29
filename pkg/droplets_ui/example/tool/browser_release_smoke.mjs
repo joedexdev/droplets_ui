@@ -600,7 +600,7 @@ async function mouseClick(point) {
 // A released pointer can precede Flutter's first editing-state update. The
 // browser briefly accepted "range" before the engine reset the field to empty.
 // Require the same focused, empty AX editor across two frames, then type once.
-async function enterCatalogQuery(label) {
+async function enterCatalogQuery(label, query = 'range') {
   const focused = async () => (await axNames()).find(n =>
     n.role === 'textbox' && matchLabel(n, label, true) &&
     n.properties.focused && !n.properties.readonly && !n.value &&
@@ -614,7 +614,7 @@ async function enterCatalogQuery(label) {
   });
   report.interactions.push({viewport:activeViewport.name,step:activeStep,
     label,method:'focused empty editor before insertion',observed:editor});
-  await page.send('Input.insertText', {text:'range'});
+  await page.send('Input.insertText', {text:query});
 }
 async function catalogQueryValue(label) {
   const nodes = await axNames();
@@ -967,7 +967,7 @@ async function runCatalog(v, labels) {
   async function setupCatalog(prefix) {
     labels.semanticsActivation = await enableSemantics();
     await requireLabel('Component catalog');
-    await requireLabel('31 live demonstrations');
+    await requireLabel('33 live demonstrations');
     // Use actual public theme action, not a private app state mutation.
     const themeLabel = 'Cycle light, dark and system theme';
     await click(themeLabel, {roles:['button'],contains:true});
@@ -1005,11 +1005,11 @@ async function runCatalog(v, labels) {
     await enterCatalogQuery(searchLabel);
     const field=await until('catalog search input range',()=>catalogQueryValue(searchLabel));
     await requireLabel('1 live demonstration');
-    await absentLabel('31 live demonstrations');
+    await absentLabel('33 live demonstrations');
     await locate('Explore Range slider',{roles:['button'],scroll:1});
     await screenshot('catalog-search-range');
     await click('Clear search',{roles:['button'],contains:true,scroll:-1});
-    await requireLabel('31 live demonstrations');
+    await requireLabel('33 live demonstrations');
     await absentLabel('1 live demonstration');
     report.catalogSearch??=[];
     report.catalogSearch.push({viewport:v.name,theme:catalogTheme,field,query:'range',cleared:true});
@@ -1400,7 +1400,7 @@ async function runCatalog(v, labels) {
         await mouseClick({ x: Math.round(v.width / 2), y: 40 });
       }
       await requireLabel('Component catalog');
-      await requireLabel('31 live demonstrations');
+      await requireLabel('33 live demonstrations');
     });
   }
 }
@@ -1408,7 +1408,7 @@ async function runCatalog(v, labels) {
 async function runDocs(v, labels) {
   const asset = 'lib/catalog_demos/range_demo.dart';
   const sentinel = 'DropletRangeValues _values = const DropletRangeValues(20, 70);';
-  const count = '31 live demonstrations';
+  const count = '33 live demonstrations';
   const searchLabel = 'Find a component';
   const themeLabel = 'Cycle light, dark and system theme';
   // Preserve case and punctuation; normalize only whitespace because AX can
@@ -1478,8 +1478,11 @@ async function runDocs(v, labels) {
   });
   await step('Docs section filters', async () => {
     for (const [label, expected] of [
+      ['Primitives', '4 live demonstrations'],
+      ['Controls', '13 live demonstrations'],
+      ['Navigation', '7 live demonstrations'],
+      ['Motion', '5 live demonstrations'],
       ['Blocks', '4 live demonstrations'],
-      ['Motion', '4 live demonstrations'],
       ['All', count],
     ]) {
       await click(label, { roles: ['button'], scroll: 1 });
@@ -1565,6 +1568,35 @@ async function runDocs(v, labels) {
     await absentLabel('1 live demonstration');
     await screenshot('docs-catalog-return');
   });
+  for (const component of [
+    {title:'Carousel',query:'carousel',asset:'lib/catalog_variants/carousel_basic_demo.dart',sentinel:'class CarouselBasicDemo',command:'droplet add carousel'},
+    {title:'Floating Tab Bar',query:'floating tab bar',asset:'lib/catalog_variants/tab_bar_basic_demo.dart',sentinel:'class TabBarBasicDemo',command:'droplet add tabs action-target'},
+  ]) {
+    await step('Docs editable recipe '+component.title, async () => {
+      await click(searchLabel,{roles:['textbox'],contains:true,scroll:-1});
+      await enterCatalogQuery(searchLabel,component.query);
+      await click('Explore '+component.title,{roles:['button'],scroll:1});
+      await requireLabel('Live preview: '+component.asset);
+      await locate(component.command,{contains:true,scroll:1});
+      await locate('Copy CLI command',{roles:['button'],contains:true,scroll:1});
+      await click('Code',{roles:['button','radio','checkbox','tab'],scroll:1});
+      await locate('Copy source',{roles:['button'],contains:true,scroll:1});
+      const expected=readFileSync(join(sourceRoot,component.asset));
+      const bundled=readFileSync(join(build,'assets',component.asset));
+      if(!expected.equals(bundled)||!expected.toString('utf8').includes(component.sentinel)) {
+        throw Error('Editable recipe source mismatch: '+component.title);
+      }
+      await until('rendered recipe Dart source '+component.title,async()=>
+        (await axNames()).find(n=>[n.name,n.value].some(t=>sourceText(t).includes(component.sentinel))));
+      labels['recipe'+component.title.replaceAll(' ','')]={asset:component.asset,command:component.command,
+        sha256:createHash('sha256').update(bundled).digest('hex'),exactBundleMatchesSource:true};
+      await screenshot('docs-recipe-'+component.query.replaceAll(' ','-'));
+      await catalogBack();
+      await locate(searchLabel,{roles:['textbox'],contains:true,scroll:-1});
+      await click('Clear search',{roles:['button'],contains:true});
+      await requireLabel(count);
+    });
+  }
 }
 
 async function runMotion(v, labels) {
