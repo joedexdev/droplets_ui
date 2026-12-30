@@ -340,7 +340,7 @@ export const catalogInteractionPlan = Object.freeze({
   ],['Vertical carousel drag shares the page axis; controls are local.']),
   select_search_demo:plan([
     tap(label('City, İzmir',{roles:roles.button}),label('Ankara',{roles:roles.button}),'open'),
-    {...edit('Search cities','Ankara',label('Berlin',{roles:roles.button,absent:true}),'filter'),overlay:true},
+    {...edit('Search cities','Ankara',label('Berlin',{roles:roles.button,absent:true}),'filter'),overlay:true,activeEditor:true},
     tap(label('Ankara',{roles:roles.button}),label('City, Ankara',{roles:roles.button}),'choose',300,{overlay:true}),
   ],['Local city list; native popover filter typing and filtered city selection are exercised.']),
   tab_bar_basic_demo:plan([
@@ -704,7 +704,7 @@ export async function runCatalogInteraction(api,{asset,prefix,inputMode='mouse'}
       }
       try{
         let target,settledPoint;
-        if(step.target){
+        if(step.target&&!step.activeEditor){
           if(key==='slide_to_confirm_mirror_demo'&&step.phase==='confirm'){
             rec.targetAcquisitionObservations=[];
           }
@@ -792,12 +792,21 @@ export async function runCatalogInteraction(api,{asset,prefix,inputMode='mouse'}
           }
           for(const k of step.sequence){await keyEvent(api,k);rec.inputs.push({kind:'key',key:k});await api.pause(80);}
         }else if(step.kind==='type'){
-          await pointer.tap(center(target.rect));
-          await api.until('native editor focus',async()=>{
-            if(!await focusedEditor(api))return false;
-            return (await readNodes(api,step.target)).some(
-              n=>n.properties?.focused===true&&matches(n,step.target));
-          },2500);
+          if(step.activeEditor){
+            await api.until('native editor focus',async()=>{
+              if(!await focusedEditor(api))return false;
+              return (await readNodes(api,step.target)).some(
+                n=>n.properties?.focused===true&&matches(n,step.target));
+            },2500);
+            rec.inputs.push({kind:'active-editor',target:step.target.name,purpose:'autofocus native editor without pointer retarget'});
+          }else{
+            await pointer.tap(center(target.rect));
+            await api.until('native editor focus',async()=>{
+              if(!await focusedEditor(api))return false;
+              return (await readNodes(api,step.target)).some(
+                n=>n.properties?.focused===true&&matches(n,step.target));
+            },2500);
+          }
           await api.pause(120);
           if(step.replace){
             const isMac=await api.page.send('Runtime.evaluate',{expression:'/mac/i.test(navigator.platform)',returnByValue:true}).then(r=>r.result?.value===true).catch(()=>false);
@@ -807,10 +816,14 @@ export async function runCatalogInteraction(api,{asset,prefix,inputMode='mouse'}
             rec.inputs.push({kind:'key',key:(isMac?'Meta':'Ctrl')+'+A(selectAll) then Backspace'});
           }
           if(inputMode==='touch'){
+            const special={'.':{key:'.',code:'Period',vk:190},'-':{key:'-',code:'Minus',vk:189},'@':{key:'@',code:'Digit2',vk:50},' ':{key:' ',code:'Space',vk:32},'_':{key:'_',code:'Minus',vk:189},'+':{key:'+',code:'Equal',vk:187},'!':{key:'!',code:'Digit1',vk:49}};
             for(const ch of step.text){
-              const code=ch.toUpperCase().charCodeAt(0);
-              await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:ch,text:ch,unmodifiedText:ch,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code});
-              await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:ch,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code});
+              const s=special[ch];
+              const codeKey=s?.key??ch;
+              const code=s?.code??(/[a-z]/i.test(ch)?'Key'+ch.toUpperCase():ch);
+              const vk=s?.vk??ch.toUpperCase().charCodeAt(0);
+              await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:codeKey,code,text:ch,unmodifiedText:ch,windowsVirtualKeyCode:vk,nativeVirtualKeyCode:vk});
+              await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:codeKey,code,windowsVirtualKeyCode:vk,nativeVirtualKeyCode:vk});
               rec.inputs.push({kind:'key',key:ch});
               await api.pause(25);
             }

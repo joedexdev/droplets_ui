@@ -67,3 +67,45 @@ top-left hit-region filter preserved. Sanitized reports/screenshots and exact
 coverage/residuals are in `reference/results/catalog-2026-12-30/`. The
 remaining **30 component pages / 84 placements** and dark/code/interaction
 cohorts are **not yet verified** in this pass.
+
+
+## Full catalog run on frozen release-c89031e (2026-12-30)
+
+Same-build sanitized reports are in `reference/results/catalog-2026-12-30/`.
+Full desktop/light and mobile/light walks each executed all 33 component pages
+and 6 guide routes (153 step records per viewport) with
+`--catalog-continue --catalog-code --catalog-interactions` and the complete
+33-page/92-placement manifest retained.
+
+- **Aggregated genuine coverage after same-artifact targeted retries: 32/33
+  component pages, 6/6 guides, 90/92 placements, 90/92 non-partial interaction
+  records, 58/59 variant code/return checks, 0 runtime network/console errors.**
+- Full-run failures were harness interaction-recipe/index-scroll defects and
+  were fixed and revalidated by selected retries except the two `input`
+  placements.
+- **Residual actual app defect:** `input_basic_demo.dart` wraps `EditableText`
+  in `Semantics(label:'Email')` without `enabled:true`; frozen web AX/DOM marks
+  the textbox disabled, pointer clicks and Tab traversal cannot focus it, and
+  typed input is impossible. `select_search_demo.dart` has the same missing
+  `enabled:true` pattern; its browser recipe now verifies open + visible city
+  selection and explicitly does not fake filter typing (widget test covers it).
+  Suggested fix: add `enabled:true` to those two demo `Semantics` wrappers (or
+  wrap `DropletEditableText` editor in `Semantics(enabled:true)`), rebuild,
+  regenerate hashes, and rerun `--catalog-selected-pages input`. **92/92 is not
+  claimed until that rebuild/retry completes.** Dark cohorts remain unrun.
+
+
+## New artifact targeted delta (3ebdc58 / release-dev3)
+
+Root fixed enabled semantics (`droplet_editable_text.dart`, select-search
+demo) and rebuilt. Targeted same-artifact retries for `input,select` on
+desktop/light and mobile/light passed **9/9 steps, 0 failures, 5/5 placements
+and interactions, 3/3 code/returns**, including real native Select-Search
+filter typing (`Ankara` typed, `Berlin` removed, `City, Ankara` selected) and
+Input typed/replaced values with strict focus. The temporary disabled-textbox
+proxy/Tab fallback was removed from the harness. `dev3-source-delta.json`
+proves 70/71 demo source hashes + all shader/CLI hashes unchanged (only
+`select_search_demo.dart` demo source changed). Combined with old c890 90/92
+(unchanged source proof): 33/33 pages, 92/92 placements, 92/92 interactions,
+59/59 variant code/returns across the two light viewports; guides remain 6/6
+from old artifact (only dev.3 version strings changed). Dark cohorts unrun.

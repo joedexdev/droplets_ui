@@ -10,8 +10,8 @@ void main() {
   ) async {
     demo.main();
     await tester.pumpAndSettle();
-    expect(find.byType(LiquidScene), findsOneWidget);
-    expect(find.byType(LiquidButton), findsOneWidget);
+    expect(find.byType(DropletScene), findsOneWidget);
+    expect(find.byType(DropletButton), findsOneWidget);
     expect(find.text('Droplets UI'), findsOneWidget);
     final loaded = await tester.runAsync(() async {
       final program = await ui.FragmentProgram.fromAsset(

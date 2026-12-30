@@ -1,0 +1,113 @@
+{
+  "schema": "catalog-source-delta/1",
+  "oldArtifact": {
+    "publicCommit": "c89031e",
+    "manifestSourceDigest": "e7209d48264e0124c70c150682fcae6dab6c9e784e9642c1d3536451db33ead9",
+    "buildMainSha256": "61ea6162c6d171546e8a03f9eb90156245cf1bd9b03b19e61adfc577ba6fbcf2",
+    "buildArtifactSha256": {
+      "main.dart.js": "61ea6162c6d171546e8a03f9eb90156245cf1bd9b03b19e61adfc577ba6fbcf2",
+      "main.dart.wasm": "224d5cd1a6e1a45f2bf5c78e9e714922c18125b608534108920dfb9f3c65305e",
+      "main.dart.mjs": "753bff8b9051607a161d23fc68e0764d76131a6fc40067bd21815b9eae3df8cb",
+      "flutter_bootstrap.js": "6e3cecbcf5538b0b4d1f0b96b05008e1423037b58c5c73d5a985ddfe22471ed8",
+      "shiki_tokenize_worker.js": "e46d48d74830f506de0201be3a32ee98e06575c4dda967609dbaba164295fbb4"
+    }
+  },
+  "newArtifact": {
+    "publicCommit": "3ebdc582fac1f306bf958be197368028386855d8",
+    "manifestSourceDigest": "47524914afc2cea15d12f8fdde7c1a025446e41ac8bc2ac7478a4273a3d95fda",
+    "buildMainSha256": "0ac3abdb7f09523a602fdfc127298fd2a3cde13c3844838bf3a12077bac807e5",
+    "buildArtifactSha256": {
+      "main.dart.js": "0ac3abdb7f09523a602fdfc127298fd2a3cde13c3844838bf3a12077bac807e5",
+      "main.dart.wasm": "3273dcb7099909c648dd76638ec85c7713f33ff3317ebde3ebeff5494a4ffca2",
+      "main.dart.mjs": "753bff8b9051607a161d23fc68e0764d76131a6fc40067bd21815b9eae3df8cb",
+      "flutter_bootstrap.js": "aedd98aa687a274dcf6d0ec5c2b3595ac8f2fdcfe232217bc019de560580b6ba",
+      "shiki_tokenize_worker.js": "e46d48d74830f506de0201be3a32ee98e06575c4dda967609dbaba164295fbb4"
+    }
+  },
+  "sourceInventory": {
+    "count": 71,
+    "changed": [
+      "lib/catalog_variants/select_search_demo.dart"
+    ],
+    "changedSha256": {
+      "lib/catalog_variants/select_search_demo.dart": {
+        "old": "4a382995b95c3f4b0dcd327fc3365b1972e9327310ef9af5a8ebd44fc7e76059",
+        "new": "8cee5725c4213cae9ebfc28721fbf75c6485f49b0fdb1d70376cbd3fb6067ab9"
+      }
+    },
+    "unchangedCount": 70,
+    "unchangedSha256Digest": "75535334b6cce9cf97b4d42dc3089bb74a4f1834cc736d430254fcf517f63d35"
+  },
+  "unchangedStructures": {
+    "shadersEqual": true,
+    "cliRecipesEqual": true,
+    "cliItemsEqual": true,
+    "shaderAssets": 40
+  },
+  "changedPublicFiles": [
+    "pkg/droplets_ui/example/lib/catalog_variants/select_search_demo.dart",
+    "pkg/droplets_ui/lib/src/controls/droplet_editable_text.dart",
+    "pkg/droplets_ui/example/lib/catalog_reference_content.dart (dev.2->dev.3 version text only)",
+    "pkg/droplets_ui/example/tool/browser_release_smoke.mjs",
+    "pkg/droplets_ui/example/tool/catalog_interactions.mjs",
+    "pkg/droplets_ui/example/tool/catalog_select_search_recipe_test.mjs"
+  ],
+  "oldCoverage": {
+    "desktop_light": {
+      "pages": "32/33",
+      "guides": "6/6",
+      "placements": "90/92",
+      "variantCodeAndReturns": "58/59"
+    },
+    "mobile_light": {
+      "pages": "32/33",
+      "guides": "6/6",
+      "placements": "90/92",
+      "variantCodeAndReturns": "58/59"
+    },
+    "missing": [
+      "input/__hero__",
+      "input/input_basic_demo"
+    ]
+  },
+  "newTargetedDelta": {
+    "scope": "select,input",
+    "viewports": [
+      "desktop/light",
+      "mobile/light"
+    ],
+    "pages": "2/2",
+    "placements": "5/5",
+    "interactions": "5/5 non-partial",
+    "variantCodeAndReturns": "3/3",
+    "reports": [
+      "reference/results/catalog-2026-12-30/dev3-retry-desktop-light/report.json",
+      "reference/results/catalog-2026-12-30/dev3-retry-mobile-light/report.json"
+    ]
+  },
+  "aggregate": {
+    "desktop_light": {
+      "pages": "33/33",
+      "guides": "6/6 (old artifact; dev3 changed only dev.2->dev.3 version strings)",
+      "placements": "92/92",
+      "interactions": "92/92 placements non-partial",
+      "variantCodeAndReturns": "59/59"
+    },
+    "mobile_light": {
+      "pages": "33/33",
+      "guides": "6/6 (old artifact; dev3 changed only dev.2->dev.3 version strings)",
+      "placements": "92/92",
+      "interactions": "92/92 placements non-partial",
+      "variantCodeAndReturns": "59/59"
+    },
+    "note": "Old 90/92 remains labeled release-c89031e. New dev3 artifact retried only select,input (5 placements per viewport) with strict real typing, code/interactions; combined with unchanged demo source/shaders/CLI hash proof for the other 70/71 sources. Not relabelled as one-artifact full run."
+  },
+  "harness": {
+    "runnerSha256": "125765672908977fd4bfcd7ef063a4f757dbe16f7da21118ee6bd3c1b0b5397e",
+    "recipesSha256": "cd94aa3fec4a298a97ac82f4542ade54bc1f2d4ed8a0032eed1400ddd2caa5dd",
+    "browser_release_smoke_sha256": "125765672908977fd4bfcd7ef063a4f757dbe16f7da21118ee6bd3c1b0b5397e",
+    "catalog_interactions_sha256": "cd94aa3fec4a298a97ac82f4542ade54bc1f2d4ed8a0032eed1400ddd2caa5dd",
+    "catalog_select_search_recipe_test_sha256": "5ecf1e4fe990d7bd449e1b6d160c291aeb5f5bea66e15e5c024cca8892debba0",
+    "note": "Browser helper/report hash recorded in both dev3 reports. catalog_interactions.mjs has post-3ebdc58 working-tree selector fixes (activeEditor for autofocus filter; punctuation-aware touch key codes) that do not change build artifacts or demo source hashes; root should commit/include them."
+  }
+}

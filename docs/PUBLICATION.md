@@ -1,3 +1,12 @@
+# Publication follow-up · 2026-12-30 · 0.2.0-dev.3
+
+Runtime and CLI 0.2.0-dev.3 are published. Both dry runs reported zero warnings. Pub.dev metadata and downloaded archives agree on SHA-256. The updated standalone hosted example resolves the published runtime and passes analysis and its shader-rendering test. A clean source-only CLI app installs Input and Select examples and analyzes without a runtime dependency.
+
+- droplets_ui: SHA-256 07edff8e2275f249bf5507396c5c478c8254768692b19f5a7aef322c1607795e, 494680 bytes.
+- droplets_ui_cli: SHA-256 898079acc24ed0b9d28eb5fcd3ccb82427a336cbe3295d08d5d3a1e5cbf57945, 494075 bytes.
+
+The fix supplies the enabled-semantics flag that Flutter Web requires for native text input; read-only behavior remains intact. Real desktop/mobile browser retries pass email entry, validation, replacement, city filtering, filtered selection and source copying. Both full repository gates pass: 611 runtime, 137 public / 132 private Gallery, 25 CLI and eight consumer tests. Earlier optical/performance evidence remains attached to its original runtime revision.
+
 # Publication update · 2026-12-30
 
 Runtime and CLI **0.2.0-dev.2** were accepted by pub.dev with zero dry-run warnings. A fresh hosted runtime consumer resolves, analyzes and renders a Widgets-only glass surface and interactive button with gamma shader assets. The hosted CLI activates and installs Carousel, Tabs and Action Target into a separate clean consumer that analyzes without a runtime package dependency.

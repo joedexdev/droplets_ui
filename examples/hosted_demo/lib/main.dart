@@ -17,9 +17,9 @@ class GlassDemo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LiquidTheme(
-      data: const LiquidThemeData(material: LiquidMaterial.clear),
-      child: LiquidScene(
+    return DropletTheme(
+      data: const DropletThemeData(material: DropletMaterial.clear),
+      child: DropletScene(
         background: const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -28,7 +28,7 @@ class GlassDemo extends StatelessWidget {
           ),
         ),
         child: Center(
-          child: LiquidButton(
+          child: DropletButton(
             onPressed: () {},
             child: const Text('Droplets UI'),
           ),

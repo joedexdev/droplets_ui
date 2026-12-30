@@ -1,0 +1,117 @@
+{
+  "status": "passed",
+  "scope": "docs",
+  "viewport": "all",
+  "buildMainSha256": "0ac3abdb7f09523a602fdfc127298fd2a3cde13c3844838bf3a12077bac807e5",
+  "buildArtifactSha256": {
+    "main.dart.js": "0ac3abdb7f09523a602fdfc127298fd2a3cde13c3844838bf3a12077bac807e5",
+    "main.dart.wasm": "3273dcb7099909c648dd76638ec85c7713f33ff3317ebde3ebeff5494a4ffca2",
+    "main.dart.mjs": "753bff8b9051607a161d23fc68e0764d76131a6fc40067bd21815b9eae3df8cb",
+    "flutter_bootstrap.js": "aedd98aa687a274dcf6d0ec5c2b3595ac8f2fdcfe232217bc019de560580b6ba",
+    "shiki_tokenize_worker.js": "e46d48d74830f506de0201be3a32ee98e06575c4dda967609dbaba164295fbb4"
+  },
+  "errors": [],
+  "revision": "3ebdc582fac1f306bf958be197368028386855d8",
+  "steps": [
+    {
+      "name": "first frame and viewport",
+      "viewport": "desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Docs catalog and responsive layout",
+      "viewport": "desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Docs light and dark theme cycle",
+      "viewport": "desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Docs section filters",
+      "viewport": "desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Docs trusted search and result count",
+      "viewport": "desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Docs range detail preview",
+      "viewport": "desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Docs real bundled source and code tab",
+      "viewport": "desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Docs preview and catalog return",
+      "viewport": "desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Docs editable recipe Carousel",
+      "viewport": "desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Docs editable recipe Floating Tab Bar",
+      "viewport": "desktop",
+      "status": "passed"
+    },
+    {
+      "name": "first frame and viewport",
+      "viewport": "mobile",
+      "status": "passed"
+    },
+    {
+      "name": "Docs catalog and responsive layout",
+      "viewport": "mobile",
+      "status": "passed"
+    },
+    {
+      "name": "Docs light and dark theme cycle",
+      "viewport": "mobile",
+      "status": "passed"
+    },
+    {
+      "name": "Docs section filters",
+      "viewport": "mobile",
+      "status": "passed"
+    },
+    {
+      "name": "Docs trusted search and result count",
+      "viewport": "mobile",
+      "status": "passed"
+    },
+    {
+      "name": "Docs range detail preview",
+      "viewport": "mobile",
+      "status": "passed"
+    },
+    {
+      "name": "Docs real bundled source and code tab",
+      "viewport": "mobile",
+      "status": "passed"
+    },
+    {
+      "name": "Docs preview and catalog return",
+      "viewport": "mobile",
+      "status": "passed"
+    },
+    {
+      "name": "Docs editable recipe Carousel",
+      "viewport": "mobile",
+      "status": "passed"
+    },
+    {
+      "name": "Docs editable recipe Floating Tab Bar",
+      "viewport": "mobile",
+      "status": "passed"
+    }
+  ]
+}
