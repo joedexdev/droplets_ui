@@ -1255,6 +1255,11 @@ async function runCatalog(v, labels) {
     const options = { roles: ['button'], actionable: true, scroll: 1, scrollAttempts: 22, scrollPoint: indexPoint,
       rectFilter: rect => rect && (v.name !== 'desktop' ||
         (rect.left >= 0 && rect.right <= 232 && rect.top >= 64 && rect.bottom <= v.height - 8)) };
+    // The desktop rail keeps its scroll offset across routes. Reset it to the
+    // top so a virtualized earlier row (Surface / Introduction after Dialog or
+    // Floating Tab Bar) is mounted before locate() scrolls downward to it.
+    await wheel(-1, 2000, indexPoint);
+    await pause(120);
     // Source33's Range slider was fully in bounds, yet the click just after
     // returning from Sweep did not open the article. Reacquire the current
     // index and require stable, unique AX geometry before dispatching input.

@@ -497,6 +497,7 @@ class _ResultsState extends State<_Results>
                           ),
                           Semantics(
                             label: 'Search cities',
+                            enabled: true,
                             child: EditableText(
                               key: editableTextKey,
                               controller: _controller,

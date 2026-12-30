@@ -1,4 +1,6 @@
+## 0.2.0-dev.3
 
+- Correct enabled text-editor semantics and verify Input typing and Select Search filtering through real browser inputs.
 
 ## 0.2.0-dev.2
 

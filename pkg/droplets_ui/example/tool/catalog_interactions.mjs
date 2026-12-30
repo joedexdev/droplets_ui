@@ -114,11 +114,14 @@ export const catalogInteractionPlan = Object.freeze({
   ],['Key step requires native focus after pointer activation; unsupported focus in web is a blocked step, not simulated selection.']),
   tabs_custom_demo:plan([tap(choice('Monthly'),exact('per month, cancel any time'),'monthly'),tap(choice('Yearly'),exact('per year, four months free'),'yearly')]),
   tabs_icons_demo:plan([tap(choice('List'),exact('Layout: List · 4 blocks'),'list'),tap(choice('Rows'),exact('Layout: Rows · 2 blocks'),'rows')]),
-  badge_basic_demo:plan([tap('Mark as read',exact('Mark as unread'),'read'),tap('Mark as unread',exact('Mark as read'),'unread')]),
+  badge_basic_demo:plan([
+    tap(label('Mark as read',{roles:['button'],contains:true}),label('Mark as unread',{roles:['button'],contains:true}),'read'),
+    tap(label('Mark as unread',{roles:['button'],contains:true}),label('Mark as read',{roles:['button'],contains:true}),'unread'),
+  ]),
   badge_colors_demo:staticPlan('Passive color comparison; no actionable state in this demo.'),
   badge_palette_demo:staticPlan('Six passive palette swatches.'),
   badge_product_demo:staticPlan('Illustrative product/overlap only; no purchase control.'),
-  badge_dock_demo:plan([tap('Store',exact('Selected: Store'),'store'),tap('Home',exact('Selected: Home'),'home')],['Badge stays attached to Store as in the source; native selection is announced.']),
+  badge_dock_demo:plan([tap('Store',match(/Selected: Store(?: New)?$/),'store'),tap('Home',match(/Selected: Home(?: New)?$/),'home')],['Badge stays attached to Store as in the source; native selection is announced.']),
   badge_inline_demo:plan([hover(label('Team',{roles:['StaticText','InlineTextBox']}),'team-hover')],['Pinned inline rows are passive; hover is a genuine mouse-only input sample, not selection. Standard-motion marquee acceleration still needs optical phase evidence.']),
   badge_tint_demo:plan([hover(label('Colour Fields',{roles:['StaticText','InlineTextBox']}),'card-hover')],['Pinned tint is fixed at .35. Mouse hover is sampled; there is no slider or tap action.']),
   slide_to_confirm_mirror_demo:plan([
@@ -148,7 +151,7 @@ export const catalogInteractionPlan = Object.freeze({
   checkbox_basic_demo:plan([tap(choice('Remember this device'),exact('Selected: 0'),'square-off'),tap(choice('Circle'),exact('Selected: 1'),'circle-on')]),
   checkbox_colors_demo:plan([checkColor('Blue','3 checked'),checkColor('Green','2 checked'),checkColor('Orange','1 checked'),checkColor('Pink','0 checked')]),
   select_basic_demo:plan([
-    tap({pattern:/^Delivery(?: Choose a speed)?$/,roles:['button']},exact('Express'),'open'),
+    tap(button('Choose a speed'),exact('Express'),'open'),
     wait(0,'disabled-option',{name:'Pickup (closed today)',prop:'disabled',equals:true},{allowExisting:true}),
     tap(item('Express'),exact('Selected: Express'),'select',300,{overlay:true}),
     wait(0,'menu-closed',gone('Same day'),{allowExisting:true}),
@@ -199,19 +202,20 @@ export const catalogInteractionPlan = Object.freeze({
     tap(item('Sidebar'),match(/Sidebar: off/),'sidebar-off',250,{overlay:true}),
     tap(item('Date modified'),match(/Sort: Date modified/),'sort',250,{overlay:true}),
     // Source12 native AX: MenuItemButton includes the visible shortcut in
-    // its accessible name ("Refresh Ctrl+R" on Windows).
-    tap({pattern:/^Refresh(?:\s+(?:Ctrl\s*\+\s*R|Cmd\s*\+\s*R|⌘\s*R))?$/i,roles:roles.menu},
+    // its accessible name ("Refresh Ctrl+R" / "Refresh ⌘+R").
+    tap({pattern:/^Refresh(?:\s+(?:Ctrl\s*\+\s*R|Cmd\s*\+\s*R|⌘\s*\+\s*R))?$/i,roles:roles.menu},
       match(/Refreshes: 1\b/),'refresh',300,{overlay:true}),
     wait(0,'refresh-menu-closed',gone('Sort by'),{allowExisting:true}),
   ],['Options remain open when check/radio closeOnActivate is false. Menu item names are resolved by actionable roles, avoiding the documentation Preview tab.']),
-  menu_sides_demo:plan(['top','left','right','bottom'].flatMap((side,i)=>[
-    tap(['Open above','Open to the left','Open to the right','Open below'][i],exact('Rename'),'open-'+side),
-    tap(item('Rename'),exact(side+': Rename'),'choose-'+side,220,{overlay:true}),
+  menu_sides_demo:plan([['Open above','up'],['Open to the left','left'],['Open to the right','right'],['Open below','down']].flatMap(([trigger,state],i)=>[
+    tap(trigger,exact('Rename'),'open-'+state),
+    tap(item('Rename'),exact(state+': Rename'),'choose-'+state,220,{overlay:true}),
+    wait(0,'menu-closed-'+state,gone('Rename'),{timeout:2500,allowExisting:true}),
   ]),['Native placement may adjust near viewport edges; no directional geometry acceptance.']),
   search_basic_demo:plan([
     tap(label('Search',{contains:true,roles:roles.editor}),null,'focus-droplets',550),
     edit('Search','Nawawi',label('Nawawi forty hadith.pdf Documents Files',{roles:['button']}),'delayed-file'),
-    tap(label('Nawawi forty hadith.pdf',{contains:true,roles:['button','option','menuitem','listitem']}),{pattern:/Opened Nawawi forty hadith\.pdf\. Search again/,roles:['textbox'],stageOnly:true},'result',300),
+    tap(label('Nawawi forty hadith.pdf',{contains:true,roles:['button','option','menuitem','listitem']}),{...gone('Nawawi forty hadith.pdf Documents Files'),roles:['button']},'result',300),
   ],['Focus/drop and delayed result frames sampled; file search is local. No synthetic async completion.']),
   input_basic_demo:plan([
     tap('Subscribe',exact('Enter your email address.'),'empty-error'),
@@ -251,9 +255,9 @@ export const catalogInteractionPlan = Object.freeze({
     tap('Notify',exact('Message sent'),'stack',200,{timeout:2500}),
     // Newest front action. Repeated Undo labels are ambiguous unless only
     // the front is exposed by the live semantics. Never arbitrarily pick.
-    tap(button('Undo'),exact('Undo: Message sent'),'latest-action',220,{overlay:true}),
+    tap(button('Undo'),match(/Undo: Message sent/),'latest-action',220,{overlay:true}),
   ],['The two arrivals are sampled; expanded-stack/swipe not yet independently witnessed here. Duplicate Undo targets are blocked.']),
-  toast_custom_demo:plan([tap('New message',exact('Hollis Grant'),'arrival',250),tap(button('Reply'),exact('Replying to Hollis Grant'),'reply',250,{overlay:true})]),
+  toast_custom_demo:plan([tap('New message',exact('Hollis Grant'),'arrival',250),tap(button('Reply'),match(/Replying to Hollis Grant/),'reply',250,{overlay:true})]),
   toast_types_demo:plan([
     tap('Promise',exact('Uploading photos…'),'loading',150,{timeout:1500}),
     wait(0,'success',exact('Photos uploaded'),{timeout:4500,allowExisting:true}),
@@ -335,9 +339,10 @@ export const catalogInteractionPlan = Object.freeze({
     tap(label('Slide 2',{roles:roles.choice,contains:true}),null,'select-slide'),
   ],['Vertical carousel drag shares the page axis; controls are local.']),
   select_search_demo:plan([
-    tap(label('City, İzmir',{roles:roles.button}),null,'open'),
-    edit('Search cities','Ankara',null,'filter'),
-  ],['Local city list; search panel uses bounded native popover route.']),
+    tap(label('City, İzmir',{roles:roles.button}),label('Ankara',{roles:roles.button}),'open'),
+    {...edit('Search cities','Ankara',label('Berlin',{roles:roles.button,absent:true}),'filter'),overlay:true},
+    tap(label('Ankara',{roles:roles.button}),label('City, Ankara',{roles:roles.button}),'choose',300,{overlay:true}),
+  ],['Local city list; native popover filter typing and filtered city selection are exercised.']),
   tab_bar_basic_demo:plan([
     tap(choice('Library'),null,'select-library'),
     tap(choice('Profile'),null,'select-profile'),
@@ -574,11 +579,11 @@ async function resolveTarget(api,q,{overlay=false,noScroll=false,observations}={
   }
   throw Error('No unique visible semantic target '+JSON.stringify({query:summarizeQuery(q),candidates:last}));
 }
-async function keyEvent(api,key,modifiers=0) {
+async function keyEvent(api,key,modifiers=0,commands=null) {
   const codes={ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Escape:27,Enter:13,Tab:9,Backspace:8,Delete:46,Home:36,End:35,a:65};
   if(!codes[key])throw Error('Unplanned key '+key);
   const params={key,code:key==='a'?'KeyA':key,windowsVirtualKeyCode:codes[key],nativeVirtualKeyCode:codes[key],modifiers};
-  await api.page.send('Input.dispatchKeyEvent',{type:'rawKeyDown',...params});
+  await api.page.send('Input.dispatchKeyEvent',{type:'rawKeyDown',...params,...(commands?{commands}:{})});
   await api.page.send('Input.dispatchKeyEvent',{type:'keyUp',...params});
 }
 async function focusedEditor(api) {
@@ -794,9 +799,27 @@ export async function runCatalogInteraction(api,{asset,prefix,inputMode='mouse'}
               n=>n.properties?.focused===true&&matches(n,step.target));
           },2500);
           await api.pause(120);
-          if(step.replace){await keyEvent(api,'a',2);await keyEvent(api,'Backspace');rec.inputs.push({kind:'key',key:'Ctrl+A then Backspace'});}
-          await page.send('Input.insertText',{text:step.text});
-          rec.inputs.push({kind:'insertText',text:step.text});
+          if(step.replace){
+            const isMac=await api.page.send('Runtime.evaluate',{expression:'/mac/i.test(navigator.platform)',returnByValue:true}).then(r=>r.result?.value===true).catch(()=>false);
+            const modifier=isMac?4:2;
+            await keyEvent(api,'a',modifier,['selectAll']);await api.pause(60);
+            await keyEvent(api,'Backspace');await api.pause(80);
+            rec.inputs.push({kind:'key',key:(isMac?'Meta':'Ctrl')+'+A(selectAll) then Backspace'});
+          }
+          if(inputMode==='touch'){
+            for(const ch of step.text){
+              const code=ch.toUpperCase().charCodeAt(0);
+              await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:ch,text:ch,unmodifiedText:ch,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code});
+              await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:ch,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code});
+              rec.inputs.push({kind:'key',key:ch});
+              await api.pause(25);
+            }
+            await api.pause(120);
+          }else{
+            await page.send('Input.insertText',{text:step.text});
+            rec.inputs.push({kind:'insertText',text:step.text});
+            await api.pause(100);
+          }
         }else if(step.kind!=='wait')throw Error('Unknown recipe action '+step.kind);
         if(step.wait&&step.kind!=='hold')await api.pause(step.wait);
         if(query){

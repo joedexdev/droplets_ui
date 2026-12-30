@@ -46,34 +46,39 @@ class DropletEditableText extends StatelessWidget {
     invalid: invalid,
     rejections: rejections,
     source: source,
-    child: TextFieldTapRegion(
-      groupId: editor.groupId,
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        excludeFromSemantics: true,
-        onTap: editor.focusNode.requestFocus,
-        child: Padding(
-          padding: padding,
-          child: Row(
-            children: [
-              ?leading,
-              Expanded(
-                child: Stack(
-                  alignment: AlignmentDirectional.centerStart,
-                  children: [
-                    if (hint != null)
-                      ValueListenableBuilder(
-                        valueListenable: editor.controller,
-                        child: IgnorePointer(child: hint),
-                        builder: (_, value, child) => value.text.isEmpty
-                            ? child!
-                            : const SizedBox.shrink(),
-                      ),
-                    editor,
-                  ],
+    // Match Flutter TextField / DropletTextField: RenderEditable leaves
+    // isEnabled unset (Tristate.none), which Flutter Web maps to disabled.
+    child: Semantics(
+      enabled: true,
+      child: TextFieldTapRegion(
+        groupId: editor.groupId,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          excludeFromSemantics: true,
+          onTap: editor.focusNode.requestFocus,
+          child: Padding(
+            padding: padding,
+            child: Row(
+              children: [
+                ?leading,
+                Expanded(
+                  child: Stack(
+                    alignment: AlignmentDirectional.centerStart,
+                    children: [
+                      if (hint != null)
+                        ValueListenableBuilder(
+                          valueListenable: editor.controller,
+                          child: IgnorePointer(child: hint),
+                          builder: (_, value, child) => value.text.isEmpty
+                              ? child!
+                              : const SizedBox.shrink(),
+                        ),
+                      editor,
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
