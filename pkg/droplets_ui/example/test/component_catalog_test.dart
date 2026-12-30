@@ -193,7 +193,12 @@ void main() {
             widget.semanticLabel == 'More message actions',
       );
       expect(more, findsOneWidget);
-      await tester.ensureVisible(more);
+      await tester.scrollUntilVisible(more, -120, scrollable: detailScroll());
+      await Scrollable.ensureVisible(
+        tester.element(more),
+        alignment: .5,
+        duration: Duration.zero,
+      );
       await tester.pump();
       expect(more.hitTestable(), findsOneWidget);
       await tester.tap(more);
