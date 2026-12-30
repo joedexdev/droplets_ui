@@ -7,7 +7,7 @@ Use the ordinary [droplets_ui](https://pub.dev/packages/droplets_ui) Flutter pac
 Install the public CLI once (Dart 3.14.4+; Flutter 3.50.4+ for consuming apps):
 
 ```sh
-dart install droplets_ui_cli@0.2.0-dev.1
+dart install droplets_ui_cli@0.2.0-dev.2
 ```
 
 Then run `droplet` commands from your Flutter app directory. To install a checkout of this repository instead, run this from the repository root:
@@ -16,7 +16,7 @@ Then run `droplet` commands from your Flutter app directory. To install a checko
 dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"
 ```
 
-`0.2.0-dev.1` is a breaking update from the 0.1 packages: runtime APIs, installed exports and source paths use the `Droplet*` names and `lib/ui/droplet/`, with no deprecated aliases. If you have a 0.1 project, keep its old dependencies resolved, run `droplet migrate --dry-run`, review the list, then run `droplet migrate`. Migration stops if a local edit conflicts. The local backup under `.droplet/` may contain private code; keep it out of version control.
+`0.2.0-dev.2` is a breaking update from the 0.1 packages: runtime APIs, installed exports and source paths use the `Droplet*` names and `lib/ui/droplet/`, with no deprecated aliases. If you have a 0.1 project, keep its old dependencies resolved, run `droplet migrate --dry-run`, review the list, then run `droplet migrate`. Migration stops if a local edit conflicts. The local backup under `.droplet/` may contain private code; keep it out of version control.
 
 ## Blocks and motion
 

@@ -495,6 +495,227 @@ void main() {
       expect(source.image.width * source.image.height, lessThan(900000));
     },
   );
+
+  testWidgets(
+    'segmented control drops pressed during the 80 ms apart grace window',
+    (tester) async {
+      String selected = 'a';
+      await tester.pumpWidget(
+        _host(
+          StatefulBuilder(
+            builder: (context, setState) =>
+                DropletSlidingSegmentedControl<String>(
+                  groupValue: selected,
+                  onValueChanged: (value) {
+                    if (value != null) setState(() => selected = value);
+                  },
+                  children: const {
+                    'a': Text('One'),
+                    'b': Text('Two'),
+                    'c': Text('Three'),
+                  },
+                ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Hold on unselected 'c' past the 100 ms apart timer with a parent that
+      // does not immediately commit the selection on release, exercising the
+      // 80 ms grace window directly.
+      await tester.pumpWidget(
+        _host(
+          DropletSlidingSegmentedControl<String>(
+            groupValue: selected,
+            onValueChanged: (_) {},
+            children: const {
+              'a': Text('One'),
+              'b': Text('Two'),
+              'c': Text('Three'),
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Three')),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      var lens = tester.widget<DropletTabsOpticalLens>(
+        find.byType(DropletTabsOpticalLens),
+      );
+      expect(lens.apart, isTrue);
+      expect(lens.pressed, isTrue);
+      // Release without dragging or committing a click: grace keeps apart=true
+      // while pressed must drop immediately to false.
+      await gesture.up();
+      await tester.pump();
+      lens = tester.widget<DropletTabsOpticalLens>(
+        find.byType(DropletTabsOpticalLens),
+      );
+      expect(lens.apart, isTrue);
+      expect(
+        lens.pressed,
+        isFalse,
+        reason: 'pressed must drop immediately when entering the 80 ms grace',
+      );
+      // After the 80 ms grace expires, apart clears as well.
+      await tester.pump(const Duration(milliseconds: 100));
+      lens = tester.widget<DropletTabsOpticalLens>(
+        find.byType(DropletTabsOpticalLens),
+      );
+      expect(lens.apart, isFalse);
+      expect(lens.pressed, isFalse);
+      await tester.pumpAndSettle();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    },
+  );
+
+  group('DropletAnimatedLens externalRect/externalOpen contract', () {
+    const baseTarget = Rect.fromLTWH(10, 8, 80, 32);
+    const extRect = Rect.fromLTWH(120, 4, 96, 40);
+
+    Widget buildLens({
+      Rect target = baseTarget,
+      Rect? externalRect,
+      double? externalOpen,
+      bool snap = false,
+      bool tickerEnabled = true,
+      void Function(bool traveling)? onTravel,
+    }) => _host(
+      TickerMode(
+        enabled: tickerEnabled,
+        child: SizedBox(
+          width: 240,
+          height: 56,
+          child: DropletAnimatedLens<String>(
+            target: target,
+            externalRect: externalRect,
+            externalOpen: externalOpen,
+            material: DropletMaterial.clear,
+            restingColor: const Color(0x14000000),
+            snap: snap,
+            child: Builder(
+              builder: (context) {
+                onTravel?.call(DropletAnimatedLens.isTravelingOf(context));
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Rect surfacePositionedRect(WidgetTester tester) {
+      final surface = find.descendant(
+        of: find.byType(DropletAnimatedLens<String>),
+        matching: find.byType(DropletSurface),
+      );
+      final positioned = find.ancestor(
+        of: surface.first,
+        matching: find.byType(Positioned),
+      );
+      final widget = tester.widget<Positioned>(positioned.first);
+      return Rect.fromLTWH(
+        widget.left!,
+        widget.top!,
+        widget.width!,
+        widget.height!,
+      );
+    }
+
+    testWidgets('rejects unpaired and non-finite/empty external inputs', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildLens(externalRect: extRect));
+      expect(tester.takeException(), isA<ArgumentError>());
+
+      await tester.pumpWidget(buildLens(externalOpen: 0.5));
+      expect(tester.takeException(), isA<ArgumentError>());
+
+      await tester.pumpWidget(
+        buildLens(
+          externalRect: const Rect.fromLTWH(double.nan, 0, 20, 20),
+          externalOpen: 0.5,
+        ),
+      );
+      expect(tester.takeException(), isA<ArgumentError>());
+
+      await tester.pumpWidget(
+        buildLens(externalRect: Rect.zero, externalOpen: 0.5),
+      );
+      expect(tester.takeException(), isA<ArgumentError>());
+
+      await tester.pumpWidget(
+        buildLens(externalRect: extRect, externalOpen: double.nan),
+      );
+      expect(tester.takeException(), isA<ArgumentError>());
+
+      await tester.pumpWidget(
+        buildLens(externalRect: extRect, externalOpen: double.infinity),
+      );
+      expect(tester.takeException(), isA<ArgumentError>());
+    });
+
+    testWidgets('external <-> internal didUpdate transitions cleanly', (
+      tester,
+    ) async {
+      bool? traveling;
+      await tester.pumpWidget(
+        buildLens(
+          externalRect: extRect,
+          externalOpen: 0.6,
+          onTravel: (v) => traveling = v,
+        ),
+      );
+      await tester.pump();
+      expect(surfacePositionedRect(tester), extRect);
+      expect(traveling, isTrue);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      // Leave external mode -> internal spring resumes toward moved target.
+      const moved = Rect.fromLTWH(40, 8, 80, 32);
+      await tester.pumpWidget(
+        buildLens(target: moved, onTravel: (v) => traveling = v),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pumpAndSettle();
+      expect(surfacePositionedRect(tester).center.dx, closeTo(80, 0.5));
+      expect(traveling, isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('TickerMode off and snap render canonical target rect', (
+      tester,
+    ) async {
+      bool? traveling;
+      await tester.pumpWidget(
+        buildLens(
+          externalRect: extRect,
+          externalOpen: 1.0,
+          tickerEnabled: false,
+          onTravel: (v) => traveling = v,
+        ),
+      );
+      await tester.pump();
+      expect(surfacePositionedRect(tester), baseTarget);
+      expect(traveling, isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      await tester.pumpWidget(
+        buildLens(
+          externalRect: extRect,
+          externalOpen: 1.0,
+          snap: true,
+          onTravel: (v) => traveling = v,
+        ),
+      );
+      await tester.pump();
+      expect(surfacePositionedRect(tester), baseTarget);
+      expect(traveling, isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+  });
 }
 
 class _ProbeForeground extends StatelessWidget {

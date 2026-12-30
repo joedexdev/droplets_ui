@@ -28,7 +28,7 @@ def frames_text(entry):
 def native_tables(report):
     summary = {(row['component'], row['state']): row for row in report['summary']}
     lines = [
-        '| Component / state | Frames r0/r1/r2 | UI p50/p95/p99 (ms) | Raster p50/p95/p99 (ms) | Total p50/p95/p99 (ms) | Over budget (tol) | PSS/RSS (KiB) | GED median |',
+        '| Component / state | Frames per round | UI p50/p95/p99 (ms) | Raster p50/p95/p99 (ms) | Total p50/p95/p99 (ms) | Over budget (tol) | PSS/RSS (KiB) | GED median |',
         '| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |',
     ]
     for component, states in STATES.items():
@@ -37,8 +37,13 @@ def native_tables(report):
             if not row:
                 continue
             gpu = '—'
-            if row.get('gpuMedianMHz') is not None or row.get('gpuMedianLoadingPercent') is not None:
-                gpu = f"{row.get('gpuMedianLoadingPercent', '—')}% @ {row.get('gpuMedianMHz', '—')} MHz"
+            gpu_mhz = row.get('gpuMedianMHz', row.get('gpuMedianMHzMedian'))
+            gpu_load = row.get(
+                'gpuMedianLoadingPercent',
+                row.get('gpuMedianLoadingPercentMedian'),
+            )
+            if gpu_mhz is not None or gpu_load is not None:
+                gpu = f"{gpu_load if gpu_load is not None else '—'}% @ {gpu_mhz if gpu_mhz is not None else '—'} MHz"
             ui = '/'.join(ms(row.get(f'buildP{k}UsMedian')) for k in (50, 95, 99))
             raster = '/'.join(ms(row.get(f'rasterP{k}UsMedian')) for k in (50, 95, 99))
             total = '/'.join(ms(row.get(f'totalP{k}UsMedian')) for k in (50, 95, 99))

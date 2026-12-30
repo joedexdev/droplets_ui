@@ -313,7 +313,7 @@ class _DropletCohesionSurfaceState extends State<DropletCohesionSurface> {
   Object? _reportedError;
   final _shaders = <ui.FragmentProgram, ui.FragmentShader>{};
   SharedExplicitBlur? _blurLease;
-  Object? _blurSourceKey;
+  ui.Image? _blurSourceKey;
   ui.Image? _blurImage;
   Rect? _blurRegion;
   Size? _blurOutput;
@@ -334,7 +334,6 @@ class _DropletCohesionSurfaceState extends State<DropletCohesionSurface> {
   void _releaseBlur() {
     _blurLease?.release();
     _blurLease = null;
-    _blurSourceKey = null;
     _blurImage = null;
     _blurRegion = null;
     _blurOutput = null;
@@ -352,9 +351,11 @@ class _DropletCohesionSurfaceState extends State<DropletCohesionSurface> {
       _releaseBlur();
       return null;
     }
-    final sourceKey = widget.source.image;
+    final suppliedKey = widget.source.image;
+    final sourceKey = _blurSourceKey != null && _image.isCloneOf(suppliedKey)
+        ? _blurSourceKey!
+        : suppliedKey;
     if (_blurLease != null &&
-        identical(_blurSourceKey, sourceKey) &&
         identical(_blurImage, _image) &&
         _blurRegion == region &&
         _blurOutput == output &&
@@ -400,8 +401,10 @@ class _DropletCohesionSurfaceState extends State<DropletCohesionSurface> {
       _reportedError = null;
       _releaseBlur();
     }
-    if (!identical(widget.source.image, oldWidget.source.image)) {
+    if (!identical(widget.source.image, oldWidget.source.image) &&
+        !_image.isCloneOf(widget.source.image)) {
       _releaseBlur();
+      _blurSourceKey = null;
       final next = widget.source.image.clone();
       final previous = _image;
       _image = next;
@@ -536,6 +539,7 @@ class _DropletCohesionSurfaceState extends State<DropletCohesionSurface> {
 
     final Widget background;
     if (highContrast) {
+      _releaseBlur();
       background = tinted();
     } else if (legacyCached != null &&
         (_prefilterAsset == null || prefilterCached != null)) {

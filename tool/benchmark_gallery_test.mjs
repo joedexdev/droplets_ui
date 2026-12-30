@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 import {
   parseArgs, BenchmarkArgError, DEFAULT_CONFIG, VIEWPORT, MIN_SAMPLE_MS, MIN_REPETITIONS,
   resolveSafePath, createStaticServer, percentile, frameStats, deltaMetrics, median, iqr,
-  seededRandom, makeSchedule, inspectFlutterArtifact, discoverDemoNames, interactionPlan,
-  isContentionSuspected, READINESS, NEW_SIX, FLUTTER_HEAP_LIMITATION,
+  seededRandom, makeSchedule, inspectFlutterArtifact, discoverDemoNames, interactionPlan, interactionCoverage, requireMatchedInteractions,
+  isContentionSuspected, enforceContentionPolicy, READINESS, NEW_SIX, FLUTTER_HEAP_LIMITATION,
   CROSS_ORIGIN_HEADERS, FLUTTER_BACKENDS, MEMORY_LIMITATIONS,
   classifyFlutterBackend, validateFlutterBackendPolicy, processInfoDeltas, buildSummary,
 } from './benchmark_gallery.mjs';
@@ -368,4 +368,24 @@ test('interaction plans are matched, deterministic and stay inside the sample wi
   assert.equal(isContentionSuspected([1, 1.2], 10), false);
   assert.equal(isContentionSuspected([1, 8], 10), true);
   assert.equal(isContentionSuspected([8, 3], 10), true);
+});
+
+test('strict contention acceptance rejects noisy runs without changing recorded policy', () => {
+  assert.equal(parseArgs(['--contention-policy', 'fail']).contentionPolicy, 'fail');
+  assert.throws(() => parseArgs(['--contention-policy', 'ignore']), /record or fail/);
+  assert.doesNotThrow(() => enforceContentionPolicy('record', [12, 20], 10, 'test'));
+  assert.doesNotThrow(() => enforceContentionPolicy('fail', [1, 2], 10, 'test'));
+  assert.throws(() => enforceContentionPolicy('fail', [8], 10, 'preflight'), /preflight/);
+  assert.throws(() => enforceContentionPolicy('fail', [1, 7], 10, 'measurement'), /not accepted/);
+});
+
+test('component interaction claims reject generic pointer sweeps', () => {
+  assert.deepEqual(interactionCoverage('unknown-demo'), {
+    recipe:'generic-pointer-sweep', matched:false,
+  });
+  assert.equal(parseArgs(['--interaction-policy','matched']).interactionPolicy,'matched');
+  assert.throws(()=>parseArgs(['--interaction-policy','fake']),/matched or allow-generic/);
+  assert.doesNotThrow(()=>requireMatchedInteractions(NEW_SIX,'matched'));
+  assert.throws(()=>requireMatchedInteractions(['unknown-demo'],'matched'),/Missing component/);
+  assert.doesNotThrow(()=>requireMatchedInteractions(['unknown-demo'],'allow-generic'));
 });

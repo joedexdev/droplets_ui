@@ -8,7 +8,7 @@ with real calibrated edge/radial/bezel refraction, 1-read prefiltered Gaussian
 frost, smooth-min SDF cohesion, page-level Gather/Sweep optics, and idiomatic
 Widgets-first Flutter controls with designed defaults.
 
-Requires **Flutter 3.50.4+ / Dart 3.14.4+**. **0.2.0-dev.1** is a development prerelease with the renamed `Droplet*` API. It is a breaking change from the published 0.1 `Liquid*` packages, which keep their original names; 0.2 keeps no deprecated aliases. See the [0.2 migration guide](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/migration-0.2.md) and `droplet migrate`.
+Requires **Flutter 3.50.4+ / Dart 3.14.4+**. **0.2.0-dev.2** is a development prerelease with the renamed `Droplet*` API. It is a breaking change from the published 0.1 `Liquid*` packages, which keep their original names; 0.2 keeps no deprecated aliases. See the [0.2 migration guide](https://github.com/joedexdev/droplets_ui/blob/feature/droplet-0.2/docs/migration-0.2.md) and `droplet migrate`.
 
 Read the [agent index](llms.txt) in this checkout or fetch [the Gallery’s plain-text index](https://droplets.makerr.site/llms.txt). It links each supported control to its install command and real Dart usage; no JavaScript is required.
 
@@ -35,14 +35,14 @@ Playback, checkout and slides have ready-made compositions: `DropletMediaToolbar
 In an existing Flutter application, add the published development prerelease:
 
 ```sh
-flutter pub add droplets_ui:^0.2.0-dev.1
+flutter pub add droplets_ui:^0.2.0-dev.2
 ```
 
 Or set the dependency in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  droplets_ui: ^0.2.0-dev.1
+  droplets_ui: ^0.2.0-dev.2
 ```
 
 Run `flutter pub get`. The exact prerelease constraint keeps 0.1 projects on their existing `Liquid*` packages until they are ready to rename.

@@ -361,11 +361,141 @@ final class _Spring {
         velocity = e * wd * (b * c - d * s) - zeta * omega * delta;
       }
     }
+    // Upstream stepSpring internal scale-based snap (engine.ts:451-457).
+    final scale = math.max(1.0, target.abs());
+    if ((x - target).abs() < 5e-4 * scale && velocity.abs() < 0.005 * scale) {
+      snap(target);
+      return false;
+    }
     if ((x - target).abs() < threshold && velocity.abs() < velocityThreshold) {
       snap(target);
       return false;
     }
     return true;
+  }
+}
+
+double _tanh(double z) {
+  if (z > 20) return 1;
+  if (z < -20) return -1;
+  final e = math.exp(2 * z);
+  return (e - 1) / (e + 1);
+}
+
+/// Soft-limit ramp from `glass-tab-bar-motion.ts`: past `low` and `high` a
+/// value advances progressively less toward the asymptotic tail.
+double _soft(double x, double low, double high) {
+  final edge = x.clamp(low, high).toDouble();
+  final tail = (high - low) / 3;
+  return tail > 0 ? edge + tail * _tanh((0.55 * (x - edge)) / tail) : edge;
+}
+
+/// Speed-driven lens flex (`createFlex` in upstream `glass-tab-bar-motion.ts`):
+/// speeding up lengthens and thins the lens; slowing down gathers it.
+final class _TabBarFlex {
+  final width = _Spring(1);
+  final height = _Spring(1);
+  final drift = _Spring(0);
+  double? _at;
+  double _speed = 0;
+  double _change = 0;
+  bool _sampled = false;
+  double _since = 0;
+  double _toW = 1;
+  double _toH = 1;
+  double _toX = 0;
+  double _toResponse = 0.444;
+  double _toDamping = 0.56;
+
+  void reset() {
+    _at = null;
+    _sampled = false;
+    _speed = 0;
+    _change = 0;
+    _since = 0;
+    width.snap(1);
+    height.snap(1);
+    drift.snap(0);
+    _toW = 1;
+    _toH = 1;
+    _toX = 0;
+  }
+
+  /// `x`: the lens centre in the bar's coordinates (including bar pull/scale);
+  /// `w`, `h`: the lens dimensions it is travelling toward.
+  bool step(double dt, double x, double w, double h) {
+    _since += dt;
+    final drawn = x + drift.x * width.x;
+    if (_at == null || _since > 0.05 + 1e-9) {
+      _sampled = false;
+      _at = drawn;
+      _speed = 0;
+      _change = 0;
+      _since = 0;
+    } else if (_since >= 0.4 / 120) {
+      final next = _at! + 0.3 * (drawn - _at!);
+      final weight = _sampled ? 0.3 : 1.0;
+      final now = _speed + weight * ((next - _at!) / _since - _speed);
+      _change += weight * ((now.abs() - _speed.abs()) / _since - _change);
+      _speed = now;
+      _at = next;
+      _sampled = true;
+      _since = 0;
+    }
+    final omega = 2 * math.pi / _toResponse;
+    final safeW = math.max(1.0, w);
+    final safeH = math.max(1.0, h);
+    final a = width.step(
+      _toW,
+      omega,
+      _toDamping,
+      dt,
+      threshold: 0.01 / safeW,
+      velocityThreshold: 0.2 / safeW,
+    );
+    final b = height.step(
+      _toH,
+      omega,
+      _toDamping,
+      dt,
+      threshold: 0.01 / safeH,
+      velocityThreshold: 0.2 / safeH,
+    );
+    final c = drift.step(
+      _toX,
+      omega,
+      _toDamping,
+      dt,
+      threshold: 0.01,
+      velocityThreshold: 0.2,
+    );
+    final t = ((math.min(w, h) - 37) / 33).clamp(0.0, 1.0).toDouble();
+    final room = 10 + 90 * t;
+    final low = 0.9 - 0.15 * t;
+    final high = 1.1 + 0.05 * t;
+    final push = _change.abs() < 0.001 ? 0.0 : _change / (2000 + 500 * t);
+    final widest = math.min(high, 1 + room / safeW);
+    final thinnest = math.max(low, 1 - room / safeH);
+    final sx = _soft(
+      1 + push * (widest - 1),
+      math.max(low, 1 - room / safeW),
+      widest,
+    );
+    final sy = _soft(
+      1 + push * (thinnest - 1),
+      thinnest,
+      math.min(high, 1 + room / safeH),
+    );
+    _toW = sx;
+    _toH = sy;
+    _toX = (((1 - sx) * w) / 2) * (_speed < -0.001 ? -1 : 1);
+    _toResponse = 0.444 + 0.056 * t;
+    _toDamping = 0.56 + 0.34 * t;
+    return a ||
+        b ||
+        c ||
+        (sx - width.x).abs() > 1e-4 ||
+        (sy - height.x).abs() > 1e-4;
   }
 }
 
@@ -482,7 +612,40 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
   final _pullX = _Spring(0);
   final _pullY = _Spring(0);
   final _strain = _Spring(0);
+  final _lensX = _Spring(0);
+  final _lensW = _Spring(0);
+  final _lensLift = _Spring(0);
+  final _lensClear = _Spring(0);
+  final _flex = _TabBarFlex();
+  bool _barMoving = false;
+  bool _lensMoving = false;
+  bool _flexBending = false;
+  bool _lensInitialized = false;
   double _targetGrow = 1, _targetX = 0, _targetY = 0, _targetStrain = 0;
+
+  // Read-only snapshots for deterministic motion/rect regression tests.
+  @visibleForTesting
+  double get debugLensX => _lensX.x;
+  @visibleForTesting
+  double get debugLensW => _lensW.x;
+  @visibleForTesting
+  double get debugLift => _lensLift.x;
+  @visibleForTesting
+  double get debugClear => _lensClear.x;
+  @visibleForTesting
+  double get debugFlexWidth => _flex.width.x;
+  @visibleForTesting
+  double get debugFlexHeight => _flex.height.x;
+  @visibleForTesting
+  double get debugFlexDrift => _flex.drift.x;
+  @visibleForTesting
+  bool get debugArriving => _arriving;
+  @visibleForTesting
+  bool get debugLowering => _lowering;
+  @visibleForTesting
+  int get debugBarFrameCount => _frame.value;
+  @visibleForTesting
+  int get debugLensFrameCount => _lensFrame.value;
 
   double _barWidth = _maxBarWidth;
   double _column = (_maxBarWidth - 2 * _rowIn) / 4;
@@ -494,8 +657,9 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
   double _downX = 0, _downY = 0, _moveX = 0;
 
   bool _raised = false;
+  bool _arriving = false;
+  bool _lowering = false;
   double _raisedFor = 0;
-  Timer? _lowerTimer;
   bool _snapNext = false;
   bool _suppressTap = false;
 
@@ -520,6 +684,17 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     _ticker = createTicker(_tick);
   }
 
+  void _snapLens() {
+    _lensX.snap(_slotCenter(_selectedIndex));
+    _lensW.snap(_pillWidth);
+    _lensLift.snap(0);
+    _lensClear.snap(0);
+    _flex.reset();
+    _lensMoving = false;
+    _flexBending = false;
+    _lensInitialized = true;
+  }
+
   @override
   void didUpdateWidget(DropletFloatingTabBar oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -530,10 +705,11 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       if (nextIndex != _selectedIndex) {
         _selectedIndex = nextIndex;
         _raised = false;
+        _arriving = false;
+        _lowering = false;
         _raisedFor = 0;
-        _lowerTimer?.cancel();
-        _lowerTimer = null;
         _snapNext = true;
+        _snapLens();
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _snapNext) setState(() => _snapNext = false);
         });
@@ -561,10 +737,9 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     final reduced =
         !DropletTheme.of(context).motion.enabled ||
         (media?.disableAnimations ?? false) ||
-        (media?.accessibleNavigation ?? false);
+        (media?.accessibleNavigation ?? false) ||
+        !TickerMode.valuesOf(context).enabled;
     if (reduced && !_reduced) {
-      _lowerTimer?.cancel();
-      _lowerTimer = null;
       _pointer = null;
       _held = false;
       _dragging = false;
@@ -572,11 +747,15 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       _pressedIndex = null;
       _overIndex = null;
       _raised = false;
+      _arriving = false;
+      _lowering = false;
       _raisedFor = 0;
+      _barMoving = false;
       _grow.snap(1);
       _pullX.snap(0);
       _pullY.snap(0);
       _strain.snap(0);
+      _snapLens();
       _targetGrow = 1;
       _targetX = 0;
       _targetY = 0;
@@ -591,7 +770,6 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
 
   @override
   void dispose() {
-    _lowerTimer?.cancel();
     _ticker.dispose();
     _frame.dispose();
     _lensFrame.dispose();
@@ -634,7 +812,6 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       0.05,
     );
     _lastTick = elapsed;
-    if (_raised) _raisedFor += dt;
     final weight = _weigh(_barWidth, _barHeight);
     final omega = _held ? weight.holdOmega : weight.releaseOmega;
     final zeta = _held ? weight.holdZeta : weight.releaseZeta;
@@ -670,15 +847,99 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       threshold: 0.0005,
       velocityThreshold: 0.002,
     );
+    final restHeight = _barHeight - 2 * _pillOver;
+    // Upstream TAB_BAR.settle / follow / size / rise / fade springs are the
+    // single authoritative source driving arrival, lowering, createFlex and
+    // the painted rect (glass-tab-bar-motion.ts:285-311).
+    final barSx = math.max(0.01, _grow.x + _strain.x);
+    final lensGoal = _activeLensCenter();
+    final lensOmega = _dragging ? 2 * math.pi / 0.2 : 2 * math.pi / 0.4;
+    final lensXMoving = _lensX.step(
+      lensGoal,
+      lensOmega,
+      0.85,
+      dt,
+      threshold: 0.01,
+      velocityThreshold: 0.2,
+    );
+    final lensWMoving = _lensW.step(
+      _pillWidth,
+      2 * math.pi / 0.25,
+      1.0,
+      dt,
+      threshold: 0.01,
+      velocityThreshold: 0.2,
+    );
+    final wasRaised = _raised;
+    if (_arriving && (_lensX.x - lensGoal).abs() < 8.0) {
+      _arriving = false;
+      _lowering = true;
+    }
+    if (_raised) _raisedFor += dt;
+    if (_lowering && _raisedFor >= 0.22) {
+      _raised = false;
+      _lowering = false;
+    }
+    final liftMoving = _lensLift.step(
+      _raised ? 1.0 : 0.0,
+      2 * math.pi / 0.25,
+      1.0,
+      dt,
+      threshold: 0.01 / _lift,
+      velocityThreshold: 0.2 / _lift,
+    );
+    final clearMoving = _lensClear.step(
+      _raised ? 1.0 : 0.0,
+      2 * math.pi / (_raised ? 0.25 : 0.4),
+      1.0,
+      dt,
+      threshold: 0.01 / 2,
+      velocityThreshold: 0.2 / 2,
+    );
+    final wasFlexBending = _flexBending;
+    if (_raised || liftMoving || clearMoving || _flexBending) {
+      _flexBending = _flex.step(
+        dt,
+        _barWidth / 2 + _pullX.x * barSx + (_lensX.x - _barWidth / 2) * barSx,
+        _pillWidth + (_raised ? _lift : 0),
+        restHeight + (_raised ? _lift : 0),
+      );
+      if (!_flexBending && !_raised && !liftMoving && !clearMoving) {
+        _flex.reset();
+      }
+    } else {
+      _flex.reset();
+      _flexBending = false;
+    }
+    final wasBarMoving = _barMoving;
+    _barMoving = growMoving || xMoving || yMoving || strainMoving;
+    final wasLensMoving = _lensMoving;
+    _lensMoving = lensXMoving || lensWMoving || liftMoving || clearMoving;
     final needsFrames =
-        growMoving || xMoving || yMoving || strainMoving || _held || _raised;
+        _barMoving ||
+        _lensMoving ||
+        _flexBending ||
+        _arriving ||
+        _lowering ||
+        _held ||
+        _raised;
     if (!needsFrames) {
       _ticker.stop();
       _tickerRunning = false;
     }
-    // Only the bar's transform layer listens to spring frames. The tab row,
-    // glass surface and icon/text children are never rebuilt by a tick.
-    if (mounted) _frame.value++;
+    // Notify the bar transform layer only while bar pull/swell/strain springs
+    // move; lens/flex ticks notify only the lens layer, including the final
+    // snapping tick (wasLensMoving / wasFlexBending / _raised transition).
+    if (mounted) {
+      if (_barMoving || wasBarMoving) _frame.value++;
+      if (_lensMoving ||
+          wasLensMoving ||
+          _flexBending ||
+          wasFlexBending ||
+          _raised != wasRaised) {
+        _lensFrame.value++;
+      }
+    }
   }
 
   double _along(double now, double start, double length, double threshold) {
@@ -744,29 +1005,20 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     return _slotCenter(_selectedIndex);
   }
 
-  void _cancelLower() {
-    _lowerTimer?.cancel();
-    _lowerTimer = null;
-  }
-
-  void _scheduleLower(double distance) {
-    _cancelLower();
-    if (_reduced) return;
-    // Settle spring from GlassTabBar: response 0.4, damping 0.85. The lens
-    // stays up for at least 0.22 s from the press, and until it is within 8 px.
-    const omega = 2 * math.pi / 0.4;
-    const zeta = 0.85;
-    final arrival = distance > 8
-        ? math.log(distance / 8) / (zeta * omega)
-        : 0.0;
-    final remainingHang = math.max(0.0, 0.22 - _raisedFor);
-    final wait = math.max(remainingHang, arrival);
-    _lowerTimer = Timer(Duration(microseconds: (wait * 1000000).round()), () {
-      if (!mounted || _held) return;
+  void _beginReleaseLowering(double goal) {
+    if (_reduced) {
+      _arriving = false;
+      _lowering = false;
       _raised = false;
+      _raisedFor = 0;
+      _snapLens();
       _lensFrame.value++;
-      _frame.value++;
-    });
+      return;
+    }
+    // Upstream glass-tab-bar-motion.ts:268-277: stay up until the
+    // authoritative _lensX spring is within 8 px of goal and raisedFor >= 0.22.
+    _arriving = (_lensX.x - goal).abs() >= 8.0;
+    _lowering = !_arriving;
     _startTicker();
   }
 
@@ -780,11 +1032,13 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       _overIndex = index;
       if (keyboard || _reduced) {
         _raised = false;
+        _arriving = false;
+        _lowering = false;
         _raisedFor = 0;
-        _lowerTimer?.cancel();
-        _lowerTimer = null;
+        _snapLens();
       } else {
-        _cancelLower();
+        _arriving = false;
+        _lowering = false;
         _raised = true;
         _raisedFor = 0;
       }
@@ -796,7 +1050,7 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
         if (mounted && _snapNext) setState(() => _snapNext = false);
       });
     } else if (!_held && !_reduced) {
-      _scheduleLower((_slotCenter(index) - _slotCenter(old)).abs());
+      _beginReleaseLowering(_slotCenter(index));
     }
   }
 
@@ -821,7 +1075,8 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     _downX = event.localPosition.dx;
     _downY = event.localPosition.dy;
     _moveX = _downX;
-    _cancelLower();
+    _arriving = false;
+    _lowering = false;
     _raisedFor = 0;
     _raised = true;
     _lensFrame.value++;
@@ -845,7 +1100,6 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
   void _onPointerUp(PointerEvent event) {
     if (event.pointer != _pointer) return;
     final cancelled = event is PointerCancelEvent;
-    final visualCenter = _activeLensCenter();
     final chosen = _overIndex ?? _selectedIndex;
     final old = _selectedIndex;
     final next = cancelled ? old : chosen;
@@ -870,12 +1124,7 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       _lensFrame.value++;
     }
     _setBarTargets(1, 0, 0, 0);
-    if (_reduced) {
-      _raised = false;
-      _lensFrame.value++;
-      return;
-    }
-    _scheduleLower((_slotCenter(next) - visualCenter).abs());
+    _beginReleaseLowering(_slotCenter(next));
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -914,8 +1163,12 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
         final width = constraints.hasBoundedWidth
             ? math.min(_maxBarWidth, constraints.maxWidth)
             : _maxBarWidth;
+        final widthChanged = width != _barWidth;
         _barWidth = width;
         _column = (width - 2 * _rowIn) / widget.items.length;
+        if (!_lensInitialized || (widthChanged && !_held)) {
+          _snapLens();
+        }
         return SizedBox(
           width: width,
           height: _barHeight,
@@ -957,23 +1210,38 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
                     child: AnimatedBuilder(
                       animation: _lensFrame,
                       builder: (context, tabs) {
-                        final ps = Size(
-                          1 + _lift / _pillWidth,
-                          (_barHeight - 2 * _pillOver + _lift) /
-                              (_barHeight - 2 * _pillOver),
+                        final restHeight = _barHeight - 2 * _pillOver;
+                        // Single authoritative painted geometry from the bar's
+                        // own settle/follow/size/rise/fade + createFlex springs
+                        // (glass-tab-bar-motion.ts:304-311). No pressScale >= 1
+                        // clamp and no second spring filtering drift.
+                        final externalRect = Rect.fromCenter(
+                          center: Offset(
+                            _lensX.x + _flex.drift.x * _flex.width.x,
+                            _barHeight / 2,
+                          ),
+                          width: math.max(
+                            0.01,
+                            (_lensW.x + _lift * _lensLift.x) * _flex.width.x,
+                          ),
+                          height: math.max(
+                            0.01,
+                            (restHeight + _lift * _lensLift.x) * _flex.height.x,
+                          ),
                         );
                         return DropletAnimatedLens<String>(
                           target: Rect.fromCenter(
                             center: Offset(_activeLensCenter(), _barHeight / 2),
                             width: _pillWidth,
-                            height: _barHeight - 2 * _pillOver,
+                            height: restHeight,
                           ),
+                          externalRect: externalRect,
+                          externalOpen: _lensClear.x.clamp(0.0, 1.0),
                           cornerRadius: null,
                           material: _lensMaterial(widget.lens, brightness),
                           restingColor: dark ? _pillDark : _pillLight,
                           pressed: _raised,
                           dragging: _dragging && _held,
-                          pressScale: ps,
                           snap: _reduced || _snapNext,
                           child: tabs!,
                         );

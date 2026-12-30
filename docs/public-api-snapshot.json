@@ -5182,6 +5182,18 @@
                 "type": "DropletLensController?",
                 "kind": "optionalNamed",
                 "default": "null"
+              },
+              {
+                "name": "externalRect",
+                "type": "Rect?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "externalOpen",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
               }
             ],
             "returnType": "DropletAnimatedLens<T>"
@@ -5386,6 +5398,22 @@
             "kind": "field",
             "name": "dragging",
             "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "externalOpen",
+            "type": "double?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "externalRect",
+            "type": "Rect?",
             "final": true,
             "readable": true,
             "writable": false
@@ -36591,6 +36619,18 @@
                 "type": "DropletLensController?",
                 "kind": "optionalNamed",
                 "default": "null"
+              },
+              {
+                "name": "externalRect",
+                "type": "Rect?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
+                "name": "externalOpen",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
               }
             ],
             "returnType": "DropletAnimatedLens<T>"
@@ -36795,6 +36835,22 @@
             "kind": "field",
             "name": "dragging",
             "type": "bool",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "externalOpen",
+            "type": "double?",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "externalRect",
+            "type": "Rect?",
             "final": true,
             "readable": true,
             "writable": false

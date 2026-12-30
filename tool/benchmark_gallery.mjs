@@ -51,6 +51,8 @@ export const DEFAULT_CONFIG = Object.freeze({
   modes: ['cold', 'warm'],
   flutterBackend: 'auto',
   processCpu: true,
+  contentionPolicy: 'record',
+  interactionPolicy: 'allow-generic',
   repetitions: MIN_REPETITIONS,
   sampleMs: 1500,
   settleMs: 500,
@@ -140,6 +142,12 @@ export function parseArgs(argv) {
       case 'flutter-backend':
         if (!FLUTTER_BACKENDS.includes(value)) argError(`--flutter-backend must be one of: ${FLUTTER_BACKENDS.join(', ')}`);
         cfg.flutterBackend = value; break;
+      case 'interaction-policy':
+        if (!['matched', 'allow-generic'].includes(value)) argError('--interaction-policy must be matched or allow-generic');
+        cfg.interactionPolicy = value; break;
+      case 'contention-policy':
+        if (!['record', 'fail'].includes(value)) argError('--contention-policy must be record or fail');
+        cfg.contentionPolicy = value; break;
       case 'process-cpu':
         if (!['on', 'off'].includes(value)) argError('--process-cpu must be on or off');
         cfg.processCpu = value === 'on'; break;
@@ -176,6 +184,13 @@ Options:
   --flutter-backend auto|canvaskit|skwasm
                          Required Flutter backend verified from actual network
                          requests (default auto; fails on fallback or unknown)
+  --interaction-policy matched|allow-generic
+                         Require an explicit component interaction recipe, or
+                         record generic sweeps as unmatched (default allow-generic)
+  --contention-policy record|fail
+                         Fail before measurement on high host load; reject a
+                         contended final run after saving its diagnostic report
+                         (default record). No automatic cooling wait.
   --process-cpu on|off   Sample browser-root CDP SystemInfo.getProcessInfo CPU
                          deltas when supported (default on)
   --repetitions N        Integer >= ${MIN_REPETITIONS} (default ${MIN_REPETITIONS})
@@ -789,6 +804,18 @@ const DEMO_RECIPES = {
   'glass-tab-bar-lens': 'tab-bar-lens-clicks',
 };
 
+export function interactionCoverage(demo) {
+  return { recipe: DEMO_RECIPES[demo] ?? 'generic-pointer-sweep',
+    matched: Object.hasOwn(DEMO_RECIPES, demo) };
+}
+
+export function requireMatchedInteractions(demos, policy) {
+  const missing = demos.filter(name => !interactionCoverage(name).matched);
+  if (policy === 'matched' && missing.length) {
+    throw new BenchmarkArgError('Missing component interaction recipes: ' + missing.join(', '));
+  }
+}
+
 export function interactionPlan(demo, durationMs) {
   const id = DEMO_RECIPES[demo] ?? 'generic-pointer-sweep';
   const recipe = RECIPES[id];
@@ -1013,6 +1040,12 @@ export function isContentionSuspected(load1Values, logicalCpus) {
   return max > logicalCpus * CONTENTION_LOAD_FACTOR || max - min > logicalCpus * CONTENTION_LOAD_DELTA;
 }
 
+export function enforceContentionPolicy(policy, loads, cpus, phase) {
+  if (policy === 'fail' && isContentionSuspected(loads, cpus)) {
+    throw Error(`Host contention detected during ${phase}; this run is not accepted. Retry after competing work finishes.`);
+  }
+}
+
 export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
   const reactDir = resolve(cfg.reactDir), flutterDir = resolve(cfg.flutterDir), outDir = resolve(cfg.outDir);
   for (const [label, dir] of [['React', reactDir], ['Flutter', flutterDir]]) {
@@ -1030,6 +1063,7 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
   const demos = cfg.demos ?? discovered;
   const unknown = demos.filter(name => !discovered.includes(name));
   if (unknown.length) throw new BenchmarkArgError(`Unknown demo(s) not present in React bundle: ${unknown.join(', ')}`);
+  requireMatchedInteractions(demos, cfg.interactionPolicy);
   fs.mkdirSync(outDir, { recursive: true });
 
   const hostStart = {
@@ -1037,6 +1071,7 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
     logicalCpus: os.cpus().length, totalMemBytes: os.totalmem(),
     loadavg: os.loadavg(), sampledAt: new Date().toISOString(),
   };
+  enforceContentionPolicy(cfg.contentionPolicy, [hostStart.loadavg[0]], hostStart.logicalCpus, 'preflight');
   const reactArtifact = hashArtifact(reactDir);
   const flutterArtifact = hashArtifact(flutterDir);
   const flutterRenderer = inspectFlutterArtifact(flutterDir);
@@ -1307,6 +1342,8 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
       sampleMs: cfg.sampleMs, settleMs: cfg.settleMs, repetitions: cfg.repetitions,
       seed: cfg.seed, themes: cfg.themes, platforms: cfg.platforms, modes: cfg.modes,
       flutterBackendPolicy: cfg.flutterBackend, processCpu: cfg.processCpu,
+      contentionPolicy: cfg.contentionPolicy ?? 'record',
+      interactionPolicy: cfg.interactionPolicy ?? 'allow-generic',
       crossOriginHeaders: { ...CROSS_ORIGIN_HEADERS },
       demos, readyTimeoutMs: cfg.readyTimeoutMs,
       node: process.version,
@@ -1350,13 +1387,14 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
       order: scheduleRecord,
     },
     interactionRecipes: Object.fromEntries(Object.entries(RECIPES).map(([id, r]) => [id, { description: r.description, kind: r.kind }])),
-    demoInteractionMap: Object.fromEntries(demos.map(d => [d, { recipe: DEMO_RECIPES[d] ?? 'generic-pointer-sweep', matched: true }])),
+    demoInteractionMap: Object.fromEntries(demos.map(d => [d, interactionCoverage(d)])),
     samples,
   };
   fs.writeFileSync(join(outDir, 'raw.json'), JSON.stringify(report, null, 2));
   const summary = buildSummary(report);
   fs.writeFileSync(join(outDir, 'summary.md'), summary);
   try { fs.unlinkSync(join(outDir, 'raw.partial.json')); } catch { /* optional */ }
+  enforceContentionPolicy(cfg.contentionPolicy, hostLoads, hostStart.logicalCpus, 'measurement (raw.json and summary.md retained)');
   return { report, summary };
 }
 
@@ -1395,6 +1433,7 @@ export function buildSummary(report) {
   const procCap = report.browser?.processCpuCapability;
   lines.push(`- Browser: ${report.browser?.version ?? 'unknown'} at \`${report.browser?.executablePath ?? '—'}\`; launch args: ${(report.browser?.launchArgs ?? []).join(' ') || 'none'}; GPU renderer: ${gpu?.renderer ?? 'unavailable'}${gpu?.swiftshader ? ' (software/SwiftShader)' : gpu ? ' (hardware/ANGLE)' : ''}; process CPU deltas: ${procCap?.available ? 'enabled (CDP SystemInfo.getProcessInfo)' : `unavailable (${procCap?.reason ?? 'not sampled'})`}.`);
   lines.push(`- Labels: ${labels.react}; ${labels.flutter} (disk artifact: ${labels.flutterArtifactLabel ?? labels.flutter}). ${labels.flutterNote}`);
+  lines.push(`- Acceptance policies: host contention=${config.contentionPolicy ?? 'record'}, interactions=${config.interactionPolicy ?? 'allow-generic'}.`);
   lines.push(`- Overhead disclosure: ${config.measurementOverhead}`);
   lines.push(`- Cache disclosure: ${config.cacheHeaderNote ?? 'max-age=31536000'}`);
   lines.push(`- React tree sha256 \`${artifacts.react.treeSha256}\` (${artifacts.react.fileCount} files, ${fmtBytes(artifacts.react.rawBytes)}); Flutter tree sha256 \`${artifacts.flutter.treeSha256}\` (${artifacts.flutter.fileCount} files, ${fmtBytes(artifacts.flutter.rawBytes)}). Artifacts unchanged during run.`);

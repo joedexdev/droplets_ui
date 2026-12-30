@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { catalogHeroAsset, assertCatalogInteractionCoverage, runCatalogInteraction, returnedTileContainsOriginalPoint } from './catalog_interactions.mjs';
 import { createStableIndexTarget } from './catalog_index_navigation.mjs';
+import { hashBuildArtifacts, RELEASE_BUILD_ARTIFACTS } from './build_artifacts.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -53,6 +54,9 @@ if (!Number.isInteger(seconds) || seconds < 5 || seconds > (scope === 'catalog' 
 }
 mkdirSync(dirname(out), { recursive: true });
 mkdirSync(out); // Unique output, never overwrite prior evidence.
+const buildArtifacts = hashBuildArtifacts(build, {
+  requireAll: !args.includes('--allow-missing-build-artifacts'),
+});
 const temp = mkdtempSync(join(tmpdir(), 'liquid-release-smoke-'));
 const profile = join(temp, 'chrome-profile');
 const report = {
@@ -62,6 +66,9 @@ const report = {
   browserMode: hardware ? 'headless hardware requested; functional evidence only' : 'headless SwiftShader; functional evidence only',
   viewport, scope, viewports, steps: [], interactions: [], labels: {},
   buildMainSha256: createHash('sha256').update(readFileSync(join(build, 'main.dart.js'))).digest('hex'),
+  buildArtifactSha256: buildArtifacts.hashes,
+  buildArtifactsRequired: RELEASE_BUILD_ARTIFACTS,
+  buildArtifactsMissing: buildArtifacts.missing,
   runnerSha256: createHash('sha256').update(readFileSync(fileURLToPath(import.meta.url))).digest('hex'),
   recipesSha256: createHash('sha256').update(readFileSync(join(here, 'catalog_interactions.mjs'))).digest('hex'),
   sourceRoot,
@@ -878,6 +885,146 @@ function catalogManifest() {
   const manifestPath = arg('--catalog-manifest');
   if (!manifestPath) throw new Error('catalog requires --catalog-manifest <fresh audit JSON>');
   const inventory = JSON.parse(readFileSync(resolve(manifestPath), 'utf8').replace(/^\uFEFF/, ''));
+  if (inventory.schema === 'catalog_browser_manifest/2') {
+    // Complete current Flutter Gallery inventory. Pinned React reference
+    // totals live under inventory.pinnedReference and are never substituted
+    // for the current 33-page / 92-placement scope.
+    if (inventory.scope !== 'current-catalog' || inventory.pin !== pin) {
+      throw new Error('Invalid current catalog manifest identity');
+    }
+    if (inventory.sourceDigest && report.sourceIdentity &&
+        inventory.sourceDigest !== report.sourceIdentity.sourceDigest) {
+      throw new Error('Current catalog manifest does not match the frozen source identity');
+    }
+    const counts = inventory.counts ?? {};
+    if (counts.componentPages !== 33 || counts.placements !== 92 ||
+        counts.variantPlacements !== 59 || counts.distinctSources !== 71 ||
+        counts.cliSources !== 71 || counts.sourceCliItems !== 38 ||
+        counts.guides !== 6 || inventory.pages?.length !== 33 ||
+        inventory.guides?.length !== 6) {
+      throw new Error('Incomplete current catalog manifest counts');
+    }
+    const recipeManifest = JSON.parse(readFileSync(resolve(sourceRoot, '../../droplets_ui_cli/gallery_commands.json'), 'utf8'));
+    const cliDart = readFileSync(join(sourceRoot, 'lib/catalog_cli_commands.g.dart'), 'utf8');
+    const verifiedAssets = new Map();
+    const seenShaders = new Map();
+    function verifiedAsset(asset, expectedSha) {
+      if (verifiedAssets.has(asset) && expectedSha && verifiedAssets.get(asset) !== expectedSha) {
+        throw new Error('Conflicting expected SHA-256 for ' + asset);
+      }
+      const file = readFileSync(join(sourceRoot, asset));
+      const built = readFileSync(join(build, 'assets', asset));
+      const sha256 = createHash('sha256').update(file).digest('hex');
+      if ((expectedSha && sha256 !== expectedSha) || !file.equals(built)) {
+        throw new Error('Stale source or release asset ' + asset);
+      }
+      verifiedAssets.set(asset, sha256);
+      return sha256;
+    }
+    function verifyShader(name) {
+      const entry = inventory.shaders?.[name];
+      if (!entry) throw new Error('Unknown shader in catalog manifest: ' + name);
+      if (!seenShaders.has(name)) {
+        const source = readFileSync(join(sourceRoot, '../shaders', name));
+        const sourceSha = createHash('sha256').update(source).digest('hex');
+        const built = readFileSync(join(build, entry.releaseAsset));
+        if (sourceSha !== entry.sha256 || !source.equals(built)) {
+          throw new Error('Stale shader source or release asset ' + name);
+        }
+        seenShaders.set(name, sourceSha);
+      }
+    }
+    function verifyPlacement(asset, sha, cliIds, command, shaders, label) {
+      const actual = verifiedAsset(asset, sha);
+      const ids = recipeManifest[asset];
+      if (!Array.isArray(ids) || !ids.length ||
+          JSON.stringify(ids) !== JSON.stringify(cliIds)) {
+        throw new Error('CLI recipe mismatch for ' + label + ': ' + asset);
+      }
+      const expectedCommand = 'droplet add ' + ids.join(' ');
+      if (command !== expectedCommand || !cliDart.includes(`'${asset}':`)) {
+        throw new Error('CLI command/source mismatch for ' + label + ': ' + asset);
+      }
+      if (!Array.isArray(shaders) || shaders.some(s => !inventory.shaders?.[s])) {
+        throw new Error('Missing shader list for ' + label + ': ' + asset);
+      }
+      for (const shader of shaders) verifyShader(shader);
+      return actual;
+    }
+    const allSources = new Set();
+    const seenPageSlugs = new Set();
+    for (const page of inventory.pages) {
+      if (page.guide || page.kind !== 'component' ||
+          !page.slug || !page.title || seenPageSlugs.has(page.slug)) {
+        throw new Error('Invalid or duplicate current catalog page: ' + page.slug);
+      }
+      seenPageSlugs.add(page.slug);
+      allSources.add(page.heroAsset);
+      verifyPlacement(page.heroAsset, page.heroSha256, page.cliIds, page.command,
+        page.shaders, page.slug + '/hero');
+      const seenVariantIds = new Set();
+      for (const variant of page.variants ?? []) {
+        if (!variant.demo || seenVariantIds.has(variant.demo) ||
+            !String(variant.asset).startsWith('lib/catalog_')) {
+          throw new Error('Invalid or duplicate variant for ' + page.slug + ': ' + variant.demo);
+        }
+        seenVariantIds.add(variant.demo);
+        allSources.add(variant.asset);
+        verifyPlacement(variant.asset, variant.sha256, variant.cliIds,
+          variant.command, variant.shaders, page.slug + '/' + variant.demo);
+      }
+    }
+    const placements = inventory.pages.reduce((n, page) => n + 1 + (page.variants?.length ?? 0), 0);
+    if (placements !== 92 || allSources.size !== 71 ||
+        Object.keys(recipeManifest).length !== 71 ||
+        inventory.cliItems?.length !== 38) {
+      throw new Error('Current catalog route/source/CLI coverage incomplete');
+    }
+    const seenGuideSlugs = new Set();
+    for (const guide of inventory.guides) {
+      if (!guide.guide || guide.kind !== 'guide' || !guide.slug || !guide.title ||
+          seenGuideSlugs.has(guide.slug)) {
+        throw new Error('Invalid or duplicate current catalog guide: ' + guide.slug);
+      }
+      seenGuideSlugs.add(guide.slug);
+    }
+    const wanted = arg('--catalog-page');
+    const wantedSet = wanted ? new Set(wanted.split(',')) : null;
+    const wantedVariants = arg('--catalog-variant');
+    const wantedVarSet = wantedVariants ? new Set(wantedVariants.split(',')) : null;
+    let pages = inventory.pages.map(page => ({
+      ...page, guide: false,
+      hero: null,
+      variants: page.variants ?? [],
+    }));
+    let guides = inventory.guides;
+    if (wantedSet) {
+      const allRows = [...pages, ...guides];
+      const found = new Set(allRows.filter(row => wantedSet.has(row.slug)).map(row => row.slug));
+      if (found.size !== wantedSet.size) throw new Error('Unknown --catalog-page slug');
+      pages = pages.filter(page => wantedSet.has(page.slug));
+      guides = guides.filter(guide => wantedSet.has(guide.slug));
+    }
+    if (wantedVarSet) {
+      const found = new Set(pages.flatMap(page =>
+        page.variants.filter(v => wantedVarSet.has(v.demo)).map(v => v.demo)));
+      if (found.size !== wantedVarSet.size) throw new Error('Unknown --catalog-variant in selected pages');
+      pages = pages.filter(page => page.variants.some(v => wantedVarSet.has(v.demo)))
+        .map(page => ({...page, variants: page.variants.filter(v => wantedVarSet.has(v.demo))}));
+    }
+    if (!pages.length && !guides.length) throw new Error('No catalog pages selected');
+    return {
+      ...inventory,
+      pages,
+      guides,
+      totalPages: counts.componentPages,
+      totalGuides: counts.guides,
+      totalVariants: counts.variantPlacements,
+      totalVariantPlacements: counts.variantPlacements,
+      totalRoutePlacements: counts.placements,
+      totalDistinctSources: counts.distinctSources,
+    };
+  }
   if (inventory.pin !== pin || inventory.pages.length !== 25 || inventory.variants.length !== 54) {
     throw new Error('Invalid pinned catalog inventory');
   }
@@ -1269,6 +1416,8 @@ async function runCatalog(v, labels) {
   const guideSections={
     introduction:['How it works','Render with the right source','Source and release status'],
     installation:['Requirements','Add the package','Run the documentation'],
+    'source-cli':['Install once','Browse components, motion and blocks','Preview, compare and update'],
+    credits:['Original Liquid Glass — Bilal Abdullah Gürşen','shadcn/ui — editable-source workflow','Original code and distribution'],
     layout:['Glass on the controls, plain panels','Give glass something to bend','Check what you built'],
     ai:['Sources of truth','A prompt that works','Validation'],
   };
@@ -1322,13 +1471,13 @@ async function runCatalog(v, labels) {
       return false;
     }
   }
-  for (const row of manifest.pages) {
+  for (const row of [...manifest.pages, ...(manifest.guides ?? [])]) {
     let onArticle=await catalogStep('Catalog page ' + row.slug, async () => {
       await openIndex(row);
       await pause(450);
       await screenshot('page-' + row.slug);
       if (!row.guide) {
-        await preview('hero-' + row.slug,{page:row.slug,demo:row.hero??'flutter-range',
+        await preview('hero-' + row.slug,{page:row.slug,demo:row.heroDemo??row.hero??'flutter-range',
           asset:row.heroAsset,assetSha256:row.heroSha256});
         await exercise(row.heroAsset, 'hero-' + row.slug);
         activeStage=null;

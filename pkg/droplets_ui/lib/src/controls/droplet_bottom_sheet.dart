@@ -298,10 +298,14 @@ class DropletSheetRoute<T> extends PopupRoute<T> {
           child: ConstrainedBox(constraints: size, child: sheet),
         ),
         builder: (context, child) {
+          // Register as a scene consumer on every build, including when the
+          // sheet settles at a constant y, so enabling regional capture later
+          // cannot miss this legacy geometry consumer.
+          final frame = DropletSceneFrame.maybeOf(context)?.value;
           final y = 1 - _progress(animation!.value);
           if (y != _lastY) {
             _lastY = y;
-            DropletSceneFrame.maybeOf(context)?.value?.invalidateGeometry();
+            frame?.invalidateGeometry();
           }
           return FractionalTranslation(translation: Offset(0, y), child: child);
         },

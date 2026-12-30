@@ -149,6 +149,8 @@ class DropletAnimatedLens<T> extends StatefulWidget {
     this.renderer = DropletRenderMode.auto,
     this.quality,
     this.controller,
+    this.externalRect,
+    this.externalOpen,
   }) : _mode = _LensMode.rectangle,
        value = null,
        assert(cornerRadius == null || cornerRadius >= 0),
@@ -177,6 +179,8 @@ class DropletAnimatedLens<T> extends StatefulWidget {
        dragging = false,
        hovered = false,
        lightPosition = null,
+       externalRect = null,
+       externalOpen = null,
        assert(cornerRadius == null || cornerRadius >= 0),
        assert(hoverExpansion >= 0);
 
@@ -214,10 +218,25 @@ class DropletAnimatedLens<T> extends StatefulWidget {
        dragging = false,
        hovered = false,
        lightPosition = null,
+       externalRect = null,
+       externalOpen = null,
        assert(cornerRadius == null || cornerRadius >= 0),
        assert(hoverExpansion >= 0);
 
   final Rect? target;
+
+  /// Optional externally computed painted rectangle in local coordinates.
+  /// Must be paired with [externalOpen], finite, and nonempty. When paired
+  /// (and neither reduced motion nor [snap] is active), internal travel/open
+  /// springs stop and this rectangle is rendered directly (no double filtering
+  /// or [pressScale] clamping). Under reduced motion or [snap], the canonical
+  /// [target] rect is rendered instead so stale external state never pins the
+  /// lens.
+  final Rect? externalRect;
+
+  /// Optional externally computed lift/clear amount paired with [externalRect].
+  /// Must be finite and provided iff [externalRect] is non-null.
+  final double? externalOpen;
   final DropletLensController? controller;
   final Widget child;
 
@@ -540,12 +559,51 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
     _sync();
   }
 
+  /// Validates that [externalRect] and [externalOpen] are strictly paired and
+  /// finite (and [externalRect] is nonempty). Throws [ArgumentError] on
+  /// mismatch or invalid values, matching [target] and [pressScale].
+  (Rect, double)? _validateExternal() {
+    final external = widget.externalRect;
+    final open = widget.externalOpen;
+    if (external == null && open == null) return null;
+    if (external == null && open != null) {
+      throw ArgumentError.value(
+        open,
+        'externalOpen',
+        'Must be null when externalRect is null',
+      );
+    }
+    if (external != null && open == null) {
+      throw ArgumentError.value(
+        open,
+        'externalOpen',
+        'Must be provided when externalRect is non-null',
+      );
+    }
+    if (!external!.isFinite || external.isEmpty) {
+      throw ArgumentError.value(
+        external,
+        'externalRect',
+        'Expected a finite nonempty rect',
+      );
+    }
+    if (!open!.isFinite) {
+      throw ArgumentError.value(
+        open,
+        'externalOpen',
+        'Expected a finite value',
+      );
+    }
+    return (external, open);
+  }
+
   void _sync() {
     if (!widget.pressScale.isFinite ||
         widget.pressScale.width < 1 ||
         widget.pressScale.height < 1) {
       throw ArgumentError.value(widget.pressScale, 'pressScale');
     }
+    final externalPair = _validateExternal();
     _motion = widget.motion ?? DropletTheme.of(context).motion;
     _reduced =
         dropletSystemReducedMotion(context) ||
@@ -556,6 +614,14 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
     if (target == null || widget.snap || _reduced || !_motion.enabled) {
       _ticker.stop();
       _snapGeometry();
+      return;
+    }
+    if (externalPair != null) {
+      _ticker.stop();
+      // Reset internal open state so leaving external mode later starts clean.
+      _open.snap(0);
+      final extOpen = externalPair.$2.clamp(0.0, 1.15);
+      _traveling.value = extOpen > 0.002 || _pressed || _dragging;
       return;
     }
     _traveling.value = _isOpen(target, moved: moved);
@@ -667,38 +733,62 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
                 builder: (context, _) {
                   final target = _target;
                   if (target == null) return const SizedBox.shrink();
-                  final amount = _open.x.clamp(0.0, 1.15);
-                  final hover =
-                      _hover.x.clamp(0.0, 1.15) * widget.hoverExpansion;
-                  final width = math.max(
-                    0.01,
-                    _w.x * (1 + (widget.pressScale.width - 1) * amount) +
-                        _h.x * hover,
-                  );
-                  final height = math.max(
-                    0.01,
-                    _h.x * (1 + (widget.pressScale.height - 1) * amount) +
-                        _h.x * hover,
-                  );
-                  final rect = Rect.fromCenter(
-                    center: Offset(_x.x, _y.x),
-                    width: width,
-                    height: height,
-                  );
+                  final externalPair = _validateExternal();
+                  final useExternal =
+                      externalPair != null &&
+                      !_reduced &&
+                      _motion.enabled &&
+                      !widget.snap;
+                  final amount = useExternal
+                      ? externalPair.$2.clamp(0.0, 1.15)
+                      : (_reduced || !_motion.enabled || widget.snap
+                            ? 0.0
+                            : _open.x.clamp(0.0, 1.15));
+                  final Rect rect;
+                  final double height;
+                  if (useExternal) {
+                    rect = externalPair.$1;
+                    height = externalPair.$1.height;
+                  } else if (externalPair != null) {
+                    // Reduced motion / snap with external geometry: snap to
+                    // canonical target rect so stale externalRect cannot pin.
+                    rect = target;
+                    height = target.height;
+                  } else {
+                    final hover =
+                        _hover.x.clamp(0.0, 1.15) * widget.hoverExpansion;
+                    final width = math.max(
+                      0.01,
+                      _w.x * (1 + (widget.pressScale.width - 1) * amount) +
+                          _h.x * hover,
+                    );
+                    height = math.max(
+                      0.01,
+                      _h.x * (1 + (widget.pressScale.height - 1) * amount) +
+                          _h.x * hover,
+                    );
+                    rect = Rect.fromCenter(
+                      center: Offset(_x.x, _y.x),
+                      width: width,
+                      height: height,
+                    );
+                  }
                   final resting = widget.restingColor;
                   final moving =
                       !_reduced &&
                       _motion.enabled &&
                       !widget.snap &&
-                      (amount > 0 ||
-                          _briefGlow > 0.002 ||
-                          _pressed ||
-                          _dragging ||
-                          (_ticker.isActive &&
-                              (_x.x != target.center.dx ||
-                                  _y.x != target.center.dy ||
-                                  _w.x != target.width ||
-                                  _h.x != target.height)));
+                      (useExternal
+                          ? (amount > 0.002 || _pressed || _dragging)
+                          : (amount > 0 ||
+                                _briefGlow > 0.002 ||
+                                _pressed ||
+                                _dragging ||
+                                (_ticker.isActive &&
+                                    (_x.x != target.center.dx ||
+                                        _y.x != target.center.dy ||
+                                        _w.x != target.width ||
+                                        _h.x != target.height))));
                   final optics = material.optics;
                   final supportsLight =
                       !material.isSolid &&
@@ -736,11 +826,16 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
                       ? const StadiumBorder()
                       : RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
-                            (_radius.x *
-                                    (1 +
-                                        (widget.pressScale.height - 1) *
-                                            amount))
-                                .clamp(0.0, rect.shortestSide / 2),
+                            useExternal
+                                ? math.min(
+                                    widget.cornerRadius!,
+                                    rect.shortestSide / 2,
+                                  )
+                                : (_radius.x *
+                                          (1 +
+                                              (widget.pressScale.height - 1) *
+                                                  amount))
+                                      .clamp(0.0, rect.shortestSide / 2),
                           ),
                         );
                   return Stack(

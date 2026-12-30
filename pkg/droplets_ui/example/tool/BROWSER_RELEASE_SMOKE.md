@@ -150,9 +150,7 @@ or syntax checking alone.
 ## Full catalog capture scope
 
 The `catalog` scope extends the standalone docs build with real index and
-variant navigation, captures every requested page and hero, and checks all
-54 built demo-source assets against the fresh pinned inventory before
-starting. It can optionally open each variant's Code tab and inspect the
+variant navigation, captures every requested page and hero, and legacy path checks all 54 pinned demo-source assets against the fresh pinned inventory before starting; the complete current manifest instead checks all 71 distinct sources, 92 placements, CLI commands and recipe shaders before starting. It can optionally open each variant's Code tab and inspect the
 rendered class sentinel. It does not inject Flutter state, but its page
 screenshots are not a matched optical or motion acceptance result.
 
@@ -228,3 +226,29 @@ with a separate `--scope bootstrap` release-page result on the same
 build. A runner that never reports a started test is not a passing test;
 release-page success does not repair or certify the test runner. Do not
 retry automatically or terminate unrelated browser PIDs.
+
+## Complete current catalog manifest (2026-12-30)
+
+The legacy pinned reference walkthrough above still uses the default
+`python3 tool/audit_catalog_inventory.py` output (25 pinned upstream pages /
+54 variant sources / 55 variant placements) for the frozen reference
+comparison. The current Flutter Gallery browser walkthrough uses a separate
+complete manifest generated from source:
+
+```sh
+python3 tool/audit_catalog_inventory.py --current-catalog > reference/catalog-browser-manifest-2026-12-30.json
+```
+
+`reference/catalog-browser-manifest-2026-12-30.json` records all **33 component
+pages, 92 route placements (33 heroes + 59 variants), 71 distinct demo sources,
+71 CLI recipe sources, 38 source-CLI items, 40 declared shader assets and 6
+guide routes**. `browser_release_smoke.mjs --catalog-manifest <file>` accepts
+both schemas: `catalog_browser_manifest/2` verifies every source asset against
+its exact SHA-256 and the release build bytes, every CLI recipe/source/command
+against `gallery_commands.json` and the generated Gallery command map, every
+recipe shader against its packaged asset, and walks all 33 pages + 6 guides;
+the legacy pinned schema keeps its 26-page comparison scope. Reports now also
+carry `report.buildArtifactSha256` for `main.dart.js`, `main.dart.wasm`,
+`main.dart.mjs`, `flutter_bootstrap.js` and `shiki_tokenize_worker.js` (all
+five required for a release smoke; `--allow-missing-build-artifacts` exists
+only for non-release diagnostics).

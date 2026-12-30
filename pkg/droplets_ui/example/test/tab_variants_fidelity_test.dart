@@ -258,14 +258,12 @@ void main() {
     expect(frosted.material, DropletMaterial.frosted);
     expect(liquid.material, DropletMaterial.clear);
     // Source-derived lifted geometry: PILL_OVER 4, bar height 62 -> resting
-    // pill 94 x 54 (half 47). The lens is 16 px wider and taller, so
-    // pressScale = (1 + 16/94, 1 + 16/54) = (1.1702, 1.2963).
+    // pill 94 x 54 (half 47). The lifted lens grows 16 px wider and taller
+    // via externalRect driven by the bar's rise + createFlex springs.
     const column = 86.0;
     const pillWidth = 94.0;
     const pillHeight = 54.0;
-    final pressScale = Size(1 + 16 / pillWidth, 1 + 16 / pillHeight);
-    expect(frosted.pressScale.width, closeTo(pressScale.width, 1e-9));
-    expect(frosted.pressScale.height, closeTo(pressScale.height, 1e-9));
+    expect(frosted.externalRect, const Rect.fromLTWH(8 - 4, 4, 94, 54));
     expect(frosted.target, const Rect.fromLTWH(8 - 4, 4, 94, 54));
     final firstRect = tester.getRect(bars.at(0));
     final firstCenterY = firstRect.center.dy;
@@ -294,10 +292,24 @@ void main() {
     expect(frosted.dragging, isTrue);
     expect(frosted.target!.center.dx, closeTo(8 + column / 2 + 30, 0.01));
     expect(frosted.material!.tint, const Color(0x80FFFFFF));
-    await tester.pump(const Duration(milliseconds: 260));
+    // Pump realistic 16 ms frames past the 0.25 s critically damped rise
+    // spring so dt clamping (50 ms max) does not freeze the test mid-rise.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final heldFrosted = tester.widget<DropletAnimatedLens<String>>(
+      lensFinder.at(0),
+    );
+    expect(heldFrosted.pressed, isTrue);
     expect(
-      tester.widget<DropletAnimatedLens<String>>(lensFinder.at(0)).pressed,
-      isTrue,
+      heldFrosted.externalRect!.width,
+      closeTo(pillWidth + 16, 0.5),
+      reason: 'held lens must lift to +16 px wider via rise spring',
+    );
+    expect(
+      heldFrosted.externalRect!.height,
+      closeTo(pillHeight + 16, 0.5),
+      reason: 'held lens must lift to +16 px taller via rise spring',
     );
     expect(
       tester.widget<DropletAnimatedLens<String>>(lensFinder.at(1)).pressed,
@@ -347,14 +359,38 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     expect(_lens(tester).pressed, isTrue);
     await gesture.up();
-    await tester.pump(const Duration(milliseconds: 16));
-    // 0.22 s hang (TAB_BAR.hang) has not elapsed yet.
+    // Advance in 16 ms frames (matching ticker dt clamping): at ~144 ms the
+    // 220 ms hang has not elapsed; by ~256 ms it lowers.
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
     expect(_lens(tester).pressed, isTrue);
-    await tester.pump(const Duration(milliseconds: 120));
-    expect(_lens(tester).pressed, isTrue);
-    await tester.pump(const Duration(milliseconds: 140));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
     expect(_lens(tester).pressed, isFalse);
     await tester.pumpAndSettle();
+    expect(_lens(tester).externalOpen, 0);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('TickerMode off snaps floating bar lens to selected tab', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(const TickerMode(enabled: false, child: TabBarBasicDemo())),
+    );
+    await tester.pump();
+    final bar = find.byType(DropletFloatingTabBar);
+    final before = _lens(tester);
+    expect(before.externalRect!.center.dx, closeTo(51, 0.01));
+    await tester.tap(find.text('Profile'));
+    await tester.pump();
+    final after = _lens(tester);
+    expect(tester.widget<DropletFloatingTabBar>(bar).selected, 'profile');
+    expect(after.externalRect!.center.dx, closeTo(309, 0.01));
+    expect(after.externalOpen, 0);
+    expect(after.pressed, isFalse);
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 

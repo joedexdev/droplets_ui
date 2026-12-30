@@ -290,12 +290,73 @@ export const catalogInteractionPlan = Object.freeze({
     tap(axValue(/^70(?:%| percent)$/i,{allowPointerProxy:true,stageOnly:true}),label('Range keyboard focus active',{stageOnly:true}),'end-focus',180,{allowExisting:true}),
     keys(['ArrowRight'],label('25 – 75',{stageOnly:true}),'end-step',{focusWitness:label('Range keyboard focus active',{stageOnly:true}),nativeEndpointValues:{before:[25,70],after:[25,75]}}),
   ],['Requires independently exposed native thumb bounds/value semantics and actual Flutter range descendant focus. Exact callback values prove separate endpoint changes; group focus is not an AX focused-thumb claim. A disabled engine input proxy is eligible only with actual incrementable-owner geometry; no assumption that a disabled widget responds.']),
+  // Flutter-only pages and newer variants added after the pinned 25-page audit.
+  surface_demo:plan([
+    tap(button('Clear'),exact('Frosted'),'material-1'),
+    tap(button('Frosted'),exact('Hybrid'),'material-2'),
+    tap(button('Hybrid'),exact('Clear'),'material-3'),
+  ]),
+  animated_counter_demo:plan([
+    tap(choice('Year'),exact('2,480'),'year-roll'),
+    tap(choice('Day'),exact('8.4'),'day-roll'),
+  ]),
+  animated_swap_demo:play,
+  animated_reveal_demo:plan([
+    tap(button('Add to library'),null,'reveal-word'),
+    tap(button('Show shipping details'),null,'reveal-details'),
+  ]),
+  animated_lens_demo:plan([
+    tap(choice('Recent'),null,'select-recent'),
+    tap(choice('Favorites'),null,'select-favorites'),
+  ]),
+  settings_card_demo:plan([
+    tap(button('Slow'),exact('Slow on'),'slow-toggle'),
+    tap(button('Fail once'),exact('Fail next'),'fail-toggle'),
+    tap(button('Save'),null,'save-attempt'),
+  ],['Local simulated save; no persistence or network service.']),
+  media_toolbar_demo:plan([
+    tap(button('Play'),null,'play-toggle'),
+    tap(button('Forward 10 seconds'),null,'seek-forward'),
+  ],['Local sample clock only; no audio playback.']),
+  checkout_confirmation_demo:plan([
+    tap(button('Qty  1'),exact('Qty  2'),'quantity-step'),
+    tap(button('Decline once'),exact('Decline next'),'decline-toggle'),
+  ],['Local simulated payment; never charges a payment method.']),
+  gallery_carousel_demo:plan([
+    tap(button('Next slide'),null,'next-slide'),
+    tap(button('Previous slide'),null,'previous-slide'),
+  ]),
+  carousel_basic_demo:plan([
+    tap(button('Start slide rotation'),null,'play-toggle'),
+    tap(label('Slide 2',{roles:roles.choice,contains:true}),null,'select-slide'),
+  ],['Carousel steps and play/pause are local; no optical reference claim.']),
+  carousel_vertical_demo:plan([
+    tap(button('Start slide rotation'),null,'play-toggle'),
+    tap(label('Slide 2',{roles:roles.choice,contains:true}),null,'select-slide'),
+  ],['Vertical carousel drag shares the page axis; controls are local.']),
+  select_search_demo:plan([
+    tap(label('City, İzmir',{roles:roles.button}),null,'open'),
+    edit('Search cities','Ankara',null,'filter'),
+  ],['Local city list; search panel uses bounded native popover route.']),
+  tab_bar_basic_demo:plan([
+    tap(choice('Library'),null,'select-library'),
+    tap(choice('Profile'),null,'select-profile'),
+  ],['Editable Gallery helper composition; native keyboard and reduced motion stay usable.']),
+  tab_bar_lens_demo:plan([
+    tap(label('Frosted lens',{roles:['group']}),null,'frosted-bar'),
+    tap(label('Liquid lens',{roles:['group']}),null,'liquid-bar'),
+  ],['Two independent controlled bars; pointer sample exercises both lens kinds.']),
+  tabs_vertical_demo:plan([
+    tap(choice('Crop'),null,'select-crop'),
+    tap(choice('Layers'),null,'select-layers'),
+  ],['Vertical lens and drag geometry are local; exact label colour cut remains open.']),
 });
 
 const keyOf=asset=>basename(String(asset).replaceAll('\\','/')).replace(/\.dart$/,'');
 /** Resolve the real mounted hero from browser_release_smoke's catalogManifest row. */
 export function catalogHeroAsset(row) {
   if(row.guide)return null;
+  if(row.heroAsset)return row.heroAsset;
   if(row.slug==='button')return 'lib/catalog_demos/press_demo.dart';
   if(row.slug==='flutter-range')return 'lib/catalog_demos/range_demo.dart';
   const variant=row.variants.find(v=>v.demo===row.hero);

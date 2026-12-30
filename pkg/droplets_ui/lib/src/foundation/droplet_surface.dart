@@ -1228,21 +1228,26 @@ class _RenderScenePaint extends RenderProxyBox {
       return null;
     }
     final rect = MatrixUtils.transformRect(transform, Offset.zero & size);
-    final demand = SceneCaptureDemand(
-      localSize: size,
-      sceneRect: rect,
-      material: _material,
-      devicePixelRatio: _dpr,
-    );
-    final eligible = demand.localReach != null;
-    _registry?.report(this, eligible ? demand : null);
-    if (frame.isRegional) {
-      final mapped = eligible ? frame.regionForDemand(demand) : null;
-      if (mapped == null) {
-        _registry?.requestCoverageRecapture();
-        return null;
+    // Default full-source scenes pass no demand registry. Creating a
+    // SceneCaptureDemand (including localReach math) is only needed for
+    // regional pickup or regional frame mapping.
+    if (_registry != null || frame.isRegional) {
+      final demand = SceneCaptureDemand(
+        localSize: size,
+        sceneRect: rect,
+        material: _material,
+        devicePixelRatio: _dpr,
+      );
+      final eligible = demand.localReach != null;
+      _registry?.report(this, eligible ? demand : null);
+      if (frame.isRegional) {
+        final mapped = eligible ? frame.regionForDemand(demand) : null;
+        if (mapped == null) {
+          _registry?.requestCoverageRecapture();
+          return null;
+        }
+        return mapped;
       }
-      return mapped;
     }
     final sx = image.width / frame.logicalSize.width;
     final sy = image.height / frame.logicalSize.height;

@@ -3302,6 +3302,19 @@ class _ArticleCliCommand extends StatelessWidget {
   }
 }
 
+// Variant routes share their parent page's reference article so every page
+// still exposes preview, exact source, install, usage, API and limitations.
+CatalogReferenceContent? _articleForEntry(_Entry entry) {
+  final direct = catalogReferenceContent[entry.file];
+  if (direct != null) return direct;
+  for (final page in _catalogEntries) {
+    if (page.variants.any((variant) => variant.file == entry.file)) {
+      return catalogReferenceContent[page.file];
+    }
+  }
+  return null;
+}
+
 class _DetailState extends State<_Detail> {
   final _previewKey = GlobalKey<_DemoPreviewState>();
 
@@ -3310,7 +3323,7 @@ class _DetailState extends State<_Detail> {
 
   Future<String> _pageMarkdown() async {
     final entry = widget.entry;
-    final article = catalogReferenceContent[entry.file];
+    final article = _articleForEntry(entry);
     final bundle = DefaultAssetBundle.of(context);
     final source = await bundle.loadString(entry.source);
     final page = StringBuffer()
@@ -3443,7 +3456,7 @@ class _DetailState extends State<_Detail> {
   @override
   Widget build(BuildContext context) {
     final entry = widget.entry;
-    final articleContent = catalogReferenceContent[entry.file];
+    final articleContent = _articleForEntry(entry);
     final theme = CatalogAppearance.of(context);
     final index = _entries.indexOf(entry);
     final previous = index > 0 ? _entries[index - 1] : null;

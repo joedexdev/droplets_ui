@@ -329,11 +329,21 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
     );
   }
 
-  void _invalidateCache() {
+  void _invalidateCache({bool deferShiftReset = false}) {
     final old = _source;
     if (old == null) return;
     _source = null;
-    _shift.value = 0;
+    if (deferShiftReset) {
+      if (_shift.value != 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _source == null && _shift.value != 0) {
+            _shift.value = 0;
+          }
+        });
+      }
+    } else {
+      _shift.value = 0;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => old.image.dispose());
   }
 
@@ -343,7 +353,7 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
     final signature = _readSignature(context);
     final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
     if (_signature != null && (signature != _signature || rtl != _rtl)) {
-      _invalidateCache();
+      _invalidateCache(deferShiftReset: true);
       _scheduleCapture();
     }
     _signature = signature;
@@ -525,7 +535,7 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
             (!identical(source.controller, controller) ||
                 source.viewport != size ||
                 (source.slideLength - geometry.slideLength).abs() > 0.01)) {
-          _invalidateCache();
+          _invalidateCache(deferShiftReset: true);
           source = null;
           _scheduleCapture();
         }

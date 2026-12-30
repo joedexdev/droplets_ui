@@ -261,8 +261,10 @@ class _DropletSlidingSegmentedControlState<T extends Object>
     _hold = null;
     // Keep _pressedValue and _appearX through the grace so the apart lens
     // holds its press-point position, clear, while pressed is now false.
-    _pointer = null;
-    _downX = null;
+    setState(() {
+      _pointer = null;
+      _downX = null;
+    });
     _grace?.cancel();
     _grace = Timer(const Duration(milliseconds: 80), () {
       _grace = null;

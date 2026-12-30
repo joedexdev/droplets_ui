@@ -375,6 +375,21 @@ class _BenchmarkHostState extends State<_BenchmarkHost>
     _checkErrors();
   }
 
+  Future<void> _waitForViewportMetrics() async {
+    // The first frame can build with 0x0 constraints before Android's view
+    // metrics propagate; wait for a real layout before emitting START.
+    for (var i = 0; i < 120; i++) {
+      if (_logicalWidth > 0 &&
+          _logicalHeight > 0 &&
+          _dpr > 0 &&
+          _physicalWidth > 0 &&
+          _physicalHeight > 0) {
+        return;
+      }
+      await _frames(1);
+    }
+  }
+
   List<Rect> _rectsWhere(bool Function(Element) test) {
     final root = _stageKey.currentContext;
     if (root is! Element) return const [];
@@ -764,6 +779,8 @@ class _BenchmarkHostState extends State<_BenchmarkHost>
   }
 
   Future<void> _run() async {
+    await _waitForViewportMetrics();
+    if (!mounted) return;
     final media = MediaQuery.maybeOf(context);
     final platformView =
         WidgetsBinding.instance.platformDispatcher.implicitView ??

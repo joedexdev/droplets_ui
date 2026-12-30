@@ -177,7 +177,7 @@ def summarize_rows(rows):
                 row["gpu"][metric] for row in group
                 if row.get("gpu", {}).get(metric) is not None
             ]
-            entry[f"gpu{metric[0].upper()}{metric[1:]}Median"] = (
+            entry[f"gpu{metric[0].upper()}{metric[1:]}"] = (
                 round(statistics.median(values), 2) if values else None
             )
         entry["framesByRound"] = [row.get("frames", 0) for row in group]

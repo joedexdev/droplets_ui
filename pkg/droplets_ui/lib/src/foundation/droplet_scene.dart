@@ -1457,7 +1457,12 @@ class _DropletSceneState extends State<DropletScene> {
             ),
             _SceneScope(
               declaration: _declaration,
-              registry: widget._painter == null ? _demandRegistry : null,
+              // Default full-source scenes never consult the regional demand
+              // registry; avoid per-paint demand compute and map writes until
+              // regional capture is actually enabled.
+              registry: widget._painter == null && _regionalEnabled
+                  ? _demandRegistry
+                  : null,
               reportNeighbor: _reportNeighbor,
               removeNeighbor: _removeNeighbor,
               // Never use a previous-size image with the new coordinate space.

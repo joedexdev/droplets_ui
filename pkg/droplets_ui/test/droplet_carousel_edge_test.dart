@@ -394,6 +394,56 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'resize while scrolled invalidates cache without build mutation',
+    (tester) async {
+      DropletCarouselEdge.debugCaptureCount = 0;
+      final controller = PageController(viewportFraction: (308 + 16) / 680);
+      addTearDown(controller.dispose);
+      Widget build(Size size) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(devicePixelRatio: 1),
+          child: Center(
+            child: SizedBox(
+              width: size.width,
+              height: size.height,
+              child: DropletCarousel.builder(
+                controller: controller,
+                itemCount: 4,
+                bend: _bend,
+                slideGap: 16,
+                itemBuilder: _plainPage,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(build(const Size(680, 360)));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.byType(ShaderMask), findsOneWidget);
+      final beforeResize = DropletCarouselEdge.debugCaptureCount;
+      // Scroll slightly so _shift.value is non-zero before resizing mid-scroll.
+      final drag = await tester.startGesture(const Offset(500, 200));
+      await drag.moveBy(const Offset(-25, 0));
+      await tester.pump();
+      // Resize while _shift.value != 0: must not mutate ValueNotifier during build.
+      await tester.pumpWidget(build(const Size(680, 400)));
+      expect(tester.takeException(), isNull);
+      await drag.up();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(DropletCarouselEdge.debugCaptureCount, greaterThan(beforeResize));
+      expect(find.byType(ShaderMask), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 Widget _plainPage(BuildContext context, int index) =>

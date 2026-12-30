@@ -1,3 +1,12 @@
+
+
+## 0.2.0-dev.2
+
+- Match floating-bar flex and settling to one authoritative spring system, with correct release grace, TickerMode and validated external lens geometry.
+- Preserve blur sharing across cloned sources and high-contrast fallback; avoid regional-demand work for full-scene capture.
+- Audit all 33 Gallery pages, 92 placements, 71 editable sources and shader recipes; preserve article docs on variant routes.
+- Strengthen real Wasm/worker deployment attestation, benchmark contention and interaction coverage gates, and native profiling tools.
+- Add optical resource, source ownership, Widgets selection-menu and page-host contract regression coverage.
 ## 0.2.0-dev.1
 
 Development prerelease. Breaking update from the 0.1 packages; the executable remains `droplet`.

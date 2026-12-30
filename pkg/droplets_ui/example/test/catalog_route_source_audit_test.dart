@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui_example/component_catalog.dart';
+import 'package:droplets_ui_example/catalog_cli_commands.g.dart';
 import 'package:droplets_ui_example/docs_main.dart';
 import 'package:droplets_ui_example/catalog_reference_content.dart';
 
@@ -46,11 +47,37 @@ void main() {
         catalogReferenceContent.keys.toSet(),
       );
       expect(entries.length, 92);
-      expect(entries.map((r) => r.source).toSet().length, 71);
+      final entrySources = entries.map((r) => r.source).toSet();
+      expect(entrySources.length, 71);
+      // Every registered route has a CLI source recipe and vice versa; an
+      // unregistered demo or missing CLI source fails this coverage gate.
+      expect(catalogCliItemsBySource.keys.toSet(), entrySources);
+      for (final r in entries) {
+        final ids = catalogCliItemsBySource[r.source]!;
+        expect(ids, isNotEmpty, reason: r.source);
+        expect(ids.first, r.cliId, reason: r.title);
+        expect(r.command, 'droplet add ${ids.join(' ')}', reason: r.title);
+      }
       final manifest = await tester.runAsync(
         () => AssetManifest.loadFromAssetBundle(rootBundle),
       );
       final assets = manifest!.listAssets().toSet();
+      // Every declared runtime shader must be present in the bundled assets
+      // and load non-empty; Flutter compiles shaders, so compare membership
+      // here while the source manifest hashes the exact .frag bytes.
+      final shaderFiles = Directory('../shaders')
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.frag'))
+          .toList();
+      expect(shaderFiles, isNotEmpty);
+      for (final file in shaderFiles) {
+        final name = file.uri.pathSegments.last;
+        final asset = 'packages/droplets_ui/shaders/$name';
+        expect(assets, contains(asset), reason: 'unbundled shader $name');
+        final bundled = await tester.runAsync(() => rootBundle.load(asset));
+        expect(bundled!.lengthInBytes, greaterThan(0), reason: name);
+      }
       await tester.runAsync(() async {
         for (final (family, file) in const [
           ('Geist', 'Geist.ttf'),
@@ -187,6 +214,29 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(WidgetsApp), findsOneWidget);
         expect(find.byType(r.demo.runtimeType), findsWidgets, reason: r.title);
+        // Accessible preview gate: every route exposes its own labelled live
+        // stage and reports the active reduced-motion policy.
+        final stageFinder = find.byKey(ValueKey('catalog-live-stage-${r.id}'));
+        expect(stageFinder, findsOneWidget, reason: r.title);
+        final stageSemantics = tester.widget<Semantics>(stageFinder);
+        expect(
+          stageSemantics.properties.label,
+          'Live preview: ${r.source}',
+          reason: r.title,
+        );
+        expect(
+          stageSemantics.properties.hint,
+          contains('Reduced motion is active in this preview.'),
+          reason: r.title,
+        );
+        expect(stageSemantics.explicitChildNodes, isTrue);
+        expect(find.text('Preview'), findsWidgets, reason: r.title);
+        expect(find.text('Code'), findsWidgets, reason: r.title);
+        expect(
+          find.text('Install editable source'),
+          findsOneWidget,
+          reason: r.title,
+        );
         final pageCopy = find.text('Copy page');
         await tester.ensureVisible(pageCopy);
         await tester.tap(pageCopy);
@@ -195,6 +245,15 @@ void main() {
         expect(markdown, startsWith('# ${r.title}\n'));
         expect(markdown, contains(raw));
         expect(markdown, contains(r.command));
+        for (final sectionHeading in const [
+          '## Try it',
+          '## Installation',
+          '## Usage',
+          '## Accessibility',
+          '## Current limitations',
+        ]) {
+          expect(markdown, contains(sectionHeading), reason: r.title);
+        }
         if (catalogReferenceContent[r.id] case final article?) {
           for (final item in [
             ...article.useFor,

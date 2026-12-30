@@ -79,7 +79,8 @@ class ComponentPhoneProfileTest(unittest.TestCase):
         self.assertEqual(rebuild["missedToleranceByRound"], [1, 3])
         self.assertEqual(rebuild["buildP95UsMedian"], 6000)
         self.assertEqual(rebuild["pssKiBMedian"], 105000)
-        self.assertEqual(rebuild["gpuMedianMHzMedian"], 420.0)
+        self.assertEqual(rebuild["gpuMedianMHz"], 420.0)
+        self.assertEqual(rebuild["gpuMedianLoadingPercent"], 30.0)
         idle = next(
             row for row in summary
             if row["component"] == "carousel-basic" and row["state"] == "idle"
