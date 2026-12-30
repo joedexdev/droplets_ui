@@ -6,6 +6,7 @@ import 'catalog_actions.dart';
 import 'catalog_appearance.dart';
 import 'catalog_icons.dart';
 import 'catalog_page.dart';
+import 'catalog_text.dart';
 
 import 'package:droplets_ui/droplets_ui.dart';
 
@@ -31,7 +32,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => WidgetsApp(
     color: const Color(0xff192531),
-    textStyle: const TextStyle(color: Color(0xffeeeeee), fontSize: 14),
+    textStyle: const TextStyle(
+      color: Color(0xffeeeeee),
+      fontSize: 14,
+      fontFamilyFallback: catalogFontFallback,
+    ),
     pageRouteBuilder: catalogRouteFactory,
     builder: (context, child) => DropletBrightness(
       brightness: Brightness.dark,

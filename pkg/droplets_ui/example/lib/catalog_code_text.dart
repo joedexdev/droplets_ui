@@ -5,6 +5,7 @@ import 'package:shiki_flutter/engine.dart';
 import 'package:shiki_flutter/langs.dart' show CodeLanguages;
 
 import 'catalog_appearance.dart';
+import 'catalog_text.dart';
 import 'catalog_reference_content.dart' show CatalogCodeLanguage;
 
 /// The only colors we map to token scopes are the ones in the pinned site's
@@ -174,6 +175,7 @@ class _CatalogCodeTextState extends State<CatalogCodeText> {
       textDirection: TextDirection.ltr,
       style: TextStyle(
         fontFamily: 'Geist Mono',
+        fontFamilyFallback: catalogFontFallback,
         fontSize: 13,
         height: 1.55,
         color: a.foreground,

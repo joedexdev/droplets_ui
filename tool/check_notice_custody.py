@@ -92,6 +92,8 @@ ASSETS = {
     'assets/fonts/Geist-OFL.txt': '1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f',
     'assets/fonts/GeistMono-OFL.txt': '1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f',
     'assets/fonts/CalSans-OFL.txt': 'f524c75cf03ff7554b96d9b9417081dcab3b4a8ee73c1fae215fb8c79a475030',
+    'assets/fonts/NotoSansSymbols-OFL.txt': 'b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0',
+    'assets/fonts/NotoSansSymbols2-OFL.txt': 'b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0',
     'assets/licenses/shiki-flutter.txt': 'dc56801bd397cac8d94e86094f10a8b27ccfa7771a223ef05d0f126cdb21423d',
     'assets/licenses/shiki-flutter-third-party-notices.txt': '001b35d4cb88752fb1009a67d61bc0c599290166f4381b4994592e51fcd847bf',
     'assets/licenses/number-flow.txt': 'f8a3eac9fd2ae94f18a2bf0459e57d90da539f015a7ec4ad6186a5ca33a6aa9a',
@@ -99,6 +101,8 @@ ASSETS = {
     'assets/fonts/Geist.ttf': '73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659',
     'assets/fonts/GeistMono.ttf': 'd00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196',
     'assets/fonts/CalSans.ttf': 'd6d89f5501e22d9bb7ad7b72870e3eac7458b95852625e8de29820c0a6aa5ae5',
+    'assets/fonts/NotoSansSymbols.ttf': 'f7e7e04b4a24b6c78893d50cbfd2b2f6cae49617ab047bfef668d252adb128f7',
+    'assets/fonts/NotoSansSymbols2.ttf': '7d5fb73b7ca67a6798101741f5d280a3d016a56a197afcd4199dbb57b4b82a21',
 }
 KNOWN_PACKAGES = {
     'material_ui': ('1.14.0', '78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626'),

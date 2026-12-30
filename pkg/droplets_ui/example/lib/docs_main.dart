@@ -43,6 +43,8 @@ class _DropletDocsAppState extends State<DropletDocsApp> {
           ('Geist', 'Geist-OFL.txt'),
           ('Geist Mono', 'GeistMono-OFL.txt'),
           ('Cal Sans', 'CalSans-OFL.txt'),
+          ('Noto Sans Symbols', 'NotoSansSymbols-OFL.txt'),
+          ('Noto Sans Symbols 2', 'NotoSansSymbols2-OFL.txt'),
         ]) {
           yield LicenseEntryWithLineBreaks([
             name,

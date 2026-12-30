@@ -34,6 +34,8 @@ flutter:
     - assets/fonts/Geist-OFL.txt
     - assets/fonts/GeistMono-OFL.txt
     - assets/fonts/CalSans-OFL.txt
+    - assets/fonts/NotoSansSymbols-OFL.txt
+    - assets/fonts/NotoSansSymbols2-OFL.txt
     - assets/licenses/hugeicons.txt
     - assets/licenses/number-flow.txt
     - assets/licenses/shiki-flutter.txt
@@ -48,6 +50,12 @@ flutter:
     - family: Cal Sans
       fonts:
         - asset: assets/fonts/CalSans.ttf
+    - family: Noto Sans Symbols
+      fonts:
+        - asset: assets/fonts/NotoSansSymbols.ttf
+    - family: Noto Sans Symbols 2
+      fonts:
+        - asset: assets/fonts/NotoSansSymbols2.ttf
   shaders:
     - shaders/optics.frag
     - shaders/live_mapping.frag
