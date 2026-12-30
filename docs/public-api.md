@@ -260,3 +260,6 @@ Widget drivenLens({
 Supply externalRect and externalOpen together. Rectangles must be finite and nonempty; the open amount must be finite. The supplied geometry is painted directly, and the internal lens ticker stops. When motion is disabled, TickerMode is off, or snap is requested, the canonical target supplies the resting geometry. Removing the external pair restores the internal animation state cleanly. The floating-bar editable recipe demonstrates this composition with a single source-derived spring system.
 
 The latest source, pixel, lifecycle and platform audit reports live in docs/reviews and docs/measurements. The 100× performance target remains unproven; native frame time and browser rAF are separate measurements.
+
+
+DropletEditableText supplies enabled text-editor semantics, including when an outer Semantics supplies its label. Keep readOnly on the caller-owned EditableText. For a disabled field, use DropletTextField(enabled: false). Raw EditableText compositions on Flutter Web must explicitly supply Semantics(enabled: true) to expose an enabled native textbox; Select Search demonstrates this case. Avoid a redundant enabled flag on the outer label around DropletEditableText, which can prevent the label and editor semantics from merging.
