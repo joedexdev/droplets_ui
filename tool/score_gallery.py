@@ -295,6 +295,10 @@ def score(
     size = tuple(round(viewport[k] * dpr) for k in ('width', 'height'))
     tile_px = max(1, round(DEFAULT_TILE_LOGICAL_PX * dpr))
     bbox_pad_px = round(bbox_pad * dpr)
+    readiness_path = directory / 'readiness.json'
+    readiness_records = {}
+    if readiness_path.is_file():
+        readiness_records = json.loads(readiness_path.read_text()).get('records', {})
     results = []
     for name in demos:
         pair = [
@@ -319,6 +323,24 @@ def score(
             )
         except ValueError as exc:
             raise ValueError(f'{name}: {exc}') from exc
+
+    for row in results:
+        source = readiness_records.get(row['demo'] + ':r', {})
+        flutter = readiness_records.get(row['demo'] + ':f', {})
+        # Retain pixel diagnostics even for fallback renders, but never present
+        # them as accepted reference captures. Missing evidence stays unknown.
+        failed = (source.get('fallback') is True or
+                  source.get('status') == 'fallback' or
+                  source.get('webgl2') is False or
+                  flutter.get('canvasReady') is False or
+                  flutter.get('webgl2') is False)
+        ready = (source.get('status') in ('ready', 'no-glass-host') and
+                 source.get('webgl2') is True and
+                 flutter.get('canvasReady') is True and
+                 flutter.get('webgl2') is True)
+        row['captureReadiness'] = 'failed' if failed else 'passed' if ready else 'unknown'
+        if failed:
+            row['warnings'].append('capture_readiness_failed')
 
     report = {
         k: meta[k]
@@ -355,6 +377,14 @@ def score(
         rmseNote='RGB channel RMSE sqrt(mean((r_c - f_c)^2)) over 0..255.',
         errorOver40Note='Fraction of pixels where mean RGB abs delta > highErrorLevel.',
         ssimNote='Not implemented (omitted rather than reporting unwindowed similarity).',
+    )
+    report['captureReadiness'] = {
+        state: sum(row['captureReadiness'] == state for row in results)
+        for state in ('passed', 'failed', 'unknown')
+    }
+    report['captureReadinessNote'] = (
+        'Fallback scores are diagnostics only. Readiness does not establish '
+        'pixel parity or per-widget Flutter shader activation.'
     )
     report['pairs'] = sorted(results, key=lambda r: -r['subjectMAE'])
     return report

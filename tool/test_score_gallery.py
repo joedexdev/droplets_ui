@@ -151,6 +151,28 @@ class MetricTest(unittest.TestCase):
         self.assertTrue(result['lowOverlap'])
         self.assertEqual(result['warnings'], ['low_overlap'])
 
+    def test_identical_fallback_pixels_cannot_certify_a_reference_capture(self):
+        a = np.full((53, 67, 3), 236, dtype=np.uint8)
+        a[10:20, 10:20] = 30
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / 'capture.json').write_text(json.dumps(_base_capture(['demo-a'])))
+            _write_png(d / 'demo-a-r.png', a)
+            _write_png(d / 'demo-a-f.png', a)
+            report = score(d)
+            self.assertEqual(report['pairs'][0]['captureReadiness'], 'unknown')
+            records = {'demo-a:r': {'status': 'fallback', 'webgl2': True},
+                       'demo-a:f': {'canvasReady': True, 'webgl2': True}}
+            (d / 'readiness.json').write_text(json.dumps({'records': records}))
+            report = score(d)
+            self.assertEqual(report['pairs'][0]['subjectMAE'], 0)
+            self.assertEqual(report['pairs'][0]['captureReadiness'], 'failed')
+            self.assertIn('capture_readiness_failed', report['pairs'][0]['warnings'])
+            self.assertEqual(report['captureReadiness']['failed'], 1)
+            records['demo-a:r']['status'] = 'ready'
+            (d / 'readiness.json').write_text(json.dumps({'records': records}))
+            self.assertEqual(score(d)['captureReadiness']['passed'], 1)
+
     def test_score_strict_checks_and_provenance(self):
         a = np.full((53, 67, 3), 236, dtype=np.uint8)
         a[10:20, 10:20] = 30
