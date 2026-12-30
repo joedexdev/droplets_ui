@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Droplets UI · Tension Pearl">
+  <title>Droplets UI · Tension Pearl</title>
+  <style>@media (prefers-color-scheme: dark) { path { fill: #F6F5F2; } }</style>
+  <path fill="#141518" fill-rule="evenodd" d="M80 37.5V58A32 32 0 1 1 48 26C62 26 63 37.5 80 37.5ZM60.5 46C64.8 50.3 62 63.2 56 69.2A14.5 14.5 0 1 1 35.5 48.7C41.5 42.7 56.8 42.3 60.5 46ZM62 12.6L80 6V22C80 35 56.7 31.4 62 12.6Z"/>
+</svg>

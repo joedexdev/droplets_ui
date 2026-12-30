@@ -10,7 +10,7 @@ The examples on this branch target **0.2.0-dev.1**. The previous 0.1 releases us
 
 ## Visual demos
 
-[![Droplets UI — click to watch the Floating Glass film](pkg/droplets_ui/example/web/social/droplets-ui-card-v1.jpg)](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/demo/films/floating-glass.mp4)
+[![Droplets UI — click to watch the Floating Glass film](pkg/droplets_ui/example/web/social/droplets-ui-card-v2.jpg)](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/demo/films/floating-glass.mp4)
 
 **[Watch Floating Glass (50.4 s)](https://raw.githubusercontent.com/joedexdev/droplets_ui/main/demo/films/floating-glass.mp4)** — 15 native Flutter components in action.
 

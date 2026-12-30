@@ -1262,24 +1262,36 @@ class _CatalogIntroduction extends StatelessWidget {
 class _DropletMark extends CustomPainter {
   const _DropletMark(this.color);
   final Color color;
+
+  // Tension Pearl, in the same 96-unit coordinates as web/icons/pearl.svg.
+  static final _path = Path()
+    ..fillType = PathFillType.evenOdd
+    ..moveTo(80, 37.5)
+    ..lineTo(80, 58)
+    ..arcToPoint(
+      const Offset(48, 26),
+      radius: const Radius.circular(32),
+      largeArc: true,
+    )
+    ..cubicTo(62, 26, 63, 37.5, 80, 37.5)
+    ..close()
+    ..moveTo(60.5, 46)
+    ..cubicTo(64.8, 50.3, 62, 63.2, 56, 69.2)
+    ..arcToPoint(const Offset(35.5, 48.7), radius: const Radius.circular(14.5))
+    ..cubicTo(41.5, 42.7, 56.8, 42.3, 60.5, 46)
+    ..close()
+    ..moveTo(62, 12.6)
+    ..lineTo(80, 6)
+    ..lineTo(80, 22)
+    ..cubicTo(80, 35, 56.7, 31.4, 62, 12.6)
+    ..close();
+
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 32, size.height / 36);
-    final outline = Path()
-      ..moveTo(17, 1)
-      ..cubicTo(12, 9, 3, 14, 3, 23)
-      ..cubicTo(3, 39, 29, 39, 29, 23)
-      ..cubicTo(29, 15, 21, 9, 17, 1)
-      ..close();
-    final cut = Path()
-      ..moveTo(8, 20)
-      ..quadraticBezierTo(9, 29, 19, 29)
-      ..cubicTo(14, 33, 6, 29, 8, 20)
-      ..close();
-    canvas.drawPath(
-      Path.combine(PathOperation.difference, outline, cut),
-      Paint()..color = color,
-    );
+    canvas.save();
+    canvas.scale(size.width / 96, size.height / 96);
+    canvas.drawPath(_path, Paint()..color = color);
+    canvas.restore();
   }
 
   @override
@@ -1333,7 +1345,7 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               CustomPaint(
-                size: const Size(26, 30),
+                size: const Size.square(32),
                 painter: _DropletMark(theme.foreground),
               ),
               const SizedBox(width: 8),

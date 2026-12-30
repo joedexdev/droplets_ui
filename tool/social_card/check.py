@@ -44,7 +44,7 @@ def jpeg_size(p):
 
 web = Path("pkg/droplets_ui/example/web")
 base = "https://droplets.makerr.site/"
-rel = "social/droplets-ui-card-v1.jpg"
+rel = "social/droplets-ui-card-v2.jpg"
 index, image = ((Path(sys.argv[1]), Path(sys.argv[2])) if len(sys.argv) == 3 else
                 (web/"index.html", web/rel))
 head = Head()

@@ -53,13 +53,21 @@ let width: CGFloat = 663, height = width * CGFloat(slider.height) / CGFloat(slid
 c.setShadow(offset: CGSize(width: 0,height: -16),blur: 28,color: color(0x00080d,0.65))
 c.draw(slider,in: CGRect(x: -width/2,y:-height/2,width:width,height:height)); c.restoreGState()
 // Same lowercase Avenir Next Medium wordmark used in the approved film end card.
-c.setFillColor(color(0x9ef0ce)); c.fill(CGRect(x: 64, y: 453, width: 25, height: 2))
-label("COMPONENT LIBRARY", "HelveticaNeue-Medium", 15, 2, 101, 448, 0xa8c2bc)
+let pearlURL = URL(fileURLWithPath: "pkg/droplets_ui/example/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png")
+let pearlSource = CGImageSourceCreateWithURL(pearlURL as CFURL, nil)!
+let pearl = CGImageSourceCreateImageAtIndex(pearlSource, 0, nil)!
+let mark = CGRect(x: 58, y: 433, width: 42, height: 42)
+c.saveGState()
+c.clip(to: mark, mask: pearl)
+c.setFillColor(color(0x9ef0ce))
+c.fill(mark)
+c.restoreGState()
+label("COMPONENT LIBRARY", "HelveticaNeue-Medium", 15, 2, 112, 448, 0xa8c2bc)
 label("droplets ui", "AvenirNext-Medium", 103, -1.2, 59, 316, 0xf6faf8)
 label("Liquid glass for Flutter", "HelveticaNeue", 35, -0.45, 65, 249, 0xc5d2d2)
 c.setStrokeColor(color(0xb7c7ce,0.16)); c.setLineWidth(1)
 c.move(to: CGPoint(x:65,y:103)); c.addLine(to: CGPoint(x:1135,y:103)); c.strokePath()
 label("droplets.makerr.site", "HelveticaNeue-Medium", 22, 0, 65, 59, 0xd4dfdc)
-let out = URL(fileURLWithPath: "pkg/droplets_ui/example/web/social/droplets-ui-card-v1.jpg")
+let out = URL(fileURLWithPath: "pkg/droplets_ui/example/web/social/droplets-ui-card-v2.jpg")
 let dest = CGImageDestinationCreateWithURL(out as CFURL, UTType.jpeg.identifier as CFString,1,nil)!
 CGImageDestinationAddImage(dest,c.makeImage()!,[kCGImageDestinationLossyCompressionQuality: 0.94] as CFDictionary); precondition(CGImageDestinationFinalize(dest))
