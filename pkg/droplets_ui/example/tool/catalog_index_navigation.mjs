@@ -27,3 +27,14 @@ export function createStableIndexTarget() {
     return { node, rect, samples: [...samples] };
   };
 }
+
+// Release web AX exposes the catalog app bar as StaticText/RootWebArea rather
+// than role=banner. Keep readiness independent of that role representation.
+export function catalogHeaderPresent(nodes) {
+  return nodes.some(node =>
+    String(node?.name ?? '').replace(/\s+/g, ' ').trim().toLowerCase() ===
+      'component catalog' ||
+    (node?.role === 'banner' &&
+      String(node?.name ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
+        .startsWith('component catalog ')));
+}

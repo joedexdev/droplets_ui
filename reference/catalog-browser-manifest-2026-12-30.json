@@ -2,7 +2,7 @@
   "schema": "catalog_browser_manifest/2",
   "scope": "current-catalog",
   "pin": "54339a38f2c8df4fd52243ece1e813cc4eeeaa86",
-  "sourceDigest": "b691dcf88de6521c25a632e387de67ee8a52a5cb9881e6c4f159c2654700fe39",
+  "sourceDigest": "e7209d48264e0124c70c150682fcae6dab6c9e784e9642c1d3536451db33ead9",
   "pinnedReference": {
     "pin": "54339a38f2c8df4fd52243ece1e813cc4eeeaa86",
     "kind": "pinned-react-reference",
@@ -100,204 +100,325 @@
     "button_shadow.frag": {
       "source": "pkg/droplets_ui/shaders/button_shadow.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/button_shadow.frag",
-      "sha256": "cc87d1cd3077490a36369c2a019c6ffe7271887fbbabb3041792f766b7ef0acc"
+      "sha256": "cc87d1cd3077490a36369c2a019c6ffe7271887fbbabb3041792f766b7ef0acc",
+      "sourceSha256": "cc87d1cd3077490a36369c2a019c6ffe7271887fbbabb3041792f766b7ef0acc",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "carousel_edge.frag": {
       "source": "pkg/droplets_ui/shaders/carousel_edge.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/carousel_edge.frag",
-      "sha256": "165827f4f6d29c1b0ebd6c468067cd8af21ddf7a43bc904d25916c86b97e9aa0"
+      "sha256": "165827f4f6d29c1b0ebd6c468067cd8af21ddf7a43bc904d25916c86b97e9aa0",
+      "sourceSha256": "165827f4f6d29c1b0ebd6c468067cd8af21ddf7a43bc904d25916c86b97e9aa0",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "cohesion_edge_clear.frag": {
       "source": "pkg/droplets_ui/shaders/cohesion_edge_clear.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/cohesion_edge_clear.frag",
-      "sha256": "05241526d639b3c19ab73e75cd1635187b0a1845978c8476fd168ed565790a23"
+      "sha256": "05241526d639b3c19ab73e75cd1635187b0a1845978c8476fd168ed565790a23",
+      "sourceSha256": "05241526d639b3c19ab73e75cd1635187b0a1845978c8476fd168ed565790a23",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "cohesion_edge_frost.frag": {
       "source": "pkg/droplets_ui/shaders/cohesion_edge_frost.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/cohesion_edge_frost.frag",
-      "sha256": "e7dd3a8a563802e855cc91c997d93a9158d2476297e49f844103c4aee4f31e3f"
+      "sha256": "e7dd3a8a563802e855cc91c997d93a9158d2476297e49f844103c4aee4f31e3f",
+      "sourceSha256": "e7dd3a8a563802e855cc91c997d93a9158d2476297e49f844103c4aee4f31e3f",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "cohesion_edge_frost_prefiltered.frag": {
       "source": "pkg/droplets_ui/shaders/cohesion_edge_frost_prefiltered.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/cohesion_edge_frost_prefiltered.frag",
-      "sha256": "b9e1feb9a17e7cdb0f9beed78274fe456306c9e2068e0810391925198765e791"
+      "sha256": "b9e1feb9a17e7cdb0f9beed78274fe456306c9e2068e0810391925198765e791",
+      "sourceSha256": "b9e1feb9a17e7cdb0f9beed78274fe456306c9e2068e0810391925198765e791",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "cohesion_edge_tinted.frag": {
       "source": "pkg/droplets_ui/shaders/cohesion_edge_tinted.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/cohesion_edge_tinted.frag",
-      "sha256": "d9a1b74283a35cdfd2491d7645051eec86f7e27ba9b8f3abd515c6577a6d744a"
+      "sha256": "d9a1b74283a35cdfd2491d7645051eec86f7e27ba9b8f3abd515c6577a6d744a",
+      "sourceSha256": "d9a1b74283a35cdfd2491d7645051eec86f7e27ba9b8f3abd515c6577a6d744a",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "merged_edge.frag": {
       "source": "pkg/droplets_ui/shaders/merged_edge.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/merged_edge.frag",
-      "sha256": "8fc7eb5454c7dd50f30b03570d8eec76003d5b6248859cc9d1d91fb28e30c4fb"
+      "sha256": "8fc7eb5454c7dd50f30b03570d8eec76003d5b6248859cc9d1d91fb28e30c4fb",
+      "sourceSha256": "8fc7eb5454c7dd50f30b03570d8eec76003d5b6248859cc9d1d91fb28e30c4fb",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "page_gather.frag": {
       "source": "pkg/droplets_ui/shaders/page_gather.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/page_gather.frag",
-      "sha256": "1f178fb2b36c17424c1b49d29c90a0e6ba4af7f977b5574915af2a3831615f48"
+      "sha256": "1f178fb2b36c17424c1b49d29c90a0e6ba4af7f977b5574915af2a3831615f48",
+      "sourceSha256": "1f178fb2b36c17424c1b49d29c90a0e6ba4af7f977b5574915af2a3831615f48",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "page_sweep.frag": {
       "source": "pkg/droplets_ui/shaders/page_sweep.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/page_sweep.frag",
-      "sha256": "1bcae89745b3d317ede83e21b8e2e5f5bdc6e224c70467542cb67f833365f6e7"
+      "sha256": "1bcae89745b3d317ede83e21b8e2e5f5bdc6e224c70467542cb67f833365f6e7",
+      "sourceSha256": "1bcae89745b3d317ede83e21b8e2e5f5bdc6e224c70467542cb67f833365f6e7",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "page_sweep_prepare.frag": {
       "source": "pkg/droplets_ui/shaders/page_sweep_prepare.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/page_sweep_prepare.frag",
-      "sha256": "b3af907c4fce57b0de8bb7b0455e2459f605144751509e3990313ed88a51d05a"
+      "sha256": "b3af907c4fce57b0de8bb7b0455e2459f605144751509e3990313ed88a51d05a",
+      "sourceSha256": "b3af907c4fce57b0de8bb7b0455e2459f605144751509e3990313ed88a51d05a",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "prefilter_gamma.frag": {
       "source": "pkg/droplets_ui/shaders/prefilter_gamma.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/prefilter_gamma.frag",
-      "sha256": "b8e9384ebaab7aceddc3819ba3faad3699b35cebfb897dd414d3b3c9538844ae"
+      "sha256": "b8e9384ebaab7aceddc3819ba3faad3699b35cebfb897dd414d3b3c9538844ae",
+      "sourceSha256": "b8e9384ebaab7aceddc3819ba3faad3699b35cebfb897dd414d3b3c9538844ae",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface.frag": {
       "source": "pkg/droplets_ui/shaders/surface.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface.frag",
-      "sha256": "f347b906cb29724e60dc0a88270f57a0dbe85d17400b3e7fb6c94e64d513564c"
+      "sha256": "f347b906cb29724e60dc0a88270f57a0dbe85d17400b3e7fb6c94e64d513564c",
+      "sourceSha256": "f347b906cb29724e60dc0a88270f57a0dbe85d17400b3e7fb6c94e64d513564c",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_bezel_clear.frag": {
       "source": "pkg/droplets_ui/shaders/surface_bezel_clear.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_bezel_clear.frag",
-      "sha256": "10ea887250d657996a4cbec8e2a7fcebbba210ea4d40b69e11fc549a449dbd50"
+      "sha256": "10ea887250d657996a4cbec8e2a7fcebbba210ea4d40b69e11fc549a449dbd50",
+      "sourceSha256": "10ea887250d657996a4cbec8e2a7fcebbba210ea4d40b69e11fc549a449dbd50",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_bezel_clear_live.frag": {
       "source": "pkg/droplets_ui/shaders/surface_bezel_clear_live.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_bezel_clear_live.frag",
-      "sha256": "a312759cefcf7769f5f5e6a307b93039839de3cc8806e572ec248ceacf87662f"
+      "sha256": "a312759cefcf7769f5f5e6a307b93039839de3cc8806e572ec248ceacf87662f",
+      "sourceSha256": "a312759cefcf7769f5f5e6a307b93039839de3cc8806e572ec248ceacf87662f",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_bezel_frost.frag": {
       "source": "pkg/droplets_ui/shaders/surface_bezel_frost.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_bezel_frost.frag",
-      "sha256": "243bb557d232c373f7605ab49a9f38bef77a077e3e754db43604ad3e66fe5fb4"
+      "sha256": "243bb557d232c373f7605ab49a9f38bef77a077e3e754db43604ad3e66fe5fb4",
+      "sourceSha256": "243bb557d232c373f7605ab49a9f38bef77a077e3e754db43604ad3e66fe5fb4",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_bezel_frost_live.frag": {
       "source": "pkg/droplets_ui/shaders/surface_bezel_frost_live.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_bezel_frost_live.frag",
-      "sha256": "ee296919ed8f42ea0ff5c9f43c954eaf6f5ff8f8c6d7da04ff6b268ce9d0a378"
+      "sha256": "ee296919ed8f42ea0ff5c9f43c954eaf6f5ff8f8c6d7da04ff6b268ce9d0a378",
+      "sourceSha256": "ee296919ed8f42ea0ff5c9f43c954eaf6f5ff8f8c6d7da04ff6b268ce9d0a378",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_bezel_frost_prefiltered.frag": {
       "source": "pkg/droplets_ui/shaders/surface_bezel_frost_prefiltered.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_bezel_frost_prefiltered.frag",
-      "sha256": "42df8a17c8e5e113881d5da02d94f7d72d0d4d6fc9f173b63d5501fde87fd1f4"
+      "sha256": "42df8a17c8e5e113881d5da02d94f7d72d0d4d6fc9f173b63d5501fde87fd1f4",
+      "sourceSha256": "42df8a17c8e5e113881d5da02d94f7d72d0d4d6fc9f173b63d5501fde87fd1f4",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_clear.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_clear.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_clear.frag",
-      "sha256": "b640bcd8f6658db9e7d9ca47922106501bd441a1e2e174837a0e0eb6479d7f34"
+      "sha256": "b640bcd8f6658db9e7d9ca47922106501bd441a1e2e174837a0e0eb6479d7f34",
+      "sourceSha256": "b640bcd8f6658db9e7d9ca47922106501bd441a1e2e174837a0e0eb6479d7f34",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_clear_live.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_clear_live.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_clear_live.frag",
-      "sha256": "f035b60cba2b797573d6bc650f9d339ef269bfdbb60300c0b86b06088adab12b"
+      "sha256": "f035b60cba2b797573d6bc650f9d339ef269bfdbb60300c0b86b06088adab12b",
+      "sourceSha256": "f035b60cba2b797573d6bc650f9d339ef269bfdbb60300c0b86b06088adab12b",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_clear_press.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_clear_press.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_clear_press.frag",
-      "sha256": "4b5b795ca791b8d5af58d59bc72d6925813843dc76b978d4a18484682e18bdfb"
+      "sha256": "4b5b795ca791b8d5af58d59bc72d6925813843dc76b978d4a18484682e18bdfb",
+      "sourceSha256": "4b5b795ca791b8d5af58d59bc72d6925813843dc76b978d4a18484682e18bdfb",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_clear_press_live.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_clear_press_live.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_clear_press_live.frag",
-      "sha256": "97a4439661899bc292973f9a3d1afe91587bd25dc24a5c0fc1523ef2d7b03d6f"
+      "sha256": "97a4439661899bc292973f9a3d1afe91587bd25dc24a5c0fc1523ef2d7b03d6f",
+      "sourceSha256": "97a4439661899bc292973f9a3d1afe91587bd25dc24a5c0fc1523ef2d7b03d6f",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_clear_press_reflection.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_clear_press_reflection.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_clear_press_reflection.frag",
-      "sha256": "2e71800a0c0d07a9431de17be7387655caaf4e600f4ae5469190f8342336da07"
+      "sha256": "2e71800a0c0d07a9431de17be7387655caaf4e600f4ae5469190f8342336da07",
+      "sourceSha256": "2e71800a0c0d07a9431de17be7387655caaf4e600f4ae5469190f8342336da07",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_clear_reflection.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_clear_reflection.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_clear_reflection.frag",
-      "sha256": "db9f7f53c12b4887f12916c773088c2e937f664a7eeeb9f9d3491698631f99e3"
+      "sha256": "db9f7f53c12b4887f12916c773088c2e937f664a7eeeb9f9d3491698631f99e3",
+      "sourceSha256": "db9f7f53c12b4887f12916c773088c2e937f664a7eeeb9f9d3491698631f99e3",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_frost.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_frost.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_frost.frag",
-      "sha256": "519dcf1a74117af1ad541805675ede56a731d733d6070ab3ac0e7ac56d25c75d"
+      "sha256": "519dcf1a74117af1ad541805675ede56a731d733d6070ab3ac0e7ac56d25c75d",
+      "sourceSha256": "519dcf1a74117af1ad541805675ede56a731d733d6070ab3ac0e7ac56d25c75d",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_frost_live.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_frost_live.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_frost_live.frag",
-      "sha256": "96c02215f1006f2cda363071321048abbe3832bc46ad75c1007f2004ba833346"
+      "sha256": "96c02215f1006f2cda363071321048abbe3832bc46ad75c1007f2004ba833346",
+      "sourceSha256": "96c02215f1006f2cda363071321048abbe3832bc46ad75c1007f2004ba833346",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_frost_prefiltered.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_frost_prefiltered.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_frost_prefiltered.frag",
-      "sha256": "d1655e5e62c934c676b5285c58729c8d2522eb76f7b33d1529cf41de147d1144"
+      "sha256": "d1655e5e62c934c676b5285c58729c8d2522eb76f7b33d1529cf41de147d1144",
+      "sourceSha256": "d1655e5e62c934c676b5285c58729c8d2522eb76f7b33d1529cf41de147d1144",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_frost_press.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_frost_press.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_frost_press.frag",
-      "sha256": "3a3ec683a0a87a173ab36a03b4ffc4c0de0895adf00f1612f14dbe3780d3a821"
+      "sha256": "3a3ec683a0a87a173ab36a03b4ffc4c0de0895adf00f1612f14dbe3780d3a821",
+      "sourceSha256": "3a3ec683a0a87a173ab36a03b4ffc4c0de0895adf00f1612f14dbe3780d3a821",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_frost_press_live.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_frost_press_live.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_frost_press_live.frag",
-      "sha256": "160861da80d1d4dffe3d2b99e04133922315333c30f98b8eb8eaf2cf99099699"
+      "sha256": "160861da80d1d4dffe3d2b99e04133922315333c30f98b8eb8eaf2cf99099699",
+      "sourceSha256": "160861da80d1d4dffe3d2b99e04133922315333c30f98b8eb8eaf2cf99099699",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_frost_press_prefiltered.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_frost_press_prefiltered.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_frost_press_prefiltered.frag",
-      "sha256": "fba2522b94e4bfe501652329e3105db1a49afebfc8ac791a4ef5891046c7e023"
+      "sha256": "fba2522b94e4bfe501652329e3105db1a49afebfc8ac791a4ef5891046c7e023",
+      "sourceSha256": "fba2522b94e4bfe501652329e3105db1a49afebfc8ac791a4ef5891046c7e023",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_frost_press_reflection.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_frost_press_reflection.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_frost_press_reflection.frag",
-      "sha256": "6d3ceff77ae883c6378361bf41944c7ff3c2d2a9d1fbffaa3a9545dabb3e3ee9"
+      "sha256": "6d3ceff77ae883c6378361bf41944c7ff3c2d2a9d1fbffaa3a9545dabb3e3ee9",
+      "sourceSha256": "6d3ceff77ae883c6378361bf41944c7ff3c2d2a9d1fbffaa3a9545dabb3e3ee9",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_frost_reflection.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_frost_reflection.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_frost_reflection.frag",
-      "sha256": "0e018fcbc1be9b05269010c62944c9e46ef770e78672163f95b6434d57499e8d"
+      "sha256": "0e018fcbc1be9b05269010c62944c9e46ef770e78672163f95b6434d57499e8d",
+      "sourceSha256": "0e018fcbc1be9b05269010c62944c9e46ef770e78672163f95b6434d57499e8d",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_tinted.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_tinted.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_tinted.frag",
-      "sha256": "1c5a59de0f038aee4b3255ed1372bc14c50a392ca4e24b7d43575729c37f1c0c"
+      "sha256": "1c5a59de0f038aee4b3255ed1372bc14c50a392ca4e24b7d43575729c37f1c0c",
+      "sourceSha256": "1c5a59de0f038aee4b3255ed1372bc14c50a392ca4e24b7d43575729c37f1c0c",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_tinted_live.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_tinted_live.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_tinted_live.frag",
-      "sha256": "85daf76aeb85ce020979007a8a44e4aeca4d549350b7964647cdd441e6dd23a5"
+      "sha256": "85daf76aeb85ce020979007a8a44e4aeca4d549350b7964647cdd441e6dd23a5",
+      "sourceSha256": "85daf76aeb85ce020979007a8a44e4aeca4d549350b7964647cdd441e6dd23a5",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_tinted_press.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_tinted_press.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_tinted_press.frag",
-      "sha256": "95f25073f10bd8c3391aafc14263ac189449f1ec1f1873849441d48d01cfdd13"
+      "sha256": "95f25073f10bd8c3391aafc14263ac189449f1ec1f1873849441d48d01cfdd13",
+      "sourceSha256": "95f25073f10bd8c3391aafc14263ac189449f1ec1f1873849441d48d01cfdd13",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_edge_tinted_press_live.frag": {
       "source": "pkg/droplets_ui/shaders/surface_edge_tinted_press_live.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_edge_tinted_press_live.frag",
-      "sha256": "7cd34333925769576e913af6bf5b69ae235a7acc7d4babe9f60618129f959961"
+      "sha256": "7cd34333925769576e913af6bf5b69ae235a7acc7d4babe9f60618129f959961",
+      "sourceSha256": "7cd34333925769576e913af6bf5b69ae235a7acc7d4babe9f60618129f959961",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_radial_clear.frag": {
       "source": "pkg/droplets_ui/shaders/surface_radial_clear.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_radial_clear.frag",
-      "sha256": "ea5508734ae09e66061f212c17ad3eae9b356b2df5263cfdb6ee0f3a992c702e"
+      "sha256": "ea5508734ae09e66061f212c17ad3eae9b356b2df5263cfdb6ee0f3a992c702e",
+      "sourceSha256": "ea5508734ae09e66061f212c17ad3eae9b356b2df5263cfdb6ee0f3a992c702e",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_radial_clear_live.frag": {
       "source": "pkg/droplets_ui/shaders/surface_radial_clear_live.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_radial_clear_live.frag",
-      "sha256": "01333b550b42ef44c7b7d9656c9f69b276a30d44024c3c0fe1e26bc7ea8b775f"
+      "sha256": "01333b550b42ef44c7b7d9656c9f69b276a30d44024c3c0fe1e26bc7ea8b775f",
+      "sourceSha256": "01333b550b42ef44c7b7d9656c9f69b276a30d44024c3c0fe1e26bc7ea8b775f",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_radial_frost.frag": {
       "source": "pkg/droplets_ui/shaders/surface_radial_frost.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_radial_frost.frag",
-      "sha256": "a496df5021f399bd7fb87890881047413d09c1f906bbfbfec94651e6e17dedd7"
+      "sha256": "a496df5021f399bd7fb87890881047413d09c1f906bbfbfec94651e6e17dedd7",
+      "sourceSha256": "a496df5021f399bd7fb87890881047413d09c1f906bbfbfec94651e6e17dedd7",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_radial_frost_live.frag": {
       "source": "pkg/droplets_ui/shaders/surface_radial_frost_live.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_radial_frost_live.frag",
-      "sha256": "14a76d34a65be26869bcb94434f1d04520e05238fcedb9d0b9638323c5d56d63"
+      "sha256": "14a76d34a65be26869bcb94434f1d04520e05238fcedb9d0b9638323c5d56d63",
+      "sourceSha256": "14a76d34a65be26869bcb94434f1d04520e05238fcedb9d0b9638323c5d56d63",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     },
     "surface_radial_frost_prefiltered.frag": {
       "source": "pkg/droplets_ui/shaders/surface_radial_frost_prefiltered.frag",
       "releaseAsset": "assets/packages/droplets_ui/shaders/surface_radial_frost_prefiltered.frag",
-      "sha256": "e7395853473903be685c9932a54ef7230d91572e6303a7af1b0411c72a56bdb4"
+      "sha256": "e7395853473903be685c9932a54ef7230d91572e6303a7af1b0411c72a56bdb4",
+      "sourceSha256": "e7395853473903be685c9932a54ef7230d91572e6303a7af1b0411c72a56bdb4",
+      "releaseAssetFormat": "flutter-compiled-json",
+      "semanticProof": false
     }
   },
+  "shaderAssetValidation": "sourceSha256 binds raw GLSL source; release assets are Flutter-compiled JSON and are structurally validated (format_version + non-empty backend shader code) with compiled digests recorded by browser_release_smoke. This is not runtime or source-equivalence proof.",
   "cliItems": [
     "accordion",
     "action-button",

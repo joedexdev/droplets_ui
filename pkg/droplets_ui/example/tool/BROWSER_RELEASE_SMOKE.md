@@ -251,4 +251,9 @@ the legacy pinned schema keeps its 26-page comparison scope. Reports now also
 carry `report.buildArtifactSha256` for `main.dart.js`, `main.dart.wasm`,
 `main.dart.mjs`, `flutter_bootstrap.js` and `shiki_tokenize_worker.js` (all
 five required for a release smoke; `--allow-missing-build-artifacts` exists
-only for non-release diagnostics).
+only for non-release diagnostics). `--catalog-selected-pages` and
+`--catalog-selected-variants` retry a subset while retaining the complete
+33-page/92-placement manifest in the report (`selectedPages`/`selectedGuides`).
+Desktop index readiness requires a visible catalog header node with real
+top-bar geometry (StaticText/RootWebArea or legacy banner), then three
+stable actual target-rectangle samples before the trusted click.

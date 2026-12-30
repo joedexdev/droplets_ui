@@ -305,6 +305,9 @@ def current_catalog_manifest(root=ROOT, example=EXAMPLE):
             "source": f"pkg/droplets_ui/shaders/{name}",
             "releaseAsset": f"assets/packages/droplets_ui/shaders/{name}",
             "sha256": digest(CORE / "shaders" / name),
+            "sourceSha256": digest(CORE / "shaders" / name),
+            "releaseAssetFormat": "flutter-compiled-json",
+            "semanticProof": False,
         }
         for name in declared
     }
@@ -427,6 +430,11 @@ def current_catalog_manifest(root=ROOT, example=EXAMPLE):
         },
         "sources": source_sha,
         "shaders": shader_manifest,
+        "shaderAssetValidation": (
+            "sourceSha256 binds raw GLSL source; release assets are Flutter-compiled JSON and are "
+            "structurally validated (format_version + non-empty backend shader code) with compiled "
+            "digests recorded by browser_release_smoke. This is not runtime or source-equivalence proof."
+        ),
         "cliItems": cli_items,
         "cliRecipes": {path: recipes[path] for path in sorted(recipes)},
         "pages": pages,

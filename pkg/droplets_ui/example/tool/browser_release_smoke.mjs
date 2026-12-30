@@ -10,8 +10,9 @@ import { dirname, resolve, join, relative, extname, isAbsolute } from 'node:path
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { catalogHeroAsset, assertCatalogInteractionCoverage, runCatalogInteraction, returnedTileContainsOriginalPoint } from './catalog_interactions.mjs';
-import { createStableIndexTarget } from './catalog_index_navigation.mjs';
+import { createStableIndexTarget, catalogHeaderPresent } from './catalog_index_navigation.mjs';
 import { hashBuildArtifacts, RELEASE_BUILD_ARTIFACTS } from './build_artifacts.mjs';
+import { validateCompiledShaderAsset } from './compiled_shader.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -927,11 +928,30 @@ function catalogManifest() {
       if (!seenShaders.has(name)) {
         const source = readFileSync(join(sourceRoot, '../shaders', name));
         const sourceSha = createHash('sha256').update(source).digest('hex');
-        const built = readFileSync(join(build, entry.releaseAsset));
-        if (sourceSha !== entry.sha256 || !source.equals(built)) {
-          throw new Error('Stale shader source or release asset ' + name);
+        const expectedSourceSha = entry.sourceSha256 ?? entry.sha256;
+        if (sourceSha !== expectedSourceSha) {
+          throw new Error('Stale shader source ' + name);
         }
-        seenShaders.set(name, sourceSha);
+        const builtPath = join(build, entry.releaseAsset);
+        if (!existsSync(builtPath)) {
+          throw new Error('Missing compiled shader release asset ' + entry.releaseAsset);
+        }
+        let compiled;
+        try {
+          compiled = validateCompiledShaderAsset(readFileSync(builtPath));
+        } catch (error) {
+          throw new Error('Invalid compiled shader release asset ' + entry.releaseAsset + ': ' + error.message);
+        }
+        // Flutter compiles GLSL to JSON/SkSL; raw source equality is never
+        // claimed. Record both independent digests plus structural metadata.
+        seenShaders.set(name, {
+          sourceSha256: sourceSha,
+          compiledAssetSha256: compiled.sha256,
+          compiledAssetBytes: compiled.bytes,
+          formatVersion: compiled.formatVersion,
+          backends: compiled.backends,
+          validation: 'compiled-json-structure-only; not source-equivalence proof',
+        });
       }
     }
     function verifyPlacement(asset, sha, cliIds, command, shaders, label) {
@@ -988,41 +1008,53 @@ function catalogManifest() {
       }
       seenGuideSlugs.add(guide.slug);
     }
-    const wanted = arg('--catalog-page');
-    const wantedSet = wanted ? new Set(wanted.split(',')) : null;
-    const wantedVariants = arg('--catalog-variant');
-    const wantedVarSet = wantedVariants ? new Set(wantedVariants.split(',')) : null;
-    let pages = inventory.pages.map(page => ({
+    const fullPages = inventory.pages.map(page => ({
       ...page, guide: false,
       hero: null,
       variants: page.variants ?? [],
     }));
-    let guides = inventory.guides;
+    const fullGuides = inventory.guides;
+    const wanted = arg('--catalog-selected-pages') ?? arg('--catalog-pages') ?? arg('--catalog-page');
+    const wantedSet = wanted ? new Set(wanted.split(',')) : null;
+    const wantedVariants = arg('--catalog-selected-variants') ?? arg('--catalog-variants') ?? arg('--catalog-variant');
+    const wantedVarSet = wantedVariants ? new Set(wantedVariants.split(',')) : null;
+    let walkPages = fullPages;
+    let walkGuides = fullGuides;
     if (wantedSet) {
-      const allRows = [...pages, ...guides];
+      const allRows = [...fullPages, ...fullGuides];
       const found = new Set(allRows.filter(row => wantedSet.has(row.slug)).map(row => row.slug));
-      if (found.size !== wantedSet.size) throw new Error('Unknown --catalog-page slug');
-      pages = pages.filter(page => wantedSet.has(page.slug));
-      guides = guides.filter(guide => wantedSet.has(guide.slug));
+      if (found.size !== wantedSet.size) throw new Error('Unknown --catalog-selected-pages slug');
+      walkPages = fullPages.filter(page => wantedSet.has(page.slug));
+      walkGuides = fullGuides.filter(guide => wantedSet.has(guide.slug));
     }
     if (wantedVarSet) {
-      const found = new Set(pages.flatMap(page =>
+      const found = new Set(walkPages.flatMap(page =>
         page.variants.filter(v => wantedVarSet.has(v.demo)).map(v => v.demo)));
-      if (found.size !== wantedVarSet.size) throw new Error('Unknown --catalog-variant in selected pages');
-      pages = pages.filter(page => page.variants.some(v => wantedVarSet.has(v.demo)))
+      if (found.size !== wantedVarSet.size) throw new Error('Unknown --catalog-selected-variants in selected pages');
+      walkPages = walkPages.filter(page => page.variants.some(v => wantedVarSet.has(v.demo)))
         .map(page => ({...page, variants: page.variants.filter(v => wantedVarSet.has(v.demo))}));
     }
-    if (!pages.length && !guides.length) throw new Error('No catalog pages selected');
+    if (!walkPages.length && !walkGuides.length) throw new Error('No catalog pages selected');
     return {
       ...inventory,
-      pages,
-      guides,
+      pages: fullPages,
+      guides: fullGuides,
+      ...(wantedSet || wantedVarSet ? {
+        selectedPages: walkPages,
+        selectedGuides: walkGuides,
+        selection: {
+          pages: wantedSet ? [...wantedSet] : null,
+          variants: wantedVarSet ? [...wantedVarSet] : null,
+          retainedFullManifest: true,
+        },
+      } : {}),
       totalPages: counts.componentPages,
       totalGuides: counts.guides,
       totalVariants: counts.variantPlacements,
       totalVariantPlacements: counts.variantPlacements,
       totalRoutePlacements: counts.placements,
       totalDistinctSources: counts.distinctSources,
+      verifiedShaders: Object.fromEntries([...seenShaders.entries()].sort(([a], [b]) => a.localeCompare(b))),
     };
   }
   if (inventory.pin !== pin || inventory.pages.length !== 25 || inventory.variants.length !== 54) {
@@ -1093,10 +1125,10 @@ function catalogManifest() {
   for (const row of all) {
     if (!row.guide && catalogHeroAsset(row) !== row.heroAsset) throw new Error('Hero source mapping mismatch: ' + row.slug);
   }
-  const wanted = arg('--catalog-page');
+  const wanted = arg('--catalog-pages') ?? arg('--catalog-page');
   let pages = wanted ? all.filter(row => wanted.split(',').includes(row.slug)) : all;
   if (!pages.length || (wanted && pages.length !== new Set(wanted.split(',')).size)) throw new Error('Unknown --catalog-page slug');
-  const wantedVariants = arg('--catalog-variant');
+  const wantedVariants = arg('--catalog-variants') ?? arg('--catalog-variant');
   if (wantedVariants) {
     const ids = new Set(wantedVariants.split(','));
     const found = new Set(pages.flatMap(row=>row.variants.filter(v=>ids.has(v.demo)).map(v=>v.demo)));
@@ -1110,6 +1142,7 @@ function catalogManifest() {
 async function runCatalog(v, labels) {
   const manifest = catalogManifest();
   report.catalogManifest = manifest;
+  if (manifest.verifiedShaders) report.catalogShaderAssets = manifest.verifiedShaders;
   let resets = 0;
   async function setupCatalog(prefix) {
     labels.semanticsActivation = await enableSemantics();
@@ -1229,7 +1262,24 @@ async function runCatalog(v, labels) {
         const nodes = await axNames();
         const snackbarActive = nodes.some(n =>
           matchLabel(n, 'Demo source copied') || matchLabel(n, 'Documentation copied'));
-        if (!snackbarActive && nodes.some(n => n.role === 'banner' && matchLabel(n, 'Component catalog'))) {
+        // Release 0.2 exposes the catalog app bar as StaticText/RootWebArea
+        // rather than role=banner; require an actual visible header node
+        // with real geometry, not merely a role or label somewhere in AX.
+        let catalogReady = false;
+        if (!snackbarActive && catalogHeaderPresent(nodes)) {
+          const headers = nodes.filter(n =>
+            n.backendDOMNodeId && (
+              matchLabel(n, 'Component catalog') ||
+              normalize(n.name).startsWith('component catalog ')));
+          for (const header of headers) {
+            const rect = await nodeRect(header).catch(() => null);
+            if (visibleRect(rect) && rect.top >= 0 && rect.bottom <= 80) {
+              catalogReady = true;
+              break;
+            }
+          }
+        }
+        if (catalogReady) {
           for (const node of candidates(nodes, row.title, options)) {
             const rect = await nodeRect(node).catch(() => null);
             if (options.rectFilter(rect) && visibleRect(rect)) found.push({node,rect});
@@ -1471,7 +1521,9 @@ async function runCatalog(v, labels) {
       return false;
     }
   }
-  for (const row of [...manifest.pages, ...(manifest.guides ?? [])]) {
+  const walkPages = manifest.selectedPages ?? manifest.pages;
+  const walkGuides = manifest.selectedGuides ?? manifest.guides ?? [];
+  for (const row of [...walkPages, ...walkGuides]) {
     let onArticle=await catalogStep('Catalog page ' + row.slug, async () => {
       await openIndex(row);
       await pause(450);

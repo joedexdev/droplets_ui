@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createStableIndexTarget } from './catalog_index_navigation.mjs';
+import { createStableIndexTarget, catalogHeaderPresent } from './catalog_index_navigation.mjs';
 
 // Actual Source33 Range slider click geometry. Full visibility alone did
 // not prove activation; three independent observations are now required.
@@ -42,4 +42,18 @@ test('moving or invalid geometry cannot establish a stable target', () => {
   assert.equal(observe([row()]), null);
   assert.equal(observe([row()]), null);
   assert.ok(observe([row()]));
+});
+
+test('catalog header readiness accepts release StaticText and legacy banner forms', () => {
+  assert.equal(catalogHeaderPresent([
+    {role: 'StaticText', name: 'Component catalog'},
+    {role: 'button', name: 'Button'},
+  ]), true);
+  assert.equal(catalogHeaderPresent([
+    {role: 'banner', name: 'Component catalog Docs Docs Components'},
+  ]), true);
+  assert.equal(catalogHeaderPresent([
+    {role: 'StaticText', name: 'Introduction'},
+    {role: 'button', name: 'Explore Button'},
+  ]), false);
 });
