@@ -1,5 +1,7 @@
 # Component Audit & Public Export Inventory · 2026-12-30
 
+> Completion update: this table records the initial scan. Nine added core tests close its four direct-test gaps: sweep capture ownership/cancellation (3), merged shader bounds/source pixels/unsupported mode (3), nested page optics hosts (2), and real selection clipboard behavior (1). Final core suite: 610 passing tests. The original zero counts below are retained as scan provenance, not current gaps.
+
 - **Repository:** `liquidglass_ui_public` (HEAD `5593e3b`, pre-existing unrelated edits in `tool/benchmark_gallery.mjs` and `tool/benchmark_gallery_test.mjs` left untouched).
 - **Upstream reference:** private `build/fidelity-02/upstream` at `64e81488d06060c6e5d3a4625a25d8fcf31afc0b` (`bilalgursen/liquid-glass`).
 - **Scope:** Full source-only inventory and review of every public export across `lib/droplets_ui.dart`, `lib/widgets.dart`, `lib/advanced.dart`, and `lib/diagnostics.dart`.

@@ -656,7 +656,11 @@ async function catalogQueryValue(label) {
 // Actual mobile return AX evidence from catalog-button-1 exposed a
 // single native Back button as "Back Back" (merged semantics). Accept
 // only these two exact names and the visible app-bar hit region.
-const catalogBack = () => click('Back', {roles:['button'], exactAlternates:['Back Back'],
+// Chromium AX can merge the app-bar Back tooltip/icon with same-named demo
+// actions into "Back Back ...". Accept only repeated Back tokens, while the
+// strict top-left rectFilter still isolates the fixed app-bar hit region.
+const catalogBack = () => click('Back', {roles:['button'],
+  exactAlternates: Array.from({length:8}, (_, i) => Array(i+2).fill('Back').join(' ')),
   rectFilter: r => r && r.top >= -1 && r.bottom <= 80 && r.left >= -1 && r.right <= 100});
 // Pinned Flutter web's incrementable semantics uses a range input with
 // aria-valuetext set to the actual semanticFormatterCallback result.
@@ -1464,12 +1468,12 @@ async function runCatalog(v, labels) {
     checkpoint();
   }
   const guideSections={
-    introduction:['How it works','Render with the right source','Source and release status'],
+    introduction:['Library layers and page anatomy','How it works','Render a scene'],
     installation:['Requirements','Add the package','Run the documentation'],
     'source-cli':['Install once','Browse components, motion and blocks','Preview, compare and update'],
     credits:['Original Liquid Glass — Bilal Abdullah Gürşen','shadcn/ui — editable-source workflow','Original code and distribution'],
-    layout:['Glass on the controls, plain panels','Give glass something to bend','Check what you built'],
-    ai:['Sources of truth','A prompt that works','Validation'],
+    layout:['Choose surfaces and panels','Give clear glass a backdrop','Fill the screen and pass the checklist'],
+    ai:['Sources of truth','Run checks from the checkout','Validation and scope'],
   };
   async function verifyGuide(row) {
     const sections=guideSections[row.slug];

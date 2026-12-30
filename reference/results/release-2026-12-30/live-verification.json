@@ -1,0 +1,32 @@
+{
+  "release": "f62bff628ec3150b",
+  "galleryRevision": "c89031e744aadaba35032ccea8657e066ab0205b",
+  "site": "https://droplets.makerr.site",
+  "verification": "passed",
+  "checks": [
+    "200 /",
+    "200 /main.dart.wasm",
+    "200 /main.dart.mjs",
+    "200 /main.dart.js",
+    "200 /flutter_bootstrap.js",
+    "200 /shiki_tokenize_worker.js",
+    "200 /llms.txt",
+    "200 /agents/getting-started.md",
+    "200 /favicon.ico",
+    "200 /fav.ico",
+    "200 /favicon.svg",
+    "200 /favicon.png",
+    "200 /manifest.json",
+    "200 /icons/apple-touch-icon.png",
+    "200 /icons/Icon-192.png",
+    "200 /icons/Icon-512.png",
+    "200 /icons/Icon-maskable-192.png",
+    "200 /icons/Icon-maskable-512.png",
+    "200 /social/droplets-ui-card-v2.jpg",
+    "404 /.last_build_id",
+    "404 /main.dart.wasm.gz",
+    "404 /flutter.js.map",
+    "404 /canvaskit/skwasm.js.symbols",
+    "404 /missing.js"
+  ]
+}

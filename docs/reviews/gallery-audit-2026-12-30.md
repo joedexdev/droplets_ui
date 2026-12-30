@@ -54,3 +54,16 @@ Verified page layers remain Primitives (4), Controls (13), Navigation (7), Motio
 - Full visual/pixel equivalence, motion parity, native platform and performance evidence remain separate from this static/doc audit and are not claimed.
 - Existing catalog statement: `DropletFloatingTabBar` remains an editable Gallery helper composition (`tab_bar_support.dart`), not a promoted public package API; the manifest and page copy reflect that honestly.
 - Concurrent runtime edits by other agents may change source hashes; regenerate the manifest after the tree freezes if any of the 71 demo sources, CLI recipes or shaders change (the browser runner fails closed on stale hashes).
+
+## Same-build targeted browser retries (later 2026-12-30)
+
+After the `build/` reset, reports from the earlier full catalog walk were
+unavailable. On `release-c89031e` with the complete manifest, targeted
+same-build retries verified **3 component pages / 8 placements** (Surface 1;
+Button group 4; Accordion 3) and **3 guide routes** (Introduction, Building a
+screen, For AI agents), 0 failures. Harness fixes: current guide heading
+witnesses and merged mobile `Back Back ...` AX label matching with the strict
+top-left hit-region filter preserved. Sanitized reports/screenshots and exact
+coverage/residuals are in `reference/results/catalog-2026-12-30/`. The
+remaining **30 component pages / 84 placements** and dark/code/interaction
+cohorts are **not yet verified** in this pass.
