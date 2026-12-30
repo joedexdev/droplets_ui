@@ -1,0 +1,819 @@
+{
+  "schema": "component-select-diagnostic-trace/1",
+  "capturedAt": "2026-12-30T11:01:35.644947+00:00",
+  "derivedAt": "2026-12-30T11:08:00.968701+00:00",
+  "status": "diagnostic_non_final",
+  "note": "Instrumented diagnostic Perfetto trace of the same prepared immutable snapshot APK 23b5486; not the final benchmark rerun and not a controlled A/B. Derived slice/CPU/GED values are not the same metric as Flutter FrameTiming; GED is whole-device DVFS/load, not per-frame GPU time.",
+  "provenance": {
+    "publicRuntimeCommit": "23b54865209402bbcae9a783182c38be809f2aed",
+    "apkSha256": "9327da30c12927f7a8ff74204ccb4270e909636549a76d5d4880f8202bf51ed4",
+    "deviceModel": "M2007J22G",
+    "device": "cannong",
+    "android": "15 / API 35",
+    "display": "1080x2340 60.0 Hz 2.75 DPR",
+    "perfettoDevice": "v48.1",
+    "traceProcessor": "v60.0-94182a3dc",
+    "traceConfig": "linux.ftrace sched_switch/power cpu_frequency,cpu_idle,gpu_frequency + atrace gfx/view/input/res/wm (app) + android.surfaceflinger.frametimeline + linux.process_stats; 256MB+32MB buffers",
+    "traceBytes": 210917904,
+    "protocolWindows": {
+      "start": 54,
+      "end": 54,
+      "results": 1
+    },
+    "adbd": {
+      "original": "non-root shell",
+      "rootUsedReadOnly": true,
+      "restoredUid": "uid=2000(shell)",
+      "restoredRootProp": "0"
+    },
+    "packageUninstalled": true,
+    "foregroundAfter": "com.android.settings/.SubSettings",
+    "animationScales": "1.0/1.0/1.0",
+    "batteryPercentStartEnd": [
+      48,
+      50
+    ],
+    "batteryTempCStartEnd": [
+      29.9,
+      29.6
+    ],
+    "thermalStatusStartEnd": [
+      0,
+      0
+    ],
+    "cpuTempC": [
+      41.419,
+      41.419
+    ],
+    "skinTempC": [
+      28.0,
+      28.0
+    ]
+  },
+  "gedSampler": {
+    "hostPollIntervalSeconds": 0.4,
+    "samples": 387,
+    "errors": 0,
+    "note": "whole-device GED loading/frequency read-only; ~2.4 Hz, 3-5 samples per select window"
+  },
+  "windows": [
+    {
+      "state": "open",
+      "round": 0,
+      "windowDurationMs": 1701.0,
+      "measuredUnderTrace_FrameTiming": {
+        "frames": 97,
+        "buildP50Ms": 1.933,
+        "buildP95Ms": 6.581,
+        "rasterP50Ms": 10.531,
+        "rasterP95Ms": 22.875,
+        "rasterP99Ms": 29.28,
+        "totalP50Ms": 14.547,
+        "totalP95Ms": 43.285,
+        "missedTolerance": 12,
+        "queryEdits": null,
+        "hostBuilds": 35,
+        "rowTaps": null,
+        "openTaps": 2,
+        "closeTaps": 2
+      },
+      "derived_processCpuMs": 2087.1,
+      "derived_threadCpuMs": {
+        "oplets_ui_bench": 611.2,
+        "Jit thread pool": 358.1,
+        "1.raster": 231.3,
+        "io.worker.1": 201.7,
+        "mali-cmar-backe": 151.4,
+        "flutter-worker-": 143.7,
+        "RenderThread": 129.4,
+        "binder_*": 107.6,
+        "other": 41.8,
+        "DartWorker": 32.7,
+        "IplrVkResMgr": 26.2,
+        "IplrVkFenceWait": 12.2,
+        "ged-swd": 8.3,
+        "GPU completion": 7.0,
+        "mali-mem-purge": 6.8,
+        "HWC release": 5.5,
+        "hwuiTask0": 5.1,
+        "hwuiTask1": 5.0,
+        "dart:io EventHa": 2.1
+      },
+      "derived_rasterThreadWallSlicesMs": {
+        "AcquireNextDrawable": {
+          "count": 95,
+          "total_ms": 706.84
+        },
+        "AcquireNextImageKHR": {
+          "count": 95,
+          "total_ms": 350.71
+        },
+        "AcquireNextSurface": {
+          "count": 95,
+          "total_ms": 710.75
+        },
+        "Canvas::saveLayer": {
+          "count": 154,
+          "total_ms": 7.93
+        },
+        "CompositorContext::ScopedFrame::Raster": {
+          "count": 95,
+          "total_ms": 13.26
+        },
+        "CreateGlyphAtlas": {
+          "count": 95,
+          "total_ms": 30.16
+        },
+        "GPURasterizer::Draw": {
+          "count": 95,
+          "total_ms": 987.07
+        },
+        "LayerTree::Paint": {
+          "count": 95,
+          "total_ms": 5.99
+        },
+        "LayerTree::Preroll": {
+          "count": 95,
+          "total_ms": 6.15
+        },
+        "QueuePresentKHR": {
+          "count": 94,
+          "total_ms": 87.81
+        },
+        "QueueSubmit": {
+          "count": 132,
+          "total_ms": 27.85
+        },
+        "Rasterizer::DoDraw": {
+          "count": 95,
+          "total_ms": 984.85
+        },
+        "Rasterizer::DrawToSurfaces": {
+          "count": 95,
+          "total_ms": 982.88
+        },
+        "SurfaceFrame::Encode": {
+          "count": 95,
+          "total_ms": 134.47
+        },
+        "SurfaceFrame::Submit": {
+          "count": 95,
+          "total_ms": 244.39
+        },
+        "UpdateAtlasBitmap": {
+          "count": 7,
+          "total_ms": 22.9
+        },
+        "acquireBuffer": {
+          "count": 24,
+          "total_ms": 0.23
+        },
+        "dequeueBuffer": {
+          "count": 95,
+          "total_ms": 343.3
+        },
+        "queueBuffer": {
+          "count": 188,
+          "total_ms": 29.08
+        }
+      },
+      "derived_gedWholeDevice": {
+        "samples": 4,
+        "medianMHz": 936.5,
+        "minMHz": 730.0,
+        "maxMHz": 950.0,
+        "medianLoadingPercent": 41.0,
+        "maxLoadingPercent": 87
+      }
+    },
+    {
+      "state": "query",
+      "round": 0,
+      "windowDurationMs": 1711.0,
+      "measuredUnderTrace_FrameTiming": {
+        "frames": 79,
+        "buildP50Ms": 1.38,
+        "buildP95Ms": 7.61,
+        "rasterP50Ms": 2.664,
+        "rasterP95Ms": 4.304,
+        "rasterP99Ms": 6.088,
+        "totalP50Ms": 5.381,
+        "totalP95Ms": 12.966,
+        "missedTolerance": 0,
+        "queryEdits": 7,
+        "hostBuilds": 0,
+        "rowTaps": null,
+        "openTaps": null,
+        "closeTaps": null
+      },
+      "derived_processCpuMs": 649.9,
+      "derived_threadCpuMs": {
+        "oplets_ui_bench": 245.8,
+        "1.raster": 218.1,
+        "mali-cmar-backe": 51.7,
+        "binder_*": 50.9,
+        "IplrVkFenceWait": 30.0,
+        "IplrVkResMgr": 26.7,
+        "HWC release": 11.1,
+        "GPU completion": 6.5,
+        "mali-mem-purge": 4.5,
+        "dart:io EventHa": 2.3,
+        "DartWorker": 1.9,
+        "Jit thread pool": 0.4
+      },
+      "derived_rasterThreadWallSlicesMs": {
+        "AcquireNextDrawable": {
+          "count": 80,
+          "total_ms": 21.34
+        },
+        "AcquireNextImageKHR": {
+          "count": 80,
+          "total_ms": 14.17
+        },
+        "AcquireNextSurface": {
+          "count": 80,
+          "total_ms": 24.46
+        },
+        "Canvas::saveLayer": {
+          "count": 238,
+          "total_ms": 4.08
+        },
+        "CompositorContext::ScopedFrame::Raster": {
+          "count": 80,
+          "total_ms": 17.44
+        },
+        "CreateGlyphAtlas": {
+          "count": 79,
+          "total_ms": 6.79
+        },
+        "GPURasterizer::Draw": {
+          "count": 80,
+          "total_ms": 221.28
+        },
+        "LayerTree::Paint": {
+          "count": 80,
+          "total_ms": 8.98
+        },
+        "LayerTree::Preroll": {
+          "count": 80,
+          "total_ms": 7.32
+        },
+        "QueuePresentKHR": {
+          "count": 79,
+          "total_ms": 33.9
+        },
+        "QueueSubmit": {
+          "count": 158,
+          "total_ms": 15.86
+        },
+        "Rasterizer::DoDraw": {
+          "count": 80,
+          "total_ms": 218.97
+        },
+        "Rasterizer::DrawToSurfaces": {
+          "count": 80,
+          "total_ms": 217.51
+        },
+        "SurfaceFrame::Encode": {
+          "count": 80,
+          "total_ms": 117.09
+        },
+        "SurfaceFrame::Submit": {
+          "count": 80,
+          "total_ms": 162.47
+        },
+        "UpdateAtlasBitmap": {
+          "count": 3,
+          "total_ms": 3.14
+        },
+        "acquireBuffer": {
+          "count": 6,
+          "total_ms": 0.1
+        },
+        "dequeueBuffer": {
+          "count": 80,
+          "total_ms": 1.93
+        },
+        "queueBuffer": {
+          "count": 158,
+          "total_ms": 23.48
+        }
+      },
+      "derived_gedWholeDevice": {
+        "samples": 3,
+        "medianMHz": 850.0,
+        "minMHz": 790.0,
+        "maxMHz": 897.0,
+        "medianLoadingPercent": 63,
+        "maxLoadingPercent": 63
+      }
+    },
+    {
+      "state": "selection",
+      "round": 0,
+      "windowDurationMs": 2102.0,
+      "measuredUnderTrace_FrameTiming": {
+        "frames": 60,
+        "buildP50Ms": 1.777,
+        "buildP95Ms": 5.831,
+        "rasterP50Ms": 2.951,
+        "rasterP95Ms": 14.83,
+        "rasterP99Ms": 60.379,
+        "totalP50Ms": 8.077,
+        "totalP95Ms": 33.058,
+        "missedTolerance": 3,
+        "queryEdits": null,
+        "hostBuilds": 31,
+        "rowTaps": 2,
+        "openTaps": null,
+        "closeTaps": null
+      },
+      "derived_processCpuMs": 1096.9,
+      "derived_threadCpuMs": {
+        "oplets_ui_bench": 463.4,
+        "1.raster": 195.4,
+        "RenderThread": 147.7,
+        "mali-cmar-backe": 122.4,
+        "binder_*": 61.8,
+        "IplrVkResMgr": 21.9,
+        "IplrVkFenceWait": 11.6,
+        "Jit thread pool": 11.5,
+        "ged-swd": 10.3,
+        "mali-mem-purge": 9.5,
+        "GPU completion": 7.9,
+        "other": 7.6,
+        "hwuiTask1": 6.5,
+        "hwuiTask0": 6.2,
+        "DartWorker": 5.9,
+        "flutter-worker-": 2.8,
+        "dart:io EventHa": 2.7,
+        "HWC release": 1.6
+      },
+      "derived_rasterThreadWallSlicesMs": {
+        "AcquireNextDrawable": {
+          "count": 59,
+          "total_ms": 118.99
+        },
+        "AcquireNextImageKHR": {
+          "count": 59,
+          "total_ms": 6.0
+        },
+        "AcquireNextSurface": {
+          "count": 59,
+          "total_ms": 121.16
+        },
+        "Canvas::saveLayer": {
+          "count": 123,
+          "total_ms": 8.56
+        },
+        "CompositorContext::ScopedFrame::Raster": {
+          "count": 59,
+          "total_ms": 10.42
+        },
+        "CreateGlyphAtlas": {
+          "count": 59,
+          "total_ms": 17.0
+        },
+        "GPURasterizer::Draw": {
+          "count": 59,
+          "total_ms": 334.01
+        },
+        "LayerTree::Paint": {
+          "count": 59,
+          "total_ms": 5.15
+        },
+        "LayerTree::Preroll": {
+          "count": 59,
+          "total_ms": 4.49
+        },
+        "QueuePresentKHR": {
+          "count": 59,
+          "total_ms": 61.81
+        },
+        "QueueSubmit": {
+          "count": 92,
+          "total_ms": 19.19
+        },
+        "Rasterizer::DoDraw": {
+          "count": 59,
+          "total_ms": 332.45
+        },
+        "Rasterizer::DrawToSurfaces": {
+          "count": 59,
+          "total_ms": 331.24
+        },
+        "SurfaceFrame::Encode": {
+          "count": 59,
+          "total_ms": 111.61
+        },
+        "SurfaceFrame::Submit": {
+          "count": 59,
+          "total_ms": 189.54
+        },
+        "UpdateAtlasBitmap": {
+          "count": 9,
+          "total_ms": 11.45
+        },
+        "acquireBuffer": {
+          "count": 56,
+          "total_ms": 1.15
+        },
+        "dequeueBuffer": {
+          "count": 59,
+          "total_ms": 1.33
+        },
+        "queueBuffer": {
+          "count": 117,
+          "total_ms": 46.92
+        }
+      },
+      "derived_gedWholeDevice": {
+        "samples": 5,
+        "medianMHz": 390.0,
+        "minMHz": 390.0,
+        "maxMHz": 950.0,
+        "medianLoadingPercent": 15,
+        "maxLoadingPercent": 99
+      }
+    },
+    {
+      "state": "open",
+      "round": 1,
+      "windowDurationMs": 1701.0,
+      "measuredUnderTrace_FrameTiming": {
+        "frames": 98,
+        "buildP50Ms": 1.505,
+        "buildP95Ms": 4.679,
+        "rasterP50Ms": 10.796,
+        "rasterP95Ms": 22.87,
+        "rasterP99Ms": 35.236,
+        "totalP50Ms": 14.639,
+        "totalP95Ms": 42.477,
+        "missedTolerance": 8,
+        "queryEdits": null,
+        "hostBuilds": 37,
+        "rowTaps": null,
+        "openTaps": 2,
+        "closeTaps": 2
+      },
+      "derived_processCpuMs": 1306.6,
+      "derived_threadCpuMs": {
+        "oplets_ui_bench": 556.3,
+        "1.raster": 262.7,
+        "RenderThread": 132.5,
+        "mali-cmar-backe": 120.0,
+        "binder_*": 95.7,
+        "IplrVkResMgr": 33.8,
+        "Jit thread pool": 19.1,
+        "IplrVkFenceWait": 17.1,
+        "other": 14.0,
+        "ged-swd": 9.7,
+        "mali-mem-purge": 9.1,
+        "HWC release": 8.2,
+        "GPU completion": 7.6,
+        "hwuiTask0": 5.8,
+        "hwuiTask1": 5.5,
+        "DartWorker": 5.1,
+        "flutter-worker-": 2.4,
+        "dart:io EventHa": 1.9
+      },
+      "derived_rasterThreadWallSlicesMs": {
+        "AcquireNextDrawable": {
+          "count": 97,
+          "total_ms": 806.99
+        },
+        "AcquireNextImageKHR": {
+          "count": 97,
+          "total_ms": 385.16
+        },
+        "AcquireNextSurface": {
+          "count": 97,
+          "total_ms": 811.37
+        },
+        "Canvas::saveLayer": {
+          "count": 204,
+          "total_ms": 13.72
+        },
+        "CompositorContext::ScopedFrame::Raster": {
+          "count": 97,
+          "total_ms": 19.85
+        },
+        "CreateGlyphAtlas": {
+          "count": 96,
+          "total_ms": 5.56
+        },
+        "GPURasterizer::Draw": {
+          "count": 97,
+          "total_ms": 1091.76
+        },
+        "LayerTree::Paint": {
+          "count": 97,
+          "total_ms": 7.99
+        },
+        "LayerTree::Preroll": {
+          "count": 97,
+          "total_ms": 10.52
+        },
+        "QueuePresentKHR": {
+          "count": 96,
+          "total_ms": 75.23
+        },
+        "QueueSubmit": {
+          "count": 146,
+          "total_ms": 22.03
+        },
+        "Rasterizer::DoDraw": {
+          "count": 97,
+          "total_ms": 1089.25
+        },
+        "Rasterizer::DrawToSurfaces": {
+          "count": 97,
+          "total_ms": 1087.31
+        },
+        "SurfaceFrame::Encode": {
+          "count": 97,
+          "total_ms": 146.72
+        },
+        "SurfaceFrame::Submit": {
+          "count": 97,
+          "total_ms": 240.16
+        },
+        "UpdateAtlasBitmap": {
+          "count": 4,
+          "total_ms": 2.15
+        },
+        "acquireBuffer": {
+          "count": 17,
+          "total_ms": 0.22
+        },
+        "dequeueBuffer": {
+          "count": 97,
+          "total_ms": 377.53
+        },
+        "queueBuffer": {
+          "count": 192,
+          "total_ms": 31.66
+        }
+      },
+      "derived_gedWholeDevice": {
+        "samples": 4,
+        "medianMHz": 826.5,
+        "minMHz": 390.0,
+        "maxMHz": 950.0,
+        "medianLoadingPercent": 29.0,
+        "maxLoadingPercent": 59
+      }
+    },
+    {
+      "state": "query",
+      "round": 1,
+      "windowDurationMs": 1709.0,
+      "measuredUnderTrace_FrameTiming": {
+        "frames": 78,
+        "buildP50Ms": 1.386,
+        "buildP95Ms": 7.499,
+        "rasterP50Ms": 10.757,
+        "rasterP95Ms": 12.082,
+        "rasterP99Ms": 12.601,
+        "totalP50Ms": 13.624,
+        "totalP95Ms": 15.384,
+        "missedTolerance": 0,
+        "queryEdits": 7,
+        "hostBuilds": 0,
+        "rowTaps": null,
+        "openTaps": null,
+        "closeTaps": null
+      },
+      "derived_processCpuMs": 650.2,
+      "derived_threadCpuMs": {
+        "oplets_ui_bench": 242.1,
+        "1.raster": 217.9,
+        "binder_*": 54.2,
+        "mali-cmar-backe": 53.6,
+        "IplrVkFenceWait": 29.9,
+        "IplrVkResMgr": 28.1,
+        "GPU completion": 6.9,
+        "HWC release": 6.8,
+        "mali-mem-purge": 4.6,
+        "Jit thread pool": 2.8,
+        "dart:io EventHa": 1.8,
+        "DartWorker": 1.5
+      },
+      "derived_rasterThreadWallSlicesMs": {
+        "AcquireNextDrawable": {
+          "count": 79,
+          "total_ms": 619.01
+        },
+        "AcquireNextImageKHR": {
+          "count": 79,
+          "total_ms": 138.33
+        },
+        "AcquireNextSurface": {
+          "count": 79,
+          "total_ms": 622.87
+        },
+        "Canvas::saveLayer": {
+          "count": 236,
+          "total_ms": 4.32
+        },
+        "CompositorContext::ScopedFrame::Raster": {
+          "count": 79,
+          "total_ms": 18.4
+        },
+        "CreateGlyphAtlas": {
+          "count": 79,
+          "total_ms": 2.99
+        },
+        "GPURasterizer::Draw": {
+          "count": 79,
+          "total_ms": 819.67
+        },
+        "LayerTree::Paint": {
+          "count": 79,
+          "total_ms": 9.12
+        },
+        "LayerTree::Preroll": {
+          "count": 79,
+          "total_ms": 7.99
+        },
+        "QueuePresentKHR": {
+          "count": 78,
+          "total_ms": 35.43
+        },
+        "QueueSubmit": {
+          "count": 156,
+          "total_ms": 14.84
+        },
+        "Rasterizer::DoDraw": {
+          "count": 79,
+          "total_ms": 817.4
+        },
+        "Rasterizer::DrawToSurfaces": {
+          "count": 79,
+          "total_ms": 815.96
+        },
+        "SurfaceFrame::Encode": {
+          "count": 79,
+          "total_ms": 116.17
+        },
+        "SurfaceFrame::Submit": {
+          "count": 79,
+          "total_ms": 160.98
+        },
+        "acquireBuffer": {
+          "count": 1,
+          "total_ms": 0.02
+        },
+        "dequeueBuffer": {
+          "count": 79,
+          "total_ms": 131.31
+        },
+        "queueBuffer": {
+          "count": 156,
+          "total_ms": 19.74
+        }
+      },
+      "derived_gedWholeDevice": {
+        "samples": 4,
+        "medianMHz": 835.0,
+        "minMHz": 745.0,
+        "maxMHz": 915.0,
+        "medianLoadingPercent": 62.5,
+        "maxLoadingPercent": 63
+      }
+    },
+    {
+      "state": "selection",
+      "round": 1,
+      "windowDurationMs": 2103.0,
+      "measuredUnderTrace_FrameTiming": {
+        "frames": 62,
+        "buildP50Ms": 1.823,
+        "buildP95Ms": 5.612,
+        "rasterP50Ms": 2.563,
+        "rasterP95Ms": 8.419,
+        "rasterP99Ms": 53.398,
+        "totalP50Ms": 7.979,
+        "totalP95Ms": 28.699,
+        "missedTolerance": 2,
+        "queryEdits": null,
+        "hostBuilds": 32,
+        "rowTaps": 2,
+        "openTaps": null,
+        "closeTaps": null
+      },
+      "derived_processCpuMs": 1106.0,
+      "derived_threadCpuMs": {
+        "oplets_ui_bench": 466.6,
+        "1.raster": 171.6,
+        "RenderThread": 144.8,
+        "mali-cmar-backe": 124.5,
+        "binder_*": 66.5,
+        "DartWorker": 38.8,
+        "IplrVkResMgr": 22.0,
+        "IplrVkFenceWait": 10.9,
+        "ged-swd": 9.8,
+        "mali-mem-purge": 9.7,
+        "Jit thread pool": 9.2,
+        "GPU completion": 7.4,
+        "hwuiTask1": 6.5,
+        "hwuiTask0": 6.3,
+        "HWC release": 4.5,
+        "flutter-worker-": 3.0,
+        "dart:io EventHa": 2.6,
+        "other": 1.2
+      },
+      "derived_rasterThreadWallSlicesMs": {
+        "AcquireNextDrawable": {
+          "count": 61,
+          "total_ms": 81.69
+        },
+        "AcquireNextImageKHR": {
+          "count": 61,
+          "total_ms": 7.62
+        },
+        "AcquireNextSurface": {
+          "count": 61,
+          "total_ms": 83.94
+        },
+        "Canvas::saveLayer": {
+          "count": 131,
+          "total_ms": 11.0
+        },
+        "CompositorContext::ScopedFrame::Raster": {
+          "count": 61,
+          "total_ms": 9.89
+        },
+        "CreateGlyphAtlas": {
+          "count": 61,
+          "total_ms": 1.94
+        },
+        "GPURasterizer::Draw": {
+          "count": 61,
+          "total_ms": 282.01
+        },
+        "LayerTree::Paint": {
+          "count": 61,
+          "total_ms": 4.82
+        },
+        "LayerTree::Preroll": {
+          "count": 61,
+          "total_ms": 4.31
+        },
+        "QueuePresentKHR": {
+          "count": 61,
+          "total_ms": 62.29
+        },
+        "QueueSubmit": {
+          "count": 94,
+          "total_ms": 21.97
+        },
+        "Rasterizer::DoDraw": {
+          "count": 61,
+          "total_ms": 280.42
+        },
+        "Rasterizer::DrawToSurfaces": {
+          "count": 61,
+          "total_ms": 279.23
+        },
+        "SurfaceFrame::Encode": {
+          "count": 61,
+          "total_ms": 95.27
+        },
+        "SurfaceFrame::Submit": {
+          "count": 61,
+          "total_ms": 175.01
+        },
+        "acquireBuffer": {
+          "count": 28,
+          "total_ms": 0.41
+        },
+        "dequeueBuffer": {
+          "count": 61,
+          "total_ms": 1.39
+        },
+        "queueBuffer": {
+          "count": 122,
+          "total_ms": 29.45
+        }
+      },
+      "derived_gedWholeDevice": {
+        "samples": 5,
+        "medianMHz": 390.0,
+        "minMHz": 390.0,
+        "maxMHz": 950.0,
+        "medianLoadingPercent": 18,
+        "maxLoadingPercent": 68
+      }
+    }
+  ],
+  "observations": [
+    "Measured raster p50/p95 under trace differs from formal runs and varied strongly by round: query r0 2.66/4.30 ms vs query r1 10.76/12.08 ms in the same process/trace.",
+    "Query r0 vs r1 process CPU (650 vs 650 ms), main thread CPU (246 vs 242 ms), raster thread CPU (218 vs 218 ms), SurfaceFrame::Encode (117 vs 116 ms; 1.46 vs 1.47 ms/frame) and QueuePresentKHR/QueueSubmit (34/16 vs 35/15 ms) are effectively identical.",
+    "The query raster-wall difference is in AcquireNextSurface/AcquireNextDrawable/dequeueBuffer waiting: 24 ms (11% of GPURasterizer::Draw) in fast r0 vs 623 ms (76%) in slow r1. This is buffer/surface acquisition (presentation pacing), not shader encode or CPU work in this trace.",
+    "Open r0/r1: GPURasterizer::Draw 987/1092 ms, of which AcquireNextSurface wait 711/811 ms (72%/74%); SurfaceFrame::Encode 134/147 ms (1.42/1.51 ms/frame); GED median 936/826 MHz, loading 41%/29% (max 87%/59%).",
+    "Selection r0/r1: raster GPURasterizer::Draw 334/282 ms (59/61 raster draws), AcquireNextSurface wait 121/84 ms (36%/30%); Android RenderThread also draws 52/51 frames with 148/145 ms CPU (dequeueBuffer 192/190 ms wall), so two rendering/consumer paths overlap during selection.",
+    "GED whole-device counters during query were 850 MHz/63% r0 and 835 MHz/62.5% r1 (max 63%/63%), unchanged between the fast and slow query rounds; they do not explain the round difference and are not attributable to the app shader.",
+    "Formal run GED cadence bug note: component_phone_profile.py GedSampler used a wait on an already-set running event, so the formal 23b5486 run actually polled ~12 Hz (1959 readings/155 s), not intended ~2 Hz; diagnostic runner used a properly cleared wait event (387 readings/~160 s, ~2.4 Hz). Fixed sampler should be used only after root decision because cadence affects comparability."
+  ]
+}

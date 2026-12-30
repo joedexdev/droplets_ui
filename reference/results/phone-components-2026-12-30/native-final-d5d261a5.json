@@ -1,0 +1,6071 @@
+{
+  "schema": "component-phone-profile/1",
+  "capturedAt": "2026-12-30T11:10:55.827227+00:00",
+  "device": {
+    "model": "M2007J22G",
+    "device": "cannong",
+    "hardware": "mt6853",
+    "platform": "mt6853",
+    "androidRelease": "15",
+    "sdk": "35"
+  },
+  "display": {
+    "physicalWidth": 1080,
+    "physicalHeight": 2340,
+    "renderFrameRate": 60.0
+  },
+  "adbd": {
+    "originalRoot": false,
+    "originalShell": true,
+    "rootUsed": true,
+    "restored": true
+  },
+  "artifacts": {
+    "publicGitHead": "d5d261a53c41dc7c16d125e08ab7fe2375349912",
+    "snapshot": "git archive d5d261a5 + dedicated benchmark package rename (com.example.droplets_ui_bench), keep-screen-on MainActivity, bench label; gitignored gradle wrapper/local.properties restored from local cache",
+    "benchmarkDartSha256": "5d5b4d190df713a33e27870b73ead4e6a6225d7173db7f664c1004e64613de86",
+    "benchmarkDartAtCommitSha256": "5d5b4d190df713a33e27870b73ead4e6a6225d7173db7f664c1004e64613de86",
+    "toolPythonSha256": "22926de94f9be90c3a98d5dc34540d63b2f2229a675b9167f41817ae17c43458",
+    "summarizeToolSha256": "17cda4699323e43c47898281216e56b12f9355921a4cfc0a32bb55ffcd20d064",
+    "demoFilesSha256": {
+      "carousel_basic_demo.dart": "dbe8bb983cc9072c06e24615e9822280914b853499f4671a40c08fafb9682840",
+      "carousel_demo_support.dart": "7cbae0d59d37eae8c2f0fc32dea8c8901c2ff6ad4d87943a78d949f7713a2c68",
+      "carousel_vertical_demo.dart": "09c7bafd7185e5b80440cae8dc3575666b80350ce4d22c52b3a37bca30ffbead",
+      "select_search_demo.dart": "4a382995b95c3f4b0dcd327fc3365b1972e9327310ef9af5a8ebd44fc7e76059",
+      "tab_bar_basic_demo.dart": "56a7b99203b0cf55c6c786bf080cd9617a2908875a7a31561fef4e64d6f75959",
+      "tab_bar_lens_demo.dart": "781a03ff359876f93c59509eb73b80c0b25ec5d73a9ce1a9b3459f867c4adeed",
+      "tab_bar_support.dart": "1776e8fb896bb31ee507dd523a65dbeca76bd2e4ee5589f084d184c63b0b7aec",
+      "tabs_vertical_demo.dart": "43065571d8d237ef3a24ccecb14edfac0a2e9b187aace78b72b971f6fcde42e7"
+    },
+    "libraryTreeSha256": "34655e97a34a4b6dc23f7aef3aedd11136d3f4bddd1e9a7b5c3f04eaa58cf7b1",
+    "libraryTreeHashMethod": "sha256 of sorted \"<file sha256>  <repo-relative path>\\n\" manifest for pkg/droplets_ui/lib",
+    "pubspecLockSha256": "3ced10a68f17ca0e5a7270fa36c855ef4c376d7cb8fe0731ced2049dc4246f66",
+    "pubspecLockAtCommitSha256": "3ced10a68f17ca0e5a7270fa36c855ef4c376d7cb8fe0731ced2049dc4246f66",
+    "prefilteredShaderSha256": "b9e1feb9a17e7cdb0f9beed78274fe456306c9e2068e0810391925198765e791",
+    "prefilteredShaderInPubspec": true,
+    "flutterVersion": "Flutter 3.50.4 / Dart 3.14.4 / engine 6aa67838bbe1e919781ec2a6ce134be17d726f7e",
+    "buildTarget": "lib/component_phone_benchmark.dart (profile, android-arm64, COMPONENT_PHONE_ROUNDS=2)",
+    "rounds": 2,
+    "profileMode": true,
+    "startupLayoutFixIncluded": true,
+    "apkSha256": "cd84774856cad96b98fd0d438cbacbf7537004132560e1ac65cbf2501d0866b5"
+  },
+  "collector": {
+    "awakeAtStart": true,
+    "awakeAtEnd": true,
+    "gedPollErrors": 0,
+    "gedUsed": true,
+    "logLinesFilteredToBenchmarkProtocol": true,
+    "unrootedBeforeRun": true
+  },
+  "samples": [
+    {
+      "component": "carousel-basic",
+      "demo": "glass-carousel-basic",
+      "state": "idle",
+      "round": 0,
+      "windowUs": 1200772,
+      "wallWindowUs": 1200772,
+      "hostBuilds": 0,
+      "rssBytes": 316428288,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 152992,
+      "rssKiB": 257832,
+      "gpu": {
+        "samples": 22,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 0.0
+      },
+      "windowHostStartS": 9.026,
+      "windowHostEndS": 10.227
+    },
+    {
+      "component": "carousel-basic",
+      "demo": "glass-carousel-basic",
+      "state": "rebuild",
+      "round": 0,
+      "windowUs": 1899323,
+      "wallWindowUs": 1601007,
+      "hostBuilds": 97,
+      "rssBytes": 323092480,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 3587,
+      "buildP95Us": 4924,
+      "buildP99Us": 6497,
+      "rasterP50Us": 3411,
+      "rasterP95Us": 6269,
+      "rasterP99Us": 6757,
+      "totalP50Us": 8335,
+      "totalP95Us": 11988,
+      "totalP99Us": 12812,
+      "buildMaxUs": 6497,
+      "rasterMaxUs": 6757,
+      "totalMaxUs": 12812,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 158123,
+      "rssKiB": 265992,
+      "gpu": {
+        "samples": 31,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 69
+      },
+      "windowHostStartS": 11.291,
+      "windowHostEndS": 12.892
+    },
+    {
+      "component": "carousel-basic",
+      "demo": "glass-carousel-basic",
+      "state": "autoplay",
+      "round": 0,
+      "windowUs": 2412084,
+      "wallWindowUs": 2401246,
+      "hostBuilds": 0,
+      "rssBytes": 359333888,
+      "frames": 146,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1616,
+      "buildP95Us": 2750,
+      "buildP99Us": 3489,
+      "rasterP50Us": 4190,
+      "rasterP95Us": 10103,
+      "rasterP99Us": 13897,
+      "totalP50Us": 6922,
+      "totalP95Us": 13105,
+      "totalP99Us": 17791,
+      "buildMaxUs": 3539,
+      "rasterMaxUs": 17132,
+      "totalMaxUs": 20772,
+      "missedBudget": 1,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 1,
+      "totalOverBudget": 2,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 2,
+      "pssKiB": 158416,
+      "rssKiB": 266300,
+      "gpu": {
+        "samples": 46,
+        "medianMHz": 400.0,
+        "medianLoadingPercent": 68.0
+      },
+      "windowHostStartS": 14.913,
+      "windowHostEndS": 17.312
+    },
+    {
+      "component": "carousel-basic",
+      "demo": "glass-carousel-basic",
+      "state": "selection",
+      "round": 0,
+      "windowUs": 1601801,
+      "wallWindowUs": 1601968,
+      "hostBuilds": 0,
+      "rssBytes": 350044160,
+      "frames": 97,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2034,
+      "buildP95Us": 3351,
+      "buildP99Us": 4580,
+      "rasterP50Us": 4640,
+      "rasterP95Us": 10492,
+      "rasterP99Us": 13742,
+      "totalP50Us": 7803,
+      "totalP95Us": 13759,
+      "totalP99Us": 17030,
+      "buildMaxUs": 4580,
+      "rasterMaxUs": 13742,
+      "totalMaxUs": 17030,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 1,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 5,
+      "ups": 5,
+      "pssKiB": 159154,
+      "rssKiB": 267036,
+      "gpu": {
+        "samples": 31,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 66
+      },
+      "windowHostStartS": 18.393,
+      "windowHostEndS": 19.991
+    },
+    {
+      "component": "carousel-basic",
+      "demo": "glass-carousel-basic",
+      "state": "pointer",
+      "round": 0,
+      "windowUs": 1618292,
+      "wallWindowUs": 1600544,
+      "hostBuilds": 0,
+      "rssBytes": 354582528,
+      "frames": 99,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1772,
+      "buildP95Us": 3590,
+      "buildP99Us": 4546,
+      "rasterP50Us": 4576,
+      "rasterP95Us": 10020,
+      "rasterP99Us": 12454,
+      "totalP50Us": 7558,
+      "totalP95Us": 14051,
+      "totalP99Us": 15686,
+      "buildMaxUs": 4546,
+      "rasterMaxUs": 12454,
+      "totalMaxUs": 15686,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 3,
+      "moves": 24,
+      "ups": 3,
+      "pssKiB": 159723,
+      "rssKiB": 267604,
+      "gpu": {
+        "samples": 32,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 66.0
+      },
+      "windowHostStartS": 21.307,
+      "windowHostEndS": 22.907
+    },
+    {
+      "component": "carousel-vertical",
+      "demo": "glass-carousel-vertical",
+      "state": "idle",
+      "round": 0,
+      "windowUs": 1201027,
+      "wallWindowUs": 1201027,
+      "hostBuilds": 0,
+      "rssBytes": 335880192,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 159730,
+      "rssKiB": 267612,
+      "gpu": {
+        "samples": 28,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 0.0
+      },
+      "windowHostStartS": 24.174,
+      "windowHostEndS": 25.375
+    },
+    {
+      "component": "carousel-vertical",
+      "demo": "glass-carousel-vertical",
+      "state": "rebuild",
+      "round": 0,
+      "windowUs": 1898990,
+      "wallWindowUs": 1601025,
+      "hostBuilds": 96,
+      "rssBytes": 333185024,
+      "frames": 97,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 4011,
+      "buildP95Us": 5205,
+      "buildP99Us": 7222,
+      "rasterP50Us": 5743,
+      "rasterP95Us": 8646,
+      "rasterP99Us": 10384,
+      "totalP50Us": 11086,
+      "totalP95Us": 14503,
+      "totalP99Us": 16372,
+      "buildMaxUs": 7222,
+      "rasterMaxUs": 10384,
+      "totalMaxUs": 16372,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 160231,
+      "rssKiB": 268112,
+      "gpu": {
+        "samples": 33,
+        "medianMHz": 888.0,
+        "medianLoadingPercent": 48
+      },
+      "windowHostStartS": 26.445,
+      "windowHostEndS": 28.046
+    },
+    {
+      "component": "carousel-vertical",
+      "demo": "glass-carousel-vertical",
+      "state": "autoplay",
+      "round": 0,
+      "windowUs": 2410957,
+      "wallWindowUs": 2401415,
+      "hostBuilds": 0,
+      "rssBytes": 358109184,
+      "frames": 146,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1779,
+      "buildP95Us": 3516,
+      "buildP99Us": 5606,
+      "rasterP50Us": 5205,
+      "rasterP95Us": 9738,
+      "rasterP99Us": 17312,
+      "totalP50Us": 7591,
+      "totalP95Us": 13785,
+      "totalP99Us": 21234,
+      "buildMaxUs": 5729,
+      "rasterMaxUs": 19512,
+      "totalMaxUs": 23666,
+      "missedBudget": 2,
+      "missedTolerance": 2,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 2,
+      "totalOverBudget": 4,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 2,
+      "totalOverTolerance": 3,
+      "pssKiB": 148033,
+      "rssKiB": 256100,
+      "gpu": {
+        "samples": 44,
+        "medianMHz": 752.5,
+        "medianLoadingPercent": 54.5
+      },
+      "windowHostStartS": 30.038,
+      "windowHostEndS": 32.44
+    },
+    {
+      "component": "carousel-vertical",
+      "demo": "glass-carousel-vertical",
+      "state": "selection",
+      "round": 0,
+      "windowUs": 1601817,
+      "wallWindowUs": 1602022,
+      "hostBuilds": 0,
+      "rssBytes": 341753856,
+      "frames": 97,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2111,
+      "buildP95Us": 4417,
+      "buildP99Us": 6521,
+      "rasterP50Us": 4477,
+      "rasterP95Us": 8200,
+      "rasterP99Us": 10006,
+      "totalP50Us": 7886,
+      "totalP95Us": 12386,
+      "totalP99Us": 14882,
+      "buildMaxUs": 6521,
+      "rasterMaxUs": 10006,
+      "totalMaxUs": 14882,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 5,
+      "ups": 5,
+      "pssKiB": 148154,
+      "rssKiB": 255736,
+      "gpu": {
+        "samples": 32,
+        "medianMHz": 884.0,
+        "medianLoadingPercent": 45.0
+      },
+      "windowHostStartS": 33.534,
+      "windowHostEndS": 35.136
+    },
+    {
+      "component": "carousel-vertical",
+      "demo": "glass-carousel-vertical",
+      "state": "pointer",
+      "round": 0,
+      "windowUs": 1601616,
+      "wallWindowUs": 1602099,
+      "hostBuilds": 0,
+      "rssBytes": 338862080,
+      "frames": 97,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2759,
+      "buildP95Us": 3768,
+      "buildP99Us": 5590,
+      "rasterP50Us": 6636,
+      "rasterP95Us": 9616,
+      "rasterP99Us": 11300,
+      "totalP50Us": 10494,
+      "totalP95Us": 14795,
+      "totalP99Us": 16929,
+      "buildMaxUs": 5590,
+      "rasterMaxUs": 11300,
+      "totalMaxUs": 16929,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 1,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 3,
+      "moves": 24,
+      "ups": 3,
+      "pssKiB": 148156,
+      "rssKiB": 253760,
+      "gpu": {
+        "samples": 30,
+        "medianMHz": 577.0,
+        "medianLoadingPercent": 68.5
+      },
+      "windowHostStartS": 36.436,
+      "windowHostEndS": 38.038
+    },
+    {
+      "component": "tab-bar-basic",
+      "demo": "glass-tab-bar-basic",
+      "state": "idle",
+      "round": 0,
+      "windowUs": 1201762,
+      "wallWindowUs": 1201762,
+      "hostBuilds": 0,
+      "rssBytes": 283275264,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 147757,
+      "rssKiB": 253372,
+      "gpu": {
+        "samples": 24,
+        "medianMHz": 619.0,
+        "medianLoadingPercent": 0.0
+      },
+      "windowHostStartS": 39.307,
+      "windowHostEndS": 40.51
+    },
+    {
+      "component": "tab-bar-basic",
+      "demo": "glass-tab-bar-basic",
+      "state": "rebuild",
+      "round": 0,
+      "windowUs": 1930320,
+      "wallWindowUs": 1602371,
+      "hostBuilds": 97,
+      "rssBytes": 280559616,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2024,
+      "buildP95Us": 3138,
+      "buildP99Us": 4159,
+      "rasterP50Us": 3184,
+      "rasterP95Us": 4527,
+      "rasterP99Us": 5971,
+      "totalP50Us": 6303,
+      "totalP95Us": 8099,
+      "totalP99Us": 9214,
+      "buildMaxUs": 4159,
+      "rasterMaxUs": 5971,
+      "totalMaxUs": 9214,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 146007,
+      "rssKiB": 251648,
+      "gpu": {
+        "samples": 31,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 22
+      },
+      "windowHostStartS": 41.583,
+      "windowHostEndS": 43.184
+    },
+    {
+      "component": "tab-bar-basic",
+      "demo": "glass-tab-bar-basic",
+      "state": "selection",
+      "round": 0,
+      "windowUs": 1899367,
+      "wallWindowUs": 1601240,
+      "hostBuilds": 0,
+      "rssBytes": 299565056,
+      "frames": 80,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1530,
+      "buildP95Us": 2668,
+      "buildP99Us": 3128,
+      "rasterP50Us": 3773,
+      "rasterP95Us": 7197,
+      "rasterP99Us": 312465,
+      "totalP50Us": 6431,
+      "totalP95Us": 10042,
+      "totalP99Us": 315096,
+      "buildMaxUs": 3128,
+      "rasterMaxUs": 312465,
+      "totalMaxUs": 315096,
+      "missedBudget": 1,
+      "missedTolerance": 1,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 1,
+      "totalOverBudget": 2,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 1,
+      "totalOverTolerance": 2,
+      "taps": 5,
+      "ups": 5,
+      "pssKiB": 151976,
+      "rssKiB": 257604,
+      "gpu": {
+        "samples": 30,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 25.5
+      },
+      "windowHostStartS": 44.234,
+      "windowHostEndS": 45.831
+    },
+    {
+      "component": "tab-bar-basic",
+      "demo": "glass-tab-bar-basic",
+      "state": "pointer",
+      "round": 0,
+      "windowUs": 1801025,
+      "wallWindowUs": 1600735,
+      "hostBuilds": 0,
+      "rssBytes": 299098112,
+      "frames": 97,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1346,
+      "buildP95Us": 2594,
+      "buildP99Us": 2919,
+      "rasterP50Us": 4157,
+      "rasterP95Us": 7006,
+      "rasterP99Us": 9909,
+      "totalP50Us": 6418,
+      "totalP95Us": 9989,
+      "totalP99Us": 12655,
+      "buildMaxUs": 2919,
+      "rasterMaxUs": 9909,
+      "totalMaxUs": 12655,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 4,
+      "moves": 32,
+      "ups": 4,
+      "pssKiB": 152499,
+      "rssKiB": 257828,
+      "gpu": {
+        "samples": 31,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 26
+      },
+      "windowHostStartS": 47.138,
+      "windowHostEndS": 48.738
+    },
+    {
+      "component": "tab-bar-lens",
+      "demo": "glass-tab-bar-lens",
+      "state": "idle",
+      "round": 0,
+      "windowUs": 1201298,
+      "wallWindowUs": 1201298,
+      "hostBuilds": 0,
+      "rssBytes": 285573120,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 152292,
+      "rssKiB": 257620,
+      "gpu": {
+        "samples": 23,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 0
+      },
+      "windowHostStartS": 49.962,
+      "windowHostEndS": 51.165
+    },
+    {
+      "component": "tab-bar-lens",
+      "demo": "glass-tab-bar-lens",
+      "state": "rebuild",
+      "round": 0,
+      "windowUs": 1898845,
+      "wallWindowUs": 1600801,
+      "hostBuilds": 97,
+      "rssBytes": 285749248,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2699,
+      "buildP95Us": 3832,
+      "buildP99Us": 7104,
+      "rasterP50Us": 2742,
+      "rasterP95Us": 5485,
+      "rasterP99Us": 6435,
+      "totalP50Us": 6842,
+      "totalP95Us": 9659,
+      "totalP99Us": 11023,
+      "buildMaxUs": 7104,
+      "rasterMaxUs": 6435,
+      "totalMaxUs": 11023,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 152303,
+      "rssKiB": 257636,
+      "gpu": {
+        "samples": 32,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 37.0
+      },
+      "windowHostStartS": 52.239,
+      "windowHostEndS": 53.841
+    },
+    {
+      "component": "tab-bar-lens",
+      "demo": "glass-tab-bar-lens",
+      "state": "selection",
+      "round": 0,
+      "windowUs": 1899301,
+      "wallWindowUs": 1601181,
+      "hostBuilds": 0,
+      "rssBytes": 288677888,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1857,
+      "buildP95Us": 3785,
+      "buildP99Us": 4634,
+      "rasterP50Us": 3136,
+      "rasterP95Us": 6090,
+      "rasterP99Us": 8873,
+      "totalP50Us": 6228,
+      "totalP95Us": 9594,
+      "totalP99Us": 12528,
+      "buildMaxUs": 4634,
+      "rasterMaxUs": 8873,
+      "totalMaxUs": 12528,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 5,
+      "ups": 5,
+      "pssKiB": 152593,
+      "rssKiB": 257920,
+      "gpu": {
+        "samples": 34,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 42.0
+      },
+      "windowHostStartS": 54.916,
+      "windowHostEndS": 56.516
+    },
+    {
+      "component": "tab-bar-lens",
+      "demo": "glass-tab-bar-lens",
+      "state": "pointer",
+      "round": 0,
+      "windowUs": 1750498,
+      "wallWindowUs": 1601599,
+      "hostBuilds": 0,
+      "rssBytes": 288382976,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1566,
+      "buildP95Us": 2872,
+      "buildP99Us": 3755,
+      "rasterP50Us": 3073,
+      "rasterP95Us": 7307,
+      "rasterP99Us": 8440,
+      "totalP50Us": 5872,
+      "totalP95Us": 10899,
+      "totalP99Us": 12168,
+      "buildMaxUs": 3755,
+      "rasterMaxUs": 8440,
+      "totalMaxUs": 12168,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 4,
+      "moves": 32,
+      "ups": 4,
+      "pssKiB": 150595,
+      "rssKiB": 255460,
+      "gpu": {
+        "samples": 35,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 41
+      },
+      "windowHostStartS": 57.806,
+      "windowHostEndS": 59.407
+    },
+    {
+      "component": "tabs-vertical",
+      "demo": "glass-tabs-vertical",
+      "state": "idle",
+      "round": 0,
+      "windowUs": 1201232,
+      "wallWindowUs": 1201232,
+      "hostBuilds": 0,
+      "rssBytes": 279990272,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 150641,
+      "rssKiB": 255296,
+      "gpu": {
+        "samples": 25,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 10
+      },
+      "windowHostStartS": 60.621,
+      "windowHostEndS": 61.822
+    },
+    {
+      "component": "tabs-vertical",
+      "demo": "glass-tabs-vertical",
+      "state": "rebuild",
+      "round": 0,
+      "windowUs": 1899106,
+      "wallWindowUs": 1601142,
+      "hostBuilds": 97,
+      "rssBytes": 277766144,
+      "frames": 97,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2599,
+      "buildP95Us": 4530,
+      "buildP99Us": 5108,
+      "rasterP50Us": 2510,
+      "rasterP95Us": 4003,
+      "rasterP99Us": 5698,
+      "totalP50Us": 6509,
+      "totalP95Us": 8786,
+      "totalP99Us": 9862,
+      "buildMaxUs": 5108,
+      "rasterMaxUs": 5698,
+      "totalMaxUs": 9862,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 149694,
+      "rssKiB": 253828,
+      "gpu": {
+        "samples": 37,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 20
+      },
+      "windowHostStartS": 62.89,
+      "windowHostEndS": 64.497
+    },
+    {
+      "component": "tabs-vertical",
+      "demo": "glass-tabs-vertical",
+      "state": "selection",
+      "round": 0,
+      "windowUs": 1882570,
+      "wallWindowUs": 1603153,
+      "hostBuilds": 0,
+      "rssBytes": 280268800,
+      "frames": 97,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1334,
+      "buildP95Us": 3346,
+      "buildP99Us": 6995,
+      "rasterP50Us": 2812,
+      "rasterP95Us": 4395,
+      "rasterP99Us": 6212,
+      "totalP50Us": 5501,
+      "totalP95Us": 8561,
+      "totalP99Us": 11831,
+      "buildMaxUs": 6995,
+      "rasterMaxUs": 6212,
+      "totalMaxUs": 11831,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 5,
+      "ups": 5,
+      "pssKiB": 150183,
+      "rssKiB": 254320,
+      "gpu": {
+        "samples": 41,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 21
+      },
+      "windowHostStartS": 65.564,
+      "windowHostEndS": 67.168
+    },
+    {
+      "component": "tabs-vertical",
+      "demo": "glass-tabs-vertical",
+      "state": "pointer",
+      "round": 0,
+      "windowUs": 1899034,
+      "wallWindowUs": 1601291,
+      "hostBuilds": 0,
+      "rssBytes": 279859200,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1150,
+      "buildP95Us": 3486,
+      "buildP99Us": 5127,
+      "rasterP50Us": 2724,
+      "rasterP95Us": 4227,
+      "rasterP99Us": 5276,
+      "totalP50Us": 4966,
+      "totalP95Us": 7603,
+      "totalP99Us": 8942,
+      "buildMaxUs": 5127,
+      "rasterMaxUs": 5276,
+      "totalMaxUs": 8942,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 4,
+      "moves": 32,
+      "ups": 4,
+      "pssKiB": 149731,
+      "rssKiB": 253868,
+      "gpu": {
+        "samples": 43,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 22
+      },
+      "windowHostStartS": 68.452,
+      "windowHostEndS": 70.053
+    },
+    {
+      "component": "select-search",
+      "demo": "glass-select-search",
+      "state": "idle",
+      "round": 0,
+      "windowUs": 1200831,
+      "wallWindowUs": 1200831,
+      "hostBuilds": 0,
+      "rssBytes": 279310336,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 149872,
+      "rssKiB": 254016,
+      "gpu": {
+        "samples": 32,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 0.0
+      },
+      "windowHostStartS": 71.262,
+      "windowHostEndS": 72.463
+    },
+    {
+      "component": "select-search",
+      "demo": "glass-select-search",
+      "state": "rebuild",
+      "round": 0,
+      "windowUs": 1900074,
+      "wallWindowUs": 1601175,
+      "hostBuilds": 97,
+      "rssBytes": 279687168,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1529,
+      "buildP95Us": 2333,
+      "buildP99Us": 3867,
+      "rasterP50Us": 2625,
+      "rasterP95Us": 4089,
+      "rasterP99Us": 5230,
+      "totalP50Us": 5706,
+      "totalP95Us": 7758,
+      "totalP99Us": 11010,
+      "buildMaxUs": 3867,
+      "rasterMaxUs": 5230,
+      "totalMaxUs": 11010,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 150291,
+      "rssKiB": 254428,
+      "gpu": {
+        "samples": 39,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 17
+      },
+      "windowHostStartS": 73.529,
+      "windowHostEndS": 75.125
+    },
+    {
+      "component": "select-search",
+      "demo": "glass-select-search",
+      "state": "open",
+      "round": 0,
+      "windowUs": 1997680,
+      "wallWindowUs": 1700910,
+      "hostBuilds": 24,
+      "rssBytes": 337707008,
+      "frames": 85,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1399,
+      "buildP95Us": 5710,
+      "buildP99Us": 15906,
+      "rasterP50Us": 7514,
+      "rasterP95Us": 23776,
+      "rasterP99Us": 245230,
+      "totalP50Us": 10492,
+      "totalP95Us": 43606,
+      "totalP99Us": 263255,
+      "buildMaxUs": 15906,
+      "rasterMaxUs": 245230,
+      "totalMaxUs": 263255,
+      "missedBudget": 8,
+      "missedTolerance": 8,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 8,
+      "totalOverBudget": 15,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 8,
+      "totalOverTolerance": 15,
+      "taps": 4,
+      "ups": 4,
+      "openTaps": 2,
+      "closeTaps": 2,
+      "pssKiB": 183889,
+      "rssKiB": 290064,
+      "gpu": {
+        "samples": 43,
+        "medianMHz": 923.0,
+        "medianLoadingPercent": 24
+      },
+      "windowHostStartS": 76.199,
+      "windowHostEndS": 77.9
+    },
+    {
+      "component": "select-search",
+      "demo": "glass-select-search",
+      "state": "query",
+      "round": 0,
+      "windowUs": 1436771,
+      "wallWindowUs": 1701609,
+      "hostBuilds": 0,
+      "rssBytes": 318763008,
+      "frames": 76,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1124,
+      "buildP95Us": 5435,
+      "buildP99Us": 9704,
+      "rasterP50Us": 8911,
+      "rasterP95Us": 10932,
+      "rasterP99Us": 11850,
+      "totalP50Us": 11155,
+      "totalP95Us": 12855,
+      "totalP99Us": 13146,
+      "buildMaxUs": 9704,
+      "rasterMaxUs": 11850,
+      "totalMaxUs": 13146,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "queryEdits": 7,
+      "pssKiB": 185661,
+      "rssKiB": 291680,
+      "gpu": {
+        "samples": 46,
+        "medianMHz": 850.0,
+        "medianLoadingPercent": 64.0
+      },
+      "windowHostStartS": 81.03,
+      "windowHostEndS": 82.735
+    },
+    {
+      "component": "select-search",
+      "demo": "glass-select-search",
+      "state": "selection",
+      "round": 0,
+      "windowUs": 2261938,
+      "wallWindowUs": 2102196,
+      "hostBuilds": 30,
+      "rssBytes": 342302720,
+      "frames": 63,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1398,
+      "buildP95Us": 5300,
+      "buildP99Us": 10890,
+      "rasterP50Us": 7959,
+      "rasterP95Us": 16279,
+      "rasterP99Us": 55579,
+      "totalP50Us": 11548,
+      "totalP95Us": 36375,
+      "totalP99Us": 75573,
+      "buildMaxUs": 10890,
+      "rasterMaxUs": 55579,
+      "totalMaxUs": 75573,
+      "missedBudget": 3,
+      "missedTolerance": 3,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 3,
+      "totalOverBudget": 13,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 3,
+      "totalOverTolerance": 13,
+      "taps": 4,
+      "ups": 4,
+      "rowTaps": 2,
+      "pssKiB": 186118,
+      "rssKiB": 292148,
+      "gpu": {
+        "samples": 57,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 16
+      },
+      "windowHostStartS": 84.897,
+      "windowHostEndS": 86.998
+    },
+    {
+      "component": "tab-bar-basic",
+      "demo": "glass-tab-bar-basic",
+      "state": "rebuild",
+      "round": 1,
+      "windowUs": 1899048,
+      "wallWindowUs": 1600958,
+      "hostBuilds": 97,
+      "rssBytes": 284680192,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1722,
+      "buildP95Us": 3679,
+      "buildP99Us": 4596,
+      "rasterP50Us": 2599,
+      "rasterP95Us": 5407,
+      "rasterP99Us": 5951,
+      "totalP50Us": 5434,
+      "totalP95Us": 8988,
+      "totalP99Us": 9418,
+      "buildMaxUs": 4596,
+      "rasterMaxUs": 5951,
+      "totalMaxUs": 9418,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 149504,
+      "rssKiB": 255424,
+      "gpu": {
+        "samples": 43,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 22
+      },
+      "windowHostStartS": 88.454,
+      "windowHostEndS": 90.054
+    },
+    {
+      "component": "tab-bar-basic",
+      "demo": "glass-tab-bar-basic",
+      "state": "selection",
+      "round": 1,
+      "windowUs": 1899244,
+      "wallWindowUs": 1601122,
+      "hostBuilds": 0,
+      "rssBytes": 284708864,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1296,
+      "buildP95Us": 3267,
+      "buildP99Us": 5237,
+      "rasterP50Us": 3034,
+      "rasterP95Us": 5511,
+      "rasterP99Us": 6656,
+      "totalP50Us": 5160,
+      "totalP95Us": 9205,
+      "totalP99Us": 10728,
+      "buildMaxUs": 5237,
+      "rasterMaxUs": 6656,
+      "totalMaxUs": 10728,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 5,
+      "ups": 5,
+      "pssKiB": 149195,
+      "rssKiB": 255116,
+      "gpu": {
+        "samples": 40,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 26.0
+      },
+      "windowHostStartS": 91.117,
+      "windowHostEndS": 92.71
+    },
+    {
+      "component": "tab-bar-basic",
+      "demo": "glass-tab-bar-basic",
+      "state": "pointer",
+      "round": 1,
+      "windowUs": 1765678,
+      "wallWindowUs": 1600800,
+      "hostBuilds": 0,
+      "rssBytes": 285011968,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1325,
+      "buildP95Us": 3266,
+      "buildP99Us": 4048,
+      "rasterP50Us": 3222,
+      "rasterP95Us": 6228,
+      "rasterP99Us": 6754,
+      "totalP50Us": 5378,
+      "totalP95Us": 9356,
+      "totalP99Us": 11162,
+      "buildMaxUs": 4048,
+      "rasterMaxUs": 6754,
+      "totalMaxUs": 11162,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 4,
+      "moves": 32,
+      "ups": 4,
+      "pssKiB": 149256,
+      "rssKiB": 255176,
+      "gpu": {
+        "samples": 43,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 26
+      },
+      "windowHostStartS": 94.017,
+      "windowHostEndS": 95.618
+    },
+    {
+      "component": "tab-bar-lens",
+      "demo": "glass-tab-bar-lens",
+      "state": "idle",
+      "round": 1,
+      "windowUs": 1201761,
+      "wallWindowUs": 1201761,
+      "hostBuilds": 0,
+      "rssBytes": 280842240,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 149427,
+      "rssKiB": 255348,
+      "gpu": {
+        "samples": 32,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 0.0
+      },
+      "windowHostStartS": 96.834,
+      "windowHostEndS": 98.034
+    },
+    {
+      "component": "tab-bar-lens",
+      "demo": "glass-tab-bar-lens",
+      "state": "rebuild",
+      "round": 1,
+      "windowUs": 1898814,
+      "wallWindowUs": 1600703,
+      "hostBuilds": 97,
+      "rssBytes": 279052288,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2133,
+      "buildP95Us": 4524,
+      "buildP99Us": 5609,
+      "rasterP50Us": 2413,
+      "rasterP95Us": 5377,
+      "rasterP99Us": 6489,
+      "totalP50Us": 5531,
+      "totalP95Us": 9144,
+      "totalP99Us": 11646,
+      "buildMaxUs": 5609,
+      "rasterMaxUs": 6489,
+      "totalMaxUs": 11646,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 148021,
+      "rssKiB": 254208,
+      "gpu": {
+        "samples": 44,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 37.0
+      },
+      "windowHostStartS": 99.108,
+      "windowHostEndS": 100.707
+    },
+    {
+      "component": "tab-bar-lens",
+      "demo": "glass-tab-bar-lens",
+      "state": "selection",
+      "round": 1,
+      "windowUs": 1898858,
+      "wallWindowUs": 1602185,
+      "hostBuilds": 0,
+      "rssBytes": 279236608,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1629,
+      "buildP95Us": 3940,
+      "buildP99Us": 6121,
+      "rasterP50Us": 2644,
+      "rasterP95Us": 5947,
+      "rasterP99Us": 7390,
+      "totalP50Us": 5272,
+      "totalP95Us": 10228,
+      "totalP99Us": 11267,
+      "buildMaxUs": 6121,
+      "rasterMaxUs": 7390,
+      "totalMaxUs": 11267,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 5,
+      "ups": 5,
+      "pssKiB": 148054,
+      "rssKiB": 254264,
+      "gpu": {
+        "samples": 41,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 42
+      },
+      "windowHostStartS": 101.795,
+      "windowHostEndS": 103.402
+    },
+    {
+      "component": "tab-bar-lens",
+      "demo": "glass-tab-bar-lens",
+      "state": "pointer",
+      "round": 1,
+      "windowUs": 1800116,
+      "wallWindowUs": 1600961,
+      "hostBuilds": 0,
+      "rssBytes": 279162880,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1552,
+      "buildP95Us": 3206,
+      "buildP99Us": 3851,
+      "rasterP50Us": 2588,
+      "rasterP95Us": 6232,
+      "rasterP99Us": 8286,
+      "totalP50Us": 5112,
+      "totalP95Us": 10143,
+      "totalP99Us": 11536,
+      "buildMaxUs": 3851,
+      "rasterMaxUs": 8286,
+      "totalMaxUs": 11536,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 4,
+      "moves": 32,
+      "ups": 4,
+      "pssKiB": 147870,
+      "rssKiB": 253912,
+      "gpu": {
+        "samples": 43,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 41
+      },
+      "windowHostStartS": 104.686,
+      "windowHostEndS": 106.29
+    },
+    {
+      "component": "tabs-vertical",
+      "demo": "glass-tabs-vertical",
+      "state": "idle",
+      "round": 1,
+      "windowUs": 1201345,
+      "wallWindowUs": 1201345,
+      "hostBuilds": 0,
+      "rssBytes": 280145920,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 148266,
+      "rssKiB": 254308,
+      "gpu": {
+        "samples": 31,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 0
+      },
+      "windowHostStartS": 107.491,
+      "windowHostEndS": 108.693
+    },
+    {
+      "component": "tabs-vertical",
+      "demo": "glass-tabs-vertical",
+      "state": "rebuild",
+      "round": 1,
+      "windowUs": 1882764,
+      "wallWindowUs": 1600630,
+      "hostBuilds": 97,
+      "rssBytes": 279871488,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2101,
+      "buildP95Us": 4328,
+      "buildP99Us": 6957,
+      "rasterP50Us": 3085,
+      "rasterP95Us": 5377,
+      "rasterP99Us": 6128,
+      "totalP50Us": 6438,
+      "totalP95Us": 9619,
+      "totalP99Us": 11698,
+      "buildMaxUs": 6957,
+      "rasterMaxUs": 6128,
+      "totalMaxUs": 11698,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 148038,
+      "rssKiB": 254072,
+      "gpu": {
+        "samples": 42,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 18.0
+      },
+      "windowHostStartS": 109.773,
+      "windowHostEndS": 111.374
+    },
+    {
+      "component": "tabs-vertical",
+      "demo": "glass-tabs-vertical",
+      "state": "selection",
+      "round": 1,
+      "windowUs": 1882513,
+      "wallWindowUs": 1601772,
+      "hostBuilds": 0,
+      "rssBytes": 280096768,
+      "frames": 97,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1128,
+      "buildP95Us": 2382,
+      "buildP99Us": 2760,
+      "rasterP50Us": 2784,
+      "rasterP95Us": 6359,
+      "rasterP99Us": 6729,
+      "totalP50Us": 5186,
+      "totalP95Us": 8977,
+      "totalP99Us": 9110,
+      "buildMaxUs": 2760,
+      "rasterMaxUs": 6729,
+      "totalMaxUs": 9110,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 5,
+      "ups": 5,
+      "pssKiB": 148078,
+      "rssKiB": 254068,
+      "gpu": {
+        "samples": 39,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 21
+      },
+      "windowHostStartS": 112.452,
+      "windowHostEndS": 114.048
+    },
+    {
+      "component": "tabs-vertical",
+      "demo": "glass-tabs-vertical",
+      "state": "pointer",
+      "round": 1,
+      "windowUs": 1882603,
+      "wallWindowUs": 1602367,
+      "hostBuilds": 0,
+      "rssBytes": 279826432,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1170,
+      "buildP95Us": 3552,
+      "buildP99Us": 7907,
+      "rasterP50Us": 2611,
+      "rasterP95Us": 5715,
+      "rasterP99Us": 6610,
+      "totalP50Us": 5258,
+      "totalP95Us": 8930,
+      "totalP99Us": 13758,
+      "buildMaxUs": 7907,
+      "rasterMaxUs": 6610,
+      "totalMaxUs": 13758,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 4,
+      "moves": 32,
+      "ups": 4,
+      "pssKiB": 147903,
+      "rssKiB": 253844,
+      "gpu": {
+        "samples": 43,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 22
+      },
+      "windowHostStartS": 115.35,
+      "windowHostEndS": 116.94
+    },
+    {
+      "component": "select-search",
+      "demo": "glass-select-search",
+      "state": "idle",
+      "round": 1,
+      "windowUs": 1201187,
+      "wallWindowUs": 1201187,
+      "hostBuilds": 0,
+      "rssBytes": 284065792,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 147942,
+      "rssKiB": 253904,
+      "gpu": {
+        "samples": 31,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 0
+      },
+      "windowHostStartS": 118.159,
+      "windowHostEndS": 119.358
+    },
+    {
+      "component": "select-search",
+      "demo": "glass-select-search",
+      "state": "rebuild",
+      "round": 1,
+      "windowUs": 1898032,
+      "wallWindowUs": 1601071,
+      "hostBuilds": 97,
+      "rssBytes": 284258304,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1384,
+      "buildP95Us": 2889,
+      "buildP99Us": 4058,
+      "rasterP50Us": 2917,
+      "rasterP95Us": 5517,
+      "rasterP99Us": 6509,
+      "totalP50Us": 5675,
+      "totalP95Us": 9651,
+      "totalP99Us": 10405,
+      "buildMaxUs": 4058,
+      "rasterMaxUs": 6509,
+      "totalMaxUs": 10405,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 148294,
+      "rssKiB": 254236,
+      "gpu": {
+        "samples": 42,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 17.0
+      },
+      "windowHostStartS": 120.422,
+      "windowHostEndS": 122.023
+    },
+    {
+      "component": "select-search",
+      "demo": "glass-select-search",
+      "state": "open",
+      "round": 1,
+      "windowUs": 1965191,
+      "wallWindowUs": 1701091,
+      "hostBuilds": 35,
+      "rssBytes": 337039360,
+      "frames": 96,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1291,
+      "buildP95Us": 5304,
+      "buildP99Us": 6928,
+      "rasterP50Us": 7953,
+      "rasterP95Us": 26742,
+      "rasterP99Us": 52037,
+      "totalP50Us": 11090,
+      "totalP95Us": 40299,
+      "totalP99Us": 70240,
+      "buildMaxUs": 6928,
+      "rasterMaxUs": 52037,
+      "totalMaxUs": 70240,
+      "missedBudget": 7,
+      "missedTolerance": 7,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 7,
+      "totalOverBudget": 14,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 7,
+      "totalOverTolerance": 14,
+      "taps": 4,
+      "ups": 4,
+      "openTaps": 2,
+      "closeTaps": 2,
+      "pssKiB": 185158,
+      "rssKiB": 291100,
+      "gpu": {
+        "samples": 45,
+        "medianMHz": 923.0,
+        "medianLoadingPercent": 27
+      },
+      "windowHostStartS": 123.079,
+      "windowHostEndS": 124.779
+    },
+    {
+      "component": "select-search",
+      "demo": "glass-select-search",
+      "state": "query",
+      "round": 1,
+      "windowUs": 1436709,
+      "wallWindowUs": 1702038,
+      "hostBuilds": 0,
+      "rssBytes": 317513728,
+      "frames": 75,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 924,
+      "buildP95Us": 3590,
+      "buildP99Us": 7776,
+      "rasterP50Us": 8782,
+      "rasterP95Us": 11298,
+      "rasterP99Us": 12581,
+      "totalP50Us": 10819,
+      "totalP95Us": 13521,
+      "totalP99Us": 13862,
+      "buildMaxUs": 7776,
+      "rasterMaxUs": 12581,
+      "totalMaxUs": 13862,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "queryEdits": 7,
+      "pssKiB": 183978,
+      "rssKiB": 289920,
+      "gpu": {
+        "samples": 45,
+        "medianMHz": 865.0,
+        "medianLoadingPercent": 62
+      },
+      "windowHostStartS": 127.912,
+      "windowHostEndS": 129.616
+    },
+    {
+      "component": "select-search",
+      "demo": "glass-select-search",
+      "state": "selection",
+      "round": 1,
+      "windowUs": 2278371,
+      "wallWindowUs": 2101189,
+      "hostBuilds": 27,
+      "rssBytes": 334262272,
+      "frames": 61,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1425,
+      "buildP95Us": 4033,
+      "buildP99Us": 12998,
+      "rasterP50Us": 2722,
+      "rasterP95Us": 20935,
+      "rasterP99Us": 38678,
+      "totalP50Us": 7126,
+      "totalP95Us": 41278,
+      "totalP99Us": 58531,
+      "buildMaxUs": 12998,
+      "rasterMaxUs": 38678,
+      "totalMaxUs": 58531,
+      "missedBudget": 6,
+      "missedTolerance": 6,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 6,
+      "totalOverBudget": 11,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 6,
+      "totalOverTolerance": 11,
+      "taps": 4,
+      "ups": 4,
+      "rowTaps": 2,
+      "pssKiB": 184795,
+      "rssKiB": 290712,
+      "gpu": {
+        "samples": 57,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 15
+      },
+      "windowHostStartS": 131.802,
+      "windowHostEndS": 133.903
+    },
+    {
+      "component": "carousel-basic",
+      "demo": "glass-carousel-basic",
+      "state": "idle",
+      "round": 1,
+      "windowUs": 1200687,
+      "wallWindowUs": 1200687,
+      "hostBuilds": 0,
+      "rssBytes": 307429376,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 148481,
+      "rssKiB": 254288,
+      "gpu": {
+        "samples": 32,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 0.0
+      },
+      "windowHostStartS": 135.372,
+      "windowHostEndS": 136.573
+    },
+    {
+      "component": "carousel-basic",
+      "demo": "glass-carousel-basic",
+      "state": "rebuild",
+      "round": 1,
+      "windowUs": 1899221,
+      "wallWindowUs": 1600847,
+      "hostBuilds": 97,
+      "rssBytes": 308719616,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 3033,
+      "buildP95Us": 4638,
+      "buildP99Us": 5347,
+      "rasterP50Us": 3194,
+      "rasterP95Us": 6015,
+      "rasterP99Us": 7610,
+      "totalP50Us": 7213,
+      "totalP95Us": 11782,
+      "totalP99Us": 13412,
+      "buildMaxUs": 5347,
+      "rasterMaxUs": 7610,
+      "totalMaxUs": 13412,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 148281,
+      "rssKiB": 254088,
+      "gpu": {
+        "samples": 42,
+        "medianMHz": 410.0,
+        "medianLoadingPercent": 69.0
+      },
+      "windowHostStartS": 137.653,
+      "windowHostEndS": 139.251
+    },
+    {
+      "component": "carousel-basic",
+      "demo": "glass-carousel-basic",
+      "state": "autoplay",
+      "round": 1,
+      "windowUs": 2412158,
+      "wallWindowUs": 2400680,
+      "hostBuilds": 0,
+      "rssBytes": 347635712,
+      "frames": 146,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1484,
+      "buildP95Us": 2890,
+      "buildP99Us": 3672,
+      "rasterP50Us": 3641,
+      "rasterP95Us": 7401,
+      "rasterP99Us": 10100,
+      "totalP50Us": 6427,
+      "totalP95Us": 10577,
+      "totalP99Us": 13625,
+      "buildMaxUs": 3846,
+      "rasterMaxUs": 10281,
+      "totalMaxUs": 13874,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 148864,
+      "rssKiB": 254656,
+      "gpu": {
+        "samples": 59,
+        "medianMHz": 410.0,
+        "medianLoadingPercent": 69
+      },
+      "windowHostStartS": 141.254,
+      "windowHostEndS": 143.654
+    },
+    {
+      "component": "carousel-basic",
+      "demo": "glass-carousel-basic",
+      "state": "selection",
+      "round": 1,
+      "windowUs": 1601844,
+      "wallWindowUs": 1601724,
+      "hostBuilds": 0,
+      "rssBytes": 339546112,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1746,
+      "buildP95Us": 3284,
+      "buildP99Us": 5433,
+      "rasterP50Us": 4281,
+      "rasterP95Us": 7344,
+      "rasterP99Us": 11840,
+      "totalP50Us": 7154,
+      "totalP95Us": 11500,
+      "totalP99Us": 15447,
+      "buildMaxUs": 5433,
+      "rasterMaxUs": 11840,
+      "totalMaxUs": 15447,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 5,
+      "ups": 5,
+      "pssKiB": 148825,
+      "rssKiB": 254596,
+      "gpu": {
+        "samples": 38,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 66.5
+      },
+      "windowHostStartS": 144.703,
+      "windowHostEndS": 146.303
+    },
+    {
+      "component": "carousel-basic",
+      "demo": "glass-carousel-basic",
+      "state": "pointer",
+      "round": 1,
+      "windowUs": 1601874,
+      "wallWindowUs": 1601214,
+      "hostBuilds": 0,
+      "rssBytes": 345718784,
+      "frames": 96,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 1674,
+      "buildP95Us": 3372,
+      "buildP99Us": 3993,
+      "rasterP50Us": 4086,
+      "rasterP95Us": 9508,
+      "rasterP99Us": 10891,
+      "totalP50Us": 6588,
+      "totalP95Us": 13285,
+      "totalP99Us": 15029,
+      "buildMaxUs": 3993,
+      "rasterMaxUs": 10891,
+      "totalMaxUs": 15029,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 3,
+      "moves": 24,
+      "ups": 3,
+      "pssKiB": 148870,
+      "rssKiB": 254648,
+      "gpu": {
+        "samples": 39,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 68
+      },
+      "windowHostStartS": 147.572,
+      "windowHostEndS": 149.173
+    },
+    {
+      "component": "carousel-vertical",
+      "demo": "glass-carousel-vertical",
+      "state": "idle",
+      "round": 1,
+      "windowUs": 1200824,
+      "wallWindowUs": 1200824,
+      "hostBuilds": 0,
+      "rssBytes": 322334720,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 148820,
+      "rssKiB": 254596,
+      "gpu": {
+        "samples": 27,
+        "medianMHz": 390.0,
+        "medianLoadingPercent": 0
+      },
+      "windowHostStartS": 150.458,
+      "windowHostEndS": 151.658
+    },
+    {
+      "component": "carousel-vertical",
+      "demo": "glass-carousel-vertical",
+      "state": "rebuild",
+      "round": 1,
+      "windowUs": 1899268,
+      "wallWindowUs": 1601054,
+      "hostBuilds": 97,
+      "rssBytes": 322596864,
+      "frames": 98,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 3308,
+      "buildP95Us": 4945,
+      "buildP99Us": 6653,
+      "rasterP50Us": 4277,
+      "rasterP95Us": 8878,
+      "rasterP99Us": 20523,
+      "totalP50Us": 8582,
+      "totalP95Us": 13702,
+      "totalP99Us": 25715,
+      "buildMaxUs": 6653,
+      "rasterMaxUs": 20523,
+      "totalMaxUs": 25715,
+      "missedBudget": 1,
+      "missedTolerance": 1,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 1,
+      "totalOverBudget": 1,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 1,
+      "totalOverTolerance": 1,
+      "pssKiB": 149352,
+      "rssKiB": 255140,
+      "gpu": {
+        "samples": 38,
+        "medianMHz": 888.0,
+        "medianLoadingPercent": 51.0
+      },
+      "windowHostStartS": 152.724,
+      "windowHostEndS": 154.332
+    },
+    {
+      "component": "carousel-vertical",
+      "demo": "glass-carousel-vertical",
+      "state": "autoplay",
+      "round": 1,
+      "windowUs": 2410956,
+      "wallWindowUs": 2402004,
+      "hostBuilds": 0,
+      "rssBytes": 350941184,
+      "frames": 146,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2048,
+      "buildP95Us": 3845,
+      "buildP99Us": 4358,
+      "rasterP50Us": 5063,
+      "rasterP95Us": 9007,
+      "rasterP99Us": 13108,
+      "totalP50Us": 8122,
+      "totalP95Us": 12841,
+      "totalP99Us": 17081,
+      "buildMaxUs": 5540,
+      "rasterMaxUs": 14460,
+      "totalMaxUs": 17320,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 2,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 1,
+      "pssKiB": 150021,
+      "rssKiB": 255808,
+      "gpu": {
+        "samples": 60,
+        "medianMHz": 760.0,
+        "medianLoadingPercent": 68.0
+      },
+      "windowHostStartS": 156.349,
+      "windowHostEndS": 158.751
+    },
+    {
+      "component": "carousel-vertical",
+      "demo": "glass-carousel-vertical",
+      "state": "selection",
+      "round": 1,
+      "windowUs": 1600601,
+      "wallWindowUs": 1602417,
+      "hostBuilds": 0,
+      "rssBytes": 371699712,
+      "frames": 97,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2266,
+      "buildP95Us": 4150,
+      "buildP99Us": 6236,
+      "rasterP50Us": 4916,
+      "rasterP95Us": 7490,
+      "rasterP99Us": 12190,
+      "totalP50Us": 8200,
+      "totalP95Us": 12200,
+      "totalP99Us": 16367,
+      "buildMaxUs": 6236,
+      "rasterMaxUs": 12190,
+      "totalMaxUs": 16367,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 5,
+      "ups": 5,
+      "pssKiB": 150055,
+      "rssKiB": 255844,
+      "gpu": {
+        "samples": 42,
+        "medianMHz": 577.0,
+        "medianLoadingPercent": 70.0
+      },
+      "windowHostStartS": 159.848,
+      "windowHostEndS": 161.45
+    },
+    {
+      "component": "carousel-vertical",
+      "demo": "glass-carousel-vertical",
+      "state": "pointer",
+      "round": 1,
+      "windowUs": 1602870,
+      "wallWindowUs": 1600880,
+      "hostBuilds": 0,
+      "rssBytes": 343334912,
+      "frames": 97,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 2196,
+      "buildP95Us": 3896,
+      "buildP99Us": 4320,
+      "rasterP50Us": 5168,
+      "rasterP95Us": 9738,
+      "rasterP99Us": 13503,
+      "totalP50Us": 8513,
+      "totalP95Us": 14293,
+      "totalP99Us": 16818,
+      "buildMaxUs": 4320,
+      "rasterMaxUs": 13503,
+      "totalMaxUs": 16818,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 1,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "taps": 3,
+      "moves": 24,
+      "ups": 3,
+      "pssKiB": 150215,
+      "rssKiB": 256008,
+      "gpu": {
+        "samples": 43,
+        "medianMHz": 577.0,
+        "medianLoadingPercent": 69
+      },
+      "windowHostStartS": 162.734,
+      "windowHostEndS": 164.341
+    },
+    {
+      "component": "tab-bar-basic",
+      "demo": "glass-tab-bar-basic",
+      "state": "idle",
+      "round": 1,
+      "windowUs": 1201374,
+      "wallWindowUs": 1201374,
+      "hostBuilds": 0,
+      "rssBytes": 289910784,
+      "frames": 0,
+      "budgetUs": 16667,
+      "toleranceUs": 17167,
+      "buildP50Us": 0,
+      "buildP95Us": 0,
+      "buildP99Us": 0,
+      "rasterP50Us": 0,
+      "rasterP95Us": 0,
+      "rasterP99Us": 0,
+      "totalP50Us": 0,
+      "totalP95Us": 0,
+      "totalP99Us": 0,
+      "buildMaxUs": 0,
+      "rasterMaxUs": 0,
+      "totalMaxUs": 0,
+      "missedBudget": 0,
+      "missedTolerance": 0,
+      "buildOverBudget": 0,
+      "rasterOverBudget": 0,
+      "totalOverBudget": 0,
+      "buildOverTolerance": 0,
+      "rasterOverTolerance": 0,
+      "totalOverTolerance": 0,
+      "pssKiB": 149798,
+      "rssKiB": 255592,
+      "gpu": {
+        "samples": 29,
+        "medianMHz": 619.0,
+        "medianLoadingPercent": 0
+      },
+      "windowHostStartS": 165.574,
+      "windowHostEndS": 166.775
+    }
+  ],
+  "stages": [
+    {
+      "component": "carousel-basic",
+      "state": "idle",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "stage": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "carousel": [
+        24.0,
+        247.35272727272724,
+        344.72727272727275,
+        292.20363636363635
+      ],
+      "play": [
+        64.36363636363637,
+        555.5563636363636,
+        48.0,
+        48.0
+      ],
+      "next": null,
+      "indicatorCells": [
+        [
+          132.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          156.36363636363637,
+          555.5563636363636,
+          40.0,
+          48.0
+        ],
+        [
+          196.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          220.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          244.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          268.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          292.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-basic",
+      "state": "rebuild",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "stage": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "carousel": [
+        24.0,
+        247.35272727272724,
+        344.72727272727275,
+        292.20363636363635
+      ],
+      "play": [
+        64.36363636363637,
+        555.5563636363636,
+        48.0,
+        48.0
+      ],
+      "next": null,
+      "indicatorCells": [
+        [
+          132.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          156.36363636363637,
+          555.5563636363636,
+          40.0,
+          48.0
+        ],
+        [
+          196.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          220.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          244.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          268.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          292.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-basic",
+      "state": "autoplay",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "stage": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "carousel": [
+        24.0,
+        247.35272727272724,
+        344.72727272727275,
+        292.20363636363635
+      ],
+      "play": [
+        64.36363636363637,
+        555.5563636363636,
+        48.0,
+        48.0
+      ],
+      "next": null,
+      "indicatorCells": [
+        [
+          132.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          156.36363636363637,
+          555.5563636363636,
+          40.0,
+          48.0
+        ],
+        [
+          196.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          220.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          244.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          268.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          292.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-basic",
+      "state": "selection",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "stage": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "carousel": [
+        24.0,
+        247.35272727272724,
+        344.72727272727275,
+        292.20363636363635
+      ],
+      "play": [
+        64.36363636363637,
+        555.5563636363636,
+        48.0,
+        48.0
+      ],
+      "next": null,
+      "indicatorCells": [
+        [
+          132.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          156.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          180.36363636363637,
+          555.5563636363636,
+          40.0,
+          48.0
+        ],
+        [
+          220.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          244.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          268.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          292.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-basic",
+      "state": "pointer",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "stage": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "carousel": [
+        24.0,
+        247.35272727272724,
+        344.72727272727275,
+        292.20363636363635
+      ],
+      "play": [
+        64.36363636363637,
+        555.5563636363636,
+        48.0,
+        48.0
+      ],
+      "next": null,
+      "indicatorCells": [
+        [
+          132.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          156.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          180.36363636363637,
+          555.5563636363636,
+          40.0,
+          48.0
+        ],
+        [
+          220.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          244.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          268.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          292.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "idle",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "stage": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "carousel": [
+        88.0,
+        169.45454545454544,
+        216.72727272727275,
+        512.0
+      ],
+      "play": [
+        24.0,
+        293.45454545454544,
+        48.0,
+        48.0
+      ],
+      "next": [
+        320.72727272727275,
+        429.45454545454544,
+        48.0,
+        48.0
+      ],
+      "indicatorCells": [
+        [
+          24.0,
+          361.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          385.45454545454544,
+          48.0,
+          40.0
+        ],
+        [
+          24.0,
+          425.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          449.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          473.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          497.45454545454544,
+          48.0,
+          24.000000000000057
+        ],
+        [
+          24.0,
+          521.4545454545455,
+          48.0,
+          24.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "rebuild",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "stage": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "carousel": [
+        88.0,
+        169.45454545454544,
+        216.72727272727275,
+        512.0
+      ],
+      "play": [
+        24.0,
+        293.45454545454544,
+        48.0,
+        48.0
+      ],
+      "next": [
+        320.72727272727275,
+        429.45454545454544,
+        48.0,
+        48.0
+      ],
+      "indicatorCells": [
+        [
+          24.0,
+          361.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          385.45454545454544,
+          48.0,
+          40.0
+        ],
+        [
+          24.0,
+          425.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          449.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          473.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          497.45454545454544,
+          48.0,
+          24.000000000000057
+        ],
+        [
+          24.0,
+          521.4545454545455,
+          48.0,
+          24.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "autoplay",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "stage": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "carousel": [
+        88.0,
+        169.45454545454544,
+        216.72727272727275,
+        512.0
+      ],
+      "play": [
+        24.0,
+        293.45454545454544,
+        48.0,
+        48.0
+      ],
+      "next": [
+        320.72727272727275,
+        429.45454545454544,
+        48.0,
+        48.0
+      ],
+      "indicatorCells": [
+        [
+          24.0,
+          361.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          385.45454545454544,
+          48.0,
+          40.0
+        ],
+        [
+          24.0,
+          425.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          449.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          473.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          497.45454545454544,
+          48.0,
+          24.000000000000057
+        ],
+        [
+          24.0,
+          521.4545454545455,
+          48.0,
+          24.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "selection",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "stage": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "carousel": [
+        88.0,
+        169.45454545454544,
+        216.72727272727275,
+        512.0
+      ],
+      "play": [
+        24.0,
+        293.45454545454544,
+        48.0,
+        48.0
+      ],
+      "next": [
+        320.72727272727275,
+        429.45454545454544,
+        48.0,
+        48.0
+      ],
+      "indicatorCells": [
+        [
+          24.0,
+          361.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          385.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          409.45454545454544,
+          48.0,
+          40.0
+        ],
+        [
+          24.0,
+          449.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          473.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          497.45454545454544,
+          48.0,
+          24.000000000000057
+        ],
+        [
+          24.0,
+          521.4545454545455,
+          48.0,
+          24.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "pointer",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "stage": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "carousel": [
+        88.0,
+        169.45454545454544,
+        216.72727272727275,
+        512.0
+      ],
+      "play": [
+        24.0,
+        293.45454545454544,
+        48.0,
+        48.0
+      ],
+      "next": [
+        320.72727272727275,
+        429.45454545454544,
+        48.0,
+        48.0
+      ],
+      "indicatorCells": [
+        [
+          24.0,
+          361.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          385.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          409.45454545454544,
+          48.0,
+          40.0
+        ],
+        [
+          24.0,
+          449.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          473.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          497.45454545454544,
+          48.0,
+          24.000000000000057
+        ],
+        [
+          24.0,
+          521.4545454545455,
+          48.0,
+          24.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "idle",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "stage": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          394.45454545454544,
+          344.72727272727275,
+          62.0
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "rebuild",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "stage": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          394.45454545454544,
+          344.72727272727275,
+          62.0
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "selection",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "stage": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          394.45454545454544,
+          344.72727272727275,
+          62.0
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "pointer",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "stage": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          394.45454545454544,
+          344.72727272727275,
+          62.0
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "idle",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "stage": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          335.45454545454544,
+          344.72727272727275,
+          62.0
+        ],
+        [
+          24.0,
+          453.45454545454544,
+          344.72727272727275,
+          62.00000000000006
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "rebuild",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "stage": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          335.45454545454544,
+          344.72727272727275,
+          62.0
+        ],
+        [
+          24.0,
+          453.45454545454544,
+          344.72727272727275,
+          62.00000000000006
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "selection",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "stage": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          335.45454545454544,
+          344.72727272727275,
+          62.0
+        ],
+        [
+          24.0,
+          453.45454545454544,
+          344.72727272727275,
+          62.00000000000006
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "pointer",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "stage": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          335.45454545454544,
+          344.72727272727275,
+          62.0
+        ],
+        [
+          24.0,
+          453.45454545454544,
+          344.72727272727275,
+          62.00000000000006
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "idle",
+      "round": 0,
+      "stageRect": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "stage": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": [
+        38.09672199596059,
+        335.45454545454544,
+        108.53382873535156,
+        180.00000000000006
+      ],
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "rebuild",
+      "round": 0,
+      "stageRect": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "stage": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": [
+        38.09672199596059,
+        335.45454545454544,
+        108.53382873535156,
+        180.00000000000006
+      ],
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "selection",
+      "round": 0,
+      "stageRect": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "stage": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": [
+        38.09672199596059,
+        335.45454545454544,
+        108.53382873535156,
+        180.00000000000006
+      ],
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "pointer",
+      "round": 0,
+      "stageRect": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "stage": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": [
+        38.09672199596059,
+        335.45454545454544,
+        108.53382873535156,
+        180.00000000000006
+      ],
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "select-search",
+      "state": "idle",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "stage": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": [
+        68.36363636363637,
+        221.45454545454544,
+        256.0,
+        48.0
+      ],
+      "searchField": null
+    },
+    {
+      "component": "select-search",
+      "state": "rebuild",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "stage": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": [
+        68.36363636363637,
+        221.45454545454544,
+        256.0,
+        48.0
+      ],
+      "searchField": null
+    },
+    {
+      "component": "select-search",
+      "state": "open",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "stage": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": [
+        68.36363636363637,
+        221.45454545454544,
+        256.0,
+        48.0
+      ],
+      "searchField": null
+    },
+    {
+      "component": "select-search",
+      "state": "query",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "stage": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": [
+        68.36363636363637,
+        221.45454545454544,
+        256.0,
+        48.0
+      ],
+      "searchField": [
+        114.36363636363637,
+        209.04545454545453,
+        190.0,
+        23.0
+      ]
+    },
+    {
+      "component": "select-search",
+      "state": "selection",
+      "round": 0,
+      "stageRect": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "stage": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": [
+        68.36363636363637,
+        221.45454545454544,
+        256.0,
+        48.0
+      ],
+      "searchField": [
+        114.36363636363637,
+        209.04545454545453,
+        190.0,
+        23.0
+      ]
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "rebuild",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "stage": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          394.45454545454544,
+          344.72727272727275,
+          62.0
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "selection",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "stage": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          394.45454545454544,
+          344.72727272727275,
+          62.0
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "pointer",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "stage": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          394.45454545454544,
+          344.72727272727275,
+          62.0
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "idle",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "stage": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          335.45454545454544,
+          344.72727272727275,
+          62.0
+        ],
+        [
+          24.0,
+          453.45454545454544,
+          344.72727272727275,
+          62.00000000000006
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "rebuild",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "stage": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          335.45454545454544,
+          344.72727272727275,
+          62.0
+        ],
+        [
+          24.0,
+          453.45454545454544,
+          344.72727272727275,
+          62.00000000000006
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "selection",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "stage": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          335.45454545454544,
+          344.72727272727275,
+          62.0
+        ],
+        [
+          24.0,
+          453.45454545454544,
+          344.72727272727275,
+          62.00000000000006
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "pointer",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "stage": [
+        24.0,
+        279.45454545454544,
+        344.72727272727275,
+        292.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          335.45454545454544,
+          344.72727272727275,
+          62.0
+        ],
+        [
+          24.0,
+          453.45454545454544,
+          344.72727272727275,
+          62.00000000000006
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "idle",
+      "round": 1,
+      "stageRect": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "stage": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": [
+        38.09672199596059,
+        335.45454545454544,
+        108.53382873535156,
+        180.00000000000006
+      ],
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "rebuild",
+      "round": 1,
+      "stageRect": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "stage": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": [
+        38.09672199596059,
+        335.45454545454544,
+        108.53382873535156,
+        180.00000000000006
+      ],
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "selection",
+      "round": 1,
+      "stageRect": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "stage": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": [
+        38.09672199596059,
+        335.45454545454544,
+        108.53382873535156,
+        180.00000000000006
+      ],
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "pointer",
+      "round": 1,
+      "stageRect": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "stage": [
+        38.09672199596059,
+        335.45454545454544,
+        316.53382873535156,
+        180.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": [
+        38.09672199596059,
+        335.45454545454544,
+        108.53382873535156,
+        180.00000000000006
+      ],
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "select-search",
+      "state": "idle",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "stage": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": [
+        68.36363636363637,
+        221.45454545454544,
+        256.0,
+        48.0
+      ],
+      "searchField": null
+    },
+    {
+      "component": "select-search",
+      "state": "rebuild",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "stage": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": [
+        68.36363636363637,
+        221.45454545454544,
+        256.0,
+        48.0
+      ],
+      "searchField": null
+    },
+    {
+      "component": "select-search",
+      "state": "open",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "stage": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": [
+        68.36363636363637,
+        221.45454545454544,
+        256.0,
+        48.0
+      ],
+      "searchField": null
+    },
+    {
+      "component": "select-search",
+      "state": "query",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "stage": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": [
+        68.36363636363637,
+        221.45454545454544,
+        256.0,
+        48.0
+      ],
+      "searchField": [
+        114.36363636363637,
+        209.04545454545453,
+        190.0,
+        23.0
+      ]
+    },
+    {
+      "component": "select-search",
+      "state": "selection",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "stage": [
+        24.0,
+        153.45454545454544,
+        344.72727272727275,
+        544.0
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": [
+        68.36363636363637,
+        221.45454545454544,
+        256.0,
+        48.0
+      ],
+      "searchField": [
+        114.36363636363637,
+        209.04545454545453,
+        190.0,
+        23.0
+      ]
+    },
+    {
+      "component": "carousel-basic",
+      "state": "idle",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "stage": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "carousel": [
+        24.0,
+        247.35272727272724,
+        344.72727272727275,
+        292.20363636363635
+      ],
+      "play": [
+        64.36363636363637,
+        555.5563636363636,
+        48.0,
+        48.0
+      ],
+      "next": null,
+      "indicatorCells": [
+        [
+          132.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          156.36363636363637,
+          555.5563636363636,
+          40.0,
+          48.0
+        ],
+        [
+          196.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          220.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          244.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          268.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          292.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-basic",
+      "state": "rebuild",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "stage": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "carousel": [
+        24.0,
+        247.35272727272724,
+        344.72727272727275,
+        292.20363636363635
+      ],
+      "play": [
+        64.36363636363637,
+        555.5563636363636,
+        48.0,
+        48.0
+      ],
+      "next": null,
+      "indicatorCells": [
+        [
+          132.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          156.36363636363637,
+          555.5563636363636,
+          40.0,
+          48.0
+        ],
+        [
+          196.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          220.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          244.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          268.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          292.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-basic",
+      "state": "autoplay",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "stage": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "carousel": [
+        24.0,
+        247.35272727272724,
+        344.72727272727275,
+        292.20363636363635
+      ],
+      "play": [
+        64.36363636363637,
+        555.5563636363636,
+        48.0,
+        48.0
+      ],
+      "next": null,
+      "indicatorCells": [
+        [
+          132.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          156.36363636363637,
+          555.5563636363636,
+          40.0,
+          48.0
+        ],
+        [
+          196.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          220.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          244.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          268.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          292.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-basic",
+      "state": "selection",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "stage": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "carousel": [
+        24.0,
+        247.35272727272724,
+        344.72727272727275,
+        292.20363636363635
+      ],
+      "play": [
+        64.36363636363637,
+        555.5563636363636,
+        48.0,
+        48.0
+      ],
+      "next": null,
+      "indicatorCells": [
+        [
+          132.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          156.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          180.36363636363637,
+          555.5563636363636,
+          40.0,
+          48.0
+        ],
+        [
+          220.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          244.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          268.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          292.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-basic",
+      "state": "pointer",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "stage": [
+        24.0,
+        223.35272727272724,
+        344.72727272727275,
+        404.20363636363635
+      ],
+      "carousel": [
+        24.0,
+        247.35272727272724,
+        344.72727272727275,
+        292.20363636363635
+      ],
+      "play": [
+        64.36363636363637,
+        555.5563636363636,
+        48.0,
+        48.0
+      ],
+      "next": null,
+      "indicatorCells": [
+        [
+          132.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          156.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          180.36363636363637,
+          555.5563636363636,
+          40.0,
+          48.0
+        ],
+        [
+          220.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          244.36363636363637,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          268.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ],
+        [
+          292.3636363636364,
+          555.5563636363636,
+          24.0,
+          48.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "idle",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "stage": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "carousel": [
+        88.0,
+        169.45454545454544,
+        216.72727272727275,
+        512.0
+      ],
+      "play": [
+        24.0,
+        293.45454545454544,
+        48.0,
+        48.0
+      ],
+      "next": [
+        320.72727272727275,
+        429.45454545454544,
+        48.0,
+        48.0
+      ],
+      "indicatorCells": [
+        [
+          24.0,
+          361.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          385.45454545454544,
+          48.0,
+          40.0
+        ],
+        [
+          24.0,
+          425.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          449.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          473.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          497.45454545454544,
+          48.0,
+          24.000000000000057
+        ],
+        [
+          24.0,
+          521.4545454545455,
+          48.0,
+          24.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "rebuild",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "stage": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "carousel": [
+        88.0,
+        169.45454545454544,
+        216.72727272727275,
+        512.0
+      ],
+      "play": [
+        24.0,
+        293.45454545454544,
+        48.0,
+        48.0
+      ],
+      "next": [
+        320.72727272727275,
+        429.45454545454544,
+        48.0,
+        48.0
+      ],
+      "indicatorCells": [
+        [
+          24.0,
+          361.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          385.45454545454544,
+          48.0,
+          40.0
+        ],
+        [
+          24.0,
+          425.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          449.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          473.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          497.45454545454544,
+          48.0,
+          24.000000000000057
+        ],
+        [
+          24.0,
+          521.4545454545455,
+          48.0,
+          24.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "autoplay",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "stage": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "carousel": [
+        88.0,
+        169.45454545454544,
+        216.72727272727275,
+        512.0
+      ],
+      "play": [
+        24.0,
+        293.45454545454544,
+        48.0,
+        48.0
+      ],
+      "next": [
+        320.72727272727275,
+        429.45454545454544,
+        48.0,
+        48.0
+      ],
+      "indicatorCells": [
+        [
+          24.0,
+          361.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          385.45454545454544,
+          48.0,
+          40.0
+        ],
+        [
+          24.0,
+          425.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          449.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          473.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          497.45454545454544,
+          48.0,
+          24.000000000000057
+        ],
+        [
+          24.0,
+          521.4545454545455,
+          48.0,
+          24.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "selection",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "stage": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "carousel": [
+        88.0,
+        169.45454545454544,
+        216.72727272727275,
+        512.0
+      ],
+      "play": [
+        24.0,
+        293.45454545454544,
+        48.0,
+        48.0
+      ],
+      "next": [
+        320.72727272727275,
+        429.45454545454544,
+        48.0,
+        48.0
+      ],
+      "indicatorCells": [
+        [
+          24.0,
+          361.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          385.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          409.45454545454544,
+          48.0,
+          40.0
+        ],
+        [
+          24.0,
+          449.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          473.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          497.45454545454544,
+          48.0,
+          24.000000000000057
+        ],
+        [
+          24.0,
+          521.4545454545455,
+          48.0,
+          24.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "pointer",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "stage": [
+        24.0,
+        169.45454545454544,
+        344.72727272727275,
+        512.0
+      ],
+      "carousel": [
+        88.0,
+        169.45454545454544,
+        216.72727272727275,
+        512.0
+      ],
+      "play": [
+        24.0,
+        293.45454545454544,
+        48.0,
+        48.0
+      ],
+      "next": [
+        320.72727272727275,
+        429.45454545454544,
+        48.0,
+        48.0
+      ],
+      "indicatorCells": [
+        [
+          24.0,
+          361.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          385.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          409.45454545454544,
+          48.0,
+          40.0
+        ],
+        [
+          24.0,
+          449.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          473.45454545454544,
+          48.0,
+          24.0
+        ],
+        [
+          24.0,
+          497.45454545454544,
+          48.0,
+          24.000000000000057
+        ],
+        [
+          24.0,
+          521.4545454545455,
+          48.0,
+          24.0
+        ]
+      ],
+      "tabBars": [],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "idle",
+      "round": 1,
+      "stageRect": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "stage": [
+        24.0,
+        249.45454545454544,
+        344.72727272727275,
+        352.00000000000006
+      ],
+      "carousel": null,
+      "play": null,
+      "next": null,
+      "indicatorCells": [],
+      "tabBars": [
+        [
+          24.0,
+          394.45454545454544,
+          344.72727272727275,
+          62.0
+        ]
+      ],
+      "verticalTrack": null,
+      "selectTrigger": null,
+      "searchField": null
+    }
+  ],
+  "context": {
+    "start": {
+      "battery": {
+        "levelPercent": 53,
+        "temperatureC": 31.1,
+        "status": 2,
+        "voltageMv": 5000000
+      },
+      "thermal": {
+        "thermalStatus": 0,
+        "temperaturesC": {
+          "CPU": 41.419,
+          "GPU": 41.419,
+          "NPU": 41.419,
+          "SKIN": 28.0
+        }
+      }
+    },
+    "end": {
+      "battery": {
+        "levelPercent": 54,
+        "temperatureC": 30.9,
+        "status": 2,
+        "voltageMv": 5000000
+      },
+      "thermal": {
+        "thermalStatus": 0,
+        "temperaturesC": {
+          "CPU": 41.419,
+          "GPU": 41.419,
+          "NPU": 41.419,
+          "SKIN": 28.0
+        }
+      }
+    }
+  },
+  "app": {
+    "sdk": "3.14.4 (stable) (Tue Dec 15 00:00:34 2026 -0800) on \"android_arm64\"",
+    "os": "android",
+    "logicalWidth": 392.72727272727275,
+    "logicalHeight": 850.9090909090909,
+    "physicalWidth": 1080.0,
+    "physicalHeight": 2340.0,
+    "dpr": 2.75,
+    "refreshHz": 60.0,
+    "budgetUs": 16667,
+    "toleranceUs": 17167,
+    "rounds": 2,
+    "trialCount": 54,
+    "order": [
+      "carousel-basic/idle",
+      "carousel-basic/rebuild",
+      "carousel-basic/autoplay",
+      "carousel-basic/selection",
+      "carousel-basic/pointer",
+      "carousel-vertical/idle",
+      "carousel-vertical/rebuild",
+      "carousel-vertical/autoplay",
+      "carousel-vertical/selection",
+      "carousel-vertical/pointer",
+      "tab-bar-basic/idle",
+      "tab-bar-basic/rebuild",
+      "tab-bar-basic/selection",
+      "tab-bar-basic/pointer",
+      "tab-bar-lens/idle",
+      "tab-bar-lens/rebuild",
+      "tab-bar-lens/selection",
+      "tab-bar-lens/pointer",
+      "tabs-vertical/idle",
+      "tabs-vertical/rebuild",
+      "tabs-vertical/selection",
+      "tabs-vertical/pointer",
+      "select-search/idle",
+      "select-search/rebuild",
+      "select-search/open",
+      "select-search/query",
+      "select-search/selection",
+      "tab-bar-basic/rebuild",
+      "tab-bar-basic/selection",
+      "tab-bar-basic/pointer",
+      "tab-bar-lens/idle",
+      "tab-bar-lens/rebuild",
+      "tab-bar-lens/selection",
+      "tab-bar-lens/pointer",
+      "tabs-vertical/idle",
+      "tabs-vertical/rebuild",
+      "tabs-vertical/selection",
+      "tabs-vertical/pointer",
+      "select-search/idle",
+      "select-search/rebuild",
+      "select-search/open",
+      "select-search/query",
+      "select-search/selection",
+      "carousel-basic/idle",
+      "carousel-basic/rebuild",
+      "carousel-basic/autoplay",
+      "carousel-basic/selection",
+      "carousel-basic/pointer",
+      "carousel-vertical/idle",
+      "carousel-vertical/rebuild",
+      "carousel-vertical/autoplay",
+      "carousel-vertical/selection",
+      "carousel-vertical/pointer",
+      "tab-bar-basic/idle"
+    ],
+    "metric": "Flutter FrameTiming build/raster/total; not browser rAF"
+  },
+  "results": {
+    "ok": true,
+    "rounds": 2,
+    "trials": 54,
+    "errors": 0,
+    "logicalWidth": 392.72727272727275,
+    "logicalHeight": 850.9090909090909,
+    "dpr": 2.75,
+    "refreshHz": 60.0,
+    "budgetUs": 16667,
+    "toleranceUs": 17167
+  },
+  "summary": [
+    {
+      "component": "carousel-basic",
+      "state": "autoplay",
+      "rounds": 2,
+      "framesTotal": 292,
+      "missedBudgetTotal": 1,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1550,
+      "buildP95UsMedian": 2820,
+      "buildP99UsMedian": 3580,
+      "rasterP50UsMedian": 3916,
+      "rasterP95UsMedian": 8752,
+      "rasterP99UsMedian": 11998,
+      "totalP50UsMedian": 6674,
+      "totalP95UsMedian": 11841,
+      "totalP99UsMedian": 15708,
+      "pssKiBMedian": 153640,
+      "rssKiBMedian": 260478,
+      "gpuMedianMHz": 405.0,
+      "gpuMedianLoadingPercent": 68.5,
+      "framesByRound": [
+        146,
+        146
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "carousel-basic",
+      "state": "idle",
+      "rounds": 2,
+      "framesTotal": 0,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": null,
+      "buildP95UsMedian": null,
+      "buildP99UsMedian": null,
+      "rasterP50UsMedian": null,
+      "rasterP95UsMedian": null,
+      "rasterP99UsMedian": null,
+      "totalP50UsMedian": null,
+      "totalP95UsMedian": null,
+      "totalP99UsMedian": null,
+      "pssKiBMedian": 150736,
+      "rssKiBMedian": 256060,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 0.0,
+      "framesByRound": [
+        0,
+        0
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "carousel-basic",
+      "state": "pointer",
+      "rounds": 2,
+      "framesTotal": 195,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1723,
+      "buildP95UsMedian": 3481,
+      "buildP99UsMedian": 4270,
+      "rasterP50UsMedian": 4331,
+      "rasterP95UsMedian": 9764,
+      "rasterP99UsMedian": 11672,
+      "totalP50UsMedian": 7073,
+      "totalP95UsMedian": 13668,
+      "totalP99UsMedian": 15358,
+      "pssKiBMedian": 154296,
+      "rssKiBMedian": 261126,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 67.0,
+      "framesByRound": [
+        99,
+        96
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "carousel-basic",
+      "state": "rebuild",
+      "rounds": 2,
+      "framesTotal": 196,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 194,
+      "buildP50UsMedian": 3310,
+      "buildP95UsMedian": 4781,
+      "buildP99UsMedian": 5922,
+      "rasterP50UsMedian": 3302,
+      "rasterP95UsMedian": 6142,
+      "rasterP99UsMedian": 7184,
+      "totalP50UsMedian": 7774,
+      "totalP95UsMedian": 11885,
+      "totalP99UsMedian": 13112,
+      "pssKiBMedian": 153202,
+      "rssKiBMedian": 260040,
+      "gpuMedianMHz": 400.0,
+      "gpuMedianLoadingPercent": 69.0,
+      "framesByRound": [
+        98,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "carousel-basic",
+      "state": "selection",
+      "rounds": 2,
+      "framesTotal": 195,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1890,
+      "buildP95UsMedian": 3318,
+      "buildP99UsMedian": 5006,
+      "rasterP50UsMedian": 4460,
+      "rasterP95UsMedian": 8918,
+      "rasterP99UsMedian": 12791,
+      "totalP50UsMedian": 7478,
+      "totalP95UsMedian": 12630,
+      "totalP99UsMedian": 16238,
+      "pssKiBMedian": 153990,
+      "rssKiBMedian": 260816,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 66.25,
+      "framesByRound": [
+        97,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "autoplay",
+      "rounds": 2,
+      "framesTotal": 292,
+      "missedBudgetTotal": 2,
+      "missedToleranceTotal": 2,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1914,
+      "buildP95UsMedian": 3680,
+      "buildP99UsMedian": 4982,
+      "rasterP50UsMedian": 5134,
+      "rasterP95UsMedian": 9372,
+      "rasterP99UsMedian": 15210,
+      "totalP50UsMedian": 7856,
+      "totalP95UsMedian": 13313,
+      "totalP99UsMedian": 19158,
+      "pssKiBMedian": 149027,
+      "rssKiBMedian": 255954,
+      "gpuMedianMHz": 756.25,
+      "gpuMedianLoadingPercent": 61.25,
+      "framesByRound": [
+        146,
+        146
+      ],
+      "missedToleranceByRound": [
+        2,
+        0
+      ]
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "idle",
+      "rounds": 2,
+      "framesTotal": 0,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": null,
+      "buildP95UsMedian": null,
+      "buildP99UsMedian": null,
+      "rasterP50UsMedian": null,
+      "rasterP95UsMedian": null,
+      "rasterP99UsMedian": null,
+      "totalP50UsMedian": null,
+      "totalP95UsMedian": null,
+      "totalP99UsMedian": null,
+      "pssKiBMedian": 154275,
+      "rssKiBMedian": 261104,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 0.0,
+      "framesByRound": [
+        0,
+        0
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "pointer",
+      "rounds": 2,
+      "framesTotal": 194,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 2478,
+      "buildP95UsMedian": 3832,
+      "buildP99UsMedian": 4955,
+      "rasterP50UsMedian": 5902,
+      "rasterP95UsMedian": 9677,
+      "rasterP99UsMedian": 12402,
+      "totalP50UsMedian": 9504,
+      "totalP95UsMedian": 14544,
+      "totalP99UsMedian": 16874,
+      "pssKiBMedian": 149186,
+      "rssKiBMedian": 254884,
+      "gpuMedianMHz": 577.0,
+      "gpuMedianLoadingPercent": 68.75,
+      "framesByRound": [
+        97,
+        97
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "rebuild",
+      "rounds": 2,
+      "framesTotal": 195,
+      "missedBudgetTotal": 1,
+      "missedToleranceTotal": 1,
+      "hostBuildsTotal": 193,
+      "buildP50UsMedian": 3660,
+      "buildP95UsMedian": 5075,
+      "buildP99UsMedian": 6938,
+      "rasterP50UsMedian": 5010,
+      "rasterP95UsMedian": 8762,
+      "rasterP99UsMedian": 15454,
+      "totalP50UsMedian": 9834,
+      "totalP95UsMedian": 14102,
+      "totalP99UsMedian": 21044,
+      "pssKiBMedian": 154792,
+      "rssKiBMedian": 261626,
+      "gpuMedianMHz": 888.0,
+      "gpuMedianLoadingPercent": 49.5,
+      "framesByRound": [
+        97,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        1
+      ]
+    },
+    {
+      "component": "carousel-vertical",
+      "state": "selection",
+      "rounds": 2,
+      "framesTotal": 194,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 2188,
+      "buildP95UsMedian": 4284,
+      "buildP99UsMedian": 6378,
+      "rasterP50UsMedian": 4696,
+      "rasterP95UsMedian": 7845,
+      "rasterP99UsMedian": 11098,
+      "totalP50UsMedian": 8043,
+      "totalP95UsMedian": 12293,
+      "totalP99UsMedian": 15624,
+      "pssKiBMedian": 149104,
+      "rssKiBMedian": 255790,
+      "gpuMedianMHz": 730.5,
+      "gpuMedianLoadingPercent": 57.5,
+      "framesByRound": [
+        97,
+        97
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "select-search",
+      "state": "idle",
+      "rounds": 2,
+      "framesTotal": 0,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": null,
+      "buildP95UsMedian": null,
+      "buildP99UsMedian": null,
+      "rasterP50UsMedian": null,
+      "rasterP95UsMedian": null,
+      "rasterP99UsMedian": null,
+      "totalP50UsMedian": null,
+      "totalP95UsMedian": null,
+      "totalP99UsMedian": null,
+      "pssKiBMedian": 148907,
+      "rssKiBMedian": 253960,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 0.0,
+      "framesByRound": [
+        0,
+        0
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "select-search",
+      "state": "open",
+      "rounds": 2,
+      "framesTotal": 181,
+      "missedBudgetTotal": 15,
+      "missedToleranceTotal": 15,
+      "hostBuildsTotal": 59,
+      "buildP50UsMedian": 1345,
+      "buildP95UsMedian": 5507,
+      "buildP99UsMedian": 11417,
+      "rasterP50UsMedian": 7734,
+      "rasterP95UsMedian": 25259,
+      "rasterP99UsMedian": 148634,
+      "totalP50UsMedian": 10791,
+      "totalP95UsMedian": 41952,
+      "totalP99UsMedian": 166748,
+      "pssKiBMedian": 184524,
+      "rssKiBMedian": 290582,
+      "gpuMedianMHz": 923.0,
+      "gpuMedianLoadingPercent": 25.5,
+      "framesByRound": [
+        85,
+        96
+      ],
+      "missedToleranceByRound": [
+        8,
+        7
+      ]
+    },
+    {
+      "component": "select-search",
+      "state": "query",
+      "rounds": 2,
+      "framesTotal": 151,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1024,
+      "buildP95UsMedian": 4512,
+      "buildP99UsMedian": 8740,
+      "rasterP50UsMedian": 8846,
+      "rasterP95UsMedian": 11115,
+      "rasterP99UsMedian": 12216,
+      "totalP50UsMedian": 10987,
+      "totalP95UsMedian": 13188,
+      "totalP99UsMedian": 13504,
+      "pssKiBMedian": 184820,
+      "rssKiBMedian": 290800,
+      "gpuMedianMHz": 857.5,
+      "gpuMedianLoadingPercent": 63.0,
+      "framesByRound": [
+        76,
+        75
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "select-search",
+      "state": "rebuild",
+      "rounds": 2,
+      "framesTotal": 196,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 194,
+      "buildP50UsMedian": 1456,
+      "buildP95UsMedian": 2611,
+      "buildP99UsMedian": 3962,
+      "rasterP50UsMedian": 2771,
+      "rasterP95UsMedian": 4803,
+      "rasterP99UsMedian": 5870,
+      "totalP50UsMedian": 5690,
+      "totalP95UsMedian": 8704,
+      "totalP99UsMedian": 10708,
+      "pssKiBMedian": 149292,
+      "rssKiBMedian": 254332,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 17.0,
+      "framesByRound": [
+        98,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "select-search",
+      "state": "selection",
+      "rounds": 2,
+      "framesTotal": 124,
+      "missedBudgetTotal": 9,
+      "missedToleranceTotal": 9,
+      "hostBuildsTotal": 57,
+      "buildP50UsMedian": 1412,
+      "buildP95UsMedian": 4666,
+      "buildP99UsMedian": 11944,
+      "rasterP50UsMedian": 5340,
+      "rasterP95UsMedian": 18607,
+      "rasterP99UsMedian": 47128,
+      "totalP50UsMedian": 9337,
+      "totalP95UsMedian": 38826,
+      "totalP99UsMedian": 67052,
+      "pssKiBMedian": 185456,
+      "rssKiBMedian": 291430,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 15.5,
+      "framesByRound": [
+        63,
+        61
+      ],
+      "missedToleranceByRound": [
+        3,
+        6
+      ]
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "idle",
+      "rounds": 2,
+      "framesTotal": 0,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": null,
+      "buildP95UsMedian": null,
+      "buildP99UsMedian": null,
+      "rasterP50UsMedian": null,
+      "rasterP95UsMedian": null,
+      "rasterP99UsMedian": null,
+      "totalP50UsMedian": null,
+      "totalP95UsMedian": null,
+      "totalP99UsMedian": null,
+      "pssKiBMedian": 148778,
+      "rssKiBMedian": 254482,
+      "gpuMedianMHz": 619.0,
+      "gpuMedianLoadingPercent": 0.0,
+      "framesByRound": [
+        0,
+        0
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "pointer",
+      "rounds": 2,
+      "framesTotal": 195,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1336,
+      "buildP95UsMedian": 2930,
+      "buildP99UsMedian": 3484,
+      "rasterP50UsMedian": 3690,
+      "rasterP95UsMedian": 6617,
+      "rasterP99UsMedian": 8332,
+      "totalP50UsMedian": 5898,
+      "totalP95UsMedian": 9672,
+      "totalP99UsMedian": 11908,
+      "pssKiBMedian": 150878,
+      "rssKiBMedian": 256502,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 26.0,
+      "framesByRound": [
+        97,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "rebuild",
+      "rounds": 2,
+      "framesTotal": 196,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 194,
+      "buildP50UsMedian": 1873,
+      "buildP95UsMedian": 3408,
+      "buildP99UsMedian": 4378,
+      "rasterP50UsMedian": 2892,
+      "rasterP95UsMedian": 4967,
+      "rasterP99UsMedian": 5961,
+      "totalP50UsMedian": 5868,
+      "totalP95UsMedian": 8544,
+      "totalP99UsMedian": 9316,
+      "pssKiBMedian": 147756,
+      "rssKiBMedian": 253536,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 22.0,
+      "framesByRound": [
+        98,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "tab-bar-basic",
+      "state": "selection",
+      "rounds": 2,
+      "framesTotal": 178,
+      "missedBudgetTotal": 1,
+      "missedToleranceTotal": 1,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1413,
+      "buildP95UsMedian": 2968,
+      "buildP99UsMedian": 4182,
+      "rasterP50UsMedian": 3404,
+      "rasterP95UsMedian": 6354,
+      "rasterP99UsMedian": 159560,
+      "totalP50UsMedian": 5796,
+      "totalP95UsMedian": 9624,
+      "totalP99UsMedian": 162912,
+      "pssKiBMedian": 150586,
+      "rssKiBMedian": 256360,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 25.75,
+      "framesByRound": [
+        80,
+        98
+      ],
+      "missedToleranceByRound": [
+        1,
+        0
+      ]
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "idle",
+      "rounds": 2,
+      "framesTotal": 0,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": null,
+      "buildP95UsMedian": null,
+      "buildP99UsMedian": null,
+      "rasterP50UsMedian": null,
+      "rasterP95UsMedian": null,
+      "rasterP99UsMedian": null,
+      "totalP50UsMedian": null,
+      "totalP95UsMedian": null,
+      "totalP99UsMedian": null,
+      "pssKiBMedian": 150860,
+      "rssKiBMedian": 256484,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 0.0,
+      "framesByRound": [
+        0,
+        0
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "pointer",
+      "rounds": 2,
+      "framesTotal": 196,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1559,
+      "buildP95UsMedian": 3039,
+      "buildP99UsMedian": 3803,
+      "rasterP50UsMedian": 2830,
+      "rasterP95UsMedian": 6770,
+      "rasterP99UsMedian": 8363,
+      "totalP50UsMedian": 5492,
+      "totalP95UsMedian": 10521,
+      "totalP99UsMedian": 11852,
+      "pssKiBMedian": 149232,
+      "rssKiBMedian": 254686,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 41.0,
+      "framesByRound": [
+        98,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "rebuild",
+      "rounds": 2,
+      "framesTotal": 196,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 194,
+      "buildP50UsMedian": 2416,
+      "buildP95UsMedian": 4178,
+      "buildP99UsMedian": 6356,
+      "rasterP50UsMedian": 2578,
+      "rasterP95UsMedian": 5431,
+      "rasterP99UsMedian": 6462,
+      "totalP50UsMedian": 6186,
+      "totalP95UsMedian": 9402,
+      "totalP99UsMedian": 11334,
+      "pssKiBMedian": 150162,
+      "rssKiBMedian": 255922,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 37.0,
+      "framesByRound": [
+        98,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "tab-bar-lens",
+      "state": "selection",
+      "rounds": 2,
+      "framesTotal": 196,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1743,
+      "buildP95UsMedian": 3862,
+      "buildP99UsMedian": 5378,
+      "rasterP50UsMedian": 2890,
+      "rasterP95UsMedian": 6018,
+      "rasterP99UsMedian": 8132,
+      "totalP50UsMedian": 5750,
+      "totalP95UsMedian": 9911,
+      "totalP99UsMedian": 11898,
+      "pssKiBMedian": 150324,
+      "rssKiBMedian": 256092,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 42.0,
+      "framesByRound": [
+        98,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "idle",
+      "rounds": 2,
+      "framesTotal": 0,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": null,
+      "buildP95UsMedian": null,
+      "buildP99UsMedian": null,
+      "rasterP50UsMedian": null,
+      "rasterP95UsMedian": null,
+      "rasterP99UsMedian": null,
+      "totalP50UsMedian": null,
+      "totalP95UsMedian": null,
+      "totalP99UsMedian": null,
+      "pssKiBMedian": 149454,
+      "rssKiBMedian": 254802,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 5.0,
+      "framesByRound": [
+        0,
+        0
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "pointer",
+      "rounds": 2,
+      "framesTotal": 196,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1160,
+      "buildP95UsMedian": 3519,
+      "buildP99UsMedian": 6517,
+      "rasterP50UsMedian": 2668,
+      "rasterP95UsMedian": 4971,
+      "rasterP99UsMedian": 5943,
+      "totalP50UsMedian": 5112,
+      "totalP95UsMedian": 8266,
+      "totalP99UsMedian": 11350,
+      "pssKiBMedian": 148817,
+      "rssKiBMedian": 253856,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 22.0,
+      "framesByRound": [
+        98,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "rebuild",
+      "rounds": 2,
+      "framesTotal": 195,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 194,
+      "buildP50UsMedian": 2350,
+      "buildP95UsMedian": 4429,
+      "buildP99UsMedian": 6032,
+      "rasterP50UsMedian": 2798,
+      "rasterP95UsMedian": 4690,
+      "rasterP99UsMedian": 5913,
+      "totalP50UsMedian": 6474,
+      "totalP95UsMedian": 9202,
+      "totalP99UsMedian": 10780,
+      "pssKiBMedian": 148866,
+      "rssKiBMedian": 253950,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 19.0,
+      "framesByRound": [
+        97,
+        98
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    },
+    {
+      "component": "tabs-vertical",
+      "state": "selection",
+      "rounds": 2,
+      "framesTotal": 194,
+      "missedBudgetTotal": 0,
+      "missedToleranceTotal": 0,
+      "hostBuildsTotal": 0,
+      "buildP50UsMedian": 1231,
+      "buildP95UsMedian": 2864,
+      "buildP99UsMedian": 4878,
+      "rasterP50UsMedian": 2798,
+      "rasterP95UsMedian": 5377,
+      "rasterP99UsMedian": 6470,
+      "totalP50UsMedian": 5344,
+      "totalP95UsMedian": 8769,
+      "totalP99UsMedian": 10470,
+      "pssKiBMedian": 149130,
+      "rssKiBMedian": 254194,
+      "gpuMedianMHz": 390.0,
+      "gpuMedianLoadingPercent": 21.0,
+      "framesByRound": [
+        97,
+        97
+      ],
+      "missedToleranceByRound": [
+        0,
+        0
+      ]
+    }
+  ],
+  "validity": {
+    "interrupted": false,
+    "sampleCount": 54,
+    "expectedTrials": 54,
+    "allRoundsPresent": true,
+    "refreshHzApp": 60.0,
+    "refreshHzDisplay": 60.0,
+    "budgetUs": 16667,
+    "toleranceUs": 17167,
+    "metric": "Flutter FrameTiming build/raster/total; not browser rAF"
+  }
+}
