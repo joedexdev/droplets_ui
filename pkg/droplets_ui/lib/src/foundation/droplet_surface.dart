@@ -508,7 +508,9 @@ class _DropletSurfaceState extends State<DropletSurface> {
         !highContrast &&
         _isEdgeFrost(material) &&
         face != null &&
-        face.hairline > 0) {
+        face.hairline > 0 &&
+        face.share.isFinite &&
+        face.share > 0) {
       return CustomPaint(
         foregroundPainter: _FaceHairlinePainter(
           shape,
@@ -1445,6 +1447,8 @@ void _bindFace(
     return;
   }
   final dye = face.dye;
+  // Release-safe clamp: non-finite values fall back to full face (legacy).
+  final share = face.share.isFinite ? face.share.clamp(0.0, 1.0) : 1.0;
   shader
     ..setFloat(slot++, face.lift)
     ..setFloat(slot++, face.gain)
@@ -1457,7 +1461,7 @@ void _bindFace(
     ..setFloat(slot++, 1)
     ..setFloat(slot++, face.kitLight)
     ..setFloat(slot++, face.spill)
-    ..setFloat(slot++, 0)
+    ..setFloat(slot++, 1.0 - share)
     ..setFloat(slot++, dye?.r ?? 0)
     ..setFloat(slot++, dye?.g ?? 0)
     ..setFloat(slot++, dye?.b ?? 0)
@@ -1697,7 +1701,12 @@ class _FaceHairlinePainter extends CustomPainter {
   // hairlineAlpha).
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty || face.hairline <= 0) return;
+    if (size.isEmpty ||
+        face.hairline <= 0 ||
+        !face.share.isFinite ||
+        face.share <= 0) {
+      return;
+    }
     final pageLuma = brightness == Brightness.dark ? 0.08 : 0.93;
     final capAlpha = face.hairlineAlpha(pageLuma: pageLuma, normalY: 1.0);
     final flankAlpha = face.hairlineAlpha(pageLuma: pageLuma, normalY: 0.0);

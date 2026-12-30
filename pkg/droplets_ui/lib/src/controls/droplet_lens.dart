@@ -389,6 +389,7 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
   Duration _last = Duration.zero;
   DropletMotion _motion = DropletMotion.elastic;
   bool _reduced = false;
+  (Rect, double)? _externalPair;
 
   bool get _isFollow => widget._mode == _LensMode.follow;
 
@@ -604,6 +605,7 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
       throw ArgumentError.value(widget.pressScale, 'pressScale');
     }
     final externalPair = _validateExternal();
+    _externalPair = externalPair;
     _motion = widget.motion ?? DropletTheme.of(context).motion;
     _reduced =
         dropletSystemReducedMotion(context) ||
@@ -733,7 +735,7 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
                 builder: (context, _) {
                   final target = _target;
                   if (target == null) return const SizedBox.shrink();
-                  final externalPair = _validateExternal();
+                  final externalPair = _externalPair;
                   final useExternal =
                       externalPair != null &&
                       !_reduced &&
@@ -789,38 +791,38 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
                                         _y.x != target.center.dy ||
                                         _w.x != target.width ||
                                         _h.x != target.height))));
-                  final optics = material.optics;
-                  final supportsLight =
-                      !material.isSolid &&
-                      optics.bendMode == DropletBendMode.edge &&
-                      optics.reflection == 0;
-                  final lightPos = _lightPosition;
-                  final relativeLight = (lightPos ?? rect.center) - rect.center;
-                  final glowStrength =
-                      (amount.clamp(0.0, 1.0) * 0.45 + _briefGlow).clamp(
-                        0.0,
-                        12.0,
-                      );
-                  final opticalMaterial =
-                      supportsLight && optics.pressLight == null
-                      ? material.copyWith(
-                          optics: optics.copyWith(
-                            pressLight: DropletPressLight(
-                              direction: relativeLight,
-                              directionalMix: lightPos == null
-                                  ? 0
-                                  : amount.clamp(0.0, 1.0) * 0.35,
-                              glow: DropletLightSpot(
-                                center: relativeLight,
-                                radius: math.max(1.0, height * 1.65),
-                                amount: glowStrength,
+                  final effective = resting == null || moving
+                      ? () {
+                          final optics = material.optics;
+                          final supportsLight =
+                              !material.isSolid &&
+                              optics.bendMode == DropletBendMode.edge &&
+                              optics.reflection == 0;
+                          if (!supportsLight || optics.pressLight != null) {
+                            return material;
+                          }
+                          final lightPos = _lightPosition;
+                          final relativeLight =
+                              (lightPos ?? rect.center) - rect.center;
+                          final glowStrength =
+                              (amount.clamp(0.0, 1.0) * 0.45 + _briefGlow)
+                                  .clamp(0.0, 12.0);
+                          return material.copyWith(
+                            optics: optics.copyWith(
+                              pressLight: DropletPressLight(
+                                direction: relativeLight,
+                                directionalMix: lightPos == null
+                                    ? 0
+                                    : amount.clamp(0.0, 1.0) * 0.35,
+                                glow: DropletLightSpot(
+                                  center: relativeLight,
+                                  radius: math.max(1.0, height * 1.65),
+                                  amount: glowStrength,
+                                ),
                               ),
                             ),
-                          ),
-                        )
-                      : material;
-                  final effective = resting == null || moving
-                      ? opticalMaterial
+                          );
+                        }()
                       : DropletMaterial.solid(resting);
                   final shape = widget.cornerRadius == null
                       ? const StadiumBorder()

@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
+import 'package:droplets_ui/src/foundation/droplet_prefilter.dart';
 import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 
 Future<ui.Image> _buildImage(
@@ -703,5 +704,146 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+
+  test('DropletFaceProfile.share validates, lerps, and scales hairline', () {
+    const base = DropletFaceProfile.hybridLight;
+    expect(base.share, 1.0);
+    expect(
+      base.copyWith(share: 1.0).hairlineAlpha(pageLuma: 0.93, normalY: 0),
+      closeTo(base.hairlineAlpha(pageLuma: 0.93, normalY: 0), 1e-12),
+    );
+    expect(
+      base.copyWith(share: 0.5).hairlineAlpha(pageLuma: 0.93, normalY: 0),
+      closeTo(base.hairlineAlpha(pageLuma: 0.93, normalY: 0) * 0.5, 1e-12),
+    );
+    expect(
+      base.copyWith(share: 0.0).hairlineAlpha(pageLuma: 0.93, normalY: 0),
+      0.0,
+    );
+    // Cap at 0.9 MUST occur before multiplying by share (engine.ts:1286,1910):
+    // hairline=1.0, pageLuma=0.35 => raw v=2.857 -> capped 0.9 * 0.5 = 0.45.
+    final saturated = base.copyWith(hairline: 1.0, share: 0.5);
+    expect(
+      saturated.hairlineAlpha(pageLuma: 0.35, normalY: 0),
+      closeTo(0.45, 1e-12),
+    );
+    expect(
+      base
+          .copyWith(hairline: 1.0, share: 1.0)
+          .hairlineAlpha(pageLuma: 0.35, normalY: 0),
+      closeTo(0.9, 1e-12),
+    );
+    final mid = DropletFaceProfile.lerp(
+      base.copyWith(share: 1.0),
+      base.copyWith(share: 0.0),
+      0.25,
+    )!;
+    expect(mid.share, closeTo(0.75, 1e-12));
+    expect(base == base.copyWith(share: 0.5), isFalse);
+    expect(() => base.copyWith(share: -0.01), throwsA(isA<AssertionError>()));
+    expect(() => base.copyWith(share: 1.01), throwsA(isA<AssertionError>()));
+    expect(
+      () => base.copyWith(share: double.nan),
+      throwsA(isA<AssertionError>()),
+    );
+  });
+
+  testWidgets('uFaceMeta.w blends face and lens continuously in one pass', (
+    tester,
+  ) async {
+    final flat = await _buildImage(tester, 240, 120, (canvas, size) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = const Color(0xFFDC3220),
+      );
+    });
+    DropletMaterial mat(DropletFaceProfile? face) => DropletMaterial(
+      tint: const Color(0x00000000),
+      blurSigma: face == null ? 0 : 10,
+      optics: DropletOptics(
+        refraction: 0.6,
+        dispersion: 0.12,
+        light: 1,
+        frostMix: 0,
+        face: face,
+      ),
+    );
+    final full = await _renderSurface(
+      tester,
+      material: mat(DropletFaceProfile.hybridDark.copyWith(share: 1.0)),
+      image: flat,
+      sourceRect: const Rect.fromLTWH(0, 0, 240, 120),
+      surfaceSize: const Size(88, 88),
+      brightness: Brightness.dark,
+    );
+    final half = await _renderSurface(
+      tester,
+      material: mat(DropletFaceProfile.hybridDark.copyWith(share: 0.5)),
+      image: flat,
+      sourceRect: const Rect.fromLTWH(0, 0, 240, 120),
+      surfaceSize: const Size(88, 88),
+      brightness: Brightness.dark,
+    );
+    final zero = await _renderSurface(
+      tester,
+      material: mat(DropletFaceProfile.hybridDark.copyWith(share: 0.0)),
+      image: flat,
+      sourceRect: const Rect.fromLTWH(0, 0, 240, 120),
+      surfaceSize: const Size(88, 88),
+      brightness: Brightness.dark,
+    );
+    final none = await _renderSurface(
+      tester,
+      material: mat(null),
+      image: flat,
+      sourceRect: const Rect.fromLTWH(0, 0, 240, 120),
+      surfaceSize: const Size(88, 88),
+      brightness: Brightness.dark,
+    );
+    flat.dispose();
+
+    final pFull = _pixelAt(full, 120, 60);
+    final pHalf = _pixelAt(half, 120, 60);
+    final pZero = _pixelAt(zero, 120, 60);
+    final pNone = _pixelAt(none, 120, 60);
+    // share == 0 matches pure lens (face: null) with no extra face shading.
+    expect((pZero.r - pNone.r).abs() * 255, lessThanOrEqualTo(1));
+    expect((pZero.g - pNone.g).abs() * 255, lessThanOrEqualTo(1));
+    expect((pZero.b - pNone.b).abs() * 255, lessThanOrEqualTo(1));
+    expect((pZero.a - pNone.a).abs() * 255, lessThanOrEqualTo(1));
+    // share == 1 darkens the bright red into the hybridDark face tone.
+    expect(pFull.r * 255, lessThan(pZero.r * 255 - 20));
+    // share == 0.5 sits strictly between share == 0 and share == 1.
+    expect(pHalf.r * 255, greaterThan(pFull.r * 255 + 5));
+    expect(pHalf.r * 255, lessThan(pZero.r * 255 - 5));
+    expect(pHalf.r * 255, closeTo((pFull.r + pZero.r) * 0.5 * 255, 6));
+  });
+
+  testWidgets('SharedExplicitBlur key excludes face.share (zero extra blurs)', (
+    tester,
+  ) async {
+    final flat = await _buildImage(tester, 128, 64, (canvas, size) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = const Color(0xFF4080C0),
+      );
+    });
+    final f1 = DropletFaceProfile.hybridLight.copyWith(share: 1.0);
+    final f2 = DropletFaceProfile.hybridLight.copyWith(share: 0.4);
+    final b1 = await tester.runAsync<SharedExplicitBlur?>(
+      () async =>
+          SharedExplicitBlur.acquire(flat, flat, 10, 10, gamma: f1.gamma),
+    );
+    final b2 = await tester.runAsync<SharedExplicitBlur?>(
+      () async =>
+          SharedExplicitBlur.acquire(flat, flat, 10, 10, gamma: f2.gamma),
+    );
+    expect(b1, isNotNull);
+    expect(b2, isNotNull);
+    expect(identical(b1!.image, b2!.image), isTrue);
+    b1.release();
+    b2.release();
+    flat.dispose();
   });
 }

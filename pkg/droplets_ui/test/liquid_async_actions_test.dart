@@ -403,6 +403,7 @@ void main() {
           width: 320,
           child: DropletSlideToConfirm(
             material: _solid,
+            shimmer: false,
             onConfirm: () async {
               calls++;
             },

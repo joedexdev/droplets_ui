@@ -1,7 +1,11 @@
+import 'dart:ui' as ui;
+
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/catalog_variants/tab_bar_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/tab_bar_lens_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/tab_bar_support.dart';
+import 'package:droplets_ui_example/catalog_variants/tabs_vertical_demo.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,10 +81,10 @@ void main() {
     });
     expect(
       counts['Text'] ?? 0,
-      0,
-      reason: 'dragging rebuilds the bar control, not its label children',
+      lessThanOrEqualTo(1),
+      reason: 'only the single COVERS=0.25 ink flip updates the selected tab',
     );
-    expect(counts['TabBarGlyph'] ?? 0, 0);
+    expect(counts['TabBarGlyph'] ?? 0, lessThanOrEqualTo(1));
     await gesture.up();
     await tester.pumpAndSettle();
     expect(tester.binding.hasScheduledFrame, isFalse);
@@ -240,12 +244,12 @@ void main() {
       expect(sawRenderedThin, isTrue);
       expect(sawRenderedDriftBehind, isTrue);
       expect(dragCounts['DropletFloatingTabBar'] ?? 0, 0);
-      expect(dragCounts['Text'] ?? 0, 0);
-      expect(dragCounts['TabBarGlyph'] ?? 0, 0);
+      expect(dragCounts['Text'] ?? 0, lessThanOrEqualTo(1));
+      expect(dragCounts['TabBarGlyph'] ?? 0, lessThanOrEqualTo(1));
       expect(dragCounts['TabBarGlassSurface'] ?? 0, 0);
       expect(settleCounts['DropletFloatingTabBar'] ?? 0, 0);
-      expect(settleCounts['Text'] ?? 0, 0);
-      expect(settleCounts['TabBarGlyph'] ?? 0, 0);
+      expect(settleCounts['Text'] ?? 0, lessThanOrEqualTo(1));
+      expect(settleCounts['TabBarGlyph'] ?? 0, lessThanOrEqualTo(1));
       expect(settleCounts['TabBarGlassSurface'] ?? 0, 0);
 
       await tester.pumpAndSettle();
@@ -296,4 +300,421 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'vertical tabs drag does not rebuild option rows, focus scopes or track glass',
+    (tester) async {
+      DropletTabsOpticalLens.resetDebugCounters();
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Center(child: TabsVerticalDemo()))),
+      );
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 15; i++) {
+        await tester.runAsync<void>(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump();
+      }
+      DropletTabsOpticalLens.resetDebugCounters();
+      final track = find.byType(TabBarGlassSurface);
+      final rect = tester.getRect(track);
+      final gesture = await tester.startGesture(
+        Offset(rect.center.dx, rect.top + 24),
+      );
+      final counts = await _countRebuilds(() async {
+        for (var i = 0; i < 10; i++) {
+          await gesture.moveBy(const Offset(0, 14));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        for (var i = 0; i < 10; i++) {
+          await gesture.moveBy(const Offset(0, -14));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+      });
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(
+        DropletTabsOpticalLens.debugCaptureCount,
+        0,
+        reason: 'dragging must reuse the cached foreground snapshot',
+      );
+      expect(counts['TabBarGlassSurface'] ?? 0, 0);
+      expect(counts['DropletActionTarget'] ?? 0, 0);
+      expect(counts['TabBarGlyph'] ?? 0, 0);
+      expect(counts['Text'] ?? 0, 0);
+      expect(counts['Focus'] ?? 0, 0);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'vertical tabs apart hold opens after 100 ms and cancel clears without rebuilding option rows',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Center(child: TabsVerticalDemo()))),
+      );
+      await tester.pumpAndSettle();
+      final crop = tester.getCenter(find.text('Crop'));
+      final counts = await _countRebuilds(() async {
+        final gesture = await tester.startGesture(crop);
+        await tester.pump(const Duration(milliseconds: 60));
+        expect(
+          tester
+              .widget<DropletTabsOpticalLens>(
+                find.byType(DropletTabsOpticalLens),
+              )
+              .apart,
+          isFalse,
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(
+          tester
+              .widget<DropletTabsOpticalLens>(
+                find.byType(DropletTabsOpticalLens),
+              )
+              .apart,
+          isTrue,
+        );
+        // Cancel leaves selection on Select and clears apart without
+        // rebuilding the static option rows or track glass.
+        await gesture.cancel();
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(
+          tester
+              .widget<DropletTabsOpticalLens>(
+                find.byType(DropletTabsOpticalLens),
+              )
+              .apart,
+          isFalse,
+        );
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Move, align and resize layers'), findsOneWidget);
+      expect(counts['TabBarGlassSurface'] ?? 0, 0);
+      expect(counts['DropletActionTarget'] ?? 0, 0);
+      expect(counts['TabBarGlyph'] ?? 0, 0);
+      expect(counts['Text'] ?? 0, 0);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'floating bar shadows reuse canonical lists and isolate background blur',
+    (tester) async {
+      expect(
+        identical(
+          tabBarShadow(Brightness.light, floating: true),
+          tabBarShadow(Brightness.light, floating: true),
+        ),
+        isTrue,
+      );
+      expect(
+        identical(
+          tabBarShadow(Brightness.dark, floating: true),
+          tabBarShadow(Brightness.dark, floating: true),
+        ),
+        isTrue,
+      );
+      expect(
+        identical(
+          tabBarShadow(Brightness.light, floating: false),
+          tabBarShadow(Brightness.dark, floating: false),
+        ),
+        isTrue,
+      );
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: TabBarBasicDemo())),
+      );
+      await tester.pumpAndSettle();
+      final backgroundSurface = find.descendant(
+        of: find.byType(TabBarGlassSurface),
+        matching: find.byType(DropletSurface),
+      );
+      expect(
+        find.ancestor(
+          of: backgroundSurface.first,
+          matching: find.byType(RepaintBoundary),
+        ),
+        findsWidgets,
+      );
+    },
+  );
+
+  testWidgets(
+    'floating bar switches selected foreground ink to base ink at COVERS 0.25',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: TabBarBasicDemo())),
+      );
+      await tester.pumpAndSettle();
+      final bar = find.byType(DropletFloatingTabBar);
+      final dynamic state = tester.state(bar);
+      Color musicColor() => tester.widget<Text>(find.text('Music')).style!.color!;
+      // At rest, selected label uses accent ink (#0055B3 light).
+      expect(state.debugCovers, isFalse);
+      expect(musicColor(), const Color(0xFF0055B3));
+
+      final rect = tester.getRect(bar);
+      final gesture = await tester.startGesture(
+        Offset(rect.left + 50, rect.center.dy),
+      );
+      var sawCovered = false;
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final clear = state.debugClear as double;
+        final covered = state.debugCovers as bool;
+        expect(covered, clear >= 0.25);
+        if (covered) {
+          sawCovered = true;
+          expect(musicColor(), const Color(0xFF171717));
+        } else {
+          expect(musicColor(), const Color(0xFF0055B3));
+        }
+      }
+      expect(sawCovered, isTrue);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(state.debugCovers, isFalse);
+      expect(musicColor(), const Color(0xFF0055B3));
+    },
+  );
+
+  testWidgets(
+    'TabBarGlassSurface RepaintBoundary still updates when live DropletScene backdrop changes',
+    (tester) async {
+      final probeKey = GlobalKey();
+      Widget scene(Color color) => MaterialApp(
+        home: Scaffold(
+          body: RepaintBoundary(
+            key: probeKey,
+            child: SizedBox(
+              width: 240,
+              height: 100,
+              child: DropletScene.painted(
+                painter: _SolidStagePainter(color),
+                child: Center(
+                  child: SizedBox(
+                    width: 180,
+                    height: 52,
+                    child: TabBarGlassSurface(
+                      material: tabBarSurfaceMaterial(Brightness.light),
+                      shape: const StadiumBorder(),
+                      shadows: tabBarShadow(Brightness.light, floating: true),
+                      rim: tabBarRim(Brightness.light),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      Future<(int, int, int)> centerRgb() async {
+        final boundary =
+            probeKey.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
+        final result = await tester.runAsync<(int, int, int)>(() async {
+          final image = await boundary.toImage(pixelRatio: 1);
+          try {
+            final data = (await image.toByteData(
+              format: ui.ImageByteFormat.rawRgba,
+            ))!;
+            final offset =
+                ((image.height ~/ 2) * image.width + (image.width ~/ 2)) * 4;
+            return (data.getUint8(offset), data.getUint8(offset + 1), data.getUint8(offset + 2));
+          } finally {
+            image.dispose();
+          }
+        });
+        return result!;
+      }
+
+      await tester.pumpWidget(scene(const Color(0xFFFF0000)));
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync<void>(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final redSample = await centerRgb();
+      expect(
+        redSample.$1,
+        greaterThan(redSample.$3 + 20),
+        reason: 'glass surface must reflect initial red scene backdrop',
+      );
+
+      await tester.pumpWidget(scene(const Color(0xFF0000FF)));
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync<void>(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final blueSample = await centerRgb();
+      expect(
+        blueSample.$3,
+        greaterThan(blueSample.$1 + 20),
+        reason:
+            'RepaintBoundary must not freeze stale pixels when scene changes',
+      );
+    },
+  );
+
+  testWidgets(
+    'floating bar caches accent front label layer, clips/magnifies inside lens, preserves semantics',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final probeKey = GlobalKey();
+      Widget app(Brightness brightness, {bool reduceMotion = false}) =>
+          MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                platformBrightness: brightness,
+                disableAnimations: reduceMotion,
+                devicePixelRatio: 1,
+              ),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: Center(
+                child: RepaintBoundary(
+                  key: probeKey,
+                  child: const TabBarBasicDemo(),
+                ),
+              ),
+            ),
+          );
+
+      Future<int> countBlueAccentPixels(Rect clip) async {
+        final boundary =
+            probeKey.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
+        final count = await tester.runAsync<int>(() async {
+          final image = await boundary.toImage(pixelRatio: 1);
+          try {
+            final data = (await image.toByteData(
+              format: ui.ImageByteFormat.rawRgba,
+            ))!;
+            final x0 = clip.left.floor().clamp(0, image.width - 1);
+            final x1 = clip.right.ceil().clamp(0, image.width);
+            final y0 = clip.top.floor().clamp(0, image.height - 1);
+            final y1 = clip.bottom.ceil().clamp(0, image.height);
+            var hits = 0;
+            for (var y = y0; y < y1; y++) {
+              for (var x = x0; x < x1; x++) {
+                final i = (y * image.width + x) * 4;
+                final r = data.getUint8(i);
+                final g = data.getUint8(i + 1);
+                final b = data.getUint8(i + 2);
+                if (b - r > 35 && b > g) hits++;
+              }
+            }
+            return hits;
+          } finally {
+            image.dispose();
+          }
+        });
+        return count!;
+      }
+
+      try {
+        await tester.pumpWidget(app(Brightness.light));
+        for (var i = 0; i < 8; i++) {
+          await tester.runAsync<void>(
+            () => Future<void>.delayed(const Duration(milliseconds: 5)),
+          );
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        final bar = find.byType(DropletFloatingTabBar);
+        final dynamic state = tester.state(bar);
+        expect(state.debugHasAccentSnapshot, isTrue);
+        expect(state.debugAccentCaptureCount, 1);
+
+        // Exactly 4 interactive tab semantics nodes (overlay adds none).
+        for (final label in ['Music', 'Library', 'Saved', 'Profile']) {
+          expect(find.bySemanticsLabel(label), findsOneWidget);
+        }
+
+        // Hold & drag to Library: lens covers slot 1 (base ink underneath),
+        // cached accent snapshot is reused with zero extra captures.
+        final probeOrigin = tester.getTopLeft(find.byKey(probeKey));
+        final barRect = tester.getRect(bar);
+        final gesture = await tester.startGesture(
+          Offset(barRect.left + 50, barRect.center.dy),
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+        await gesture.moveBy(const Offset(86, 0));
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(state.debugCovers, isTrue);
+        expect(state.debugAccentCaptureCount, 1);
+
+        final localBar = barRect.shift(-probeOrigin);
+        final libraryClip = Rect.fromLTWH(
+          localBar.left + 8 + 86,
+          localBar.top,
+          86,
+          localBar.height,
+        );
+        final profileClip = Rect.fromLTWH(
+          localBar.left + 8 + 86 * 3,
+          localBar.top,
+          86,
+          localBar.height,
+        );
+        expect(
+          await countBlueAccentPixels(libraryClip),
+          greaterThan(15),
+          reason:
+              'lifted lens must render clipped/magnified accent ink over the covered tab',
+        );
+        expect(
+          await countBlueAccentPixels(profileClip),
+          0,
+          reason: 'uncovered tab outside the lens must remain neutral base ink',
+        );
+
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(state.debugAccentCaptureCount, 1);
+
+        // Switching brightness invalidates and re-captures once.
+        await tester.pumpWidget(app(Brightness.dark));
+        for (var i = 0; i < 8; i++) {
+          await tester.runAsync<void>(
+            () => Future<void>.delayed(const Duration(milliseconds: 5)),
+          );
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(state.debugAccentCaptureCount, 2);
+
+        // Reduced motion clears and skips the accent overlay snapshot.
+        await tester.pumpWidget(app(Brightness.light, reduceMotion: true));
+        await tester.pumpAndSettle();
+        expect(state.debugHasAccentSnapshot, isFalse);
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
+}
+
+class _SolidStagePainter extends CustomPainter {
+  const _SolidStagePainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawColor(color, BlendMode.src);
+  }
+
+  @override
+  bool shouldRepaint(_SolidStagePainter oldDelegate) =>
+      color != oldDelegate.color;
 }

@@ -13,9 +13,66 @@ import '../foundation/droplet_material.dart';
 import '../foundation/droplet_scene.dart';
 import '../foundation/droplet_source.dart';
 import '../foundation/droplet_surface.dart';
+import '../theme/droplet_theme.dart';
 
 double _mix(double a, double b, double t) => a + (b - a) * t;
 double _sat(double x) => x.clamp(0.0, 1.0);
+
+/// Upstream `glass-slide-to-confirm.tsx:148,1174-1175` shimmer constants:
+/// `SHIMMER = { seconds: 2, spread: 2, reach: 75 }`.
+const double kSlideShimmerSpread = 2.0;
+const double kSlideShimmerReach = 0.75;
+
+/// Half-width in logical pixels of the shimmer band for [letters] UTF-16 code
+/// units (matching JS `bandOf(text.length)` at `glass-slide-to-confirm.tsx:1175`).
+/// Returns `null` when [letters] is `<= 0` (suppresses a zero-width gradient).
+/// Falls back to `width * 0.24` only when [letters] is omitted for arbitrary
+/// non-`Text` instruction widgets.
+double? shimmerBandHalfWidth(int? letters, double width) {
+  if (!width.isFinite || width <= 0) return null;
+  if (letters != null) {
+    return letters > 0 ? kSlideShimmerSpread * letters : null;
+  }
+  return width * 0.24;
+}
+
+/// Center X (in label-local logical pixels) of the shimmer band at normalized
+/// phase [progress] in `[0, 1]`, matching upstream `translateX(-75% -> +75%)`
+/// relative to the label center (`width * 0.5`). Mirrored for [rtl].
+double shimmerBandCenter(double width, double progress, {bool rtl = false}) {
+  final t = progress.clamp(0.0, 1.0);
+  final offset = (2 * t - 1) * kSlideShimmerReach;
+  return width * (0.5 + (rtl ? -offset : offset));
+}
+
+/// Source lit shimmer band color (`glass-slide-to-confirm.tsx:1175`):
+/// full-opacity black on light mode, full-opacity white on dark mode.
+Color shimmerLitColor(Brightness brightness) => brightness == Brightness.dark
+    ? const Color(0xFFFFFFFF)
+    : const Color(0xFF000000);
+
+/// Shared linear shimmer band shader in label-local logical pixel coordinates
+/// so edge clipping never compresses the gradient slope. Used by both the live
+/// instruction [ShaderMask] and the held-lens optical source composite.
+ui.Shader? shimmerBandShader(
+  double width,
+  double progress, {
+  required int? letters,
+  required bool rtl,
+  Brightness brightness = Brightness.light,
+}) {
+  final half = shimmerBandHalfWidth(letters, width);
+  if (half == null) return null;
+  final center = shimmerBandCenter(width, progress, rtl: rtl);
+  final lit = shimmerLitColor(brightness);
+  final clear = lit.withValues(alpha: 0);
+  return ui.Gradient.linear(
+    Offset(center - half, 0),
+    Offset(center + half, 0),
+    [clear, lit, clear],
+    const [0.0, 0.5, 1.0],
+  );
+}
 
 /// Immutable visual input; neither these springs nor the outline can commit.
 @immutable
@@ -32,6 +89,7 @@ class SlideMembraneMotion {
     required this.rtl,
     required this.locked,
     required this.reduced,
+    this.white = 0,
   });
 
   final double progress,
@@ -41,10 +99,12 @@ class SlideMembraneMotion {
       collapse,
       velocity,
       thumb,
-      inset;
+      inset,
+      white;
   final bool rtl, locked, reduced;
 
   double get pc => _sat(press);
+  double get pale => _sat(white);
   double get labelFade => locked ? 1 : 1 - .7 * _sat(progress);
   Offset get labelShift =>
       Offset(locked ? 0 : (rtl ? -1 : 1) * 12 * _sat(progress), 0);
@@ -60,6 +120,7 @@ class SlideMembraneMotion {
       velocity == other.velocity &&
       thumb == other.thumb &&
       inset == other.inset &&
+      white == other.white &&
       rtl == other.rtl &&
       locked == other.locked &&
       reduced == other.reduced;
@@ -73,6 +134,7 @@ class SlideMembraneMotion {
     velocity,
     thumb,
     inset,
+    white,
     rtl,
     locked,
     reduced,
@@ -260,7 +322,14 @@ class _SlideLayerPainter extends CustomPainter {
   final Size? labelSize;
   final bool paintBed, paintFill, copyLabel;
 
-  void drawLabel(Canvas canvas, Size size, {bool recolor = false}) {
+  void drawLabel(
+    Canvas canvas,
+    Size size, {
+    bool recolor = false,
+    double? shimmerT,
+    int? shimmerLetters,
+    Brightness brightness = Brightness.light,
+  }) {
     final image = label, logical = labelSize;
     if (image == null || logical == null || logical.isEmpty) return;
     final dst = Rect.fromCenter(
@@ -268,16 +337,56 @@ class _SlideLayerPainter extends CustomPainter {
       width: logical.width,
       height: logical.height,
     );
+    final src = Rect.fromLTWH(
+      0,
+      0,
+      image.width.toDouble(),
+      image.height.toDouble(),
+    );
+    if (!recolor &&
+        shimmerT != null &&
+        shimmerT.isFinite &&
+        shimmerT >= 0 &&
+        shimmerT <= 1) {
+      final shader = shimmerBandShader(
+        logical.width,
+        shimmerT,
+        letters: shimmerLetters,
+        rtl: motion.rtl,
+        brightness: brightness,
+      );
+      if (shader != null) {
+        canvas.saveLayer(
+          dst,
+          Paint()
+            ..color = const Color(0xFFFFFFFF)
+                .withValues(alpha: motion.labelFade),
+        );
+        try {
+          canvas.translate(dst.left, dst.top);
+          canvas.drawImageRect(
+            image,
+            src,
+            Rect.fromLTWH(0, 0, logical.width, logical.height),
+            Paint()..filterQuality = FilterQuality.low,
+          );
+          canvas.drawRect(
+            Rect.fromLTWH(0, 0, logical.width, logical.height),
+            Paint()
+              ..blendMode = BlendMode.srcATop
+              ..shader = shader,
+          );
+        } finally {
+          canvas.restore();
+        }
+        return;
+      }
+    }
     final paint = Paint()
       ..filterQuality = FilterQuality.low
       ..color = const Color(0xFFFFFFFF).withValues(alpha: motion.labelFade);
     if (recolor) paint.colorFilter = ColorFilter.mode(ink, BlendMode.srcIn);
-    canvas.drawImageRect(
-      image,
-      Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
-      dst,
-      paint,
-    );
+    canvas.drawImageRect(image, src, dst, paint);
   }
 
   @override
@@ -349,6 +458,8 @@ class SlideMembraneVisual extends StatefulWidget {
     this.paintTravelFill = true,
     this.mirror = false,
     this.shimmerProgress,
+    this.shimmerListenable,
+    this.shimmerLetters,
   });
 
   final SlideMembraneMotion motion;
@@ -358,6 +469,19 @@ class SlideMembraneVisual extends StatefulWidget {
   final bool captureLabel, success;
   final bool paintTravelFill, mirror;
   final double? shimmerProgress;
+
+  /// Optional continuous `[0, 1]` shimmer driver (upstream `SHIMMER.seconds =
+  /// 2`). Updates only the isolated instruction [ShaderMask] layer at rest, and
+  /// updates the bounded optical source bitmap while `press > 0.05` so the
+  /// held lens refracts the live shimmering label without rebuilding the
+  /// control or re-capturing `_labelKey`.
+  final ValueListenable<double>? shimmerListenable;
+
+  /// UTF-16 string length of the instruction label, matching JS
+  /// `bandOf(text.length)` (`spread = 2px * length`) at
+  /// `glass-slide-to-confirm.tsx:1175`. `0` suppresses the shimmer band; `null`
+  /// falls back to `0.24 * width` for non-`Text` widgets.
+  final int? shimmerLetters;
   final Widget child;
 
   @override
@@ -606,7 +730,13 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
     copyLabel: copy,
   );
 
-  DropletImageSource? _source(Size size, Rect lens, double dpr) {
+  DropletImageSource? _source(
+    Size size,
+    Rect lens,
+    double dpr, {
+    double? shimmerT,
+    required Brightness brightness,
+  }) {
     if (_labelImage == null || !size.isFinite || size.isEmpty || lens.isEmpty) {
       return null;
     }
@@ -620,6 +750,23 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
     final w = math.max(1, (extent.width * ratio).floor());
     final h = math.max(1, (extent.height * ratio).floor());
     if (w > 4096 || h > 4096 || w * h > 262144) return null;
+    final glintT =
+        shimmerT != null &&
+            shimmerT.isFinite &&
+            shimmerT >= 0 &&
+            shimmerT <= 1 &&
+            !widget.motion.locked &&
+            !widget.motion.reduced &&
+            !widget.success &&
+            widget.motion.labelFade >= 0.01 &&
+            widget.motion.pc > 0.05 &&
+            shimmerBandHalfWidth(
+                  widget.shimmerLetters,
+                  _labelSize?.width ?? 0,
+                ) !=
+                null
+        ? shimmerT
+        : null;
     final key = (
       size,
       widget.motion,
@@ -633,6 +780,9 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
       _mappedSize,
       _labelImage,
       _labelSize,
+      glintT,
+      glintT != null ? widget.shimmerLetters : null,
+      glintT != null ? brightness : null,
       w,
       h,
     );
@@ -669,7 +819,13 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
         _painter(bed: false, fill: false).drawLabel(canvas, size);
       } else {
         _painter(bed: true, fill: false).paint(canvas, size);
-        _painter(bed: false, fill: false).drawLabel(canvas, size);
+        _painter(bed: false, fill: false).drawLabel(
+          canvas,
+          size,
+          shimmerT: glintT,
+          shimmerLetters: widget.shimmerLetters,
+          brightness: brightness,
+        );
         _painter(bed: false, fill: true, copy: true).paint(canvas, size);
       }
       final picture = recorder.endRecording();
@@ -696,7 +852,11 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
     return result.isValid ? result : null;
   }
 
-  DropletMaterial _lensMaterial(Rect lens, {required bool hasNeighbor}) {
+  DropletMaterial _lensMaterial(
+    Rect lens, {
+    required bool hasNeighbor,
+    required Brightness brightness,
+  }) {
     final pc = widget.motion.pc;
     final custom = widget.material;
     if (custom != null) {
@@ -719,32 +879,51 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
             )
           : result;
     }
+    // Upstream glass-slide-to-confirm.tsx:830-873 (64e81488): default thumb
+    // rests as `hybrid` face (share = min((1 - pc) * (1 - pale), 0.9999),
+    // frost = 10) blended continuously in one shader pass over the open lens.
+    final pale = widget.motion.pale;
+    final frost = (1 - pc) * pale;
+    final open = math.max(pc, 1 - pale);
+    final share = math.min((1 - pc) * (1 - pale), 0.9999);
     const optics = .9; // (80 * 1.35) / 120
     final unit = widget.motion.thumb / 80;
     final actual = math.max(.001, lens.height / 120);
-    final bend = _mix(6, 37, pc) * optics * _mix(.06, 1, pc) * unit;
+    final bend = _mix(6, 37, open) * optics * _mix(.06, 1, open) * unit;
     final bevel = _mix(80 * .42, 62 * optics, pc) * unit;
     final lod = math.log(unit / actual) / math.ln2;
+    final face = share > 0.002 && !widget.motion.reduced
+        ? DropletFaceProfile.hybridFor(brightness).copyWith(share: share)
+        : null;
     return DropletMaterial(
-      tint: const Color(0xFFFFFFFF).withValues(alpha: 1 - pc),
+      tint: const Color(0xFFFFFFFF).withValues(alpha: frost),
+      // Keep blurSigma constant at FROSTED.frost (10) while the face is active
+      // so SharedExplicitBlur reuses one prefiltered image across press frames.
+      blurSigma: face != null ? 10 : 0,
       optics: DropletOptics(
         refraction: (bend / (44 * actual)).clamp(0.0, 4.0),
-        dispersion: .12 * pc,
+        dispersion: .12 * open,
         magnify: .12 * pc,
         thickness: bevel.clamp(0.0, 128.0),
         bendDepth: (bevel / (50.4 * actual)).clamp(.05, 4.0),
-        clearBlur: (_mix(4, .35, pc) + lod).clamp(0.0, 8.0),
-        clearBlurEdge: (_mix(4, 2.2, pc) + lod).clamp(0.0, 8.0),
+        // Upstream engine.ts:2186 maps refraction.frost to flat color cover
+        // (`tint` above), NOT uFrostBlur. Keep frostMix 0 so the 10 px face
+        // blur in uBlurred never leaks into shadeLensProfile during partial
+        // whitening; clearBlur/clearBlurEdge carry the lens LOD curve.
+        frostMix: 0,
+        clearBlur: (_mix(.35, 4, frost) + lod).clamp(0.0, 8.0),
+        clearBlurEdge: (_mix(2.2, 4, frost) + lod).clamp(0.0, 8.0),
         light: 1,
         reflection: hasNeighbor ? pc : 0,
         reflectionReach: hasNeighbor
             ? (widget.motion.thumb * .55).clamp(24.0, 96.0)
             : 0,
+        face: face,
       ),
     );
   }
 
-  Widget _thumb(Size size, double dpr) {
+  Widget _thumb(Size size, double dpr, Brightness brightness) {
     final g = SlideMembraneGeometry(size, widget.motion);
     final lens = g.lens;
     if (lens.isEmpty || !lens.isFinite) return const SizedBox.shrink();
@@ -754,59 +933,105 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
         _neighborImage != null &&
         _mappedSize == size &&
         !widget.motion.reduced;
-    final material = _lensMaterial(lens, hasNeighbor: hasNeighbor);
-    final source =
+    final material = _lensMaterial(
+      lens,
+      hasNeighbor: hasNeighbor,
+      brightness: brightness,
+    );
+    final canSample =
         (pc > 0 || (widget.material == null && !widget.motion.reduced)) &&
-            !widget.success &&
-            !material.isSolid &&
-            !(MediaQuery.maybeHighContrastOf(context) ?? false)
-        ? _source(size, lens, dpr)
-        : null;
-    if (source == null) {
-      _sourceImage?.dispose();
-      _sourceImage = null;
-      _sourceKey = null;
-    }
+        !widget.success &&
+        !material.isSolid &&
+        !(MediaQuery.maybeHighContrastOf(context) ?? false);
     final radius = BorderRadius.circular(lens.shortestSide / 2);
     final rest = widget.success
         ? widget.fill
         : widget.material?.isSolid == true
         ? widget.material!.tint
         : const Color(0xFFFFFFFF);
+    final decoration = BoxDecoration(
+      borderRadius: radius,
+      boxShadow: [
+        BoxShadow(
+          color: const Color(0xFF000000)
+              .withValues(alpha: .12 * _mix(.55, 1, pc)),
+          blurRadius: 34 * .9 * widget.motion.thumb / 80 * _mix(.6, 1, pc),
+          offset: Offset(
+            0,
+            22 * .9 * widget.motion.thumb / 80 * _mix(.5, 1, pc),
+          ),
+        ),
+      ],
+    );
+    Widget buildDisc(double? shimmerT) {
+      final source = canSample
+          ? _source(size, lens, dpr, shimmerT: shimmerT, brightness: brightness)
+          : null;
+      if (source == null) {
+        _sourceImage?.dispose();
+        _sourceImage = null;
+        _sourceKey = null;
+      }
+      return DecoratedBox(
+        decoration: source == null
+            ? decoration.copyWith(color: rest)
+            : decoration,
+        child: source == null
+            ? null
+            : DropletSurface(
+                source: source,
+                renderer: DropletRenderMode.explicit,
+                material: material,
+                shape: RoundedRectangleBorder(borderRadius: radius),
+                child: const SizedBox.expand(),
+              ),
+      );
+    }
+
+    final listenable = widget.shimmerListenable;
+    final glint =
+        canSample &&
+        pc > 0.05 &&
+        !widget.motion.reduced &&
+        !widget.motion.locked &&
+        !widget.success &&
+        widget.motion.labelFade >= 0.01 &&
+        listenable != null;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned.fromRect(
           rect: lens,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              color: source == null ? rest : null,
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF000000)
-                      .withValues(alpha: .12 * _mix(.55, 1, pc)),
-                  blurRadius:
-                      34 * .9 * widget.motion.thumb / 80 * _mix(.6, 1, pc),
-                  offset: Offset(
-                    0,
-                    22 * .9 * widget.motion.thumb / 80 * _mix(.5, 1, pc),
-                  ),
-                ),
-              ],
-            ),
-            child: source == null
-                ? null
-                : DropletSurface(
-                    source: source,
-                    renderer: DropletRenderMode.explicit,
-                    material: material,
-                    shape: RoundedRectangleBorder(borderRadius: radius),
-                    child: const SizedBox.expand(),
-                  ),
-          ),
+          child: glint
+              ? ValueListenableBuilder<double>(
+                  valueListenable: listenable,
+                  builder: (_, t, _) => buildDisc(t),
+                )
+              : buildDisc(pc > 0.05 ? widget.shimmerProgress : null),
         ),
       ],
+    );
+  }
+
+  Widget _maskShimmer(Widget child, double shimmerT, Brightness brightness) {
+    if (!shimmerT.isFinite || shimmerT < 0 || shimmerT > 1) return child;
+    if (widget.shimmerLetters != null && widget.shimmerLetters! <= 0) {
+      return child;
+    }
+    final rtl = widget.motion.rtl;
+    return ShaderMask(
+      blendMode: BlendMode.srcATop,
+      shaderCallback: (bounds) =>
+          shimmerBandShader(
+            bounds.width,
+            shimmerT,
+            letters: widget.shimmerLetters,
+            rtl: rtl,
+            brightness: brightness,
+          ) ??
+          const LinearGradient(colors: [Color(0x00FFFFFF), Color(0x00FFFFFF)])
+              .createShader(bounds),
+      child: child,
     );
   }
 
@@ -820,6 +1045,7 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
       _labelDpr = dpr;
       _invalidateLabel();
     }
+    final brightness = DropletTheme.brightnessOf(context);
     if (!_shaderWarmed &&
         !widget.motion.reduced &&
         widget.material?.isSolid != true) {
@@ -827,6 +1053,7 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
       final warmMat = _lensMaterial(
         Rect.fromLTWH(0, 0, widget.motion.thumb, widget.motion.thumb),
         hasNeighbor: widget.mirror,
+        brightness: brightness,
       );
       DropletSurface.precache(warmMat, explicitSource: true);
     }
@@ -834,34 +1061,27 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
     if (widget.mirror) _scheduleMapping();
     final copied =
         widget.paintTravelFill && _labelImage != null && !widget.motion.locked;
-    final shimmerT = widget.shimmerProgress;
-    Widget instruction = RepaintBoundary(key: _labelKey, child: widget.child);
-    if (shimmerT != null &&
-        shimmerT > 0 &&
-        shimmerT < 1 &&
+    final canShimmer =
         !widget.motion.reduced &&
         !widget.motion.locked &&
-        !widget.success) {
-      final rtl = widget.motion.rtl;
-      final center = rtl ? (1.35 - 1.7 * shimmerT) : (-0.35 + 1.7 * shimmerT);
-      instruction = ShaderMask(
-        blendMode: BlendMode.srcATop,
-        shaderCallback: (bounds) => LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          stops: [
-            (center - 0.24).clamp(0.0, 1.0),
-            center.clamp(0.0, 1.0),
-            (center + 0.24).clamp(0.0, 1.0),
-          ],
-          colors: const [
-            Color(0x00FFFFFF),
-            Color(0xD9FFFFFF),
-            Color(0x00FFFFFF),
-          ],
-        ).createShader(bounds),
-        child: instruction,
+        !widget.success &&
+        widget.motion.labelFade >= 0.01;
+    Widget instruction = RepaintBoundary(key: _labelKey, child: widget.child);
+    final listenable = widget.shimmerListenable;
+    final shimmerT = widget.shimmerProgress;
+    if (canShimmer && listenable != null) {
+      // Repaint-only layer: isolates shimmer repaints to the instruction box
+      // without rebuilding DropletSlideToConfirm, SlideMembraneVisual or the
+      // thumb DropletSurface, and keeps the un-shimmered _labelKey intact.
+      instruction = RepaintBoundary(
+        child: ValueListenableBuilder<double>(
+          valueListenable: listenable,
+          child: instruction,
+          builder: (context, t, child) => _maskShimmer(child!, t, brightness),
+        ),
       );
+    } else if (canShimmer && shimmerT != null && shimmerT > 0 && shimmerT < 1) {
+      instruction = _maskShimmer(instruction, shimmerT, brightness);
     }
     return Stack(
       alignment: Alignment.center,
@@ -893,7 +1113,7 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
             child: ExcludeSemantics(
               child: LayoutBuilder(
                 builder: (context, constraints) =>
-                    _thumb(constraints.biggest, dpr),
+                    _thumb(constraints.biggest, dpr, brightness),
               ),
             ),
           ),

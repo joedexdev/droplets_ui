@@ -169,7 +169,15 @@ vec4 shadeLensProfile(vec2 p, vec2 center, vec2 halfSize, vec4 corners,
           : lensSplit(at, bend, dispersion * 0.35, lod, devicePx);
       glass = sharp;
       if (sigma > 0.01 && frostMix > 0.0) {
-        vec4 frosted = sampleBlurredAt(at + bend);
+        vec4 frostedRaw = sampleBlurredAt(at + bend);
+        vec4 frosted = uFaceMeta.x > 0.5 && abs(max(uFaceLook.x, 0.001) - 1.0) > 0.001
+            ? vec4(
+                (frostedRaw.a > 0.0001
+                    ? pow(clamp(frostedRaw.rgb / max(frostedRaw.a, 0.0001), vec3(0.0), vec3(1.0)),
+                        vec3(1.0 / max(uFaceLook.x, 0.001)))
+                    : vec3(0.0)) * frostedRaw.a,
+                frostedRaw.a)
+            : frostedRaw;
         glass = frostMix >= 0.9999 ? frosted : mix(sharp, frosted, frostMix);
       }
     
@@ -494,8 +502,24 @@ void main() {
   vec2 viewport = size / max(uSource.zw, vec2(0.0001));
   vec4 environment = vec4(0.065 * uOptics.x * viewport, uEnvironment.zw);
   if (uFaceMeta.x > 0.5) {
-    fragColor = shadeFace(p, halfSize, corners, bevel, uLook.x, unit,
-        1.0 / max(uLook.w, 0.001), uOptions.x);
+    float faceShare = clamp(1.0 - uFaceMeta.w, 0.0, 1.0);
+    if (faceShare >= 0.9999) {
+      fragColor = shadeFace(p, halfSize, corners, bevel, uLook.x, unit,
+          1.0 / max(uLook.w, 0.001), uOptions.x);
+    } else if (faceShare <= 0.0001) {
+      fragColor = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
+          44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
+          uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
+          uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+    } else {
+      vec4 faceCol = shadeFace(p, halfSize, corners, bevel, uLook.x, unit,
+          1.0 / max(uLook.w, 0.001), uOptions.x);
+      vec4 lensCol = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
+          44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
+          uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
+          uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+      fragColor = mix(lensCol, faceCol, faceShare);
+    }
   } else {
     fragColor = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
         44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,

@@ -2,6 +2,7 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/catalog_variants/tab_bar_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/tab_bar_lens_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/tab_bar_support.dart';
+import 'package:droplets_ui_example/catalog_variants/tabs_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/tabs_vertical_demo.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -448,6 +449,111 @@ void main() {
       await tester.pump();
       // Solid fallback cannot draw a face hairline, so the explicit ring stays.
       expect(hasRimPainter(), isTrue);
+    },
+  );
+
+  testWidgets(
+    'tabs basic uses DropletScene, hybrid surface, 48px lg bar, control shadow and crisp ink',
+    (tester) async {
+      await tester.pumpWidget(_host(const TabsBasicDemo()));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DropletScene), findsOneWidget);
+      final surfaceFinder = find.byType(TabBarGlassSurface);
+      final surface = tester.widget<TabBarGlassSurface>(surfaceFinder);
+      expect(surface.material, DropletMaterial.hybrid);
+      expect(surface.rim?.hairline, const Color(0x1A000000));
+      expect(surface.shadows.single.offset, const Offset(0, 7));
+      expect(surface.shadows.single.color.a, closeTo(0.012, 0.002));
+      expect(
+        surface.shadows.single.blurRadius,
+        closeTo((2.2 - 0.5) / 0.57735, 0.01),
+      );
+      expect(tester.getSize(surfaceFinder).height, 48.0);
+
+      final lens = tester.widget<DropletTabsOpticalLens>(
+        find.byType(DropletTabsOpticalLens),
+      );
+      expect(lens.axis, Axis.horizontal);
+      expect(lens.material, DropletMaterial.clear);
+      expect(lens.restingColor, const Color(0x13000000));
+      expect(lens.paintTrack, isFalse);
+
+      for (final label in ['Day', 'Week', 'Month', 'Year']) {
+        final text = tester.widget<Text>(find.text(label));
+        expect(text.style?.color, const Color(0xFF171717), reason: label);
+      }
+
+      // Verify "km" alphabetic baseline aligns with the counter baseline.
+      final counterWidget = tester.widget<DropletAnimatedCounter>(
+        find.byType(DropletAnimatedCounter),
+      );
+      final counterRect = tester.getRect(find.byType(DropletAnimatedCounter));
+      final counterStyle = counterWidget.style!;
+      expect(counterStyle.leadingDistribution, TextLeadingDistribution.even);
+      final counterPainter = TextPainter(
+        text: TextSpan(text: '0', style: counterStyle),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final counterBaselineY =
+          counterRect.top +
+          (counterRect.height - counterPainter.height) / 2 +
+          counterPainter.computeDistanceToActualBaseline(
+            TextBaseline.alphabetic,
+          );
+      counterPainter.dispose();
+
+      final kmFinder = find.text('km');
+      final kmWidget = tester.widget<Text>(kmFinder);
+      final kmRect = tester.getRect(kmFinder);
+      final kmPainter = TextPainter(
+        text: TextSpan(text: 'km', style: kmWidget.style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final kmBaselineY =
+          kmRect.top +
+          kmPainter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+      kmPainter.dispose();
+      expect(kmBaselineY, closeTo(counterBaselineY, 0.01));
+
+      expect(find.bySemanticsLabel('52.1'), findsOneWidget);
+      expect(find.text('Distance this week'), findsOneWidget);
+      await tester.tap(find.text('Month'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('214'), findsOneWidget);
+      expect(find.text('Distance this month'), findsOneWidget);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    },
+  );
+
+  testWidgets(
+    'tabs basic uses 36px sm bar at <=359px and dark hybrid ink',
+    (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SizedBox(width: 359, child: TabsBasicDemo()),
+          brightness: Brightness.dark,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final surfaceFinder = find.byType(TabBarGlassSurface);
+      final surface = tester.widget<TabBarGlassSurface>(surfaceFinder);
+      expect(surface.material, DropletMaterial.hybridDark);
+      expect(surface.rim?.hairline, const Color(0x26FFFFFF));
+      expect(tester.getSize(surfaceFinder).height, 36.0);
+
+      final lens = tester.widget<DropletTabsOpticalLens>(
+        find.byType(DropletTabsOpticalLens),
+      );
+      expect(lens.restingColor, const Color(0x57000000));
+
+      for (final label in ['Day', 'Week', 'Month', 'Year']) {
+        final text = tester.widget<Text>(find.text(label));
+        expect(text.style?.color, const Color(0xFFFFFFFF), reason: label);
+      }
+
+      expect(tester.takeException(), isNull);
     },
   );
 }

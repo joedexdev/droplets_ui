@@ -1532,30 +1532,38 @@ void main() {
       final probe = _Probe(tester);
       addTearDown(probe.dispose);
 
-      // TickerMode off: the initial and repeated hint cues must not schedule
-      // frames even after crossing the 1.8s and 6.0s cue times.
+      // TickerMode off: the repeated 4.2s hint cues must not schedule
+      // frames even after crossing two full intervals.
       final offKey = GlobalKey<_SlideHostState>();
       await tester.pumpWidget(
         _SlideHost(key: offKey, onConfirm: noop, hint: true, shimmer: true),
       );
       offKey.currentState!.setTicker(false);
       await tester.pump();
+      final offSettle = await probe.settle();
+      expect(offSettle.frames, lessThanOrEqualTo(3));
       probe.reset();
-      var idle = await probe.idle(duration: const Duration(seconds: 7));
-      _expectIdle(idle, 'slide hint TickerMode off', quietMs: 7000);
+      var idle = await probe.idle(duration: const Duration(seconds: 9));
+      _expectIdle(idle, 'slide hint TickerMode off', quietMs: 9000);
 
-      // Normal motion: first cue animates, then an interaction cancels both
-      // hint and periodic shimmer timers.
+      // Hint-only timing (shimmer: false isolates the 4.2s hint timer from
+      // the continuous 2.0s decorative shimmer animation):
+      // Normal motion: upstream HINT_EVERY = 4200 ms from mount — strictly no
+      // cue before 4200 ms (including the 2720 ms resting survey), then the
+      // cue fires at 4200 ms, and interaction cancels subsequent cues.
       final onKey = GlobalKey<_SlideHostState>();
       await tester.pumpWidget(
-        _SlideHost(key: onKey, onConfirm: noop, hint: true, shimmer: true),
+        _SlideHost(key: onKey, onConfirm: noop, hint: true, shimmer: false),
       );
       await tester.pump();
       probe.reset();
-      idle = await probe.idle(duration: const Duration(seconds: 1));
-      _expectIdle(idle, 'slide hint pre-cue', quietMs: 1000);
+      idle = await probe.idle(duration: const Duration(seconds: 4));
+      _expectIdle(idle, 'slide hint pre-cue', quietMs: 4000);
+      await tester.pump(const Duration(milliseconds: 199));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(tester.binding.transientCallbackCount, 0);
       probe.reset();
-      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pump(const Duration(milliseconds: 1));
       await probe.settle(maxFrames: 300);
       final hintFrames = probe.frames;
       expect(hintFrames, greaterThan(0));
@@ -1576,9 +1584,11 @@ void main() {
       );
       reducedKey.currentState!.setReduced(true);
       await tester.pump();
+      final reducedSettle = await probe.settle();
+      expect(reducedSettle.frames, lessThanOrEqualTo(3));
       probe.reset();
-      idle = await probe.idle(duration: const Duration(seconds: 7));
-      _expectIdle(idle, 'slide hint reduced', quietMs: 7000);
+      idle = await probe.idle(duration: const Duration(seconds: 9));
+      _expectIdle(idle, 'slide hint reduced', quietMs: 9000);
 
       _report('SlideToConfirmHint', <String, Object>{
         'tickerOffFrames': 0,

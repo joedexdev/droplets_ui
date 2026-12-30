@@ -163,6 +163,7 @@ final class DropletFaceProfile {
     this.kitLight = -1,
     this.spill = 1,
     this.dye,
+    this.share = 1,
   }) : assert(gamma > 0 && gamma <= 4),
        assert(lift >= 0 && lift <= 1),
        assert(gain >= 0 && gain <= 4),
@@ -174,7 +175,8 @@ final class DropletFaceProfile {
        assert(hairlineCap >= 0 && hairlineCap <= 1),
        assert(follow >= 0 && follow <= 1),
        assert(kitLight == -1 || (kitLight >= 0 && kitLight <= 2)),
-       assert(spill >= 0 && spill <= 1);
+       assert(spill >= 0 && spill <= 1),
+       assert(share >= 0 && share <= 1);
 
   final double gamma;
   final double lift;
@@ -198,6 +200,12 @@ final class DropletFaceProfile {
 
   /// Optional dye applied after tone mapping (`uFaceTint` in `engine.ts`).
   final Color? dye;
+
+  /// Share of this face blended over the underlying clear lens (`uFaceMore.x`
+  /// in `engine.ts:1965,2378`). `1` renders the face alone (default); `0`
+  /// renders the lens alone; values between blend `mix(lens, face, share)`
+  /// in a single shader pass.
+  final double share;
 
   /// Upstream `FROSTED.light` (`glass-surface.tsx:86`).
   static const frostedLight = DropletFaceProfile(
@@ -290,13 +298,16 @@ final class DropletFaceProfile {
     return Color.from(alpha: input.a, red: outR, green: outG, blue: outB);
   }
 
-  /// Evaluates upstream's exterior `faceHairline` opacity (`engine.ts:1286`).
+  /// Evaluates upstream's exterior `faceHairline` opacity (`engine.ts:1286`),
+  /// capped at `0.9` before scaling by [share] (`engine.ts:1910`) so the rim
+  /// fades smoothly as the face yields to a lens.
   double hairlineAlpha({required double pageLuma, required double normalY}) {
-    if (hairline <= 0) return 0;
+    if (hairline <= 0 || !share.isFinite || share <= 0) return 0;
+    final clampedShare = share > 1 ? 1.0 : share;
     final edge = hairlineCap + (1.0 - hairlineCap) * (1.0 - normalY.abs());
     final denom = pageLuma > 0.35 ? pageLuma : 0.35;
     final v = hairline * edge / denom;
-    return v > 0.9 ? 0.9 : v;
+    return (v > 0.9 ? 0.9 : v) * clampedShare;
   }
 
   DropletFaceProfile copyWith({
@@ -314,6 +325,7 @@ final class DropletFaceProfile {
     double? spill,
     Color? dye,
     bool clearDye = false,
+    double? share,
   }) => DropletFaceProfile(
     gamma: gamma ?? this.gamma,
     lift: lift ?? this.lift,
@@ -328,6 +340,7 @@ final class DropletFaceProfile {
     kitLight: kitLight ?? this.kitLight,
     spill: spill ?? this.spill,
     dye: clearDye ? null : dye ?? this.dye,
+    share: share ?? this.share,
   );
 
   static DropletFaceProfile? lerp(
@@ -345,6 +358,8 @@ final class DropletFaceProfile {
     final hairline = !sameKitMode && kitLight >= 0
         ? 0.0
         : lerpDouble(a.hairline, b.hairline, t)!;
+    final shareA = a.share.isFinite ? a.share.clamp(0.0, 1.0) : 1.0;
+    final shareB = b.share.isFinite ? b.share.clamp(0.0, 1.0) : 1.0;
     return DropletFaceProfile(
       gamma: lerpDouble(a.gamma, b.gamma, t)!,
       lift: lerpDouble(a.lift, b.lift, t)!,
@@ -365,6 +380,7 @@ final class DropletFaceProfile {
               b.dye ?? a.dye!.withValues(alpha: 0),
               t,
             ),
+      share: lerpDouble(shareA, shareB, t)!.clamp(0.0, 1.0),
     );
   }
 
@@ -383,7 +399,8 @@ final class DropletFaceProfile {
       follow == other.follow &&
       kitLight == other.kitLight &&
       spill == other.spill &&
-      dye == other.dye;
+      dye == other.dye &&
+      share == other.share;
 
   @override
   int get hashCode => Object.hash(
@@ -400,6 +417,7 @@ final class DropletFaceProfile {
     kitLight,
     spill,
     dye,
+    share,
   );
 }
 

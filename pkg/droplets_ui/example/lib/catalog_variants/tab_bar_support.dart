@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:droplets_ui/droplets_ui.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart'
     show KeyDownEvent, KeyEvent, KeyRepeatEvent, LogicalKeyboardKey;
@@ -89,14 +92,18 @@ class TabBarGlassSurface extends StatelessWidget {
       Positioned.fill(
         child: IgnorePointer(
           child: ExcludeSemantics(
-            child: CustomPaint(
-              painter: shadows.isEmpty
-                  ? null
-                  : _TabShadowPainter(shape, shadows),
-              child: DropletSurface(
-                material: material,
-                shape: shape,
-                child: const SizedBox.expand(),
+            // Isolate the passive glass + Gaussian shadow blur from 60 Hz
+            // lens travel and bar transform updates.
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: shadows.isEmpty
+                    ? null
+                    : _TabShadowPainter(shape, shadows),
+                child: DropletSurface(
+                  material: material,
+                  shape: shape,
+                  child: const SizedBox.expand(),
+                ),
               ),
             ),
           ),
@@ -151,7 +158,7 @@ class _TabShadowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TabShadowPainter oldDelegate) =>
-      oldDelegate.shape != shape || oldDelegate.shadows != shadows;
+      oldDelegate.shape != shape || !listEquals(oldDelegate.shadows, shadows);
 }
 
 class _TabRimPainter extends CustomPainter {
@@ -532,29 +539,41 @@ _TabBarWeight _weigh(double w, double h) {
 DropletMaterial tabBarSurfaceMaterial(Brightness brightness) =>
     DropletMaterial.hybridFor(brightness);
 
+const _floatingShadowDark = [
+  BoxShadow(
+    color: Color(0x2E000000),
+    offset: Offset(0, 8),
+    blurRadius: 40.8,
+  ),
+];
+
+const _floatingShadowLight = [
+  BoxShadow(
+    color: Color(0x1F000000),
+    offset: Offset(0, 8),
+    blurRadius: 40.8,
+  ),
+];
+
+const _panelShadow = [
+  BoxShadow(
+    color: Color(0x08000000),
+    offset: Offset(0, 7.4),
+    blurRadius: 10.0,
+  ),
+];
+
 /// Upstream FROSTED.shadow: floating (a tab bar) is y 8, sigma 24,
 /// alpha 0.12 light / 0.18 dark. The vertical track is ~104 x 184, so
 /// panel = clamp((104 - 64) / 96) = 0.417 gives y 7.4, sigma 6.3, alpha
 /// 0.032. BoxShadow.blurRadius = (sigma - 0.5) / 0.57735.
 List<BoxShadow> tabBarShadow(Brightness brightness, {required bool floating}) {
   if (floating) {
-    return [
-      BoxShadow(
-        color: brightness == Brightness.dark
-            ? const Color(0x2E000000)
-            : const Color(0x1F000000),
-        offset: const Offset(0, 8),
-        blurRadius: 40.8,
-      ),
-    ];
+    return brightness == Brightness.dark
+        ? _floatingShadowDark
+        : _floatingShadowLight;
   }
-  return const [
-    BoxShadow(
-      color: Color(0x08000000),
-      offset: Offset(0, 7.4),
-      blurRadius: 10.0,
-    ),
-  ];
+  return _panelShadow;
 }
 
 /// Source host inset ring. Face shine and hairline come from the material.
@@ -599,11 +618,25 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
   static const double _pillOver = 4;
   static const double _maxBarWidth = 360;
   static const double _lift = 16;
+  // Upstream glass-tab-bar-motion.ts TAB_BAR.magnify = 0.16: magnified about
+  // the lifted lens centre inside the front accent label layer.
+  static const double _magnify = 0.16;
+  // Upstream glass-tab-bar.tsx COVERS = 0.25: once the lifted lens covers the
+  // resting pill, the selected tab switches from accent ink to base ink.
+  static const double _coversThreshold = 0.25;
 
   late List<FocusNode> _focusNodes;
   late int _selectedIndex;
+  final _tabsCaptureKey = GlobalKey();
   final _frame = ValueNotifier<int>(0);
   final _lensFrame = ValueNotifier<int>(0);
+  final _covers = ValueNotifier<bool>(false);
+  ui.Image? _accentLabelsImage;
+  _AccentLabelKey? _accentLabelsKey;
+  _AccentLabelKey? _requestedAccentKey;
+  bool _capturingAccent = false;
+  bool _captureAccentScheduled = false;
+  int _accentCaptureCount = 0;
   late final Ticker _ticker;
   Duration _lastTick = Duration.zero;
   bool _tickerRunning = false;
@@ -646,6 +679,12 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
   int get debugBarFrameCount => _frame.value;
   @visibleForTesting
   int get debugLensFrameCount => _lensFrame.value;
+  @visibleForTesting
+  bool get debugCovers => _covers.value;
+  @visibleForTesting
+  int get debugAccentCaptureCount => _accentCaptureCount;
+  @visibleForTesting
+  bool get debugHasAccentSnapshot => _accentLabelsImage != null;
 
   double _barWidth = _maxBarWidth;
   double _column = (_maxBarWidth - 2 * _rowIn) / 4;
@@ -684,11 +723,16 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     _ticker = createTicker(_tick);
   }
 
+  void _setCovers(bool value) {
+    if (_covers.value != value) _covers.value = value;
+  }
+
   void _snapLens() {
     _lensX.snap(_slotCenter(_selectedIndex));
     _lensW.snap(_pillWidth);
     _lensLift.snap(0);
     _lensClear.snap(0);
+    _setCovers(false);
     _flex.reset();
     _lensMoving = false;
     _flexBending = false;
@@ -773,10 +817,98 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     _ticker.dispose();
     _frame.dispose();
     _lensFrame.dispose();
+    _covers.dispose();
+    _accentLabelsImage?.dispose();
+    _accentLabelsImage = null;
     for (final node in _focusNodes) {
       node.dispose();
     }
     super.dispose();
+  }
+
+  Rect _currentExternalRect() {
+    final restHeight = _barHeight - 2 * _pillOver;
+    return Rect.fromCenter(
+      center: Offset(_lensX.x + _flex.drift.x * _flex.width.x, _barHeight / 2),
+      width: math.max(0.01, (_lensW.x + _lift * _lensLift.x) * _flex.width.x),
+      height: math.max(
+        0.01,
+        (restHeight + _lift * _lensLift.x) * _flex.height.x,
+      ),
+    );
+  }
+
+  void _ensureAccentLabels(_AccentLabelKey key) {
+    if (_reduced) {
+      _requestedAccentKey = null;
+      _accentLabelsKey = null;
+      _accentLabelsImage?.dispose();
+      _accentLabelsImage = null;
+      return;
+    }
+    if (_accentLabelsKey == key ||
+        (_capturingAccent && _requestedAccentKey == key)) {
+      return;
+    }
+    _requestedAccentKey = key;
+    if (_captureAccentScheduled || _capturingAccent) return;
+    _captureAccentScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _captureAccentScheduled = false;
+      if (mounted) unawaited(_captureAccentLabels());
+    });
+  }
+
+  Future<void> _captureAccentLabels() async {
+    final key = _requestedAccentKey;
+    if (_capturingAccent || _reduced || key == null || _accentLabelsKey == key) {
+      return;
+    }
+    final object = _tabsCaptureKey.currentContext?.findRenderObject();
+    if (object is! RenderRepaintBoundary || !object.attached || !object.hasSize) {
+      return;
+    }
+    if (object.size.isEmpty || !object.size.isFinite) return;
+    _capturingAccent = true;
+    ui.Image? raw;
+    ui.Image? tinted;
+    try {
+      raw = await object.toImage(pixelRatio: key.ratio);
+      if (!mounted || _reduced || _requestedAccentKey != key) return;
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      canvas.drawImage(
+        raw,
+        Offset.zero,
+        Paint()..colorFilter = ui.ColorFilter.mode(key.accent, BlendMode.srcIn),
+      );
+      final picture = recorder.endRecording();
+      try {
+        tinted = await picture.toImage(raw.width, raw.height);
+      } finally {
+        picture.dispose();
+      }
+      if (!mounted || _reduced || _requestedAccentKey != key) return;
+      final previous = _accentLabelsImage;
+      _accentLabelsImage = tinted;
+      tinted = null;
+      _accentLabelsKey = key;
+      _accentCaptureCount++;
+      previous?.dispose();
+      _lensFrame.value++;
+    } catch (_) {
+      // Unsupported runtime capture: keep live base tab row & COVERS ink cut.
+    } finally {
+      raw?.dispose();
+      tinted?.dispose();
+      _capturingAccent = false;
+      if (mounted &&
+          !_reduced &&
+          _requestedAccentKey != null &&
+          _requestedAccentKey != _accentLabelsKey) {
+        _ensureAccentLabels(_requestedAccentKey!);
+      }
+    }
   }
 
   void _syncTabStops() {
@@ -896,6 +1028,7 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       threshold: 0.01 / 2,
       velocityThreshold: 0.2 / 2,
     );
+    _setCovers(_lensClear.x >= _coversThreshold);
     final wasFlexBending = _flexBending;
     if (_raised || liftMoving || clearMoving || _flexBending) {
       _flexBending = _flex.step(
@@ -1169,6 +1302,24 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
         if (!_lensInitialized || (widthChanged && !_held)) {
           _snapLens();
         }
+        final ratio =
+            (MediaQuery.maybeDevicePixelRatioOf(context) ??
+                    View.of(context).devicePixelRatio)
+                .clamp(1.0, 2.0);
+        final accentKey = _AccentLabelKey(
+          width: width,
+          brightness: brightness,
+          accent: accent,
+          direction: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          ratio: ratio,
+          itemsSignature: Object.hashAll(
+            widget.items.map(
+              (item) => Object.hash(item.value, item.label, item.glyph),
+            ),
+          ),
+        );
+        _ensureAccentLabels(accentKey);
         return SizedBox(
           width: width,
           height: _barHeight,
@@ -1207,69 +1358,94 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
                   child: SizedBox(
                     width: width,
                     height: _barHeight,
-                    child: AnimatedBuilder(
-                      animation: _lensFrame,
-                      builder: (context, tabs) {
-                        final restHeight = _barHeight - 2 * _pillOver;
-                        // Single authoritative painted geometry from the bar's
-                        // own settle/follow/size/rise/fade + createFlex springs
-                        // (glass-tab-bar-motion.ts:304-311). No pressScale >= 1
-                        // clamp and no second spring filtering drift.
-                        final externalRect = Rect.fromCenter(
-                          center: Offset(
-                            _lensX.x + _flex.drift.x * _flex.width.x,
-                            _barHeight / 2,
-                          ),
-                          width: math.max(
-                            0.01,
-                            (_lensW.x + _lift * _lensLift.x) * _flex.width.x,
-                          ),
-                          height: math.max(
-                            0.01,
-                            (restHeight + _lift * _lensLift.x) * _flex.height.x,
-                          ),
-                        );
-                        return DropletAnimatedLens<String>(
-                          target: Rect.fromCenter(
-                            center: Offset(_activeLensCenter(), _barHeight / 2),
-                            width: _pillWidth,
-                            height: restHeight,
-                          ),
-                          externalRect: externalRect,
-                          externalOpen: _lensClear.x.clamp(0.0, 1.0),
-                          cornerRadius: null,
-                          material: _lensMaterial(widget.lens, brightness),
-                          restingColor: dark ? _pillDark : _pillLight,
-                          pressed: _raised,
-                          dragging: _dragging && _held,
-                          snap: _reduced || _snapNext,
-                          child: tabs!,
-                        );
-                      },
-                      child: SizedBox(
-                        width: width,
-                        height: _barHeight,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: _pillOver,
-                            horizontal: _rowIn,
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (var i = 0; i < widget.items.length; i++)
-                                Expanded(
-                                  child: _tab(
-                                    i,
-                                    widget.items[i],
-                                    accent: accent,
-                                    baseInk: baseInk,
-                                  ),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        AnimatedBuilder(
+                          animation: _lensFrame,
+                          builder: (context, tabs) {
+                            final restHeight = _barHeight - 2 * _pillOver;
+                            // Single authoritative painted geometry from the bar's
+                            // own settle/follow/size/rise/fade + createFlex springs
+                            // (glass-tab-bar-motion.ts:304-311). No pressScale >= 1
+                            // clamp and no second spring filtering drift.
+                            final externalRect = _currentExternalRect();
+                            return DropletAnimatedLens<String>(
+                              target: Rect.fromCenter(
+                                center: Offset(
+                                  _activeLensCenter(),
+                                  _barHeight / 2,
                                 ),
-                            ],
+                                width: _pillWidth,
+                                height: restHeight,
+                              ),
+                              externalRect: externalRect,
+                              externalOpen: _lensClear.x.clamp(0.0, 1.0),
+                              cornerRadius: null,
+                              material: _lensMaterial(widget.lens, brightness),
+                              restingColor: dark ? _pillDark : _pillLight,
+                              pressed: _raised,
+                              dragging: _dragging && _held,
+                              snap: _reduced || _snapNext,
+                              child: tabs!,
+                            );
+                          },
+                          child: RepaintBoundary(
+                            key: _tabsCaptureKey,
+                            child: SizedBox(
+                              width: width,
+                              height: _barHeight,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: _pillOver,
+                                  horizontal: _rowIn,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (var i = 0; i < widget.items.length; i++)
+                                      Expanded(
+                                        child: _tab(
+                                          i,
+                                          widget.items[i],
+                                          accent: accent,
+                                          baseInk: baseInk,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        // Upstream glass-tab-bar.tsx selected-colour front
+                        // label layer: clipped to the lifted lens capsule and
+                        // magnified by 1 + TAB_BAR.magnify * size about the
+                        // lens centre, reusing the single cached capture.
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: ExcludeSemantics(
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  painter: _TabBarAccentFrontPainter(
+                                    repaint: _lensFrame,
+                                    image: () => _accentLabelsImage,
+                                    lensRect: _currentExternalRect,
+                                    zoom: () =>
+                                        1 +
+                                        _magnify *
+                                            _lensLift.x.clamp(0.0, 1.15),
+                                    opacity: () => (_reduced || _snapNext)
+                                        ? 0.0
+                                        : _lensClear.x.clamp(0.0, 1.0),
+                                    logicalSize: Size(width, _barHeight),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -1302,7 +1478,34 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     required Color baseInk,
   }) {
     final selected = index == _selectedIndex;
-    final ink = selected ? accent : baseInk;
+    Widget contentForInk(Color ink) => Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 28,
+          height: 28,
+          child: TabBarGlyph(item.glyph, size: 28, color: ink),
+        ),
+        const SizedBox(height: 1),
+        Text(
+          item.label,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'Geist',
+            fontSize: 10,
+            height: 1.2,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.1,
+            color: ink,
+            decoration: TextDecoration.none,
+          ),
+        ),
+      ],
+    );
     return Semantics(
       container: true,
       button: true,
@@ -1328,37 +1531,106 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
             child: child,
           );
         },
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 28,
-              height: 28,
-              child: TabBarGlyph(item.glyph, size: 28, color: ink),
-            ),
-            const SizedBox(height: 1),
-            Text(
-              item.label,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'Geist',
-                fontSize: 10,
-                height: 1.2,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.1,
-                color: ink,
-                decoration: TextDecoration.none,
-              ),
-            ),
-          ],
-        ),
+        child: selected
+            ? ValueListenableBuilder<bool>(
+                valueListenable: _covers,
+                builder: (context, covered, _) =>
+                    contentForInk(covered ? baseInk : accent),
+              )
+            : contentForInk(baseInk),
       ),
     );
   }
+}
+
+@immutable
+class _AccentLabelKey {
+  const _AccentLabelKey({
+    required this.width,
+    required this.brightness,
+    required this.accent,
+    required this.direction,
+    required this.textScaler,
+    required this.ratio,
+    required this.itemsSignature,
+  });
+
+  final double width, ratio;
+  final Brightness brightness;
+  final Color accent;
+  final TextDirection direction;
+  final TextScaler textScaler;
+  final int itemsSignature;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _AccentLabelKey &&
+      width == other.width &&
+      brightness == other.brightness &&
+      accent == other.accent &&
+      direction == other.direction &&
+      textScaler == other.textScaler &&
+      ratio == other.ratio &&
+      itemsSignature == other.itemsSignature;
+
+  @override
+  int get hashCode => Object.hash(
+    width,
+    brightness,
+    accent,
+    direction,
+    textScaler,
+    ratio,
+    itemsSignature,
+  );
+}
+
+class _TabBarAccentFrontPainter extends CustomPainter {
+  _TabBarAccentFrontPainter({
+    required Listenable repaint,
+    required this.image,
+    required this.lensRect,
+    required this.zoom,
+    required this.opacity,
+    required this.logicalSize,
+  }) : super(repaint: repaint);
+
+  final ui.Image? Function() image;
+  final Rect Function() lensRect;
+  final double Function() zoom;
+  final double Function() opacity;
+  final Size logicalSize;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final alpha = opacity();
+    if (alpha <= 0.002) return;
+    final img = image();
+    if (img == null) return;
+    final rect = lensRect();
+    if (rect.isEmpty || !rect.isFinite) return;
+    final scale = zoom();
+    canvas.save();
+    canvas.clipRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(rect.shortestSide / 2)),
+    );
+    canvas.translate(rect.center.dx, rect.center.dy);
+    canvas.scale(scale);
+    canvas.translate(-rect.center.dx, -rect.center.dy);
+    canvas.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      Offset.zero & logicalSize,
+      Paint()
+        ..color = Color.fromRGBO(255, 255, 255, alpha)
+        ..filterQuality = FilterQuality.low,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_TabBarAccentFrontPainter oldDelegate) =>
+      logicalSize != oldDelegate.logicalSize;
 }
 
 final Map<TabBarGlyphIcon, _GlyphShape> _glyphShapes = {

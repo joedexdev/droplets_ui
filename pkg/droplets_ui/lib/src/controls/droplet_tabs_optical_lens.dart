@@ -117,6 +117,7 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
   _TabsSnapshot? _snapshot;
   DropletMotion _motion = DropletMotion.elastic;
   late DropletMaterial _material;
+  DropletMaterial? _precachedMaterial;
   double _ratio = 1;
   bool _highContrast = false;
   bool _dependenciesReady = false;
@@ -512,7 +513,10 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
       } finally {
         picture.dispose();
       }
-      await DropletSurface.precache(material, explicitSource: true);
+      if (_precachedMaterial != material) {
+        await DropletSurface.precache(material, explicitSource: true);
+        _precachedMaterial = material;
+      }
       if (!mounted || revision != _revision || !_canCapture) return;
       final next = _TabsSnapshot(result, size, ratio, Offset(padX, padY));
       result = null;

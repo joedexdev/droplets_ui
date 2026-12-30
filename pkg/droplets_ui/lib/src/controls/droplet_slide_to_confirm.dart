@@ -171,7 +171,7 @@ class DropletSlideToConfirm extends StatefulWidget {
 }
 
 class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late DropletActionController _controller;
   bool _ownsController = false;
   final _position = DropletSpringState(0);
@@ -179,17 +179,24 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
   final _press = DropletSpringState(0);
   final _membrane = DropletSpringState(0);
   final _collapse = DropletSpringState(0);
+  final _white = DropletSpringState(0);
   final _frame = ValueNotifier<int>(0);
   final _pointers = <int>{};
   late final Ticker _ticker;
+  // Upstream glass-slide-to-confirm.tsx:148,378-392: SHIMMER.seconds = 2,
+  // continuous independent of HINT_EVERY = 4200 ms.
+  late final AnimationController _shimmerController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2000),
+  );
   Duration _last = Duration.zero;
   bool _reduced = false;
+  bool _tickerEnabled = true;
   DropletMotion _visualMotion = DropletMotion.elastic;
   bool _focused = false;
   bool _dragging = false;
   bool _blocked = false;
   bool _nudged = false;
-  double _shimmerTime = 2.0;
   Timer? _hintTimer;
   double? _preview;
   double _originX = 0;
@@ -244,23 +251,15 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
   void _scheduleHint() {
     _hintTimer?.cancel();
     _hintTimer = null;
-    if (_nudged ||
-        _reduced ||
-        !_enabled ||
-        _locked ||
-        (!widget.hint && !widget.shimmer)) {
+    if (_nudged || _reduced || !_enabled || _locked || !widget.hint) {
       return;
     }
-    // Initial cue after 1.8s (well past widget-test settle windows), then
-    // upstream HINT_EVERY = 4200ms until the user interacts.
-    _hintTimer = Timer(const Duration(milliseconds: 1800), () {
-      _fireHintCue();
-      if (!mounted || _nudged) return;
-      _hintTimer = Timer.periodic(
-        const Duration(milliseconds: 4200),
-        (_) => _fireHintCue(),
-      );
-    });
+    // Upstream glass-slide-to-confirm.tsx:138,1083-1087: HINT_EVERY = 4200 ms
+    // via setInterval from mount (independent of continuous 2000 ms shimmer).
+    _hintTimer = Timer.periodic(
+      const Duration(milliseconds: 4200),
+      (_) => _fireHintCue(),
+    );
   }
 
   void _fireHintCue() {
@@ -270,25 +269,45 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
         !_enabled ||
         _locked ||
         _dragging ||
+        !widget.hint ||
         !TickerMode.valuesOf(context).enabled) {
       return;
     }
-    if (widget.hint && _visualTravel > 1) {
+    if (_visualTravel > 1) {
       // Upstream glass-slide-to-confirm.tsx:965: x.v = 8 * d
       _position.velocity = (8.0 * _visualThumb) / _visualTravel;
+      _wake();
     }
-    if (widget.shimmer) {
-      _shimmerTime = 0.0;
-    }
-    _wake();
   }
 
   void _markInteracted() {
     if (_nudged) return;
     _nudged = true;
-    _shimmerTime = 2.0;
     _hintTimer?.cancel();
     _hintTimer = null;
+  }
+
+  void _syncShimmer() {
+    final phase = _controller.value.phase;
+    final labelFade = _locked ? 1.0 : 1.0 - 0.7 * _position.x.clamp(0.0, 1.0);
+    // Upstream glass-slide-to-confirm.tsx:266,378-392,610: runs continuously
+    // while enabled, idle (not locked/failed), visible (TickerMode on),
+    // unfaded (opacity >= 0.01), and not reduced. Independent of hint nudge.
+    final active =
+        widget.shimmer &&
+        widget.onConfirm != null &&
+        phase != DropletActionPhase.failed &&
+        !_locked &&
+        !_reduced &&
+        _tickerEnabled &&
+        labelFade >= 0.01;
+    if (active) {
+      if (!_shimmerController.isAnimating) {
+        _shimmerController.repeat();
+      }
+    } else if (_shimmerController.isAnimating) {
+      _shimmerController.stop();
+    }
   }
 
   bool _syncMotion() {
@@ -302,16 +321,17 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
     if (_reduced) {
       _hintTimer?.cancel();
       _hintTimer = null;
-      _shimmerTime = 2.0;
     } else if (_hintTimer == null && !_nudged) {
       _scheduleHint();
     }
+    _syncShimmer();
     return changed;
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _tickerEnabled = TickerMode.valuesOf(context).enabled;
     final previousTarget = _target;
     if (_flickDirection != null &&
         Directionality.of(context) != _flickDirection) {
@@ -361,6 +381,7 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
       _press.snap(_dragging && _enabled ? 1 : 0);
       _membrane.snap(0);
       _collapse.snap(_locked ? 1 : 0);
+      _white.snap(_locked ? 1 : 0);
       _frame.value++;
     } else if (!_ticker.isActive) {
       _last = Duration.zero;
@@ -409,19 +430,22 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
       dt,
       absoluteVelocityThreshold: true,
     );
-    var shimmering = false;
-    if (_shimmerTime < 2.0) {
-      _shimmerTime = math.min(2.0, _shimmerTime + dt);
-      shimmering = _shimmerTime < 2.0;
-    }
+    // Upstream glass-slide-to-confirm.tsx:126,361,713: WHITEN = {omega: 24, zeta: 1}.
+    final whitening = _white.step(
+      _locked ? 1 : 0,
+      const DropletSpringSpec(omega: 24, zeta: 1),
+      dt,
+      absoluteVelocityThreshold: true,
+    );
     if (!(moving ||
         pressing ||
         trailing ||
         swelling ||
         collapsing ||
-        shimmering)) {
+        whitening)) {
       _ticker.stop();
     }
+    _syncShimmer();
     _frame.value++;
   }
 
@@ -441,6 +465,7 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
 
   void _actionChanged() {
     setState(_clearPreview);
+    _syncShimmer();
     _wake();
   }
 
@@ -646,6 +671,7 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
   void dispose() {
     _hintTimer?.cancel();
     _detachController();
+    _shimmerController.dispose();
     _ticker.dispose();
     _frame.dispose();
     super.dispose();
@@ -670,10 +696,12 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
     final colors = DropletPalette.of(context);
     final direction = Directionality.of(context);
     final rtl = direction == TextDirection.rtl;
-    final themeMaterial = DropletTheme.of(context).material;
+    final themeMaterial = DropletTheme.maybeOf(context)?.material;
     final material =
         widget.material ??
-        (themeMaterial == DropletMaterial.clear ? null : themeMaterial);
+        (themeMaterial == null || themeMaterial == DropletMaterial.clear
+            ? null
+            : themeMaterial);
     final brightness = DropletTheme.brightnessOf(context);
     final active = widget.fillColor ?? referenceAccent;
     final inactive =
@@ -726,6 +754,26 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
         size: glyphSize,
       ),
     };
+    final shimmerColorsActive =
+        widget.shimmer &&
+        _enabled &&
+        phase != DropletActionPhase.failed &&
+        !_locked &&
+        !_reduced;
+    // Upstream glass-slide-to-confirm.tsx:1174: dim base when shimmer is
+    // active (motion-safe neutral-400 light / neutral-500 dark); preserve
+    // original base colors for non-shimmer/reduced/disabled/failed/locked.
+    final labelColor = shimmerColorsActive
+        ? (brightness == Brightness.dark
+              ? const Color(0xFF737373)
+              : const Color(0xFFA3A3A3))
+        : _enabled || _locked
+        ? (phase == DropletActionPhase.failed
+              ? colors.error
+              : brightness == Brightness.dark
+              ? const Color(0xFFD4D4D4)
+              : const Color(0xFF525252))
+        : colors.onSurface.withValues(alpha: .38);
     final progress = _target.clamp(0.0, 1.0);
     final accessible = _enabled && !_dragging;
     String percent(double value) => '${(value.clamp(0.0, 1.0) * 100).round()}%';
@@ -854,13 +902,7 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
                             heightFactor: 1,
                             child: DefaultTextStyle.merge(
                               style: TextStyle(
-                                color: _enabled || _locked
-                                    ? (phase == DropletActionPhase.failed
-                                          ? colors.error
-                                          : brightness == Brightness.dark
-                                          ? const Color(0xFFD4D4D4)
-                                          : const Color(0xFF525252))
-                                    : colors.onSurface.withValues(alpha: .38),
+                                color: labelColor,
                                 fontWeight: FontWeight.w500,
                                 fontSize: labelFontSize,
                               ),
@@ -884,6 +926,7 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
                           rtl: rtl,
                           locked: _locked,
                           reduced: _reduced,
+                          white: _white.x,
                         );
                         return Stack(
                           alignment: Alignment.center,
@@ -916,6 +959,7 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
                                     colors.onSurface,
                                     colors.error,
                                     _enabled,
+                                    shimmerColorsActive,
                                     DefaultTextStyle.of(context).style,
                                     IconTheme.of(context),
                                   ),
@@ -925,9 +969,17 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
                                           _textOnly(label.textSpan)),
                                   success:
                                       phase == DropletActionPhase.completed,
-                                  shimmerProgress:
-                                      widget.shimmer && _shimmerTime < 2.0
-                                      ? _shimmerTime / 2.0
+                                  shimmerListenable:
+                                      widget.shimmer &&
+                                          widget.onConfirm != null &&
+                                          phase != DropletActionPhase.failed
+                                      ? _shimmerController
+                                      : null,
+                                  shimmerLetters: label is Text
+                                      ? (label.data ??
+                                                label.textSpan?.toPlainText() ??
+                                                '')
+                                            .length
                                       : null,
                                   child: content!,
                                 ),
@@ -974,7 +1026,20 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
                                               : Color.lerp(
                                                   material?.isSolid == true
                                                       ? colors.onSurface
-                                                      : const Color(0xFF17181C),
+                                                      : (brightness ==
+                                                                    Brightness
+                                                                        .dark &&
+                                                                !_reduced &&
+                                                                !(MediaQuery.maybeHighContrastOf(
+                                                                      context,
+                                                                    ) ??
+                                                                    false)
+                                                            ? const Color(
+                                                                0xFFFFFFFF,
+                                                              )
+                                                            : const Color(
+                                                                0xFF17181C,
+                                                              )),
                                                   travelInk,
                                                   motion.pc,
                                                 ),

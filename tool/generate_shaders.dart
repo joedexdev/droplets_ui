@@ -173,9 +173,14 @@ uniform sampler2D uInput;''',
   // engine.ts tinted branch and top reflection. Specialization retains
   // the existing surface/press ABIs and avoids a new runtime branch.
   for (final press in ['', '_press']) {
-    var tinted = files['pkg/droplets_ui/shaders/surface_edge_clear$press.frag']!;
+    var tinted =
+        files['pkg/droplets_ui/shaders/surface_edge_clear$press.frag']!;
     final deadStart = _require(tinted, '\n    vec2 bend =');
-    final deadEnd = _require(tinted, '    if (light > 0.0) {\n      float ny', deadStart);
+    final deadEnd = _require(
+      tinted,
+      '    if (light > 0.0) {\n      float ny',
+      deadStart,
+    );
     tinted = tinted.replaceRange(
       deadStart,
       deadEnd,
@@ -905,7 +910,8 @@ vec4 faceFrost(${mapParam}vec2 p, float sigma, float taps, float devicePx, float
   return vec4(rgb * outA, outA);
 }
 ''';
-  final helpers = '''
+  final helpers =
+      '''
 // Append-only upstream face pipeline (engine.ts at 64e81488, MIT).
 vec3 facePow(vec3 c, float e) {
   return vec3(
@@ -1087,8 +1093,24 @@ uniform sampler2D uInput;''',
       uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);''';
   final callNew = isLive
       ? '''  if (uFaceMeta.x > 0.5) {
-    fragColor = shadeFace(liveMap, p, halfSize, corners, bevel, uLook.x, unit,
-        1.0 / max(liveMap.z, liveMap.w), uOptions.x);
+    float faceShare = clamp(1.0 - uFaceMeta.w, 0.0, 1.0);
+    if (faceShare >= 0.9999) {
+      fragColor = shadeFace(liveMap, p, halfSize, corners, bevel, uLook.x, unit,
+          1.0 / max(liveMap.z, liveMap.w), uOptions.x);
+    } else if (faceShare <= 0.0001) {
+      fragColor = shadeLensProfile(liveMap, p, halfSize, halfSize, corners, bevel,
+          44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
+          uLook.y, uTint, uLook.z, unit, 1.0 / max(liveMap.z, liveMap.w),
+          uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+    } else {
+      vec4 faceCol = shadeFace(liveMap, p, halfSize, corners, bevel, uLook.x, unit,
+          1.0 / max(liveMap.z, liveMap.w), uOptions.x);
+      vec4 lensCol = shadeLensProfile(liveMap, p, halfSize, halfSize, corners, bevel,
+          44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
+          uLook.y, uTint, uLook.z, unit, 1.0 / max(liveMap.z, liveMap.w),
+          uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+      fragColor = mix(lensCol, faceCol, faceShare);
+    }
   } else {
     fragColor = shadeLensProfile(liveMap, p, halfSize, halfSize, corners, bevel,
         44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
@@ -1096,13 +1118,44 @@ uniform sampler2D uInput;''',
         uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
   }'''
       : '''  if (uFaceMeta.x > 0.5) {
-    fragColor = shadeFace(p, halfSize, corners, bevel, uLook.x, unit,
-        1.0 / max(uLook.w, 0.001), uOptions.x);
+    float faceShare = clamp(1.0 - uFaceMeta.w, 0.0, 1.0);
+    if (faceShare >= 0.9999) {
+      fragColor = shadeFace(p, halfSize, corners, bevel, uLook.x, unit,
+          1.0 / max(uLook.w, 0.001), uOptions.x);
+    } else if (faceShare <= 0.0001) {
+      fragColor = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
+          44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
+          uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
+          uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+    } else {
+      vec4 faceCol = shadeFace(p, halfSize, corners, bevel, uLook.x, unit,
+          1.0 / max(uLook.w, 0.001), uOptions.x);
+      vec4 lensCol = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
+          44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
+          uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
+          uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+      fragColor = mix(lensCol, faceCol, faceShare);
+    }
   } else {
     fragColor = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
         44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
         uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
         uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
   }''';
+  if (isPrefiltered) {
+    output = _replaceUnique(
+      output,
+      'vec4 frosted = sampleBlurredAt(at + bend);',
+      '''vec4 frostedRaw = sampleBlurredAt(at + bend);
+        vec4 frosted = uFaceMeta.x > 0.5 && abs(max(uFaceLook.x, 0.001) - 1.0) > 0.001
+            ? vec4(
+                (frostedRaw.a > 0.0001
+                    ? pow(clamp(frostedRaw.rgb / max(frostedRaw.a, 0.0001), vec3(0.0), vec3(1.0)),
+                        vec3(1.0 / max(uFaceLook.x, 0.001)))
+                    : vec3(0.0)) * frostedRaw.a,
+                frostedRaw.a)
+            : frostedRaw;''',
+    );
+  }
   return _replaceUnique(output, callOld, callNew);
 }
