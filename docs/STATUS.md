@@ -1,5 +1,17 @@
 # Development preview status
 
+## Source motion, cache lifetime and complete catalog audit · 2026-12-30
+
+Runtime and CLI **0.2.0-dev.2** are published. Downloaded pub.dev archives and clean hosted consumers passed verification. The Gallery keeps the Pearl identity, adds self-hosted symbol fonts for code and shortcut labels, and documents Flutter-style callbacks and explicitly animated controls.
+
+Floating bars now use one source-derived spring trajectory with directly driven lens geometry. Renderer fixes avoid unnecessary regional bookkeeping and clone-equivalent blur work, retain canonical source identity through high-contrast transitions, and register bottom-sheet legacy consumers correctly. Cancellation, ownership, real merged-shader pixels, nested page hosts and selection-copy behavior have direct tests.
+
+[Visual evidence](measurements/fidelity-completion-2026-12-30.md) covers all 59 source demos in both themes and six motion recipes against reference HEAD 64e81488. Floating-bar motion error improves, but energy and timing remain different. One small dark mirror crop regression is retained. Pixel identity is not claimed.
+
+[Physical Android](measurements/phone-components-final-2026-12-30.md) records 54 final windows: tolerance misses fall from 32 to 28 in the same-day comparison; popup opening and selection improve, query raster p95 increases slightly. All idle trials produce zero frames/builds. [Native macOS](measurements/macos-components-2026-12-30.md) records 54 final windows with no build/raster budget misses, two total-time scheduling outliers and higher resident memory than the earlier contended baseline. Different host conditions prevent attributing every delta to code.
+
+The complete catalog inventory contains 33 component pages, six guides, 92 preview placements, 71 editable sources, 38 CLI recipes and 40 shaders. Full browser traversal uncovered navigation-witness gaps that remain under investigation. Source coverage and functional coverage are reported separately. Both repository verification suites passed: 610 runtime tests each, 132 private / 137 public Gallery tests, 25 CLI tests and eight consumer tests. Analyzers, 52 compiled documentation snippets and 487 API property checks pass. Fresh desktop/mobile docs walkthroughs also pass in Wasm and forced JavaScript mode. Deployment verification is in progress. [Performance targets](measurements/performance-targets-2026-12-30.md) explicitly separate the 100× aspiration from measured results and unavailable Windows/Linux/iOS hardware.
+
 ## Source fidelity, physical Android and actual Wasm · 2026-12-29
 
 The current pass adds source-derived frosted/hybrid face shaders with a gamma-aware shared cache, reflection and dye fixes, bounded rim sampling and normal-based hairlines. Carousel gains corrected edge refraction/chromatic splitting, spring glide and pause/resume timing. Lens foreground captures are retained across geometry ticks, with source-like fade, grace and cancellation. Independent DeepSeek and Helium reviews and their fixes are recorded under docs/reviews.

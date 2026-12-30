@@ -1,3 +1,13 @@
+# Publication update · 2026-12-30
+
+Runtime and CLI **0.2.0-dev.2** were accepted by pub.dev with zero dry-run warnings. A fresh hosted runtime consumer resolves, analyzes and renders a Widgets-only glass surface and interactive button with gamma shader assets. The hosted CLI activates and installs Carousel, Tabs and Action Target into a separate clean consumer that analyzes without a runtime package dependency.
+
+Downloaded runtime archive SHA-256: af1ccbc8ea7c12f8f800136e2299575ee0163cdbfde9d2b59c1bb2b5b9618e64. CLI archive: 3dd23cbae8d9b7ade1a7e206f1b559033abd7a06b8e134b0b07ee8581166f45b. Both match pub.dev metadata. Runtime code was frozen at d5d261a53c41dc7c16d125e08ab7fe2375349912. Later Gallery-only local symbol font and browser audit fixes are separate from the published runtime payload.
+
+The new development release contains source-driven lens geometry and settling fixes, clone-safe blur sharing, regional-demand bookkeeping avoidance, stronger lifecycle/selection tests, complete Gallery inventory and updated native profiling tools. All performance evidence remains scoped; no universal100× claim is made.
+
+---
+
 # Publication update · 2026-12-29
 
 Runtime **0.2.0-dev.1** and source CLI **0.2.0-dev.1** were both accepted by pub.dev. Both publish dry-runs returned zero warnings and one expected prerelease-version hint. The runtime payload is approximately 481 KB compressed. The release uses Flutter >=3.50.4 / Dart ^3.14.4 and contains breaking Droplet API names, shared source-calibrated face shaders, gamma-aware cached frost, popup-only shared frost, cached optical lenses and 38 editable-source CLI items.

@@ -27,6 +27,7 @@ python3 -B tool/agent_docs.py --check
 python3 -B pkg/droplets_ui_cli/tool/build_registry.py --check
 python3 -B pkg/droplets_ui/example/tool/sync_cli_commands.py --check
 python3 -B tool/check_notice_custody.py --require-tracked-locks
+python3 -B pkg/droplets_ui/example/tool/check_font_coverage.py
 
 echo "=== 3. Node & Python tool tests ==="
 node --test tool/gallery_motion_test.mjs tool/stage_error_test.mjs tool/benchmark_gallery_test.mjs pkg/droplets_ui/example/tool/*_test.mjs

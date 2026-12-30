@@ -1,0 +1,13 @@
+# Performance target and acceptance boundaries — 2026-12-30
+
+100× across every platform is a target, not a supported result. Existing data does not establish it. The current environment can exercise physical Android, native macOS, dart2wasm/Skwasm and dart2js/CanvasKit. Windows, Linux and iOS hardware measurements are unavailable in this session; cross-compilation or widget tests would not substitute for them.
+
+Acceptance keeps the reference material equations, declared quality, image budgets and interaction behavior fixed. Reducing blur, omitting optics, suppressing real animation frames, or silently selecting fallback rendering cannot count as an optimization. A changed render law requires separately reported pixel and motion differences.
+
+Each comparison needs a named baseline, immutable source and build hashes, matched viewport/DPR, documented interaction, warm/cold policy and device context. rAF pacing, native FrameTiming, main-thread CDP CPU, whole-browser process CPU and GPU-process CPU are separate observations. A 16.67 ms paced rAF loop is not a measurement of 16.67 ms of shader work. No division of native raster p95 by browser rAF p95 is presented as a speedup.
+
+The browser runner now supports strict host contention rejection and explicit matched-interaction requirements. A rejected report is saved for diagnosis and is not called accepted. Generic pointer sweeps are labeled unmatched. OS background interference may still remain below the heuristic; per-widget GPU execution time and full Wasm/GPU resident memory remain unavailable through the sampled public APIs.
+
+The current phone data has two rotated rounds per state, with material within-run variation. All six demos remain idle with zero scheduled frames. Final Select opening/selection have lower sampled total p95 and total misses fall from 32 to 28 versus the same-day published baseline, while query p95 does not improve. Diagnostic trace context locates much of Select's raster wall time in presentation-surface acquisition/dequeue waits. These observations justify further targeted profiling, not a universal throughput ratio or causal attribution from a tiny sample.
+
+Remaining strategies include reducing unnecessary capture/demand bookkeeping, retaining image/blur leases across equivalent inputs, bounding UI rebuilds, and sharing expensive static source preparation. Tests record actual allocation/rebuild/pixel invariants; only final platform runs establish observed timing. Any local 100× reduction in a particular operation count must be labeled as that operation, not whole-application performance.

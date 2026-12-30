@@ -1,6 +1,6 @@
 # Public API
 
-This branch uses the [0.2 source preview](migration-0.2.md). For the published 0.1 packages, use the matching release documentation.
+The published runtime and source CLI are at **0.2.0-dev.2**. This guide describes the Droplet APIs on this branch. The older 0.1 releases use their matching historical documentation.
 
 ## Choosing a component
 
@@ -16,7 +16,7 @@ This branch uses the [0.2 source preview](migration-0.2.md). For the published 0
 
 Keep business state in the app. A shared `DropletActionController` exposes the current phase as a ValueListenable. Use it to disable related controls during a save. Dispose the controller if you created it. Use `contentBuilder` for a custom progress or result label.
 
-For a complete starting point, install `settings-card`, `checkout-confirmation`, `media-toolbar` or `gallery-carousel` with the checkout CLI. Add `--example` for a runnable entry point. The [migration guide](migration-0.2.md) includes the setup and callback examples.
+For a complete starting point, install `settings-card`, `checkout-confirmation`, `media-toolbar` or `gallery-carousel` with the published CLI. Add `--example` for a runnable entry point. The [migration guide](migration-0.2.md) includes the setup and callback examples.
 
 ## Navigation and selection
 
@@ -237,3 +237,26 @@ avoid recapturing a static background for each member. The optional
 `droplets_ui_gpu` package remains separate from the baseline package and web.
 Platform and release acceptance are tracked in [STATUS](STATUS.md), rather
 than inferred from a constructor or a successful fallback render.
+
+
+## A composition that owns its lens physics
+
+Use the ordinary animated lens or controlled tabs for built-in motion. A composition that already computes its own springs can pass paired external geometry to avoid filtering the same trajectory twice:
+
+```dart
+Widget drivenLens({
+  required Rect restingRect,
+  required Rect animatedRect,
+  required double openAmount,
+  required Widget child,
+}) => DropletAnimatedLens<void>(
+  target: restingRect,
+  externalRect: animatedRect,
+  externalOpen: openAmount,
+  child: child,
+);
+```
+
+Supply externalRect and externalOpen together. Rectangles must be finite and nonempty; the open amount must be finite. The supplied geometry is painted directly, and the internal lens ticker stops. When motion is disabled, TickerMode is off, or snap is requested, the canonical target supplies the resting geometry. Removing the external pair restores the internal animation state cleanly. The floating-bar editable recipe demonstrates this composition with a single source-derived spring system.
+
+The latest source, pixel, lifecycle and platform audit reports live in docs/reviews and docs/measurements. The 100× performance target remains unproven; native frame time and browser rAF are separate measurements.

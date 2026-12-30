@@ -1,0 +1,14 @@
+{
+  "droplets_ui": {
+    "version": "0.2.0-dev.2",
+    "archiveSha256": "af1ccbc8ea7c12f8f800136e2299575ee0163cdbfde9d2b59c1bb2b5b9618e64",
+    "bytes": 494526,
+    "verified": true
+  },
+  "droplets_ui_cli": {
+    "version": "0.2.0-dev.2",
+    "archiveSha256": "3dd23cbae8d9b7ade1a7e206f1b559033abd7a06b8e134b0b07ee8581166f45b",
+    "bytes": 493905,
+    "verified": true
+  }
+}
