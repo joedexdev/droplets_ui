@@ -7,7 +7,7 @@ Use the ordinary [droplets_ui](https://pub.dev/packages/droplets_ui) Flutter pac
 Install the public CLI once (Dart 3.14.4+; Flutter 3.50.4+ for consuming apps):
 
 ```sh
-dart install droplets_ui_cli@0.2.0-dev.2
+dart install droplets_ui_cli@0.2.0-dev.4
 ```
 
 Then run `droplet` commands from your Flutter app directory. To install a checkout of this repository instead, run this from the repository root:
