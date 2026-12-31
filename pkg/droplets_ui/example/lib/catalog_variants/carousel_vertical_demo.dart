@@ -79,7 +79,7 @@ class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
   static const int _initialPage = 1;
   static const Duration _interval = Duration(milliseconds: 3000);
 
-  late PageController _controller;
+  late DropletCarouselController _controller;
   late final AnimationController _progress;
   int _index = _initialPage;
   bool _playing = false;
@@ -96,7 +96,7 @@ class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _controller = PageController(
+    _controller = DropletCarouselController(
       initialPage: _initialPage,
       viewportFraction: widget.viewportFraction,
     );
@@ -142,7 +142,7 @@ class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.viewportFraction != widget.viewportFraction) {
       final old = _controller;
-      _controller = PageController(
+      _controller = DropletCarouselController(
         initialPage: _index,
         viewportFraction: widget.viewportFraction,
       );
@@ -198,7 +198,7 @@ class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
     if (target == _index || target < 0 || target >= _count) return;
     final controller = _controller;
     if (!controller.hasClients) return;
-    if (_reduced || (target - _index).abs() > 1) {
+    if (_reduced) {
       controller.jumpToPage(target);
     } else {
       controller.animateToPage(
@@ -211,7 +211,7 @@ class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
 
   double get _currentPage {
     final controller = _controller;
-    if (controller.hasClients && controller.positions.isNotEmpty) {
+    if (controller.hasClients) {
       final page = controller.page;
       if (page != null && page.isFinite) return page;
     }
@@ -226,7 +226,8 @@ class _VerticalCarouselBodyState extends State<_VerticalCarouselBody>
         animation: _controller,
         child: slide,
         builder: (context, child) {
-          final delta = (_currentPage - i).abs().clamp(0.0, 1.0);
+          final raw = (_currentPage - i).abs();
+          final delta = math.min(raw, _count - raw).clamp(0.0, 1.0);
           final scale = 1.0 - 0.1 * delta;
           final opacity = 1.0 - 0.5 * delta;
           return Opacity(

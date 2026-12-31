@@ -87,7 +87,7 @@ The [pinned index](https://github.com/bilalgursen/liquid-glass/blob/54339a38f2c8
 | Moving lens | Register targets by value. The underlying Flutter controls retain their gestures. | [Scrolling, list reorder, RTL and text scaling](../pkg/droplets_ui/test/droplet_follow_lens_test.dart) |
 | Group text and custom actions | A passive label stays outside keyboard traversal. The builder receives Flutter widget states. | [Toolbar navigation](../pkg/droplets_ui/test/droplet_button_group_test.dart), [custom target](../pkg/droplets_ui/test/droplet_action_target_builder_test.dart) |
 | Animated popover and menu | Use MenuController, preferredSide, matchWidth and opening. Compose trigger text with DropletAnimatedSwap. | [Placement, selection and focus](../pkg/droplets_ui/test/droplet_anchored_popups_test.dart) |
-| Carousel | Use a PageController for external controls. Opt into autoplay and use the built-in pause rules. | [Lifecycle and selection](../pkg/droplets_ui/test/droplet_carousel_test.dart) |
+| Carousel | Use a DropletCarouselController for external controls. Opt into autoplay and use the built-in pause rules. | [Lifecycle and selection](../pkg/droplets_ui/test/droplet_carousel_test.dart) |
 | Hybrid surface | Resolve DropletMaterial.hybridFor with the current brightness. Keep renderer and quality decisions separate. | [Material values and contrast](../pkg/droplets_ui/test/droplet_material_hybrid_test.dart) |
 
 The visual checks compare Flutter implementations. Cross-renderer equivalence with the web reference, physical device accessibility and sustained GPU timings on the new components remain open.

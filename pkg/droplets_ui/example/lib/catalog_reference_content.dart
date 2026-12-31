@@ -90,7 +90,7 @@ const catalogReferenceDependency =
 const catalogReferenceInstall =
     "import 'package:flutter/widgets.dart';\nimport 'package:droplets_ui/droplets_ui.dart';";
 const catalogReferencePackageNote =
-    'The droplets_ui 0.2.0-dev.3 development prerelease requires '
+    'The droplets_ui 0.2.0-dev.4 development prerelease requires '
     'Dart ^3.14.4 and Flutter >=3.50.4; its runtime dependencies are Flutter '
     'and intl. No Material UI package is required.';
 
@@ -551,11 +551,11 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
     notes: [
       CatalogReferenceSection(
         "Lazy slides and captions",
-        "The block uses DropletCarousel.builder internally, so only pages near the viewport are built through itemBuilder. Its internal PageController drives prev/next buttons that wrap around the item count, a slide counter shows position, and the current caption from captionBuilder is wrapped in DropletAnimatedSwap so it changes with the same index. height defaults to 144 and onPageChanged reports the active index.",
+        "The block uses DropletCarousel.builder internally, so only pages near the viewport are built through itemBuilder. Its internal DropletCarouselController drives prev/next buttons that wrap around the item count, a slide counter shows position, and the current caption from captionBuilder is wrapped in DropletAnimatedSwap so it changes with the same index. height defaults to 144 and onPageChanged reports the active index.",
       ),
       CatalogReferenceSection(
         "Autoplay and motion",
-        "Autoplay starts off. The Play/Pause button appears only with more than one slide and when system animations are enabled. DropletCarousel pauses autoplay while the user touches or scrolls, while focus is inside, when the route is not current, when TickerMode is off, when the app is not resumed and for reduced motion; each interruption restarts a full interval. For external controls, use DropletCarousel.builder with your own PageController.",
+        "Autoplay starts off. The Play/Pause button appears only with more than one slide and when system animations are enabled. DropletCarousel pauses autoplay while the user touches or scrolls, while focus is inside, when the route is not current, when TickerMode is off, when the app is not resumed and for reduced motion; each interruption restarts a full interval. For external controls, use DropletCarousel.builder with your own DropletCarouselController.",
       ),
     ],
     usage: "DropletGalleryCarousel(itemCount: 3, itemBuilder: (_, i) => Text(\"\$i\"), captionBuilder: (_, i) => Text(\"Slide \$i\"))",
@@ -576,7 +576,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       "Autoplay starts off and stops for reduced motion, focus, scrolling, inactive routes and muted tickers; keep captions readable without motion.",
     ],
     limitations: [
-      "Controls and autoplay are built into the block; use DropletCarousel.builder with a PageController for custom controls or layout.",
+      "Controls and autoplay are built into the block; use DropletCarousel.builder with a DropletCarouselController for custom controls or layout.",
       "Both builders must return content for every index, and itemCount must be greater than zero.",
     ],
   ),
@@ -604,12 +604,17 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceSection(
         "State and autoplay",
-        "The carousel is controlled through an optional caller-owned PageController and reports page changes with onPageChanged. Without a controller it owns and disposes one. autoplay defaults to false and autoplayInterval defaults to 4 seconds; the block recipe starts with autoplay off. Autoplay suspends while the user touches or scrolls, while focus is inside, when the route is not current, when TickerMode is off, while the app is not resumed and for reduced motion, then restarts from a fresh interval. loop defaults to true.",
+        "The carousel is controlled through an optional caller-owned DropletCarouselController and reports page changes with onPageChanged. Without a controller it owns and disposes one. autoplay defaults to false and autoplayInterval defaults to 4 seconds; the block recipe starts with autoplay off. Autoplay suspends while the user touches or scrolls, while focus is inside, when the route is not current, when TickerMode is off, while the app is not resumed and for reduced motion, then restarts from a fresh interval. loop defaults to true.",
       ),
       CatalogReferenceSection(
         "Customization and motion",
-        "The axis is scrollDirection: Axis.horizontal is the default and Axis.vertical stacks pages along the vertical axis. scrollBehavior overrides paging gestures while mouse dragging remains enabled by default. Transitions default to 320 ms with Curves.easeOutCubic, and reduced motion or disabled theme motion jumps immediately. Controls accept size, variant, style and semanticLabel so you can match your own toolbar tokens.",
+        "The axis is scrollDirection: Axis.horizontal is the default and Axis.vertical stacks pages along the vertical axis. scrollBehavior overrides paging gestures while mouse dragging remains enabled by default. Programmatic transitions use DropletCarouselGlide: the source critically damped trajectory (omega 5), with a 2300 ms settling window. Reduced motion or disabled theme motion jumps immediately. Controls accept size, variant, style and semanticLabel so you can match your own toolbar tokens.",
         code: "DropletCarousel.builder(\n  itemCount: 3,\n  autoplay: true,\n  autoplayInterval: const Duration(seconds: 3),\n  itemBuilder: (context, index) => Center(child: Text('Slide \$index')),\n)",
+      ),
+      CatalogReferenceSection(
+        "Progressive edge fade",
+        "Set fade to DropletCarouselFade.standard to fade the ends and layer progressively stronger blur at desktop widths. Its extent, blur and layer count can be configured. At widths below 640 logical pixels it retains the opacity fade and omits the blur bands. This is independent from edge refraction configured through bend.",
+        code: "DropletCarousel.builder(\n  itemCount: 3,\n  fade: DropletCarouselFade.standard,\n  itemBuilder: (context, index) => Center(child: Text('Slide \$index')),\n)",
       ),
       CatalogReferenceSection(
         "Custom slide layout",
@@ -625,7 +630,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       ),
       CatalogReferenceProperty(
         "controller / onPageChanged",
-        "PageController? / ValueChanged<int>?",
+        "DropletCarouselController? / ValueChanged<int>?",
         "Optional caller-owned controller (never disposed by the carousel) and page change callback.",
       ),
       CatalogReferenceProperty(
@@ -641,7 +646,7 @@ const Map<String, CatalogReferenceContent> catalogReferenceContent = {
       CatalogReferenceProperty(
         "duration / curve / loop",
         "Duration / Curve / bool",
-        "Page transition timing (320 ms default), easing (easeOutCubic) and wrap-around (true).",
+        "Programmatic settling window (2300 ms), source-derived DropletCarouselGlide.curve and wrap-around (true).",
       ),
       CatalogReferenceProperty(
         "showPrevious / showIndicators / showNext / showPlayPause",
@@ -2450,7 +2455,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "Development preview",
-        "This Gallery documents droplets_ui 0.2.0-dev.3, a development prerelease. Use the live previews and Source tabs to inspect real usage, test on your target platforms and keep a readable interactive fallback; reduced motion and high contrast intentionally change presentation.",
+        "This Gallery documents droplets_ui 0.2.0-dev.4, a development prerelease. Use the live previews and Source tabs to inspect real usage, test on your target platforms and keep a readable interactive fallback; reduced motion and high contrast intentionally change presentation.",
       ),
     ],
   ),

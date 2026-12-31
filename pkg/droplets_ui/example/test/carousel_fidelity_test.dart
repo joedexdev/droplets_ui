@@ -54,7 +54,7 @@ double _fillFactor(WidgetTester tester, int slide, {required bool vertical}) {
 }
 
 double _page(WidgetTester tester) =>
-    tester.widget<PageView>(find.byType(PageView)).controller!.page!;
+    tester.widget<DropletCarousel>(find.byType(DropletCarousel)).controller!.page!;
 
 void main() {
   for (final vertical in const [false, true]) {

@@ -1,3 +1,9 @@
+## 0.2.0-dev.4
+
+- Match Slide-to-confirm hybrid resting optics and continuous face-to-lens transition.
+- Match floating-tab selected ink and magnified foreground while reusing static control, shadow and text work.
+- Improve Carousel motion and edge composition with source-derived behavior.
+
 ## 0.2.0-dev.3
 
 - Correct enabled text-editor semantics and verify Input typing and Select Search filtering through real browser inputs.

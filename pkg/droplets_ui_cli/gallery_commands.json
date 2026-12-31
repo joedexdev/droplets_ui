@@ -252,6 +252,7 @@
   ],
   "lib/catalog_variants/tabs_basic_demo.dart": [
     "tabs",
+    "action-target",
     "animated-counter"
   ],
   "lib/catalog_variants/tabs_custom_demo.dart": [

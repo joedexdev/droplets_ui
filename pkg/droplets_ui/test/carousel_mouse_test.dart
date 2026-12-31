@@ -8,7 +8,7 @@ void main() {
     testWidgets('mouse drag pages on the $axis axis and stops when idle', (
       tester,
     ) async {
-      final pages = PageController();
+      final pages = DropletCarouselController();
       addTearDown(pages.dispose);
       final changes = <int>[];
       await tester.pumpWidget(

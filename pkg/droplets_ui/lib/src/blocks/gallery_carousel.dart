@@ -26,7 +26,7 @@ class DropletGalleryCarousel extends StatefulWidget {
 }
 
 class _GalleryState extends State<DropletGalleryCarousel> {
-  final _pages = PageController();
+  final _pages = DropletCarouselController();
   int _index = 0;
   bool _playing = false;
 
@@ -45,8 +45,7 @@ class _GalleryState extends State<DropletGalleryCarousel> {
 
   void _move(int offset) {
     final next = (_index + offset) % widget.itemCount;
-    // Wrapping must not report every intervening page as selected.
-    if ((next - _index).abs() > 1 || MediaQuery.disableAnimationsOf(context)) {
+    if (MediaQuery.disableAnimationsOf(context)) {
       _pages.jumpToPage(next);
     } else {
       _pages.animateToPage(

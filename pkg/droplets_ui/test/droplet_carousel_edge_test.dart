@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:droplets_ui/src/controls/droplet_carousel.dart';
 import 'package:droplets_ui/src/controls/droplet_carousel_edge.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -162,7 +163,9 @@ void main() {
     expect(carousel.duration, DropletCarouselGlide.duration);
     expect(carousel.curve, same(DropletCarouselGlide.curve));
     expect(carousel.bend, isNull);
+    expect(carousel.fade, isNull);
     expect(find.byType(ShaderMask), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
   });
 
   testWidgets('bend adds one cached-source mask and no backdrop pass', (
@@ -328,7 +331,9 @@ void main() {
     tester,
   ) async {
     DropletCarouselEdge.debugCaptureCount = 0;
-    final controller = PageController(viewportFraction: (308 + 16) / 680);
+    final controller = DropletCarouselController(
+      viewportFraction: (308 + 16) / 680,
+    );
     addTearDown(controller.dispose);
     Widget build(
       Size size, {
@@ -395,11 +400,378 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test(
+    'fade geometry, mask stops and progressive blur layers match source',
+    () {
+      const fade = DropletCarouselFade.standard;
+      expect(fade.edgeFraction, 0.20);
+      expect(fade.maxEdge, 240);
+      expect(fade.blur, 16);
+      expect(fade.layers, 4);
+      expect(fade.edgeFor(680), closeTo(136, 1e-9));
+      expect(fade.edgeFor(2000), 240);
+      expect(fade.edgeFor(100), closeTo(20, 1e-9));
+
+      expect(carouselFadeMaskStops(0.2), [0.0, 0.2, 0.8, 1.0]);
+      expect(carouselFadeMaskColors.map((c) => c.a), [0.0, 1.0, 1.0, 0.0]);
+      for (var i = 0; i < 4; i++) {
+        expect(carouselFadeLayerStops(i, 4), [0.0, i / 4, (i + 1) / 4, 1.0]);
+        expect(carouselFadeLayerColors.map((c) => c.a), [0, 0, 1, 1]);
+        final expected = 16 / math.pow(2, 4 - 1 - i);
+        expect(
+          carouselFadeLayerSigma(16, 4, i),
+          closeTo(expected.toDouble(), 1e-9),
+        );
+      }
+      expect(carouselFadeLayerSigma(16, 4, 0), 2);
+      expect(carouselFadeLayerSigma(16, 4, 3), 16);
+
+      // Source frame room: max(16, ceil(across * swell / 2) + 2) for active
+      // glass, max(pad, ceil(blur * 2.5)) when fade blur is on.
+      expect(
+        carouselFadeRoom(
+          bend: false,
+          glassActive: false,
+          across: 360,
+          swell: 0,
+          fade: true,
+          blur: 16,
+        ),
+        40,
+      );
+      expect(
+        carouselFadeRoom(
+          bend: false,
+          glassActive: false,
+          across: 360,
+          swell: 0,
+          fade: true,
+          blur: 0,
+        ),
+        16,
+      );
+      expect(
+        carouselFadeRoom(
+          bend: true,
+          glassActive: true,
+          across: 360,
+          swell: 0.095,
+          fade: false,
+          blur: 16,
+        ),
+        20,
+      );
+      expect(
+        carouselFadeRoom(
+          bend: true,
+          glassActive: false,
+          across: 360,
+          swell: 0.095,
+          fade: false,
+          blur: 16,
+        ),
+        16,
+      );
+      expect(
+        carouselFadeRoom(
+          bend: true,
+          glassActive: true,
+          across: 360,
+          swell: 0.095,
+          fade: true,
+          blur: 16,
+        ),
+        40,
+      );
+    },
+  );
+
+  testWidgets(
+    'fade adds end mask and progressive blur only above source sm breakpoint',
+    (tester) async {
+      DropletCarouselEdge.debugCaptureCount = 0;
+      Widget build(double screenWidth, {Axis axis = Axis.horizontal}) =>
+          MediaQuery(
+            data: MediaQueryData(
+              size: Size(screenWidth, 600),
+              devicePixelRatio: 1,
+            ),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Center(
+                child: SizedBox(
+                  width: axis == Axis.horizontal ? 680 : 264,
+                  height: axis == Axis.horizontal ? 360 : 512,
+                  child: DropletCarousel.builder(
+                    itemCount: 4,
+                    fade: DropletCarouselFade.standard,
+                    scrollDirection: axis,
+                    itemBuilder: _plainPage,
+                  ),
+                ),
+              ),
+            ),
+          );
+
+      await tester.pumpWidget(build(800));
+      await tester.pump();
+      // Fade-only does not need a snapshot capture or edge shader draw.
+      expect(DropletCarouselEdge.debugCaptureCount, 0);
+      // One outer fade mask plus one mask per progressive blur band.
+      expect(find.byType(ShaderMask), findsNWidgets(9));
+      expect(find.byType(BackdropFilter), findsNWidgets(8));
+      // Layout stays 680x360 while horizontal bands gain the 40 px room
+      // above/below for blur spread.
+      expect(
+        tester.getSize(find.byType(DropletCarouselEdge)),
+        const Size(680, 360),
+      );
+      expect(tester.getSize(find.byType(BackdropFilter).first).height, 440);
+      expect(
+        tester.getSize(find.byType(BackdropFilter).first).width,
+        closeTo(136, 1e-6),
+      );
+
+      await tester.pumpWidget(build(500));
+      await tester.pump();
+      expect(find.byType(ShaderMask), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(DropletCarouselEdge.debugCaptureCount, 0);
+
+      await tester.pumpWidget(build(800, axis: Axis.vertical));
+      await tester.pump();
+      expect(find.byType(ShaderMask), findsNWidgets(9));
+      expect(find.byType(BackdropFilter), findsNWidgets(8));
+      // Vertical layout stays 264x512 while bands expand left/right by 40.
+      expect(
+        tester.getSize(find.byType(DropletCarouselEdge)),
+        const Size(264, 512),
+      );
+      expect(tester.getSize(find.byType(BackdropFilter).first).width, 344);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('idle slide content mutation throttles and refreshes snapshot', (
+    tester,
+  ) async {
+    DropletCarouselEdge.debugCaptureCount = 0;
+    final controller = DropletCarouselController(
+      viewportFraction: (308 + 16) / 680,
+    );
+    addTearDown(controller.dispose);
+    final revision = ValueNotifier<int>(0);
+    addTearDown(revision.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(devicePixelRatio: 1),
+          child: Center(
+            child: SizedBox(
+              width: 680,
+              height: 360,
+              child: DropletCarousel.builder(
+                controller: controller,
+                itemCount: 4,
+                bend: _bend,
+                slideGap: 16,
+                itemBuilder: (context, index) => ValueListenableBuilder<int>(
+                  valueListenable: revision,
+                  builder: (context, value, _) => ColoredBox(
+                    color: Color(0xFF334455 + (value + index) * 0x010101),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final initial = DropletCarouselEdge.debugCaptureCount;
+    expect(initial, 1);
+
+    // A single mutation after rest schedules exactly one recapture.
+    revision.value++;
+    await tester.pump();
+    expect(DropletCarouselEdge.debugCaptureCount, initial);
+    await tester.pump(const Duration(milliseconds: 40));
+    await tester.pump();
+    expect(DropletCarouselEdge.debugCaptureCount, initial + 1);
+
+    // Continuous rebuilds during an in-slide animation keep refreshing the
+    // edge snapshot at a bounded throttle instead of pushing one trailing
+    // capture out forever until the animation stops.
+    for (var i = 0; i < 6; i++) {
+      revision.value++;
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final during = DropletCarouselEdge.debugCaptureCount;
+    expect(during, greaterThan(initial + 1));
+    expect(during - (initial + 1), lessThanOrEqualTo(4));
+    await tester.pump(const Duration(milliseconds: 40));
+    await tester.pump();
+    final settled = DropletCarouselEdge.debugCaptureCount;
+    expect(settled - during, lessThanOrEqualTo(1));
+
+    // Idle frames do not recapture.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(DropletCarouselEdge.debugCaptureCount, settled);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ticking custom paint refreshes edges without starving', (
+    tester,
+  ) async {
+    DropletCarouselEdge.debugCaptureCount = 0;
+    final controller = DropletCarouselController(
+      viewportFraction: (308 + 16) / 680,
+    );
+    addTearDown(controller.dispose);
+    final ticking = ValueNotifier<bool>(false);
+    addTearDown(ticking.dispose);
+    Widget build() => Directionality(
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(
+        data: const MediaQueryData(devicePixelRatio: 1),
+        child: Center(
+          child: SizedBox(
+            width: 680,
+            height: 360,
+            child: DropletCarousel.builder(
+              controller: controller,
+              itemCount: 4,
+              bend: _bend,
+              slideGap: 16,
+              itemBuilder: (context, index) =>
+                  _TickingSlide(ticking: ticking, tint: index * 30),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(build());
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final initial = DropletCarouselEdge.debugCaptureCount;
+    expect(initial, greaterThanOrEqualTo(1));
+
+    // A static settled painter stays at zero recapture.
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(DropletCarouselEdge.debugCaptureCount, initial);
+
+    ticking.value = true;
+    await tester.pump();
+    final before = DropletCarouselEdge.debugCaptureCount;
+    for (var i = 0; i < 24; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final during = DropletCarouselEdge.debugCaptureCount;
+    // Several source image updates happen while the painter is still
+    // ticking, but not one synchronous snapshot for every painted frame.
+    expect(during - before, greaterThanOrEqualTo(2));
+    expect(during - before, lessThanOrEqualTo(14));
+
+    ticking.value = false;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump();
+    final stopped = DropletCarouselEdge.debugCaptureCount;
+    expect(stopped - during, lessThanOrEqualTo(1));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(DropletCarouselEdge.debugCaptureCount, stopped);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ticking content does not capture while scrolling', (
+    tester,
+  ) async {
+    DropletCarouselEdge.debugCaptureCount = 0;
+    final controller = DropletCarouselController(
+      viewportFraction: (308 + 16) / 680,
+    );
+    addTearDown(controller.dispose);
+    final ticking = ValueNotifier<bool>(true);
+    addTearDown(ticking.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(devicePixelRatio: 1),
+          child: Center(
+            child: SizedBox(
+              width: 680,
+              height: 360,
+              child: DropletCarousel.builder(
+                controller: controller,
+                itemCount: 4,
+                bend: _bend,
+                slideGap: 16,
+                itemBuilder: (context, index) =>
+                    _TickingSlide(ticking: ticking, tint: index * 30),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 64));
+    final gesture = await tester.startGesture(const Offset(500, 200));
+    await gesture.moveBy(const Offset(-60, 0));
+    await tester.pump(const Duration(milliseconds: 16));
+    final duringDrag = DropletCarouselEdge.debugCaptureCount;
+    for (var i = 0; i < 6; i++) {
+      await gesture.moveBy(const Offset(-8, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(DropletCarouselEdge.debugCaptureCount, duringDrag);
+    }
+    ticking.value = false;
+    await tester.pump();
+    await gesture.up();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final afterScroll = DropletCarouselEdge.debugCaptureCount;
+    expect(afterScroll - duringDrag, lessThanOrEqualTo(1));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(DropletCarouselEdge.debugCaptureCount, afterScroll);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'resize while scrolled invalidates cache without build mutation',
     (tester) async {
       DropletCarouselEdge.debugCaptureCount = 0;
-      final controller = PageController(viewportFraction: (308 + 16) / 680);
+      final controller = DropletCarouselController(
+        viewportFraction: (308 + 16) / 680,
+      );
       addTearDown(controller.dispose);
       Widget build(Size size) => Directionality(
         textDirection: TextDirection.ltr,
@@ -448,3 +820,80 @@ void main() {
 
 Widget _plainPage(BuildContext context, int index) =>
     Center(child: Text('Page $index'));
+
+class _TickingSlide extends StatefulWidget {
+  const _TickingSlide({required this.ticking, required this.tint});
+
+  final ValueListenable<bool> ticking;
+  final int tint;
+
+  @override
+  State<_TickingSlide> createState() => _TickingSlideState();
+}
+
+class _TickingSlideState extends State<_TickingSlide>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 320),
+    );
+    widget.ticking.addListener(_onTicking);
+    if (widget.ticking.value) _controller.repeat();
+  }
+
+  void _onTicking() {
+    if (!mounted) return;
+    if (widget.ticking.value) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else {
+      _controller.stop();
+    }
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    widget.ticking.removeListener(_onTicking);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, _) => CustomPaint(
+      painter: _TickingPainter(_controller.value, widget.tint),
+      child: const SizedBox.expand(),
+    ),
+  );
+}
+
+class _TickingPainter extends CustomPainter {
+  const _TickingPainter(this.value, this.tint);
+
+  final double value;
+  final int tint;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..color = Color.fromARGB(
+          255,
+          (60 + tint + 120 * value).round().clamp(0, 255),
+          90,
+          120,
+        ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TickingPainter oldDelegate) =>
+      oldDelegate.value != value || oldDelegate.tint != tint;
+}

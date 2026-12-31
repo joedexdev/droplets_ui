@@ -12,7 +12,7 @@ The published runtime and source CLI are at **0.2.0-dev.3**. This guide describe
 | Join actions and passive text | `DropletButtonGroup` | Action items and `DropletButtonGroupText` |
 | Move an indicator between controls | `DropletAnimatedLens<T>.follow` | The current value and one `DropletLensTarget<T>` per item |
 | Change a number, swap content or expand details | `DropletAnimatedCounter`, `DropletAnimatedSwap`, `DropletAnimatedReveal` | A value, keyed child or visibility flag |
-| Build a swipeable gallery | `DropletCarousel.builder` | An item count and a lazy builder. Optionally attach a Flutter PageController. |
+| Build a swipeable gallery | `DropletCarousel.builder` | An item count and a lazy builder. Optionally attach a `DropletCarouselController`. |
 
 Keep business state in the app. A shared `DropletActionController` exposes the current phase as a ValueListenable. Use it to disable related controls during a save. Dispose the controller if you created it. Use `contentBuilder` for a custom progress or result label.
 

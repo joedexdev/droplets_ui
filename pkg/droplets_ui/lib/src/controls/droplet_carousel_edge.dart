@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -247,6 +249,109 @@ const List<Color> carouselEdgeMaskColors = _maskColors;
 double carouselEdgeShift(double pixelsDelta, {required bool rtl}) =>
     rtl ? -pixelsDelta : pixelsDelta;
 
+/// Opt-in progressive fade and blur at a carousel's two ends, matching the
+/// source `fade` prop on `GlassCarouselSlides` (glass-carousel.tsx at
+/// 64e81488). Off by default; the pinned demos use `bend` only.
+///
+/// The end width is [edgeFraction] of the carousel's width (or height for a
+/// vertical carousel), capped at [maxEdge] logical pixels, matching the
+/// source `min(20cqw, 240px)`. [blur] is the blur at the very edge; the
+/// progressive layers use `blur / 2^(layers - 1 - i)` in outer bands, as the
+/// source's four backdrop-filter layers. Below the source `sm` breakpoint
+/// ([blurBreakpoint], matching Tailwind's 640 px) only the fade mask is drawn,
+/// as the source hides its backdrop-filter layers on phones.
+@immutable
+class DropletCarouselFade {
+  const DropletCarouselFade({
+    this.edgeFraction = 0.20,
+    this.maxEdge = 240,
+    this.blur = 16,
+    this.layers = 4,
+  }) : assert(edgeFraction > 0 && edgeFraction <= 0.5),
+       assert(maxEdge > 0),
+       assert(blur >= 0),
+       assert(layers >= 1 && layers <= 8);
+
+  static const standard = DropletCarouselFade();
+  static const double blurBreakpoint = 640;
+
+  final double edgeFraction;
+  final double maxEdge;
+  final double blur;
+  final int layers;
+
+  double edgeFor(double extent) => math.min(extent * edgeFraction, maxEdge);
+
+  @override
+  bool operator ==(Object other) =>
+      other is DropletCarouselFade &&
+      other.edgeFraction == edgeFraction &&
+      other.maxEdge == maxEdge &&
+      other.blur == blur &&
+      other.layers == layers;
+
+  @override
+  int get hashCode => Object.hash(edgeFraction, maxEdge, blur, layers);
+}
+
+const List<Color> _fadeMaskColors = [
+  Color(0x00000000),
+  Color(0xFFFFFFFF),
+  Color(0xFFFFFFFF),
+  Color(0x00000000),
+];
+
+@visibleForTesting
+List<double> carouselFadeMaskStops(double edgeFraction) => [
+  0.0,
+  edgeFraction,
+  1 - edgeFraction,
+  1.0,
+];
+
+@visibleForTesting
+const List<Color> carouselFadeMaskColors = _fadeMaskColors;
+
+@visibleForTesting
+List<double> carouselFadeLayerStops(int layer, int layers) => [
+  0.0,
+  layer / layers,
+  (layer + 1) / layers,
+  1.0,
+];
+
+@visibleForTesting
+const List<Color> carouselFadeLayerColors = [
+  Color(0x00000000),
+  Color(0x00000000),
+  Color(0xFFFFFFFF),
+  Color(0xFFFFFFFF),
+];
+
+@visibleForTesting
+double carouselFadeLayerSigma(double blur, int layers, int layer) =>
+    blur / math.pow(2, layers - 1 - layer);
+
+/// Source frame room (`glass-carousel.tsx:689-702,1088-1094`): the glass swell
+/// asks for `max(16, ceil(across * swell / 2) + 2)`, a fade blur asks for
+/// `ceil(blur * 2.5)`, and the frame takes the larger as negative cross-axis
+/// margin plus equal padding so the viewport keeps its layout position.
+@visibleForTesting
+double carouselFadeRoom({
+  required bool bend,
+  required bool glassActive,
+  required double across,
+  required double swell,
+  required bool fade,
+  required double blur,
+}) {
+  final tall = glassActive
+      ? math.max(16.0, (across * swell / 2).ceilToDouble() + 2)
+      : 16.0;
+  final pad = bend ? tall : 16.0;
+  return fade && blur > 0 ? math.max(pad, (blur * 2.5).ceilToDouble()) : pad;
+}
+
 /// Captures the painted slides once per settled layout/content state and paints
 /// the two ends in one pass from that cache. No backdrop filters and no
 /// per-frame widget capture are used; during a drag the cached picture is
@@ -254,12 +359,15 @@ double carouselEdgeShift(double pixelsDelta, {required bool rtl}) =>
 class DropletCarouselEdge extends StatefulWidget {
   const DropletCarouselEdge({
     super.key,
-    required this.bend,
+    this.bend,
     required this.axis,
     required this.slideGap,
     required this.controller,
     required this.itemCount,
     required this.child,
+    this.fade,
+    this.contentRevision,
+    this.visualOffset,
   });
 
   static const String asset = 'packages/droplets_ui/shaders/carousel_edge.frag';
@@ -273,12 +381,21 @@ class DropletCarouselEdge extends StatefulWidget {
   @visibleForTesting
   static int debugCaptureCount = 0;
 
-  final DropletCarouselBend bend;
+  final DropletCarouselBend? bend;
+  final DropletCarouselFade? fade;
   final Axis axis;
   final double slideGap;
   final PageController controller;
   final int itemCount;
   final Widget child;
+
+  /// Optional page-content repaint signal owned by the carousel builder.
+  final ValueListenable<int>? contentRevision;
+
+  /// Optional cyclic visual scroll offset in pixels. Rotation recentering
+  /// leaves this coordinate invariant, so the cached snapshot is not shifted
+  /// by an internal physical-page jump.
+  final double Function()? visualOffset;
 
   @override
   State<DropletCarouselEdge> createState() => _DropletCarouselEdgeState();
@@ -312,6 +429,14 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
   int _captureEpoch = 0;
   Object? _signature;
   bool _rtl = false;
+  bool _scrollActive = false;
+  Timer? _contentTimer;
+  // A throttle, not a debounce: the first content paint opens a window and
+  // later paints within it coalesce into the one capture at its close. A
+  // continuously ticking video/painter therefore keeps refreshing the edge
+  // snapshot at a bounded rate instead of pushing the trailing capture out
+  // forever until the animation stops.
+  static const _contentSettle = Duration(milliseconds: 32);
 
   Object _readSignature(BuildContext context) {
     final dpr =
@@ -363,22 +488,31 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
   @override
   void initState() {
     super.initState();
-    final cached = _resolvedCarouselPrograms[DropletCarouselEdge.asset];
-    if (cached != null) {
-      // Programs already loaded by another carousel are synchronous: no
-      // fallback frame and no async capture hop on later carousels.
-      _shader = cached.fragmentShader();
+    if (widget.bend == null) {
       _loaded = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _scheduleCapture());
     } else {
-      _loadProgram();
+      final cached = _resolvedCarouselPrograms[DropletCarouselEdge.asset];
+      if (cached != null) {
+        // Programs already loaded by another carousel are synchronous: no
+        // fallback frame and no async capture hop on later carousels.
+        _shader = cached.fragmentShader();
+        _loaded = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _scheduleCapture());
+      } else {
+        _loadProgram();
+      }
     }
     widget.controller.addListener(_handleController);
+    widget.contentRevision?.addListener(_handleContentPaint);
   }
 
   @override
   void didUpdateWidget(DropletCarouselEdge oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.contentRevision != widget.contentRevision) {
+      oldWidget.contentRevision?.removeListener(_handleContentPaint);
+      widget.contentRevision?.addListener(_handleContentPaint);
+    }
     var invalidate = false;
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_handleController);
@@ -386,19 +520,40 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
       invalidate = true;
       _invalidateCache();
     }
-    if (oldWidget.bend != widget.bend ||
-        oldWidget.axis != widget.axis ||
+    if (oldWidget.bend != widget.bend) {
+      if (widget.bend == null) {
+        _shader?.dispose();
+        _shader = null;
+        _loaded = true;
+        _invalidateCache();
+      } else if (oldWidget.bend == null) {
+        _loaded = false;
+        final cached = _resolvedCarouselPrograms[DropletCarouselEdge.asset];
+        if (cached != null) {
+          _shader = cached.fragmentShader();
+          _loaded = true;
+          _scheduleCapture();
+        } else {
+          _loadProgram();
+        }
+      } else {
+        invalidate = true;
+        _invalidateCache();
+      }
+    }
+    if (oldWidget.axis != widget.axis ||
         oldWidget.slideGap != widget.slideGap ||
         oldWidget.itemCount != widget.itemCount) {
       invalidate = true;
-      _invalidateCache();
+      if (widget.bend != null) _invalidateCache();
     }
     if (invalidate) _scheduleCapture();
   }
 
   Future<void> _loadProgram() async {
+    if (widget.bend == null) return;
     final program = await _loadCarouselProgram();
-    if (!mounted || program == null) return;
+    if (!mounted || program == null || widget.bend == null) return;
     setState(() {
       _shader = program.fragmentShader();
       _loaded = true;
@@ -411,7 +566,9 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
     final source = _source;
     if (!controller.hasClients || controller.positions.length != 1) return;
     if (source == null || !identical(source.controller, controller)) return;
-    final delta = controller.position.pixels - source.pixelsAlong;
+    final visualPixels =
+        widget.visualOffset?.call() ?? controller.position.pixels;
+    final delta = visualPixels - source.pixelsAlong;
     // Horizontal RTL reverses the visual travel: increasing pixels moves the
     // slides right, so the cached source sample must move the other way.
     _shift.value = widget.axis == Axis.horizontal
@@ -420,9 +577,15 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
   }
 
   void _scheduleCapture() {
-    if (!_loaded || _captureScheduled || !mounted) return;
+    if (widget.bend == null || !_loaded || !mounted) return;
+    // A scheduled immediate capture renders the latest content, so any
+    // pending throttled content capture is absorbed into it.
+    _contentTimer?.cancel();
+    _contentTimer = null;
+    if (_captureScheduled) return;
     _captureScheduled = true;
     final epoch = ++_captureEpoch;
+    WidgetsBinding.instance.ensureVisualUpdate();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _captureScheduled = false;
       if (!mounted || !_loaded || epoch != _captureEpoch) return;
@@ -431,7 +594,7 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
   }
 
   void _capture() {
-    if (!mounted || _shader == null) return;
+    if (!mounted || _shader == null || widget.bend == null) return;
     final signature = _signature ?? _readSignature(context);
     final render = _boundaryKey.currentContext?.findRenderObject();
     if (render is! RenderRepaintBoundary ||
@@ -472,7 +635,7 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
       along * controller.viewportFraction - widget.slideGap,
     );
     final pixels = controller.hasClients && controller.positions.length == 1
-        ? controller.position.pixels
+        ? (widget.visualOffset?.call() ?? controller.position.pixels)
         : 0.0;
     final old = _source;
     setState(() {
@@ -496,11 +659,29 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
     }
   }
 
+  void _handleContentPaint() {
+    if (!mounted || _scrollActive || _source == null) return;
+    // A capture already scheduled for this frame renders the latest state.
+    if (_captureScheduled || _contentTimer != null) return;
+    _contentTimer = Timer(_contentSettle, () {
+      _contentTimer = null;
+      if (!mounted || _scrollActive || _source == null) return;
+      _scheduleCapture();
+    });
+  }
+
   bool _handleScroll(ScrollNotification notification) {
     if (notification.depth != 0) return false;
-    if (notification is ScrollEndNotification ||
+    if (notification is ScrollStartNotification) {
+      _scrollActive = true;
+      _contentTimer?.cancel();
+      _contentTimer = null;
+    } else if (notification is ScrollEndNotification ||
         notification is UserScrollNotification &&
             notification.direction == ScrollDirection.idle) {
+      _scrollActive = false;
+      _contentTimer?.cancel();
+      _contentTimer = null;
       _scheduleCapture();
     }
     return false;
@@ -508,6 +689,8 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
 
   @override
   void dispose() {
+    _contentTimer?.cancel();
+    widget.contentRevision?.removeListener(_handleContentPaint);
     widget.controller.removeListener(_handleController);
     _shift.dispose();
     _shader?.dispose();
@@ -518,34 +701,64 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
+    final bend = widget.bend;
+    final fade = widget.fade;
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
-        final geometry = DropletCarouselEdgeGeometry.resolve(
-          size: size,
-          axis: widget.axis,
-          viewportFraction: controller.viewportFraction,
-          bend: widget.bend,
-          slideGap: widget.slideGap,
-        );
+        final geometry = bend == null
+            ? null
+            : DropletCarouselEdgeGeometry.resolve(
+                size: size,
+                axis: widget.axis,
+                viewportFraction: controller.viewportFraction,
+                bend: bend,
+                slideGap: widget.slideGap,
+              );
         final signature = _signature ?? _readSignature(context);
         final shader = _shader;
         var source = _source;
         if (source != null &&
-            (!identical(source.controller, controller) ||
+            (bend == null ||
+                geometry == null ||
+                !identical(source.controller, controller) ||
                 source.viewport != size ||
                 (source.slideLength - geometry.slideLength).abs() > 0.01)) {
           _invalidateCache(deferShiftReset: true);
           source = null;
           _scheduleCapture();
         }
-        if (_loaded && geometry.active && source == null) {
+        if (geometry != null && _loaded && geometry.active && source == null) {
           _scheduleCapture();
         }
         final sourceImage = source?.image;
-        final bleedLimit =
-            geometry.push * (1 + geometry.bow) * 0.85 +
-            (widget.bend.swell * geometry.across * 0.5);
+        final bleedLimit = geometry == null
+            ? 0.0
+            : geometry.push * (1 + geometry.bow) * 0.85 +
+                  (bend!.swell * geometry.across * 0.5);
+        final horizontal = widget.axis == Axis.horizontal;
+        final across = horizontal ? size.height : size.width;
+        final fadeEdge = fade == null
+            ? 0.0
+            : fade.edgeFor(horizontal ? size.width : size.height);
+        final viewportWidth = MediaQuery.maybeSizeOf(context)?.width ?? 800;
+        final showFadeBlur =
+            fade != null &&
+            fade.blur > 0 &&
+            fadeEdge > 0 &&
+            viewportWidth >= DropletCarouselFade.blurBreakpoint;
+        final room = carouselFadeRoom(
+          bend: bend != null,
+          glassActive: geometry?.active ?? false,
+          across: across,
+          swell: bend?.swell ?? 0,
+          fade: fade != null,
+          blur: fade?.blur ?? 0,
+        );
+        final padCross = room;
+        final frameSize = horizontal
+            ? Size(size.width, size.height + 2 * padCross)
+            : Size(size.width + 2 * padCross, size.height);
         return ValueListenableBuilder<double>(
           valueListenable: _shift,
           builder: (context, shift, _) {
@@ -553,6 +766,8 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
             // back to the live slides underneath instead of masking holes from
             // a stale viewport snapshot. Zero per-frame captures.
             final active =
+                bend != null &&
+                geometry != null &&
                 _loaded &&
                 shader != null &&
                 sourceImage != null &&
@@ -574,32 +789,154 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
                 axis: widget.axis,
               );
             }
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                slides,
-                if (active)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: ExcludeSemantics(
-                        child: CustomPaint(
-                          painter: _CarouselEdgePainter(
-                            shader: shader,
-                            source: sourceImage,
-                            geometry: geometry,
-                            axis: widget.axis,
-                            shift: shift,
+            final viewport = SizedBox(
+              width: size.width,
+              height: size.height,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  slides,
+                  if (active)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: CustomPaint(
+                            painter: _CarouselEdgePainter(
+                              shader: shader,
+                              source: sourceImage,
+                              geometry: geometry,
+                              axis: widget.axis,
+                              shift: shift,
+                            ),
                           ),
                         ),
                       ),
                     ),
+                ],
+              ),
+            );
+            Widget content = SizedBox(
+              width: frameSize.width,
+              height: frameSize.height,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: horizontal ? 0 : padCross,
+                    top: horizontal ? padCross : 0,
+                    width: size.width,
+                    height: size.height,
+                    child: viewport,
                   ),
-              ],
+                  if (showFadeBlur)
+                    ..._fadeBlurLayers(
+                      frameSize: frameSize,
+                      fade: fade,
+                      edge: fadeEdge,
+                      horizontal: horizontal,
+                    ),
+                ],
+              ),
+            );
+            if (fade != null && fadeEdge > 0) {
+              content = _fadeMask(
+                child: content,
+                extent: horizontal ? size.width : size.height,
+                edge: fadeEdge,
+                horizontal: horizontal,
+              );
+            }
+            return OverflowBox(
+              minWidth: frameSize.width,
+              maxWidth: frameSize.width,
+              minHeight: frameSize.height,
+              maxHeight: frameSize.height,
+              alignment: Alignment.center,
+              child: content,
             );
           },
         );
       },
     );
+  }
+
+  Widget _fadeMask({
+    required Widget child,
+    required double extent,
+    required double edge,
+    required bool horizontal,
+  }) {
+    if (extent <= 0 || edge <= 0) return child;
+    final fraction = (edge / extent).clamp(0.0, 0.5);
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => ui.Gradient.linear(
+        horizontal ? bounds.centerLeft : bounds.topCenter,
+        horizontal ? bounds.centerRight : bounds.bottomCenter,
+        _fadeMaskColors,
+        carouselFadeMaskStops(fraction),
+      ),
+      child: child,
+    );
+  }
+
+  List<Widget> _fadeBlurLayers({
+    required Size frameSize,
+    required DropletCarouselFade fade,
+    required double edge,
+    required bool horizontal,
+  }) {
+    final layers = <Widget>[];
+    for (var end = 0; end < 2; end++) {
+      final leading = end == 0;
+      for (var i = 0; i < fade.layers; i++) {
+        final sigma = carouselFadeLayerSigma(fade.blur, fade.layers, i);
+        final stops = carouselFadeLayerStops(i, fade.layers);
+        final inner = horizontal
+            ? Offset(
+                leading ? edge : frameSize.width - edge,
+                frameSize.height / 2,
+              )
+            : Offset(
+                frameSize.width / 2,
+                leading ? edge : frameSize.height - edge,
+              );
+        final outer = horizontal
+            ? Offset(leading ? 0 : frameSize.width, frameSize.height / 2)
+            : Offset(frameSize.width / 2, leading ? 0 : frameSize.height);
+        final band = Positioned(
+          left: horizontal ? (leading ? 0 : frameSize.width - edge) : 0,
+          top: horizontal ? 0 : (leading ? 0 : frameSize.height - edge),
+          width: horizontal ? edge : frameSize.width,
+          height: horizontal ? frameSize.height : edge,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: ClipRect(
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (_) => ui.Gradient.linear(
+                    inner,
+                    outer,
+                    carouselFadeLayerColors,
+                    stops,
+                  ),
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(
+                      sigmaX: sigma,
+                      sigmaY: sigma,
+                      tileMode: TileMode.clamp,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        layers.add(band);
+      }
+    }
+    return layers;
   }
 
   Widget _edgeMask({

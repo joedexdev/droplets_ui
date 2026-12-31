@@ -9029,7 +9029,7 @@
               },
               {
                 "name": "controller",
-                "type": "PageController?",
+                "type": "DropletCarouselController?",
                 "kind": "optionalNamed",
                 "default": "null"
               },
@@ -9088,6 +9088,12 @@
                 "default": "null"
               },
               {
+                "name": "fade",
+                "type": "DropletCarouselFade?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
                 "name": "slideGap",
                 "type": "double",
                 "kind": "optionalNamed",
@@ -9123,7 +9129,7 @@
           {
             "kind": "field",
             "name": "controller",
-            "type": "PageController?",
+            "type": "DropletCarouselController?",
             "final": true,
             "readable": true,
             "writable": false
@@ -9140,6 +9146,14 @@
             "kind": "field",
             "name": "duration",
             "type": "Duration",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "fade",
+            "type": "DropletCarouselFade?",
             "final": true,
             "readable": true,
             "writable": false
@@ -9379,6 +9393,174 @@
           }
         ]
       },
+      "DropletCarouselController": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
+        "kind": "class",
+        "name": "DropletCarouselController",
+        "typeParameters": [],
+        "abstract": false,
+        "base": false,
+        "final": false,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "ChangeNotifier",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": false,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "initialPage",
+                "type": "int",
+                "kind": "optionalNamed",
+                "default": "0"
+              },
+              {
+                "name": "viewportFraction",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "1.0"
+              }
+            ],
+            "returnType": "DropletCarouselController"
+          },
+          {
+            "kind": "field",
+            "name": "initialPage",
+            "type": "int",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "viewportFraction",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "getter",
+            "name": "hasClients",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "bool"
+          },
+          {
+            "kind": "getter",
+            "name": "index",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int?"
+          },
+          {
+            "kind": "getter",
+            "name": "page",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "double?"
+          },
+          {
+            "kind": "getter",
+            "name": "progress",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "double"
+          },
+          {
+            "kind": "method",
+            "name": "animateToPage",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "page",
+                "type": "int",
+                "kind": "requiredPositional"
+              },
+              {
+                "name": "duration",
+                "type": "Duration",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.duration"
+              },
+              {
+                "name": "curve",
+                "type": "Curve",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.curve"
+              }
+            ],
+            "returnType": "Future<void>"
+          },
+          {
+            "kind": "method",
+            "name": "dispose",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "void"
+          },
+          {
+            "kind": "method",
+            "name": "jumpToPage",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "page",
+                "type": "int",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "void"
+          },
+          {
+            "kind": "method",
+            "name": "nextPage",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "duration",
+                "type": "Duration",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.duration"
+              },
+              {
+                "name": "curve",
+                "type": "Curve",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.curve"
+              }
+            ],
+            "returnType": "Future<void>"
+          },
+          {
+            "kind": "method",
+            "name": "previousPage",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "duration",
+                "type": "Duration",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.duration"
+              },
+              {
+                "name": "curve",
+                "type": "Curve",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.curve"
+              }
+            ],
+            "returnType": "Future<void>"
+          }
+        ]
+      },
       "DropletCarouselControls": {
         "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
         "kind": "class",
@@ -9409,7 +9591,7 @@
               },
               {
                 "name": "controller",
-                "type": "PageController?",
+                "type": "DropletCarouselController?",
                 "kind": "optionalNamed",
                 "default": "null"
               },
@@ -9517,7 +9699,7 @@
           {
             "kind": "field",
             "name": "controller",
-            "type": "PageController?",
+            "type": "DropletCarouselController?",
             "final": true,
             "readable": true,
             "writable": false
@@ -9649,6 +9831,143 @@
           }
         ]
       },
+      "DropletCarouselFade": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_carousel_edge.dart",
+        "kind": "class",
+        "name": "DropletCarouselFade",
+        "typeParameters": [],
+        "abstract": false,
+        "base": false,
+        "final": false,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "Object",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": true,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "edgeFraction",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0.20"
+              },
+              {
+                "name": "maxEdge",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "240"
+              },
+              {
+                "name": "blur",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "16"
+              },
+              {
+                "name": "layers",
+                "type": "int",
+                "kind": "optionalNamed",
+                "default": "4"
+              }
+            ],
+            "returnType": "DropletCarouselFade"
+          },
+          {
+            "kind": "field",
+            "name": "blur",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "blurBreakpoint",
+            "type": "double",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "640"
+          },
+          {
+            "kind": "field",
+            "name": "edgeFraction",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "layers",
+            "type": "int",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "maxEdge",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "standard",
+            "type": "DropletCarouselFade",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletCarouselFade()"
+          },
+          {
+            "kind": "getter",
+            "name": "hashCode",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int"
+          },
+          {
+            "kind": "method",
+            "name": "==",
+            "operator": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "other",
+                "type": "Object",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "bool"
+          },
+          {
+            "kind": "method",
+            "name": "edgeFor",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "extent",
+                "type": "double",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "double"
+          }
+        ]
+      },
       "DropletCarouselGlide": {
         "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
         "kind": "class",
@@ -9742,7 +10061,7 @@
               },
               {
                 "name": "controller",
-                "type": "PageController?",
+                "type": "DropletCarouselController?",
                 "kind": "optionalNamed",
                 "default": "null"
               },
@@ -9854,7 +10173,7 @@
           {
             "kind": "field",
             "name": "controller",
-            "type": "PageController?",
+            "type": "DropletCarouselController?",
             "final": true,
             "readable": true,
             "writable": false
@@ -9984,7 +10303,7 @@
               },
               {
                 "name": "controller",
-                "type": "PageController?",
+                "type": "DropletCarouselController?",
                 "kind": "optionalNamed",
                 "default": "null"
               },
@@ -10106,7 +10425,7 @@
           {
             "kind": "field",
             "name": "controller",
-            "type": "PageController?",
+            "type": "DropletCarouselController?",
             "final": true,
             "readable": true,
             "writable": false
@@ -10566,7 +10885,7 @@
               },
               {
                 "name": "controller",
-                "type": "PageController?",
+                "type": "DropletCarouselController?",
                 "kind": "optionalNamed",
                 "default": "null"
               },
@@ -10688,7 +11007,7 @@
           {
             "kind": "field",
             "name": "controller",
-            "type": "PageController?",
+            "type": "DropletCarouselController?",
             "final": true,
             "readable": true,
             "writable": false
@@ -14504,6 +14823,12 @@
                 "type": "Color?",
                 "kind": "optionalNamed",
                 "default": "null"
+              },
+              {
+                "name": "share",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "1"
               }
             ],
             "returnType": "DropletFaceProfile"
@@ -14623,6 +14948,14 @@
           {
             "kind": "field",
             "name": "saturation",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "share",
             "type": "double",
             "final": true,
             "readable": true,
@@ -14761,6 +15094,12 @@
                 "type": "bool",
                 "kind": "optionalNamed",
                 "default": "false"
+              },
+              {
+                "name": "share",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
               }
             ],
             "returnType": "DropletFaceProfile"
@@ -34057,6 +34396,46 @@
         "name": "PageWaveFront",
         "typeParameters": [],
         "aliasedType": "({bool done, double energy, double glow, bool hasCleared, double hold, bool launched, double moved, ({double x, double y}) origin, double radius, double spine, double squash, double swell, double tilt, double time})"
+      },
+      "carouselReleaseTargetPixels": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
+        "kind": "function",
+        "name": "carouselReleaseTargetPixels",
+        "static": true,
+        "typeParameters": [],
+        "parameters": [
+          {
+            "name": "pixels",
+            "type": "double",
+            "kind": "requiredNamed"
+          },
+          {
+            "name": "velocity",
+            "type": "double",
+            "kind": "requiredNamed"
+          },
+          {
+            "name": "minScrollExtent",
+            "type": "double",
+            "kind": "requiredNamed"
+          },
+          {
+            "name": "maxScrollExtent",
+            "type": "double",
+            "kind": "requiredNamed"
+          },
+          {
+            "name": "viewportDimension",
+            "type": "double",
+            "kind": "requiredNamed"
+          },
+          {
+            "name": "viewportFraction",
+            "type": "double",
+            "kind": "requiredNamed"
+          }
+        ],
+        "returnType": "double?"
       },
       "showDropletDialog": {
         "definedIn": "package:droplets_ui/src/controls/droplet_dialog.dart",
@@ -40466,7 +40845,7 @@
               },
               {
                 "name": "controller",
-                "type": "PageController?",
+                "type": "DropletCarouselController?",
                 "kind": "optionalNamed",
                 "default": "null"
               },
@@ -40525,6 +40904,12 @@
                 "default": "null"
               },
               {
+                "name": "fade",
+                "type": "DropletCarouselFade?",
+                "kind": "optionalNamed",
+                "default": "null"
+              },
+              {
                 "name": "slideGap",
                 "type": "double",
                 "kind": "optionalNamed",
@@ -40560,7 +40945,7 @@
           {
             "kind": "field",
             "name": "controller",
-            "type": "PageController?",
+            "type": "DropletCarouselController?",
             "final": true,
             "readable": true,
             "writable": false
@@ -40577,6 +40962,14 @@
             "kind": "field",
             "name": "duration",
             "type": "Duration",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "fade",
+            "type": "DropletCarouselFade?",
             "final": true,
             "readable": true,
             "writable": false
@@ -40816,6 +41209,174 @@
           }
         ]
       },
+      "DropletCarouselController": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
+        "kind": "class",
+        "name": "DropletCarouselController",
+        "typeParameters": [],
+        "abstract": false,
+        "base": false,
+        "final": false,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "ChangeNotifier",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": false,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "initialPage",
+                "type": "int",
+                "kind": "optionalNamed",
+                "default": "0"
+              },
+              {
+                "name": "viewportFraction",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "1.0"
+              }
+            ],
+            "returnType": "DropletCarouselController"
+          },
+          {
+            "kind": "field",
+            "name": "initialPage",
+            "type": "int",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "viewportFraction",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "getter",
+            "name": "hasClients",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "bool"
+          },
+          {
+            "kind": "getter",
+            "name": "index",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int?"
+          },
+          {
+            "kind": "getter",
+            "name": "page",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "double?"
+          },
+          {
+            "kind": "getter",
+            "name": "progress",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "double"
+          },
+          {
+            "kind": "method",
+            "name": "animateToPage",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "page",
+                "type": "int",
+                "kind": "requiredPositional"
+              },
+              {
+                "name": "duration",
+                "type": "Duration",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.duration"
+              },
+              {
+                "name": "curve",
+                "type": "Curve",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.curve"
+              }
+            ],
+            "returnType": "Future<void>"
+          },
+          {
+            "kind": "method",
+            "name": "dispose",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "void"
+          },
+          {
+            "kind": "method",
+            "name": "jumpToPage",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "page",
+                "type": "int",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "void"
+          },
+          {
+            "kind": "method",
+            "name": "nextPage",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "duration",
+                "type": "Duration",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.duration"
+              },
+              {
+                "name": "curve",
+                "type": "Curve",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.curve"
+              }
+            ],
+            "returnType": "Future<void>"
+          },
+          {
+            "kind": "method",
+            "name": "previousPage",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "duration",
+                "type": "Duration",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.duration"
+              },
+              {
+                "name": "curve",
+                "type": "Curve",
+                "kind": "optionalNamed",
+                "default": "DropletCarouselGlide.curve"
+              }
+            ],
+            "returnType": "Future<void>"
+          }
+        ]
+      },
       "DropletCarouselControls": {
         "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
         "kind": "class",
@@ -40846,7 +41407,7 @@
               },
               {
                 "name": "controller",
-                "type": "PageController?",
+                "type": "DropletCarouselController?",
                 "kind": "optionalNamed",
                 "default": "null"
               },
@@ -40954,7 +41515,7 @@
           {
             "kind": "field",
             "name": "controller",
-            "type": "PageController?",
+            "type": "DropletCarouselController?",
             "final": true,
             "readable": true,
             "writable": false
@@ -41086,6 +41647,143 @@
           }
         ]
       },
+      "DropletCarouselFade": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_carousel_edge.dart",
+        "kind": "class",
+        "name": "DropletCarouselFade",
+        "typeParameters": [],
+        "abstract": false,
+        "base": false,
+        "final": false,
+        "interface": false,
+        "sealed": false,
+        "mixinClass": false,
+        "supertype": "Object",
+        "mixins": [],
+        "interfaces": [],
+        "members": [
+          {
+            "kind": "constructor",
+            "name": "",
+            "const": true,
+            "factory": false,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "edgeFraction",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "0.20"
+              },
+              {
+                "name": "maxEdge",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "240"
+              },
+              {
+                "name": "blur",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "16"
+              },
+              {
+                "name": "layers",
+                "type": "int",
+                "kind": "optionalNamed",
+                "default": "4"
+              }
+            ],
+            "returnType": "DropletCarouselFade"
+          },
+          {
+            "kind": "field",
+            "name": "blur",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "blurBreakpoint",
+            "type": "double",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "640"
+          },
+          {
+            "kind": "field",
+            "name": "edgeFraction",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "layers",
+            "type": "int",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "maxEdge",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "standard",
+            "type": "DropletCarouselFade",
+            "static": true,
+            "const": true,
+            "readable": true,
+            "writable": false,
+            "constant": "DropletCarouselFade()"
+          },
+          {
+            "kind": "getter",
+            "name": "hashCode",
+            "typeParameters": [],
+            "parameters": [],
+            "returnType": "int"
+          },
+          {
+            "kind": "method",
+            "name": "==",
+            "operator": true,
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "other",
+                "type": "Object",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "bool"
+          },
+          {
+            "kind": "method",
+            "name": "edgeFor",
+            "typeParameters": [],
+            "parameters": [
+              {
+                "name": "extent",
+                "type": "double",
+                "kind": "requiredPositional"
+              }
+            ],
+            "returnType": "double"
+          }
+        ]
+      },
       "DropletCarouselGlide": {
         "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
         "kind": "class",
@@ -41179,7 +41877,7 @@
               },
               {
                 "name": "controller",
-                "type": "PageController?",
+                "type": "DropletCarouselController?",
                 "kind": "optionalNamed",
                 "default": "null"
               },
@@ -41291,7 +41989,7 @@
           {
             "kind": "field",
             "name": "controller",
-            "type": "PageController?",
+            "type": "DropletCarouselController?",
             "final": true,
             "readable": true,
             "writable": false
@@ -41421,7 +42119,7 @@
               },
               {
                 "name": "controller",
-                "type": "PageController?",
+                "type": "DropletCarouselController?",
                 "kind": "optionalNamed",
                 "default": "null"
               },
@@ -41543,7 +42241,7 @@
           {
             "kind": "field",
             "name": "controller",
-            "type": "PageController?",
+            "type": "DropletCarouselController?",
             "final": true,
             "readable": true,
             "writable": false
@@ -42003,7 +42701,7 @@
               },
               {
                 "name": "controller",
-                "type": "PageController?",
+                "type": "DropletCarouselController?",
                 "kind": "optionalNamed",
                 "default": "null"
               },
@@ -42125,7 +42823,7 @@
           {
             "kind": "field",
             "name": "controller",
-            "type": "PageController?",
+            "type": "DropletCarouselController?",
             "final": true,
             "readable": true,
             "writable": false
@@ -45941,6 +46639,12 @@
                 "type": "Color?",
                 "kind": "optionalNamed",
                 "default": "null"
+              },
+              {
+                "name": "share",
+                "type": "double",
+                "kind": "optionalNamed",
+                "default": "1"
               }
             ],
             "returnType": "DropletFaceProfile"
@@ -46060,6 +46764,14 @@
           {
             "kind": "field",
             "name": "saturation",
+            "type": "double",
+            "final": true,
+            "readable": true,
+            "writable": false
+          },
+          {
+            "kind": "field",
+            "name": "share",
             "type": "double",
             "final": true,
             "readable": true,
@@ -46198,6 +46910,12 @@
                 "type": "bool",
                 "kind": "optionalNamed",
                 "default": "false"
+              },
+              {
+                "name": "share",
+                "type": "double?",
+                "kind": "optionalNamed",
+                "default": "null"
               }
             ],
             "returnType": "DropletFaceProfile"
@@ -65494,6 +66212,46 @@
         "name": "PageWaveFront",
         "typeParameters": [],
         "aliasedType": "({bool done, double energy, double glow, bool hasCleared, double hold, bool launched, double moved, ({double x, double y}) origin, double radius, double spine, double squash, double swell, double tilt, double time})"
+      },
+      "carouselReleaseTargetPixels": {
+        "definedIn": "package:droplets_ui/src/controls/droplet_carousel.dart",
+        "kind": "function",
+        "name": "carouselReleaseTargetPixels",
+        "static": true,
+        "typeParameters": [],
+        "parameters": [
+          {
+            "name": "pixels",
+            "type": "double",
+            "kind": "requiredNamed"
+          },
+          {
+            "name": "velocity",
+            "type": "double",
+            "kind": "requiredNamed"
+          },
+          {
+            "name": "minScrollExtent",
+            "type": "double",
+            "kind": "requiredNamed"
+          },
+          {
+            "name": "maxScrollExtent",
+            "type": "double",
+            "kind": "requiredNamed"
+          },
+          {
+            "name": "viewportDimension",
+            "type": "double",
+            "kind": "requiredNamed"
+          },
+          {
+            "name": "viewportFraction",
+            "type": "double",
+            "kind": "requiredNamed"
+          }
+        ],
+        "returnType": "double?"
       },
       "showDropletDialog": {
         "definedIn": "package:droplets_ui/src/controls/droplet_dialog.dart",

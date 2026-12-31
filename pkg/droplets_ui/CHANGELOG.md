@@ -1,3 +1,9 @@
+## 0.2.0-dev.4
+
+- Match Slide-to-confirm hybrid resting optics and continuous face-to-lens transition.
+- Match floating-tab selected ink and magnified foreground while reusing static control, shadow and text work.
+- Improve Carousel motion and edge composition with source-derived behavior.
+
 ## 0.2.0-dev.3
 
 - Correct enabled text-editor semantics and verify Input typing and Select Search filtering through real browser inputs.
@@ -24,7 +30,7 @@ Development prerelease for Flutter 3.50.4 / Dart 3.14.4. Breaking rename from th
 
 - Action APIs: `onPressed` / `onConfirm` return a `Future`; `DropletActionButton`, `DropletSlideToConfirm` and the blocks report `onStarted`, `onCompleted` and `onError(error, stackTrace)`, accept `contentBuilder` for custom phase content, and can share an external `DropletActionController` for coordinated disabled state. `resetKey` reloads when the underlying record changes.
 - Button presets and styling: `DropletButton` `size` / `variant`, `DropletButton.styleFrom`, `DropletButtonGroup`, `DropletActionTarget` / `.builder`, and the `.tonal` / `.tonalIcon` button variants.
-- Composable blocks: `DropletSettingsCard`, `DropletMediaToolbar`, `DropletCheckoutConfirmation` and `DropletGalleryCarousel`; the gallery carousel accepts a standard `PageController` and optional autoplay.
+- Composable blocks: `DropletSettingsCard`, `DropletMediaToolbar`, `DropletCheckoutConfirmation` and `DropletGalleryCarousel`; the gallery carousel accepts a logical `DropletCarouselController` and optional autoplay.
 - Shared optics: `DropletGroup.disjoint` shares live input across non-overlapping lenses. `DropletScene.painted` paints a decorative scene once; opt into `regionalCapture` for localized glass over a changing widget background. Bounded blur reuse, refresh-aware adaptive quality, and reduced unnecessary button and segmented-control animation work.
 - Includes the icon-button label-size continuity from 0.1.0-dev.2.
 

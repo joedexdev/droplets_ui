@@ -1,3 +1,4 @@
+import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/catalog_variants/carousel_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/carousel_vertical_demo.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,8 +17,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        double page() =>
-            tester.widget<PageView>(find.byType(PageView)).controller!.page!;
+        double page() => tester
+            .widget<DropletCarousel>(find.byType(DropletCarousel))
+            .controller!
+            .page!;
         expect(page(), 1);
         await tester.tap(find.bySemanticsLabel('Slide 3'));
         await tester.pumpAndSettle();

@@ -501,7 +501,7 @@ class CarouselDemoStepButton extends StatelessWidget {
   final bool vertical;
   final bool small;
   final Color ink;
-  final PageController controller;
+  final DropletCarouselController controller;
   final int itemCount;
 
   @override

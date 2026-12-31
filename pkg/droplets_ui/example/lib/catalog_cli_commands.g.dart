@@ -152,7 +152,11 @@ const catalogCliItemsBySource = <String, List<String>>{
   'lib/catalog_variants/switch_colors_demo.dart': ['switch'],
   'lib/catalog_variants/tab_bar_basic_demo.dart': ['tabs', 'action-target'],
   'lib/catalog_variants/tab_bar_lens_demo.dart': ['tabs', 'action-target'],
-  'lib/catalog_variants/tabs_basic_demo.dart': ['tabs', 'animated-counter'],
+  'lib/catalog_variants/tabs_basic_demo.dart': [
+    'tabs',
+    'action-target',
+    'animated-counter',
+  ],
   'lib/catalog_variants/tabs_custom_demo.dart': ['tabs', 'animated-counter'],
   'lib/catalog_variants/tabs_icons_demo.dart': ['tabs'],
   'lib/catalog_variants/tabs_vertical_demo.dart': ['tabs', 'action-target'],

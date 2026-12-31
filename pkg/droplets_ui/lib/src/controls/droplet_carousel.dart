@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart'
+    show PointerDeviceKind, PointerPanZoomEndEvent, PointerPanZoomStartEvent;
 
-import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/rendering.dart' show RenderProxyBox, ScrollDirection;
 import 'package:flutter/widgets.dart';
 
 import '../physics/droplet_accessible_motion.dart';
@@ -13,7 +14,8 @@ import 'droplet_action_target.dart';
 import 'droplet_button.dart';
 import 'droplet_carousel_edge.dart';
 
-export 'droplet_carousel_edge.dart' show DropletCarouselBend;
+export 'droplet_carousel_edge.dart'
+    show DropletCarouselBend, DropletCarouselFade;
 
 /// The critically damped glide a slide is shown arriving on, from upstream
 /// `CAROUSEL.glide` (glass-carousel.tsx, omega 5 rad/s).
@@ -45,19 +47,243 @@ class _CriticallyDampedGlideCurve extends Curve {
   }
 }
 
-bool _controllerAttached(PageController controller) =>
-    controller.hasClients && controller.positions.length == 1;
+/// Source UI SDK carousel release physics (`sheetPhysics.ios`):
+/// response 0.34 s, critically damped at rest and momentum-damped (0.88)
+/// once release velocity reaches 0.5 px/ms (500 px/s).
+SpringDescription _carouselReleaseSpring({required bool momentum}) {
+  const omega = 2 * math.pi / 0.34;
+  final zeta = momentum ? 0.88 : 1.0;
+  return SpringDescription(
+    mass: 1,
+    stiffness: omega * omega,
+    damping: 2 * zeta * omega,
+  );
+}
 
-int _controllerPageIndex(PageController controller, {int? itemCount}) {
-  int page;
-  if (_controllerAttached(controller)) {
-    final current = controller.page;
-    page = current == null || !current.isFinite
-        ? controller.initialPage
-        : current.round();
-  } else {
-    page = controller.initialPage;
+/// Source UI SDK snap target selection (`chooseSnapTarget` in projection.js,
+/// carousel-api.js uses `projectionRate: .99`, `minFlingVelocity: .5` px/ms,
+/// `skipSnapPoints: true`). Velocity is logical px/s; page positions are
+/// multiples of [viewportDimension] * [viewportFraction].
+@visibleForTesting
+double? carouselReleaseTargetPixels({
+  required double pixels,
+  required double velocity,
+  required double minScrollExtent,
+  required double maxScrollExtent,
+  required double viewportDimension,
+  required double viewportFraction,
+}) {
+  if (!pixels.isFinite ||
+      !velocity.isFinite ||
+      !minScrollExtent.isFinite ||
+      !maxScrollExtent.isFinite ||
+      maxScrollExtent < minScrollExtent ||
+      !viewportDimension.isFinite ||
+      viewportDimension <= 0 ||
+      !viewportFraction.isFinite ||
+      viewportFraction <= 0) {
+    return null;
   }
+  final unit = math.max(1.0, viewportDimension * viewportFraction);
+  final span = maxScrollExtent - minScrollExtent;
+  final count = math.max(1, (span / unit).round() + 1);
+  final candidates = <double>[
+    for (var i = 0; i < count; i++)
+      math.min(maxScrollExtent, minScrollExtent + i * unit),
+  ];
+  if (candidates.last < maxScrollExtent - 0.5) {
+    candidates.add(maxScrollExtent);
+  }
+  int nearest(double value) {
+    var best = 0;
+    for (var i = 1; i < candidates.length; i++) {
+      if ((candidates[i] - value).abs() < (candidates[best] - value).abs()) {
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  const minFlingVelocity = 500.0; // .5 px/ms in Flutter px/s
+  if (velocity.abs() < minFlingVelocity) {
+    return candidates[nearest(pixels)];
+  }
+  const projectRate = .99;
+  final projected =
+      pixels + velocity * projectRate / (1 - projectRate) / 1000.0;
+  var target = nearest(projected);
+  final direction = velocity.sign;
+  final next = direction > 0
+      ? candidates.indexWhere((c) => c > pixels + 0.5)
+      : candidates.lastIndexWhere((c) => c < pixels - 0.5);
+  final isBehind = direction > 0
+      ? candidates[target] <= pixels + 0.5
+      : candidates[target] >= pixels - 0.5;
+  if (isBehind && next != -1) target = next;
+  return candidates[target];
+}
+
+class _DropletCarouselPhysics extends ScrollPhysics {
+  const _DropletCarouselPhysics({super.parent});
+
+  @override
+  _DropletCarouselPhysics applyTo(ScrollPhysics? ancestor) =>
+      _DropletCarouselPhysics(parent: buildParent(ancestor));
+
+  @override
+  SpringDescription get spring => _carouselReleaseSpring(momentum: false);
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    final fraction = position is PageMetrics ? position.viewportFraction : 1.0;
+    final target = carouselReleaseTargetPixels(
+      pixels: position.pixels,
+      velocity: velocity,
+      minScrollExtent: position.minScrollExtent,
+      maxScrollExtent: position.maxScrollExtent,
+      viewportDimension: position.viewportDimension,
+      viewportFraction: fraction,
+    );
+    if (target == null) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    if ((target - position.pixels).abs() <= 1e-9) return null;
+    return ScrollSpringSimulation(
+      _carouselReleaseSpring(momentum: velocity.abs() >= 500.0),
+      position.pixels,
+      target,
+      velocity,
+      tolerance: const Tolerance(velocity: 20.0, distance: 0.5),
+    );
+  }
+}
+
+/// Logical controller for [DropletCarousel].
+///
+/// Mirrors Flutter's page-controller ergonomics without exposing physical
+/// page rotation. Logical pages are always `0..itemCount-1`; [index] is the
+/// selected logical page (updated at selection time for programmatic moves,
+/// matching UI SDK's page state), [page] is the continuous cyclic scroll
+/// position modulo `itemCount` (used by slide scale/dim/progress), and
+/// [progress] is `page / itemCount` in `0..1`.
+class DropletCarouselController extends ChangeNotifier {
+  DropletCarouselController({this.initialPage = 0, this.viewportFraction = 1.0})
+    : assert(initialPage >= 0),
+      assert(viewportFraction > 0 && viewportFraction < double.infinity);
+
+  final int initialPage;
+  final double viewportFraction;
+
+  _DropletCarouselState? _state;
+  bool _disposed = false;
+
+  /// Whether this controller is attached to a mounted carousel.
+  bool get hasClients => _state != null && _state!.mounted;
+
+  /// Selected logical page, or null before attachment/disposal.
+  int? get index => _state?._index;
+
+  /// Continuous cyclic logical position in `[0, itemCount)`.
+  double? get page => _state?._controllerPage;
+
+  /// Normalized cyclic progress `page / itemCount` in `[0, 1]`.
+  double get progress => _state?._controllerProgress ?? 0;
+
+  void _requireAttached() {
+    if (_disposed) {
+      throw StateError('DropletCarouselController has been disposed.');
+    }
+    if (_state == null) {
+      throw StateError(
+        'DropletCarouselController is not attached to a DropletCarousel.',
+      );
+    }
+  }
+
+  void _attach(_DropletCarouselState state) {
+    if (_disposed) {
+      throw StateError('Cannot attach a disposed DropletCarouselController.');
+    }
+    if (_state != null && !identical(_state, state)) {
+      throw StateError(
+        'DropletCarouselController is already attached to another carousel.',
+      );
+    }
+    _state = state;
+  }
+
+  void _detach(_DropletCarouselState state) {
+    if (identical(_state, state)) _state = null;
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Animates to logical [page]. The returned future completes when the
+  /// transition settles, is superseded by another controller action, or the
+  /// carousel/controller is disposed or detached.
+  Future<void> animateToPage(
+    int page, {
+    Duration duration = DropletCarouselGlide.duration,
+    Curve curve = DropletCarouselGlide.curve,
+  }) {
+    _requireAttached();
+    return _state!._animateToPageFromController(page, duration, curve);
+  }
+
+  /// Immediately selects logical [page].
+  void jumpToPage(int page) {
+    _requireAttached();
+    _state!._jumpToPageFromController(page);
+  }
+
+  Future<void> nextPage({
+    Duration duration = DropletCarouselGlide.duration,
+    Curve curve = DropletCarouselGlide.curve,
+  }) {
+    _requireAttached();
+    final state = _state!;
+    final target = _nextLogical(state._index, 1, state.widget);
+    if (target == null) return Future<void>.value();
+    return state._animateToPageFromController(target, duration, curve);
+  }
+
+  Future<void> previousPage({
+    Duration duration = DropletCarouselGlide.duration,
+    Curve curve = DropletCarouselGlide.curve,
+  }) {
+    _requireAttached();
+    final state = _state!;
+    final target = _nextLogical(state._index, -1, state.widget);
+    if (target == null) return Future<void>.value();
+    return state._animateToPageFromController(target, duration, curve);
+  }
+
+  int? _nextLogical(int current, int step, DropletCarousel widget) {
+    final count = widget.itemCount;
+    if (count <= 1) return null;
+    final next = current + step;
+    if (next >= 0 && next < count) return next;
+    if (!widget.loop) return null;
+    return (next + count) % count;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    final state = _state;
+    _state = null;
+    if (state != null) state._handleControllerDisposed(this);
+    super.dispose();
+  }
+}
+
+int _controllerIndex(DropletCarouselController controller, {int? itemCount}) {
+  var page = controller.index ?? controller.initialPage;
   if (itemCount != null && itemCount > 0) {
     page = page.clamp(0, itemCount - 1);
   }
@@ -65,12 +291,12 @@ int _controllerPageIndex(PageController controller, {int? itemCount}) {
 }
 
 int? _stepTarget(
-  PageController controller,
+  DropletCarouselController controller,
   int? itemCount,
   bool loop,
   bool previous,
 ) {
-  final current = _controllerPageIndex(controller, itemCount: itemCount);
+  final current = _controllerIndex(controller, itemCount: itemCount);
   final count = itemCount;
   if (count != null) {
     if (count <= 1) return null;
@@ -86,17 +312,15 @@ int? _stepTarget(
 }
 
 void _goToControllerPage(
-  PageController controller,
+  DropletCarouselController controller,
   int target,
   BuildContext context,
   Duration duration,
   Curve curve,
 ) {
-  if (!_controllerAttached(controller)) return;
+  if (!controller.hasClients) return;
   final reduced = dropletReducedMotion(context);
-  if (reduced ||
-      duration.inMicroseconds <= 0 ||
-      (target - _controllerPageIndex(controller)).abs() > 1) {
+  if (reduced || duration.inMicroseconds <= 0) {
     controller.jumpToPage(target);
   } else {
     unawaited(
@@ -118,10 +342,12 @@ void _goToControllerPage(
 /// true and stops at the last page otherwise, and a tick arriving while a
 /// previous glide is still in flight is skipped and re-armed.
 ///
-/// An optional [controller] remains owned by the caller. Page changes made
-/// through that controller, including [PageController.jumpToPage] and
-/// [PageController.animateToPage], are reflected by the carousel and reported
-/// through [onPageChanged].
+/// An optional [controller] remains owned by the caller. Logical page changes
+/// made through [DropletCarouselController.jumpToPage] and
+/// [DropletCarouselController.animateToPage] are reflected by the carousel and
+/// reported through [onPageChanged] at selection time (source UI SDK page
+/// state semantics); [controller] reports continuous visual position through
+/// [DropletCarouselController.page] while settling.
 class DropletCarousel extends StatefulWidget {
   const DropletCarousel.builder({
     super.key,
@@ -137,6 +363,7 @@ class DropletCarousel extends StatefulWidget {
     this.curve = DropletCarouselGlide.curve,
     this.loop = true,
     this.bend,
+    this.fade,
     this.slideGap = 0,
   }) : assert(itemCount >= 0),
        assert(autoplayInterval > Duration.zero),
@@ -145,14 +372,15 @@ class DropletCarousel extends StatefulWidget {
   /// Number of lazily built pages.
   final int itemCount;
 
-  /// Builds the page at the requested index.
+  /// Builds the page at the requested logical index.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Optional caller-owned page controller. It is never disposed here.
-  final PageController? controller;
+  /// Optional caller-owned logical controller. It is never disposed here.
+  final DropletCarouselController? controller;
 
-  /// Called after the centered page changes, including external controller
-  /// changes and indicator jumps.
+  /// Called when the selected logical page changes: immediately at target
+  /// selection for programmatic moves, or when a drag/scroll centers on a new
+  /// logical page. This mirrors UI SDK's page-state change (not settle).
   final ValueChanged<int>? onPageChanged;
 
   /// Axis along which pages are scrolled.
@@ -184,6 +412,10 @@ class DropletCarousel extends StatefulWidget {
   /// kit's tuned glass (used by the pinned demos).
   final DropletCarouselBend? bend;
 
+  /// Optional progressive fade/blur at the two ends, matching the source
+  /// `fade` prop. Off by default; combined with [bend] both layers apply.
+  final DropletCarouselFade? fade;
+
   /// Space between slide faces inside each page extent, in logical pixels.
   /// Only used to size [bend]'s glass from the middle slide; a PageView page
   /// that pads its child by half the gap each side passes the same value.
@@ -195,8 +427,18 @@ class DropletCarousel extends StatefulWidget {
 
 class _DropletCarouselState extends State<DropletCarousel>
     with WidgetsBindingObserver {
-  late PageController _controller;
+  late DropletCarouselController _carouselController;
   bool _ownsController = false;
+  PageController? _physical;
+  int _rotation = 0;
+  int _neighborRadius = 0;
+  bool _loopActive = false;
+  bool _suppressPhysicalPage = false;
+  bool _suppressScrollNotifications = false;
+  Completer<void>? _pendingAnimation;
+  int _animationSerial = 0;
+
+  final ValueNotifier<int> _contentRevision = ValueNotifier<int>(0);
   final FocusNode _focusNode = FocusNode(
     debugLabel: 'DropletCarousel',
     canRequestFocus: false,
@@ -210,7 +452,6 @@ class _DropletCarouselState extends State<DropletCarousel>
   bool _autoplayArmedRunning = false;
   int _index = 0;
   int _reportedIndex = 0;
-  int? _programmaticTarget;
   bool _playing = false;
   bool _reduced = false;
   bool _tickerMode = true;
@@ -222,17 +463,157 @@ class _DropletCarouselState extends State<DropletCarousel>
   bool _navigating = false;
   bool _dependenciesSynced = false;
   bool _reconcileScheduled = false;
-  int _navigation = 0;
   bool _disposed = false;
+  bool _autoplayRestartPending = false;
+
+  void _handlePagePaint() {
+    if (!_disposed) _contentRevision.value++;
+  }
+
+  int _clampIndex(int value) =>
+      widget.itemCount <= 0 ? 0 : value.clamp(0, widget.itemCount - 1);
+
+  static int _mod(int value, int count) =>
+      count <= 0 ? 0 : ((value % count) + count) % count;
+
+  static int _neighborRadiusFor(double fraction) {
+    if (!fraction.isFinite || fraction <= 0) return 0;
+    final value = 1 / (2 * fraction) - 0.5;
+    return value <= 0 ? 0 : value.ceil();
+  }
+
+  /// Maximum number of page cells a viewport can intersect at a fractional
+  /// scroll position. A viewport covering `m` page extents still overlaps one
+  /// extra cell at either end unless aligned exactly to page boundaries.
+  static int _maxViewportSlotsFor(double fraction) {
+    if (!fraction.isFinite || fraction <= 0) return 0;
+    final pages = 1 / fraction;
+    if (!pages.isFinite) return 1 << 30;
+    final nearest = pages.roundToDouble();
+    final whole = (pages - nearest).abs() < 1e-9;
+    return (whole ? nearest.ceil() : pages.ceil()) + 1;
+  }
+
+  /// Mirrors source `canLoop`: maxScroll >= 2 * step - 1 requires at least
+  /// three pages for integer page steps of at least one pixel, and the
+  /// viewport must not cover more cells than there are unique logical pages.
+  /// Otherwise a cyclic ring would have to show the same page at both edges.
+  static bool _canLoopFor(int count, double fraction) {
+    if (count < 3) return false;
+    if (!fraction.isFinite || fraction <= 0) return false;
+    return count >= _maxViewportSlotsFor(fraction);
+  }
+
+  int _logicalForSlot(int slot) {
+    final count = widget.itemCount;
+    if (count <= 0) return 0;
+    if (!_loopActive) return slot.clamp(0, count - 1);
+    return _mod(slot + _rotation, count);
+  }
+
+  int _slotForLogical(int logical) {
+    final count = widget.itemCount;
+    if (count <= 0) return 0;
+    if (!_loopActive) return logical.clamp(0, count - 1);
+    return _mod(logical - _rotation, count);
+  }
+
+  double _continuousLogicalPage(double physicalPage) {
+    final count = widget.itemCount;
+    if (count <= 0) return 0;
+    if (!_loopActive) return physicalPage.clamp(0.0, count - 1.0).toDouble();
+    final raw = (physicalPage + _rotation) % count;
+    return raw < 0 ? raw + count : raw;
+  }
+
+  double get _controllerPage {
+    final count = widget.itemCount;
+    if (count <= 0) return 0;
+    final physical = _physical;
+    if (physical == null || !physical.hasClients) return _index.toDouble();
+    final page = physical.page;
+    if (page == null || !page.isFinite) return _index.toDouble();
+    return _continuousLogicalPage(page);
+  }
+
+  double get _controllerProgress {
+    final count = widget.itemCount;
+    return count <= 0 ? 0 : _controllerPage / count;
+  }
+
+  double _visualPixels(PageController controller) {
+    if (!controller.hasClients || controller.positions.length != 1) return 0;
+    final position = controller.position;
+    final pixels = position.pixels;
+    if (!_loopActive || widget.itemCount <= 1) return pixels;
+    final unit =
+        position.viewportDimension * _carouselController.viewportFraction;
+    if (!unit.isFinite || unit <= 0) return pixels;
+    return pixels + _rotation * unit;
+  }
+
+  void _handlePhysicalScroll() {
+    if (_disposed) return;
+    _carouselController._notify();
+  }
+
+  PageController _createPhysical(int logicalInitial) {
+    final count = widget.itemCount;
+    final fraction = _carouselController.viewportFraction;
+    _neighborRadius = _neighborRadiusFor(fraction);
+    _loopActive = widget.loop && _canLoopFor(count, fraction);
+    _index = _clampIndex(logicalInitial);
+    int initialSlot;
+    if (_loopActive) {
+      final center = count ~/ 2;
+      _rotation = _mod(_index - center, count);
+      initialSlot = center;
+    } else {
+      _rotation = 0;
+      initialSlot = _index;
+    }
+    final physical = PageController(
+      viewportFraction: fraction,
+      initialPage: initialSlot,
+    );
+    physical.addListener(_handlePhysicalScroll);
+    return physical;
+  }
+
+  void _replacePhysical(int logicalInitial) {
+    final old = _physical;
+    old?.removeListener(_handlePhysicalScroll);
+    if (old != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+    _physical = _createPhysical(logicalInitial);
+  }
+
+  void _completePendingAnimation() {
+    _animationSerial++;
+    final pending = _pendingAnimation;
+    _pendingAnimation = null;
+    if (pending != null && !pending.isCompleted) pending.complete();
+  }
+
+  void _handleControllerDisposed(DropletCarouselController controller) {
+    if (!identical(_carouselController, controller)) return;
+    _completePendingAnimation();
+    _navigating = false;
+  }
 
   @override
   void initState() {
     super.initState();
     _playing = widget.autoplay;
     _autoplayRemaining = widget.autoplayInterval;
-    _controller = widget.controller ?? PageController();
-    _ownsController = widget.controller == null;
-    _index = _clampIndex(_controllerPageIndex(_controller));
+    final supplied = widget.controller;
+    _carouselController =
+        supplied ??
+        DropletCarouselController(initialPage: 0, viewportFraction: 1.0);
+    _ownsController = supplied == null;
+    _carouselController._attach(this);
+    _physical = _createPhysical(_carouselController.initialPage);
     _reportedIndex = _index;
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
@@ -241,12 +622,8 @@ class _DropletCarouselState extends State<DropletCarousel>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _handleFocusChange();
-      _reconcileController();
     });
   }
-
-  int _clampIndex(int value) =>
-      widget.itemCount <= 0 ? 0 : value.clamp(0, widget.itemCount - 1);
 
   @override
   void didChangeDependencies() {
@@ -271,26 +648,47 @@ class _DropletCarouselState extends State<DropletCarousel>
     super.didUpdateWidget(oldWidget);
     var resync = false;
     if (oldWidget.controller != widget.controller) {
-      final previous = _controller;
+      _completePendingAnimation();
+      _navigating = false;
+      final previous = _carouselController;
       final previousOwned = _ownsController;
-      _controller = widget.controller ?? PageController(initialPage: _index);
-      _ownsController = widget.controller == null;
-      if (previousOwned) _retireController(previous);
-      _index = _clampIndex(_controllerPageIndex(_controller));
-      _scheduleReconcile();
+      previous._detach(this);
+      if (previousOwned) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+      }
+      final currentIndex = _index;
+      final supplied = widget.controller;
+      _carouselController =
+          supplied ??
+          DropletCarouselController(
+            initialPage: _clampIndex(currentIndex),
+            viewportFraction: 1.0,
+          );
+      _ownsController = supplied == null;
+      _carouselController._attach(this);
+      final initial = supplied == null
+          ? _clampIndex(currentIndex)
+          : _clampIndex(supplied.initialPage);
+      _replacePhysical(initial);
+      _reportedIndex = _index;
       resync = true;
     }
     if (oldWidget.itemCount != widget.itemCount) {
+      _completePendingAnimation();
+      _navigating = false;
       final clamped = _clampIndex(_index);
       if (clamped != _index) {
         _index = clamped;
-        // PageView may clamp its position silently during layout.
-        // Report the corrected selection once, outside the build phase.
-        if (widget.itemCount > 0) {
-          _pendingClamp = clamped;
-        }
+        if (widget.itemCount > 0) _pendingClamp = clamped;
       }
+      _replacePhysical(_index);
       _scheduleReconcile();
+      resync = true;
+    }
+    if (oldWidget.loop != widget.loop) {
+      _completePendingAnimation();
+      _navigating = false;
+      _replacePhysical(_index);
       resync = true;
     }
     var restart = false;
@@ -303,15 +701,7 @@ class _DropletCarouselState extends State<DropletCarousel>
       resync = true;
       restart = true;
     }
-    if (oldWidget.loop != widget.loop) {
-      resync = true;
-      restart = true;
-    }
     if (resync) _syncAutoplay(restart: restart);
-  }
-
-  void _retireController(PageController controller) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
   }
 
   int? _pendingClamp;
@@ -321,31 +711,14 @@ class _DropletCarouselState extends State<DropletCarousel>
     _reconcileScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _reconcileScheduled = false;
-      if (!mounted) return;
-      _reconcileController();
+      if (!mounted || _disposed) return;
       if (_pendingClamp == _index && widget.itemCount > 0) {
         _reportedIndex = _index;
         widget.onPageChanged?.call(_index);
+        _carouselController._notify();
       }
       _pendingClamp = null;
     });
-  }
-
-  void _reconcileController() {
-    if (!mounted || _disposed) return;
-    final count = widget.itemCount;
-    if (count <= 0 || !_controllerAttached(_controller)) return;
-    final page = _controller.page;
-    if (page == null || !page.isFinite) return;
-    final current = page.round();
-    if (current < 0 || current >= count) {
-      _controller.jumpToPage(count - 1);
-    } else if (current != _index) {
-      setState(() {
-        _index = current;
-        _reportedIndex = current;
-      });
-    }
   }
 
   @override
@@ -367,11 +740,20 @@ class _DropletCarouselState extends State<DropletCarousel>
     if (_pointers.add(event.pointer)) _syncAutoplay();
   }
 
+  void _handlePointerPanZoomStart(PointerPanZoomStartEvent event) {
+    if (_pointers.add(event.pointer)) _syncAutoplay();
+  }
+
   void _handlePointerEnd(PointerEvent event) {
     if (_pointers.remove(event.pointer)) _syncAutoplay();
   }
 
+  void _handlePointerPanZoomEnd(PointerPanZoomEndEvent event) {
+    if (_pointers.remove(event.pointer)) _syncAutoplay();
+  }
+
   bool _handleScrollNotification(ScrollNotification notification) {
+    if (_suppressScrollNotifications) return false;
     if (notification.depth != 0) return false;
     if (notification is ScrollStartNotification) {
       var changed = false;
@@ -394,9 +776,79 @@ class _DropletCarouselState extends State<DropletCarousel>
       final changed = _scrollInProgress || _userScrolling;
       _scrollInProgress = false;
       _userScrolling = false;
-      if (changed) _syncAutoplay();
+      if (changed) {
+        _syncAutoplay();
+        _scheduleUserScrollRecenter();
+      }
     }
     return false;
+  }
+
+  bool _isIdleForRecenter() {
+    final physical = _physical;
+    if (physical == null || !physical.hasClients) return false;
+    if (_pointers.isNotEmpty) return false;
+    if (physical.position.isScrollingNotifier.value) return false;
+    return true;
+  }
+
+  void _scheduleUserScrollRecenter() {
+    if (_navigating) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _disposed || _navigating || _scrollInProgress) return;
+      if (!_isIdleForRecenter()) return;
+      final physical = _physical;
+      if (physical == null || !physical.hasClients) return;
+      final raw = physical.page;
+      if (raw == null || !raw.isFinite) return;
+      final slot = raw.round().clamp(0, widget.itemCount - 1);
+      final logical = _logicalForSlot(slot);
+      if (logical != _index) {
+        setState(() => _index = logical);
+        _notifyPageChanged(logical);
+        _carouselController._notify();
+      }
+      _recenterAtRest(logical: logical);
+      if (_autoplayRestartPending) {
+        _autoplayRestartPending = false;
+        _syncAutoplay(restart: true);
+      }
+    });
+  }
+
+  void _jumpPhysical(int page) {
+    final physical = _physical;
+    if (physical == null || !physical.hasClients) return;
+    _suppressScrollNotifications = true;
+    _suppressPhysicalPage = true;
+    physical.jumpToPage(page);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _suppressScrollNotifications = false;
+      _suppressPhysicalPage = false;
+    });
+  }
+
+  void _recenterAtRest({required int logical}) {
+    if (!_loopActive || !mounted || _disposed || _navigating) return;
+    if (!_isIdleForRecenter()) return;
+    final physical = _physical;
+    final count = widget.itemCount;
+    if (physical == null || !physical.hasClients || count <= 0) return;
+    final raw = physical.page;
+    if (raw == null || !raw.isFinite) return;
+    final center = count ~/ 2;
+    final current = raw.round().clamp(0, count - 1);
+    final newRotation = _mod(logical - center, count);
+    if (current == center &&
+        newRotation == _rotation &&
+        (raw - center).abs() < 1e-6) {
+      return;
+    }
+    setState(() {
+      _rotation = newRotation;
+    });
+    _jumpPhysical(center);
+    _carouselController._notify();
   }
 
   bool get _canAutoplay {
@@ -478,83 +930,250 @@ class _DropletCarouselState extends State<DropletCarousel>
     unawaited(_goToIndex(target, autoplay: true));
   }
 
-  Future<void> _goToIndex(int target, {bool autoplay = false}) async {
+  void _validateTarget(int page) {
+    final count = widget.itemCount;
+    if (count <= 0) {
+      throw RangeError.range(page, 0, 0, 'page', 'Carousel has no pages.');
+    }
+    if (page < 0 || page >= count) {
+      throw RangeError.range(page, 0, count - 1, 'page');
+    }
+  }
+
+  Future<void> _goToIndex(int target, {bool autoplay = false}) =>
+      _startProgrammatic(widget.duration, widget.curve, target);
+
+  Future<void> _animateToPageFromController(
+    int page,
+    Duration duration,
+    Curve curve,
+  ) {
+    _validateTarget(page);
+    return _startProgrammatic(duration, curve, page);
+  }
+
+  void _jumpToPageFromController(int page) {
+    _validateTarget(page);
+    _jumpToPageInternal(page);
+  }
+
+  void _jumpToPageInternal(int page) {
+    if (!mounted || _disposed) return;
     final count = widget.itemCount;
     if (count <= 0) return;
-    final bounded = target.clamp(0, count - 1);
-    final controller = _controller;
-    if (!_controllerAttached(controller)) {
-      _syncAutoplay();
+    _completePendingAnimation();
+    _navigating = false;
+    final stopAtEnd =
+        !widget.loop && count > 1 && _playing && page >= count - 1;
+    if (page != _index || stopAtEnd) {
+      setState(() {
+        _index = page;
+        if (stopAtEnd) _playing = false;
+      });
+    }
+    _notifyPageChanged(page);
+    _carouselController._notify();
+    _syncAutoplay(restart: true);
+    if (_physical == null || !_physical!.hasClients) {
+      _replacePhysical(page);
       return;
     }
-    final request = ++_navigation;
-    final previous = _index;
+    if (_loopActive) {
+      final center = count ~/ 2;
+      final newRotation = _mod(page - center, count);
+      setState(() => _rotation = newRotation);
+      _jumpPhysical(center);
+    } else {
+      _jumpPhysical(page);
+    }
+  }
+
+  Future<void> _startProgrammatic(Duration duration, Curve curve, int target) {
+    if (!mounted || _disposed) return Future<void>.value();
+    final count = widget.itemCount;
+    if (count <= 0) return Future<void>.value();
+    final bounded = target.clamp(0, count - 1);
+    _completePendingAnimation();
+    final wasNavigating = _navigating;
+    _navigating = false;
+    final physical = _physical;
+    final hadClients = physical != null && physical.hasClients;
+    int fromLogical = _index;
+    int currentSlot = 0;
+    if (hadClients) {
+      final raw = physical.page;
+      if (raw != null && raw.isFinite) {
+        currentSlot = raw.round().clamp(0, count - 1);
+        if ((raw - currentSlot).abs() > 1e-6) {
+          _jumpPhysical(currentSlot);
+        }
+        fromLogical = _logicalForSlot(currentSlot);
+      }
+    } else if (_loopActive) {
+      currentSlot = count ~/ 2;
+      fromLogical = _index;
+    }
     final stopAtEnd =
         !widget.loop && count > 1 && _playing && bounded >= count - 1;
-    if (bounded != _index || stopAtEnd) {
+    if (bounded != _index || stopAtEnd || wasNavigating) {
       setState(() {
         _index = bounded;
         if (stopAtEnd) _playing = false;
       });
     }
-    _programmaticTarget = bounded;
-    // Source UI SDK changes page state and restarts the autoplay interval at
-    // selection time, not when the glide crosses halfway; the slide's progress
-    // therefore spans the full interval from this moment.
     _notifyPageChanged(bounded);
+    _carouselController._notify();
     _syncAutoplay(restart: true);
-    final animate =
-        !_reduced &&
-        (bounded - previous).abs() == 1 &&
-        widget.duration.inMicroseconds > 0;
-    if (!animate) {
-      _navigating = false;
-      controller.jumpToPage(bounded);
-      if (request == _navigation && mounted && !_disposed) {
-        if (_programmaticTarget == bounded) _programmaticTarget = null;
-        _syncAutoplay();
-      }
-      return;
-    }
+    final completer = Completer<void>();
+    _pendingAnimation = completer;
     _navigating = true;
-    try {
-      await controller.animateToPage(
-        bounded,
-        duration: widget.duration,
-        curve: widget.curve,
-      );
-    } finally {
-      if (mounted && !_disposed && request == _navigation) {
+    final serial = _animationSerial;
+    if (!hadClients) {
+      _replacePhysical(bounded);
+      _navigating = false;
+      if (identical(_pendingAnimation, completer)) _pendingAnimation = null;
+      if (!completer.isCompleted) completer.complete();
+      return completer.future;
+    }
+    if (_loopActive) {
+      final rawDelta = _mod(bounded - fromLogical, count);
+      final delta = rawDelta > count ~/ 2 ? rawDelta - count : rawDelta;
+      if (delta == 0) {
+        _recenterAtRest(logical: bounded);
         _navigating = false;
-        if (_programmaticTarget == bounded) _programmaticTarget = null;
+        if (identical(_pendingAnimation, completer)) _pendingAnimation = null;
         _syncAutoplay();
+        if (!completer.isCompleted) completer.complete();
+        return completer.future;
       }
+      final radius = _neighborRadius;
+      var low = math.max(radius, radius - delta);
+      var high = math.min(count - 1 - radius, count - 1 - radius - delta);
+      if (low > high) {
+        low = math.max(0, -delta);
+        high = math.min(count - 1, count - 1 - delta);
+      }
+      final startSlot = currentSlot.clamp(low, high);
+      final newRotation = _mod(_rotation + currentSlot - startSlot, count);
+      final targetSlot = startSlot + delta;
+      if (newRotation != _rotation) {
+        setState(() => _rotation = newRotation);
+      }
+      if (startSlot != currentSlot) _jumpPhysical(startSlot);
+      if (_reduced || duration.inMicroseconds <= 0) {
+        _jumpPhysical(targetSlot);
+        _finishProgrammatic(serial, bounded, completer);
+        return completer.future;
+      }
+      _runProgrammaticAnimation(
+        physical,
+        serial,
+        bounded,
+        completer,
+        targetSlot: targetSlot,
+        duration: duration,
+        curve: curve,
+      );
+      return completer.future;
+    }
+    if (bounded == currentSlot && (_controllerPage - bounded).abs() < 1e-6) {
+      _navigating = false;
+      if (identical(_pendingAnimation, completer)) _pendingAnimation = null;
+      _syncAutoplay();
+      if (!completer.isCompleted) completer.complete();
+      return completer.future;
+    }
+    if (_reduced || duration.inMicroseconds <= 0) {
+      _jumpPhysical(bounded);
+      _finishProgrammatic(serial, bounded, completer);
+      return completer.future;
+    }
+    _runProgrammaticAnimation(
+      physical,
+      serial,
+      bounded,
+      completer,
+      targetSlot: bounded,
+      duration: duration,
+      curve: curve,
+    );
+    return completer.future;
+  }
+
+  Future<void> _runProgrammaticAnimation(
+    PageController physical,
+    int serial,
+    int targetLogical,
+    Completer<void> completer, {
+    required int targetSlot,
+    required Duration duration,
+    required Curve curve,
+  }) async {
+    try {
+      await physical.animateToPage(
+        targetSlot,
+        duration: duration,
+        curve: curve,
+      );
+    } catch (_) {
+      // Superseded/disposed animations complete their pending future below.
+    }
+    if (!completer.isCompleted) {
+      _finishProgrammatic(serial, targetLogical, completer);
     }
   }
 
-  void _handlePageChanged(int index) {
-    if (!mounted || _disposed || widget.itemCount <= 0) return;
-    if (index < 0 || index >= widget.itemCount) return;
-    _pendingClamp = null;
-    final programmatic = _programmaticTarget == index;
-    if (programmatic) _programmaticTarget = null;
+  void _finishProgrammatic(
+    int serial,
+    int targetLogical,
+    Completer<void> completer,
+  ) {
+    if (!mounted || _disposed || serial != _animationSerial) {
+      if (!completer.isCompleted) completer.complete();
+      return;
+    }
+    _navigating = false;
+    if (_loopActive) {
+      final physical = _physical;
+      final count = widget.itemCount;
+      if (physical != null && physical.hasClients && count > 0) {
+        final raw = physical.page;
+        if (raw != null && raw.isFinite) {
+          final current = raw.round().clamp(0, count - 1);
+          final center = count ~/ 2;
+          final centerRotation = _mod(targetLogical - center, count);
+          if (current != center || centerRotation != _rotation) {
+            setState(() => _rotation = centerRotation);
+            _jumpPhysical(center);
+          }
+        }
+      }
+    }
+    _syncAutoplay();
+    _carouselController._notify();
+    if (identical(_pendingAnimation, completer)) _pendingAnimation = null;
+    if (!completer.isCompleted) completer.complete();
+  }
+
+  void _handlePhysicalPageChanged(int physicalIndex) {
+    if (!mounted || _disposed || _navigating || _suppressPhysicalPage) return;
+    final count = widget.itemCount;
+    if (count <= 0 || physicalIndex < 0 || physicalIndex >= count) return;
+    final logical = _logicalForSlot(physicalIndex);
     var stopAtEnd = false;
-    if (!widget.loop &&
-        widget.itemCount > 1 &&
-        _playing &&
-        index >= widget.itemCount - 1) {
+    if (!widget.loop && count > 1 && _playing && logical >= count - 1) {
       _playing = false;
       stopAtEnd = true;
     }
-    if (index != _index || stopAtEnd) {
-      setState(() => _index = index);
-    }
-    _notifyPageChanged(index);
-    if (programmatic) {
-      _syncAutoplay();
-    } else {
-      // A drag, external controller or other page selection gets a full
-      // interval from the page change.
+    final changed = logical != _index || stopAtEnd;
+    if (changed) {
+      setState(() {
+        _index = logical;
+        if (stopAtEnd) _playing = false;
+      });
+      _notifyPageChanged(logical);
+      _carouselController._notify();
+      _autoplayRestartPending = true;
       _syncAutoplay(restart: true);
     }
   }
@@ -593,40 +1212,74 @@ class _DropletCarouselState extends State<DropletCarousel>
   @override
   void dispose() {
     _disposed = true;
+    _completePendingAnimation();
     _cancelAutoplayTimers();
     WidgetsBinding.instance.removeObserver(this);
     _focusNode.removeListener(_handleFocusChange);
     _focusNode.dispose();
-    if (_ownsController) _controller.dispose();
+    _contentRevision.dispose();
+    final physical = _physical;
+    _physical = null;
+    physical?.removeListener(_handlePhysicalScroll);
+    physical?.dispose();
+    _carouselController._detach(this);
+    if (_ownsController) _carouselController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final behavior =
+        widget.scrollBehavior ??
+        ScrollConfiguration.of(context).copyWith(
+          scrollbars: false,
+          overscroll: false,
+          dragDevices: {
+            ...ScrollConfiguration.of(context).dragDevices,
+            PointerDeviceKind.mouse,
+          },
+        );
+    final physical = _physical!;
     Widget pages = PageView.builder(
-      key: ObjectKey(_controller),
-      controller: _controller,
+      key: ObjectKey(physical),
+      controller: physical,
       scrollDirection: widget.scrollDirection,
-      scrollBehavior:
-          widget.scrollBehavior ??
-          ScrollConfiguration.of(context).copyWith(
-            scrollbars: false,
-            dragDevices: {
-              ...ScrollConfiguration.of(context).dragDevices,
-              PointerDeviceKind.mouse,
-            },
-          ),
+      scrollBehavior: behavior,
+      physics: _DropletCarouselPhysics(
+        parent: behavior.getScrollPhysics(context),
+      ),
+      // Snapping is provided by _DropletCarouselPhysics with the source UI
+      // SDK projection/min-fling target law rather than PageScrollPhysics's
+      // fixed half-page velocity threshold.
+      pageSnapping: false,
       itemCount: widget.itemCount,
-      onPageChanged: _handlePageChanged,
-      itemBuilder: widget.itemBuilder,
+      onPageChanged: _handlePhysicalPageChanged,
+      findChildIndexCallback: (Key key) {
+        if (key is ValueKey<int>) return _slotForLogical(key.value);
+        return null;
+      },
+      itemBuilder: (context, slot) {
+        final logical = _logicalForSlot(slot);
+        Widget page = widget.itemBuilder(context, logical);
+        if (widget.bend != null) {
+          page = _CarouselPagePaintObserver(
+            onPaint: _handlePagePaint,
+            child: page,
+          );
+        }
+        return KeyedSubtree(key: ValueKey<int>(logical), child: page);
+      },
     );
-    if (widget.bend case final bend?) {
+    if (widget.bend != null || widget.fade != null) {
       pages = DropletCarouselEdge(
-        bend: bend,
+        bend: widget.bend,
+        fade: widget.fade,
         axis: widget.scrollDirection,
         slideGap: widget.slideGap,
-        controller: _controller,
+        controller: physical,
         itemCount: widget.itemCount,
+        contentRevision: widget.bend == null ? null : _contentRevision,
+        visualOffset: _loopActive ? () => _visualPixels(physical) : null,
         child: pages,
       );
     }
@@ -635,8 +1288,10 @@ class _DropletCarouselState extends State<DropletCarousel>
       child: Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: _handlePointerDown,
+        onPointerPanZoomStart: _handlePointerPanZoomStart,
         onPointerUp: _handlePointerEnd,
         onPointerCancel: _handlePointerEnd,
+        onPointerPanZoomEnd: _handlePointerPanZoomEnd,
         child: Focus(
           focusNode: _focusNode,
           canRequestFocus: false,
@@ -649,6 +1304,39 @@ class _DropletCarouselState extends State<DropletCarousel>
         ),
       ),
     );
+  }
+}
+
+class _CarouselPagePaintObserver extends SingleChildRenderObjectWidget {
+  const _CarouselPagePaintObserver({
+    required this.onPaint,
+    required super.child,
+  });
+
+  final VoidCallback onPaint;
+
+  @override
+  _RenderCarouselPagePaintObserver createRenderObject(BuildContext context) =>
+      _RenderCarouselPagePaintObserver(onPaint);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderCarouselPagePaintObserver renderObject,
+  ) {
+    renderObject.onPaint = onPaint;
+  }
+}
+
+class _RenderCarouselPagePaintObserver extends RenderProxyBox {
+  _RenderCarouselPagePaintObserver(this.onPaint);
+
+  VoidCallback onPaint;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    onPaint();
   }
 }
 
@@ -695,7 +1383,7 @@ class DropletCarouselPrevious extends StatelessWidget {
 
   /// Overrides the automatic previous-page action.
   final VoidCallback? onPressed;
-  final PageController? controller;
+  final DropletCarouselController? controller;
   final int? itemCount;
   final bool loop;
   final Widget? child;
@@ -767,7 +1455,7 @@ class DropletCarouselNext extends StatelessWidget {
 
   /// Overrides the automatic next-page action.
   final VoidCallback? onPressed;
-  final PageController? controller;
+  final DropletCarouselController? controller;
   final int? itemCount;
   final bool loop;
   final Widget? child;
@@ -834,7 +1522,7 @@ class _CarouselStepButton extends StatefulWidget {
 
   final bool previous;
   final VoidCallback? onPressed;
-  final PageController? controller;
+  final DropletCarouselController? controller;
   final int? itemCount;
   final bool loop;
   final Widget child;
@@ -1058,7 +1746,7 @@ class DropletCarouselIndicators extends StatefulWidget {
        assert(dotSize > 0),
        assert(activeWidth > 0);
 
-  final PageController? controller;
+  final DropletCarouselController? controller;
   final int? itemCount;
 
   /// Explicit active page. When null, the nearest carousel or [controller]
@@ -1130,7 +1818,7 @@ class _DropletCarouselIndicatorsState extends State<DropletCarouselIndicators> {
                 (scope != null
                     ? scope._index
                     : widget.controller != null
-                    ? _controllerPageIndex(widget.controller!, itemCount: count)
+                    ? _controllerIndex(widget.controller!, itemCount: count)
                     : 0))
             .clamp(0, count - 1);
     ValueChanged<int>? handler = widget.onSelected;
@@ -1243,7 +1931,7 @@ class DropletCarouselControls extends StatelessWidget {
     this.runSpacing = 6,
   });
 
-  final PageController? controller;
+  final DropletCarouselController? controller;
   final int? itemCount;
   final bool loop;
   final bool? playing;
