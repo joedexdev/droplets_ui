@@ -25,3 +25,11 @@ The immutable dev.3 light baseline completed all 59 pairs; both six-recipe motio
 ## Reference readiness correction
 
 All 59 light pairs were captured, but this is not 59 accepted shader-ready pairs: the current marker policy reports 51 passed, two source Slide fallbacks and six custom-canvas cases with unknown readiness. Raw scores remain diagnostic. The scorer now annotates captureReadiness and prevents a zero-error fallback pair from being mistaken for accepted reference evidence. Source Slide draw-marker/clock investigation is in progress before its optical comparisons can be used.
+
+## Integrated candidate and independent review
+
+The logical Carousel API is integrated in public candidate `18e0dcc` and the PRIVATE research mirror. The source-derived continuous Slide shimmer, hybrid face blend, Basic Tabs composition, and floating-bar foreground changes are included. All-59-demo Wasm and JavaScript audit builds compile. Full source gates are running; this is not release acceptance.
+
+The corrected full baseline captures contain 57 ready reference demos and two fallback Carousel demos per theme. Their scores are diagnostic until the reference-readiness investigation is resolved. The capture driver and screenshot/readiness receipts are frozen and hash bound.
+
+Independent Helium review found small-count viewport coverage, in-flight retarget continuity, stale scroll flags after controller replacement, premature ballistic captures, rotation-coordinate continuity, callback deduplication, control rebuild cost, capture retry/suppression, and scroll semantics issues in Carousel. These findings are being fixed with focused regression tests before final build/catalog/performance acceptance. Existing live Gallery and published packages remain dev.3.

@@ -1,5 +1,6 @@
 """Checks for visual comparison metrics. Optional capture dependencies required."""
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,7 +8,7 @@ from pathlib import Path
 try:
     import numpy as np
     from PIL import Image
-    from score_gallery import measure, score
+    from score_gallery import BINDING_FIELDS, measure, score
 except ImportError:
     np = None
 
@@ -172,6 +173,59 @@ class MetricTest(unittest.TestCase):
             records['demo-a:r']['status'] = 'ready'
             (d / 'readiness.json').write_text(json.dumps({'records': records}))
             self.assertEqual(score(d)['captureReadiness']['passed'], 1)
+
+    def test_bound_capture_rejects_stale_pixels_readiness_and_phase(self):
+        def digest(obj):
+            return hashlib.sha256(json.dumps(
+                obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False,
+            ).encode()).hexdigest()
+
+        for mutation in ('pixels', 'readiness', 'phase', 'missing-receipt'):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                a = np.full((53, 67, 3), 236, dtype=np.uint8)
+                a[10:20, 10:20] = 30
+                for side in ('r', 'f'):
+                    _write_png(d / f'demo-a-{side}.png', a)
+                meta = _base_capture(['demo-a'], extraWarmupMs=0,
+                                     strictReadiness=True, readyTimeoutMs=5000,
+                                     readinessDriverSha256='5' * 64,
+                                     readinessPolicy={'react': 'test', 'flutter': 'test'})
+                binding = {key: meta[key] for key in BINDING_FIELDS}
+                binding['schema'] = 'gallery-readiness-capture-binding/1'
+                binding['artifacts'] = {
+                    f'demo-a-{side}.png': hashlib.sha256(
+                        (d / f'demo-a-{side}.png').read_bytes()).hexdigest()
+                    for side in ('r', 'f')
+                }
+                binding['artifactsSha256'] = digest(binding['artifacts'])
+                binding['bindingSha256'] = digest(binding)
+                readiness = {'captureBinding': binding, 'records': {
+                    'demo-a:r': {'status': 'ready', 'webgl2': True},
+                    'demo-a:f': {'canvasReady': True, 'webgl2': True},
+                }}
+                raw = json.dumps(readiness).encode()
+                (d / 'readiness.json').write_bytes(raw)
+                meta['readinessSha256'] = hashlib.sha256(raw).hexdigest()
+                meta['captureBinding'] = {key: binding[key] for key in (
+                    'schema', 'artifactsSha256', 'bindingSha256')}
+                (d / 'capture.json').write_text(json.dumps(meta))
+                self.assertEqual(score(d)['captureBindingStatus'], 'verified')
+                if mutation == 'pixels':
+                    # PNG decoding ignores trailing bytes: a zero visual error
+                    # must not conceal a changed artifact after sealing.
+                    with (d / 'demo-a-f.png').open('ab') as image:
+                        image.write(b'changed-after-capture')
+                elif mutation == 'readiness':
+                    (d / 'readiness.json').write_bytes(raw + b' ')
+                else:
+                    if mutation == 'phase':
+                        meta['warmupMs'] += 16
+                    else:
+                        del meta['captureBinding']
+                    (d / 'capture.json').write_text(json.dumps(meta))
+                with self.assertRaises(ValueError):
+                    score(d)
 
     def test_score_strict_checks_and_provenance(self):
         a = np.full((53, 67, 3), 236, dtype=np.uint8)

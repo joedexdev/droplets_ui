@@ -1,5 +1,6 @@
 """Score a complete static compare_gallery capture. Requires Pillow and NumPy."""
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -246,6 +247,61 @@ def _summarize_flutter_build(meta):
     )
 
 
+
+BINDING_FIELDS = (
+    'pin', 'theme', 'viewport', 'dpr', 'hover', 'warmupMs', 'extraWarmupMs',
+    'clockStepMs', 'traceIntervalMs', 'strictReadiness', 'readyTimeoutMs',
+    'sourceIndexSha256', 'flutterMainSha256', 'driverSha256',
+    'readinessDriverSha256', 'motionDriverSha256', 'readinessPolicy',
+)
+
+
+def _canonical_sha(value):
+    return hashlib.sha256(json.dumps(
+        value, sort_keys=True, separators=(',', ':'), ensure_ascii=False,
+    ).encode('utf-8')).hexdigest()
+
+
+def _capture_readiness(directory, meta):
+    path = directory / 'readiness.json'
+    data = path.read_bytes() if path.is_file() else None
+    evidence = json.loads(data) if data is not None else {}
+    if not isinstance(evidence, dict) or not isinstance(evidence.get('records', {}), dict):
+        raise ValueError('invalid readiness records')
+    bound = ('captureBinding' in meta or 'readinessSha256' in meta or
+             'captureBinding' in evidence)
+    if not bound:
+        return evidence.get('records', {}), 'legacy-unbound' if data else 'absent'
+    binding = evidence.get('captureBinding')
+    receipt = meta.get('captureBinding')
+    if (data is None or not isinstance(binding, dict) or
+            not isinstance(receipt, dict) or
+            binding.get('schema') != 'gallery-readiness-capture-binding/1' or
+            hashlib.sha256(data).hexdigest() != meta.get('readinessSha256')):
+        raise ValueError('capture readiness binding is missing or stale')
+    unsigned = {k: v for k, v in binding.items() if k != 'bindingSha256'}
+    if _canonical_sha(unsigned) != binding.get('bindingSha256'):
+        raise ValueError('capture readiness binding digest mismatch')
+    for key in ('schema', 'artifactsSha256', 'bindingSha256'):
+        if receipt.get(key) != binding.get(key):
+            raise ValueError('capture readiness receipt mismatch: ' + key)
+    for key in BINDING_FIELDS:
+        if key not in binding or key not in meta or binding[key] != meta[key]:
+            raise ValueError('capture readiness provenance mismatch: ' + key)
+    artifacts = binding.get('artifacts')
+    if not isinstance(artifacts, dict) or _canonical_sha(artifacts) != binding.get('artifactsSha256'):
+        raise ValueError('capture artifact inventory mismatch')
+    expected = {f'{name}-{side}.png' for name in meta['demos'] for side in ('r', 'f')}
+    if not expected.issubset(artifacts):
+        raise ValueError('capture artifact inventory is incomplete')
+    for name, digest in artifacts.items():
+        if not isinstance(name, str) or Path(name).name != name or not name.endswith('.png'):
+            raise ValueError('invalid capture artifact name')
+        image = directory / name
+        if not image.is_file() or hashlib.sha256(image.read_bytes()).hexdigest() != digest:
+            raise ValueError('capture artifact bytes differ: ' + name)
+    return evidence.get('records', {}), 'verified'
+
 def score(
     directory,
     *,
@@ -295,10 +351,7 @@ def score(
     size = tuple(round(viewport[k] * dpr) for k in ('width', 'height'))
     tile_px = max(1, round(DEFAULT_TILE_LOGICAL_PX * dpr))
     bbox_pad_px = round(bbox_pad * dpr)
-    readiness_path = directory / 'readiness.json'
-    readiness_records = {}
-    if readiness_path.is_file():
-        readiness_records = json.loads(readiness_path.read_text()).get('records', {})
+    readiness_records, binding_status = _capture_readiness(directory, meta)
     results = []
     for name in demos:
         pair = [
@@ -378,6 +431,7 @@ def score(
         errorOver40Note='Fraction of pixels where mean RGB abs delta > highErrorLevel.',
         ssimNote='Not implemented (omitted rather than reporting unwindowed similarity).',
     )
+    report['captureBindingStatus'] = binding_status
     report['captureReadiness'] = {
         state: sum(row['captureReadiness'] == state for row in results)
         for state in ('passed', 'failed', 'unknown')

@@ -2,6 +2,7 @@
 // See docs/visual-audit.md for setup and the limits of wall-clock samples.
 import { compareMotion, traceMotion, freezeAnimations, detachCdpSession, prepareMotionClock,
   advanceMotionClock as advanceClock, NEW_SIX_RECIPES, NEW_SIX_VIEWPORT } from './gallery_motion.mjs';
+import { waitForReactReadiness, buildReadinessCaptureBinding, REACT_READINESS_POLICY } from './gallery_readiness.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -247,54 +248,6 @@ if (!(Number.isFinite(READY_TIMEOUT_MS) && READY_TIMEOUT_MS >= 0)) {
   throw Error('READY_TIMEOUT_MS must be a nonnegative number');
 }
 
-async function probeReactReadiness(page) {
-  return page.evaluate(() => {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2');
-    const dbg = gl?.getExtension('WEBGL_debug_renderer_info');
-    const renderer = gl && dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : null;
-    const hosts = [...document.querySelectorAll('[data-glass-host]')].filter(el => {
-      const r = el.getBoundingClientRect();
-      return r.width >= 2 && r.height >= 2;
-    });
-    const readyHosts = hosts.filter(el => el.hasAttribute('data-glass-ready'));
-    const fallbackCount = document.querySelectorAll('[data-glass-fallback]').length;
-    const canvasCount = document.querySelectorAll('canvas').length;
-    return {
-      webgl2: !!gl,
-      renderer,
-      isSwiftShader: renderer ? /swiftshader/i.test(renderer) : null,
-      dpr: window.devicePixelRatio,
-      locale: Intl.DateTimeFormat().resolvedOptions().locale,
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      hostCount: hosts.length,
-      readyCount: readyHosts.length,
-      unreadyCount: hosts.length - readyHosts.length,
-      fallbackCount,
-      canvasCount,
-    };
-  });
-}
-
-async function waitForReactReadiness(page, timeoutMs) {
-  const deadline = Date.now() + timeoutMs;
-  let state = await probeReactReadiness(page);
-  while (state.hostCount > 0 && state.unreadyCount > 0 && Date.now() < deadline) {
-    await page.waitForTimeout(100);
-    state = await probeReactReadiness(page);
-  }
-  const status = state.hostCount > 0
-    ? (state.unreadyCount === 0 ? 'ready' : 'fallback')
-    : (state.canvasCount > 0 ? 'canvas-without-host-marker' : 'no-glass-host');
-  return {
-    rendererKind: 'react',
-    status,
-    fallback: status === 'fallback',
-    shaderReadiness: status === 'ready' ? 'data-glass-ready' : status,
-    ...state,
-  };
-}
-
 async function probeFlutterReadiness(page) {
   return page.evaluate(() => {
     const pane = document.querySelector('flt-glass-pane');
@@ -487,12 +440,13 @@ const captureMeta = {
   flutterBackendExpected:'canvaskit-js',
   fontStrategy:'bundled-local-ttf-copied-into-react-public',
   readinessPolicy:{
-    react:'Check visible [data-glass-host] elements for [data-glass-ready]; record fallback or non-host status without blocking forever.',
+    react:REACT_READINESS_POLICY,
     flutter:'Check flt-glass-pane shadowRoot canvas backing store and loaded backend script; per-widget shader-vs-BackdropFilter fallback is unobserved via public JS API in standard builds.',
   },
   flutterMainSha256:sha(fs.readFileSync(join(flutter,'main.dart.js'))),
   sourceIndexSha256:sha(fs.readFileSync(join(react,'dist/index.html'))),
   driverSha256:sha(fs.readFileSync(import.meta.filename)),
+  readinessDriverSha256:sha(fs.readFileSync(new URL('./gallery_readiness.mjs', import.meta.url))),
   motionDriverSha256:sha(fs.readFileSync('tool/gallery_motion.mjs')),
   flutterBuild:fs.existsSync(join(out,'flutter-build.json'))
       ? JSON.parse(fs.readFileSync(join(out,'flutter-build.json'))) : null,
@@ -662,22 +616,35 @@ const runtimeCapabilities = {
 const readinessSummary = {
   total: readinessValues.length,
   reactReady: readinessValues.filter(r => r.rendererKind === 'react' && r.status === 'ready').length,
+  reactComponentDrawnReady: readinessValues.filter(r => r.rendererKind === 'react' && r.status === 'ready' && (r.componentDrawnReadyCount ?? 0) > 0).length,
+  reactControlCanvasReady: readinessValues.filter(r => r.rendererKind === 'react' && r.status === 'ready' && (r.controlCanvasAttestedCount ?? 0) > 0).length,
   reactFallback: readinessValues.filter(r => r.rendererKind === 'react' && r.status === 'fallback').length,
   reactCanvasWithoutHostMarker: readinessValues.filter(r => r.rendererKind === 'react' && r.status === 'canvas-without-host-marker').length,
   reactNoGlassHost: readinessValues.filter(r => r.rendererKind === 'react' && r.status === 'no-glass-host').length,
   flutterCanvasReadyShaderUnobserved: readinessValues.filter(r => r.rendererKind === 'flutter' && r.status === 'canvas-ready-shader-unobserved').length,
   flutterCanvasNotReady: readinessValues.filter(r => r.rendererKind === 'flutter' && r.status === 'canvas-not-ready').length,
 };
-fs.writeFileSync(join(images,'readiness.json'), JSON.stringify({
+const captureBinding = buildReadinessCaptureBinding({
+  captured, imagesDir: images, meta: captureMeta,
+});
+const readinessText = JSON.stringify({
   runtimeCapabilities,
   readinessSummary,
   records: readinessRecords,
   motionChanges,
-}, null, 2));
+  captureBinding,
+}, null, 2);
+fs.writeFileSync(join(images,'readiness.json'), readinessText);
 fs.writeFileSync(join(images,'capture.json'), JSON.stringify({
   ...captureMeta,
   runtimeCapabilities,
   readinessSummary,
+  captureBinding: {
+    schema: captureBinding.schema,
+    artifactsSha256: captureBinding.artifactsSha256,
+    bindingSha256: captureBinding.bindingSha256,
+  },
+  readinessSha256: sha(readinessText),
 }, null, 2));
 
 // Open the local sheet at native scale or narrow the window for an overview.
