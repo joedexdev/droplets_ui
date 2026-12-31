@@ -540,27 +540,15 @@ DropletMaterial tabBarSurfaceMaterial(Brightness brightness) =>
     DropletMaterial.hybridFor(brightness);
 
 const _floatingShadowDark = [
-  BoxShadow(
-    color: Color(0x2E000000),
-    offset: Offset(0, 8),
-    blurRadius: 40.8,
-  ),
+  BoxShadow(color: Color(0x2E000000), offset: Offset(0, 8), blurRadius: 40.8),
 ];
 
 const _floatingShadowLight = [
-  BoxShadow(
-    color: Color(0x1F000000),
-    offset: Offset(0, 8),
-    blurRadius: 40.8,
-  ),
+  BoxShadow(color: Color(0x1F000000), offset: Offset(0, 8), blurRadius: 40.8),
 ];
 
 const _panelShadow = [
-  BoxShadow(
-    color: Color(0x08000000),
-    offset: Offset(0, 7.4),
-    blurRadius: 10.0,
-  ),
+  BoxShadow(color: Color(0x08000000), offset: Offset(0, 7.4), blurRadius: 10.0),
 ];
 
 /// Upstream FROSTED.shadow: floating (a tab bar) is y 8, sigma 24,
@@ -861,11 +849,16 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
 
   Future<void> _captureAccentLabels() async {
     final key = _requestedAccentKey;
-    if (_capturingAccent || _reduced || key == null || _accentLabelsKey == key) {
+    if (_capturingAccent ||
+        _reduced ||
+        key == null ||
+        _accentLabelsKey == key) {
       return;
     }
     final object = _tabsCaptureKey.currentContext?.findRenderObject();
-    if (object is! RenderRepaintBoundary || !object.attached || !object.hasSize) {
+    if (object is! RenderRepaintBoundary ||
+        !object.attached ||
+        !object.hasSize) {
       return;
     }
     if (object.size.isEmpty || !object.size.isFinite) return;
@@ -1401,9 +1394,14 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
                                   horizontal: _rowIn,
                                 ),
                                 child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
-                                    for (var i = 0; i < widget.items.length; i++)
+                                    for (
+                                      var i = 0;
+                                      i < widget.items.length;
+                                      i++
+                                    )
                                       Expanded(
                                         child: _tab(
                                           i,
@@ -1433,8 +1431,7 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
                                     lensRect: _currentExternalRect,
                                     zoom: () =>
                                         1 +
-                                        _magnify *
-                                            _lensLift.x.clamp(0.0, 1.15),
+                                        _magnify * _lensLift.x.clamp(0.0, 1.15),
                                     opacity: () => (_reduced || _snapNext)
                                         ? 0.0
                                         : _lensClear.x.clamp(0.0, 1.0),

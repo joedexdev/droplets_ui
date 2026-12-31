@@ -306,7 +306,9 @@ void main() {
     (tester) async {
       DropletTabsOpticalLens.resetDebugCounters();
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: Center(child: TabsVerticalDemo()))),
+        const MaterialApp(
+          home: Scaffold(body: Center(child: TabsVerticalDemo())),
+        ),
       );
       await tester.pumpAndSettle();
       for (var i = 0; i < 15; i++) {
@@ -353,7 +355,9 @@ void main() {
     'vertical tabs apart hold opens after 100 ms and cancel clears without rebuilding option rows',
     (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: Center(child: TabsVerticalDemo()))),
+        const MaterialApp(
+          home: Scaffold(body: Center(child: TabsVerticalDemo())),
+        ),
       );
       await tester.pumpAndSettle();
       final crop = tester.getCenter(find.text('Crop'));
@@ -452,7 +456,8 @@ void main() {
       await tester.pumpAndSettle();
       final bar = find.byType(DropletFloatingTabBar);
       final dynamic state = tester.state(bar);
-      Color musicColor() => tester.widget<Text>(find.text('Music')).style!.color!;
+      Color musicColor() =>
+          tester.widget<Text>(find.text('Music')).style!.color!;
       // At rest, selected label uses accent ink (#0055B3 light).
       expect(state.debugCovers, isFalse);
       expect(musicColor(), const Color(0xFF0055B3));
@@ -526,7 +531,11 @@ void main() {
             ))!;
             final offset =
                 ((image.height ~/ 2) * image.width + (image.width ~/ 2)) * 4;
-            return (data.getUint8(offset), data.getUint8(offset + 1), data.getUint8(offset + 2));
+            return (
+              data.getUint8(offset),
+              data.getUint8(offset + 1),
+              data.getUint8(offset + 2),
+            );
           } finally {
             image.dispose();
           }
@@ -671,8 +680,7 @@ void main() {
         expect(
           await countBlueAccentPixels(libraryClip),
           greaterThan(15),
-          reason:
-              'lifted lens must render clipped/magnified accent ink over the covered tab',
+          reason: 'lifted lens must render clipped/magnified accent ink over the covered tab',
         );
         expect(
           await countBlueAccentPixels(profileClip),

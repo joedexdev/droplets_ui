@@ -53,8 +53,10 @@ double _fillFactor(WidgetTester tester, int slide, {required bool vertical}) {
   return ((vertical ? box.heightFactor : box.widthFactor) ?? 1).clamp(0, 1);
 }
 
-double _page(WidgetTester tester) =>
-    tester.widget<DropletCarousel>(find.byType(DropletCarousel)).controller!.page!;
+double _page(WidgetTester tester) => tester
+    .widget<DropletCarousel>(find.byType(DropletCarousel))
+    .controller!
+    .page!;
 
 void main() {
   for (final vertical in const [false, true]) {

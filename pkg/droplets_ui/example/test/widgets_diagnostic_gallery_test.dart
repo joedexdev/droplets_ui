@@ -18,6 +18,15 @@ Widget _app(Widget page) => WidgetsApp(
   home: page,
 );
 
+// The workspace includes a continuously shimmering Slide control. Advance
+// bounded frames for route/spring motion instead of waiting for all tickers
+// to stop; the assertions below witness the actual selection and navigation.
+Future<void> _pumpWorkspaceMotion(WidgetTester tester) async {
+  for (var frame = 0; frame < 20; frame++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
 void main() {
   testWidgets(
     'Widgets diagnostic workspace selects a destination and returns from its nested detail route',
@@ -25,11 +34,11 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(1080, 768));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(_app(const ComponentsGallery()));
-      await tester.pumpAndSettle();
+      await _pumpWorkspaceMotion(tester);
       final row = find.widgetWithText(DestinationRow, 'Dahab');
       await tester.ensureVisible(row);
       await tester.tap(row);
-      await tester.pumpAndSettle();
+      await _pumpWorkspaceMotion(tester);
       expect(
         tester
             .widget<Text>(find.byKey(const ValueKey('components-selection')))
@@ -39,10 +48,10 @@ void main() {
       final detail = find.text('Open destination');
       await tester.ensureVisible(detail);
       await tester.tap(detail);
-      await tester.pumpAndSettle();
+      await _pumpWorkspaceMotion(tester);
       expect(find.text('Selected destination preview'), findsOneWidget);
       await tester.tap(find.text('Back to workspace'));
-      await tester.pumpAndSettle();
+      await _pumpWorkspaceMotion(tester);
       expect(
         tester
             .widget<Text>(find.byKey(const ValueKey('components-selection')))

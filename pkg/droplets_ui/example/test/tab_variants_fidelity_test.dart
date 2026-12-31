@@ -526,34 +526,33 @@ void main() {
     },
   );
 
-  testWidgets(
-    'tabs basic uses 36px sm bar at <=359px and dark hybrid ink',
-    (tester) async {
-      await tester.pumpWidget(
-        _host(
-          const SizedBox(width: 359, child: TabsBasicDemo()),
-          brightness: Brightness.dark,
-        ),
-      );
-      await tester.pumpAndSettle();
+  testWidgets('tabs basic uses 36px sm bar at <=359px and dark hybrid ink', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const SizedBox(width: 359, child: TabsBasicDemo()),
+        brightness: Brightness.dark,
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      final surfaceFinder = find.byType(TabBarGlassSurface);
-      final surface = tester.widget<TabBarGlassSurface>(surfaceFinder);
-      expect(surface.material, DropletMaterial.hybridDark);
-      expect(surface.rim?.hairline, const Color(0x26FFFFFF));
-      expect(tester.getSize(surfaceFinder).height, 36.0);
+    final surfaceFinder = find.byType(TabBarGlassSurface);
+    final surface = tester.widget<TabBarGlassSurface>(surfaceFinder);
+    expect(surface.material, DropletMaterial.hybridDark);
+    expect(surface.rim?.hairline, const Color(0x26FFFFFF));
+    expect(tester.getSize(surfaceFinder).height, 36.0);
 
-      final lens = tester.widget<DropletTabsOpticalLens>(
-        find.byType(DropletTabsOpticalLens),
-      );
-      expect(lens.restingColor, const Color(0x57000000));
+    final lens = tester.widget<DropletTabsOpticalLens>(
+      find.byType(DropletTabsOpticalLens),
+    );
+    expect(lens.restingColor, const Color(0x57000000));
 
-      for (final label in ['Day', 'Week', 'Month', 'Year']) {
-        final text = tester.widget<Text>(find.text(label));
-        expect(text.style?.color, const Color(0xFFFFFFFF), reason: label);
-      }
+    for (final label in ['Day', 'Week', 'Month', 'Year']) {
+      final text = tester.widget<Text>(find.text(label));
+      expect(text.style?.color, const Color(0xFFFFFFFF), reason: label);
+    }
 
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(tester.takeException(), isNull);
+  });
 }
