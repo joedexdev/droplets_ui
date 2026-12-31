@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -492,6 +494,67 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
+  // Metal still builds a sampled runtime pipeline on the first actual draw.
+  // Let the ready snapshot paint immediately. If selection wins the race,
+  // the real draw warms the pipeline and the post-frame callback has nothing to do.
+  static ui.FragmentProgram? _prepared;
+
+  void _scheduleFirstDraw(ui.FragmentProgram program) {
+    if (kIsWeb ||
+        defaultTargetPlatform != TargetPlatform.macOS ||
+        identical(_prepared, program)) {
+      return;
+    }
+    // Installing the snapshot already requested a frame. Do not schedule
+    // a separate task that can spin while a continuous ticker is running.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      final snapshot = _snapshot;
+      if (!mounted ||
+          !_direct ||
+          snapshot == null ||
+          _active ||
+          identical(_prepared, program) ||
+          !identical(DropletShaderPrograms.cachedAsset(_asset), program)) {
+        return;
+      }
+      _prepared = program;
+      unawaited(_primeLens(program, snapshot.image));
+    }, debugLabel: 'Prepare tab lens');
+  }
+
+  static Future<void> _primeLens(
+    ui.FragmentProgram program,
+    ui.Image ink,
+  ) async {
+    ui.FragmentShader? shader;
+    ui.Picture? picture;
+    try {
+      shader = program.fragmentShader();
+      // Same slots as _paintTrack, with a one-pixel pill at the origin.
+      const uniforms = <double>[
+        1, 1, .5, .5, .5, .5, // size, center and half extent
+        1, 1, 1, 0, // motion
+        1, 1, 1, 1, 1, 1, // track and surface
+        1, 1, 1, 1, // pill
+        1, 0, 1, 1, // glow and padding
+      ];
+      for (var i = 0; i < uniforms.length; i++) {
+        shader.setFloat(i, uniforms[i]);
+      }
+      shader.setImageSampler(0, ink, filterQuality: FilterQuality.low);
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder)
+          .drawRect(const Rect.fromLTWH(0, 0, 1, 1), Paint()..shader = shader);
+      picture = recorder.endRecording();
+      (await picture.toImage(1, 1)).dispose();
+    } catch (_) {
+      // Failure of this optional offscreen draw must not disable live glass.
+    } finally {
+      picture?.dispose();
+      shader?.dispose();
+    }
+  }
+
   Future<void> _capture() async {
     if (_capturing || !_canCapture || _attempted == _revision) return;
     final box = _key.currentContext?.findRenderObject();
@@ -562,6 +625,7 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         final previous = _snapshot;
         setState(() => _snapshot = next);
         previous?.dispose();
+        _scheduleFirstDraw(program);
         return;
       }
       final recorder = ui.PictureRecorder();
@@ -819,6 +883,11 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     final surface = widget.surfaceColor;
     final pill = widget.restingColor;
     final shader = snapshot.lens!;
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.macOS &&
+        _prepared == null) {
+      _prepared = DropletShaderPrograms.cachedAsset(_asset);
+    }
     shader
       ..setFloat(0, size.width)
       ..setFloat(1, size.height)

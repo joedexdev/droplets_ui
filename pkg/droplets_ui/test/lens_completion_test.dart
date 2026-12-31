@@ -510,6 +510,10 @@ void main() {
       expect(await _waitLabels(tester), const Size(340, 640));
       expect(DropletTabsOpticalLens.debugCaptureCount, 1);
     },
+    variant: TargetPlatformVariant(<TargetPlatform>{
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+    }),
   );
 
   testWidgets(
