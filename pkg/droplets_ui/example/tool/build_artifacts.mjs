@@ -5,6 +5,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const RELEASE_BUILD_ARTIFACTS = Object.freeze([
+  'index.html',
+  'assets/FontManifest.json',
   'main.dart.js',
   'main.dart.wasm',
   'main.dart.mjs',

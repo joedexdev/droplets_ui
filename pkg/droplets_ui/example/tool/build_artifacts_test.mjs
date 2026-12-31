@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync, unlinkSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -12,13 +12,14 @@ import {
 
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'build-artifacts-'));
+  mkdirSync(join(dir, 'assets'));
   for (const [index, name] of RELEASE_BUILD_ARTIFACTS.entries()) {
     writeFileSync(join(dir, name), `artifact-${index}:${name}\n`);
   }
   return dir;
 }
 
-test('release build hashes all five artifacts with exact SHA-256 bytes', () => {
+test('release build hashes all startup artifacts with exact SHA-256 bytes', () => {
   const dir = fixture();
   try {
     const { hashes, missing } = hashBuildArtifacts(dir);
@@ -50,7 +51,7 @@ test('release hash map changes when any required artifact is mutated', () => {
       assert.equal(hashBuildArtifacts(dir).hashes[name], initial, name);
     }
     assert.deepEqual(hashBuildArtifacts(dir).hashes, hashBuildArtifacts(dir).hashes);
-    assert.ok(Object.keys(before).length === 5);
+    assert.equal(Object.keys(before).length, RELEASE_BUILD_ARTIFACTS.length);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

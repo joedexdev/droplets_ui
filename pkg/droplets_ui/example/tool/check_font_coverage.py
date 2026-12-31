@@ -96,8 +96,8 @@ def cmap(path: Path) -> set[int]:
         from fontTools.ttLib import TTFont  # type: ignore
     except ImportError:
         return _cmap_stdlib(path)
-    font = TTFont(str(path), lazy=True)
-    return set(font.getBestCmap() or {})
+    with TTFont(str(path), lazy=True) as font:
+        return set(font.getBestCmap() or {})
 
 
 def source_codepoints(roots=SOURCE_ROOTS):
