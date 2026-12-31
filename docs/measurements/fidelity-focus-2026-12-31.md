@@ -47,3 +47,9 @@ The integrated PRIVATE runtime passes 642 core tests; after the mirror-specific 
 ## Carousel independent recheck
 
 PUBLIC `a349de3ccecdde391539bca720d0effaf9199938` (PRIVATE mirror `d556097d4765e1c63a44d06c10c79dd5eac26281`) fixes all nine original independent-review findings. Helium reran 73 focused core tests and eight Carousel example tests and found no blocking issues. The finite-ring multi-wrap limitation remains documented. The real Wasm Gallery compiles from that immutable public archive. Final single-artifact catalog execution is authorized after the fresh baseline captures finish; strict performance remains on hold. The full public core suite passes 655 tests; remaining combined gates are running. No deployment/publication or new speedup is claimed.
+
+## Combined gates green for reviewed candidate
+
+Both complete `verify_all.sh` runs finish with ALL CHECKS PASSED for the reviewed Carousel source: public 655 core / 145 Gallery / 25 CLI / 8 consumer tests, private 655 core / 140 Gallery / 25 CLI / 8 consumer tests. Generator, registry, source custody, font coverage, tool suites, API formatting, 487 documented property names and 53 compiling snippets pass. Runtime and CLI dev.4 publication dry runs each report zero warnings; neither has been published. Updated strict Carousel readiness tests independently pass 26/26 and score/receipt tests pass 9/9.
+
+The final real Gallery Wasm build and six-component Skwasm/CanvasKit plus all-59-component JavaScript audit builds are compiled from immutable public `a349de3`. Final catalog uses the same real Gallery artifact in all four cohorts; the refreshed baseline and final acceptance work remain active. Four serialized strict matched CPU jobs are prepared, held until all functional browser work stops. No new deployment, device result, optical-parity or speedup claim is made.
