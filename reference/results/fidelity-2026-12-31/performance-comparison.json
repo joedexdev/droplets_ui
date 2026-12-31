@@ -4814,7 +4814,7 @@
     "Warm startup readiness milestones differ between frameworks.",
     "rAF is callback pacing, not input-to-photon or GPU presentation.",
     "No final-candidate physical phone result; existing phone measurements retain their historical source identities.",
-    "Helium independent metrics review unavailable due provider quota; root computed these aggregates.",
+    "The independent Helium audit covered all 192 main-run groups. The 48 focused repeat samples were outside its scope.",
     "Focused repeats (48 additional samples) expose baseline variability; they do not establish a consistent large Vertical Tabs regression or significant optimization gain."
   ],
   "focusedVerticalTabsRepeats": [
