@@ -1,0 +1,543 @@
+{
+  "baseline": "a349de3ccecdde391539bca720d0effaf9199938",
+  "candidate": "bce7be7016c60fc70cae21c9db9c9e3e15de78df",
+  "reference": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+  "results": [
+    {
+      "theme": "light",
+      "static": [
+        {
+          "demo": "glass-tabs-basic",
+          "referencePngSha256": "bbdc1070b7e74764ed18a5f30ab44280313f330cd60abc980823bda7042851b5",
+          "before": {
+            "bboxMAE": 3.254,
+            "bboxRMSE": 20.595,
+            "stageMAE": 0.587,
+            "subjectMAE": 35.872,
+            "peakMAE": 23.222,
+            "overlap": 0.7097,
+            "centroidDx": 0.005,
+            "centroidDy": 8.12
+          },
+          "after": {
+            "bboxMAE": 3.249,
+            "bboxRMSE": 20.593,
+            "stageMAE": 0.586,
+            "subjectMAE": 35.872,
+            "peakMAE": 23.222,
+            "overlap": 0.7097,
+            "centroidDx": 0.005,
+            "centroidDy": 8.12
+          }
+        },
+        {
+          "demo": "glass-tabs-vertical",
+          "referencePngSha256": "0ae2230b0a13a9d63b70b0dc5dd251eb90c0dbdcd0ef91f536fdaf263f5154dc",
+          "before": {
+            "bboxMAE": 2.142,
+            "bboxRMSE": 10.491,
+            "stageMAE": 0.409,
+            "subjectMAE": 33.824,
+            "peakMAE": 10.469,
+            "overlap": 0.6075,
+            "centroidDx": -6.307,
+            "centroidDy": 0.499
+          },
+          "after": {
+            "bboxMAE": 2.145,
+            "bboxRMSE": 10.491,
+            "stageMAE": 0.409,
+            "subjectMAE": 33.824,
+            "peakMAE": 10.469,
+            "overlap": 0.6075,
+            "centroidDx": -6.307,
+            "centroidDy": 0.499
+          }
+        },
+        {
+          "demo": "checkbox",
+          "referencePngSha256": "3e6dd6c36ca94fe8e88ce5cfd93931d032176db5177781c727d75b8c05d613e8",
+          "before": {
+            "bboxMAE": 9.87,
+            "bboxRMSE": 36.325,
+            "stageMAE": 0.615,
+            "subjectMAE": 73.003,
+            "peakMAE": 17.383,
+            "overlap": 0.3925,
+            "centroidDx": 1.264,
+            "centroidDy": -0.183
+          },
+          "after": {
+            "bboxMAE": 2.006,
+            "bboxRMSE": 7.739,
+            "stageMAE": 0.113,
+            "subjectMAE": 16.915,
+            "peakMAE": 5.298,
+            "overlap": 0.8962,
+            "centroidDx": 0.825,
+            "centroidDy": 0.511
+          }
+        },
+        {
+          "demo": "checkbox-colors",
+          "referencePngSha256": "ac508f0a20ab6d41417dc27cba06fc443e2ce05ac5de022bece731e0752418ae",
+          "before": {
+            "bboxMAE": 14.851,
+            "bboxRMSE": 45.413,
+            "stageMAE": 0.977,
+            "subjectMAE": 71.008,
+            "peakMAE": 24.87,
+            "overlap": 0.4352,
+            "centroidDx": 0.206,
+            "centroidDy": 0.403
+          },
+          "after": {
+            "bboxMAE": 2.15,
+            "bboxRMSE": 8.168,
+            "stageMAE": 0.128,
+            "subjectMAE": 11.032,
+            "peakMAE": 2.945,
+            "overlap": 0.9225,
+            "centroidDx": -0.04,
+            "centroidDy": -0.014
+          }
+        }
+      ],
+      "motion": {
+        "pin": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+        "theme": "light",
+        "viewport": {
+          "width": 680,
+          "height": 520
+        },
+        "warmupMs": 2720,
+        "clockStepMs": 16,
+        "traceIntervalMs": 128,
+        "traceEndMs": 1408,
+        "densePhaseOnsetMs": 128,
+        "driverSha256": "d3965c75e32b6dca80577f2a0c41bdcce49fd6b3212071de8620fbd031097d5b",
+        "motionDriverSha256": "5cdfbb5b46e778aa5275a0851bb4877c34b0bcc94be01b05f7122ff859aee016",
+        "flutter": [
+          "9cb23de64631eab4f7753962350a7e8d5b3da414ee8c1dabe0d3c78ce724c5ad",
+          "d58b3db7058a5358120a07b6b744edac4a4cda1d4020a078b9f39a21de6cd9a6"
+        ],
+        "react": [
+          "3b3f8f14446844bcbb80ac2ee51e954d29c4a7975ce444eb47738f8296dc4134",
+          "3b3f8f14446844bcbb80ac2ee51e954d29c4a7975ce444eb47738f8296dc4134"
+        ],
+        "demos": [
+          {
+            "name": "glass-tabs-basic",
+            "referencePixelsSha256": "e0ae0331932ab3f38801b69ef13361e5a7c2b1704e8a446ef9ebda88c3158ae9",
+            "before": {
+              "timingMs": 22.38334835806767,
+              "motionError": 0.4379713969196116,
+              "energyRatio": 1.0123812565262051,
+              "referenceChanged": true,
+              "flutterChanged": true,
+              "unresponsivePhases": [],
+              "worstTile": {
+                "error": 0.9914317539199726,
+                "x": 336,
+                "y": 320,
+                "time": 1152
+              },
+              "phases": [
+                {
+                  "phase": "press",
+                  "referenceEnergy": 634360,
+                  "flutterEnergy": 517176,
+                  "energyRatio": 0.8152720852512769,
+                  "unresponsive": false,
+                  "timingMs": 9.851518661045919,
+                  "motionError": 0.2927533312028456
+                },
+                {
+                  "phase": "release",
+                  "referenceEnergy": 9489249,
+                  "flutterEnergy": 9731776,
+                  "energyRatio": 1.0255580815721033,
+                  "unresponsive": false,
+                  "timingMs": 17.47473442739111,
+                  "motionError": 0.4466714444208881
+                }
+              ],
+              "meanRgbError": 0.7260547511312218,
+              "repeatedReferenceError": 0,
+              "changedReferenceFrames": 0,
+              "frameCount": 25
+            },
+            "after": {
+              "timingMs": 13.29734394413958,
+              "motionError": 0.4251262420047383,
+              "energyRatio": 1.01764489323916,
+              "referenceChanged": true,
+              "flutterChanged": true,
+              "unresponsivePhases": [],
+              "worstTile": {
+                "error": 0.972204224439549,
+                "x": 352,
+                "y": 192,
+                "time": 1152
+              },
+              "phases": [
+                {
+                  "phase": "press",
+                  "referenceEnergy": 634360,
+                  "flutterEnergy": 577531,
+                  "energyRatio": 0.9104152216407088,
+                  "unresponsive": false,
+                  "timingMs": 10.372832924139907,
+                  "motionError": 0.26815695470962325
+                },
+                {
+                  "phase": "release",
+                  "referenceEnergy": 9489249,
+                  "flutterEnergy": 9724708,
+                  "energyRatio": 1.0248132386451236,
+                  "unresponsive": false,
+                  "timingMs": 10.733392580901771,
+                  "motionError": 0.4350268401246032
+                }
+              ],
+              "meanRgbError": 0.6991966063348416,
+              "repeatedReferenceError": 0.015832541478129715,
+              "changedReferenceFrames": 15,
+              "frameCount": 25
+            }
+          },
+          {
+            "name": "glass-tabs-vertical",
+            "referencePixelsSha256": "c5ef0c93167f1a4b6e133b07796c7d58c370c928b6a05b4db309d18abbfa4482",
+            "before": {
+              "timingMs": 39.242780265161244,
+              "motionError": 0.6609262295509677,
+              "energyRatio": 0.8172270229591536,
+              "referenceChanged": true,
+              "flutterChanged": true,
+              "unresponsivePhases": [],
+              "worstTile": {
+                "error": 1,
+                "x": 208,
+                "y": 256,
+                "time": 256
+              },
+              "phases": [
+                {
+                  "phase": "select",
+                  "referenceEnergy": 3480137,
+                  "flutterEnergy": 2844062,
+                  "energyRatio": 0.8172270229591536,
+                  "unresponsive": false,
+                  "timingMs": 39.242780265161244,
+                  "motionError": 0.6609262295509677
+                }
+              ],
+              "meanRgbError": 0.624007588612368,
+              "repeatedReferenceError": 0,
+              "changedReferenceFrames": 0,
+              "frameCount": 16
+            },
+            "after": {
+              "timingMs": 2.454047937384683,
+              "motionError": 0.18903919487648674,
+              "energyRatio": 0.9629255974692951,
+              "referenceChanged": true,
+              "flutterChanged": true,
+              "unresponsivePhases": [],
+              "worstTile": {
+                "error": 0.8788418708240534,
+                "x": 240,
+                "y": 256,
+                "time": 128
+              },
+              "phases": [
+                {
+                  "phase": "select",
+                  "referenceEnergy": 3480137,
+                  "flutterEnergy": 3351113,
+                  "energyRatio": 0.9629255974692951,
+                  "unresponsive": false,
+                  "timingMs": 2.454047937384683,
+                  "motionError": 0.18903919487648674
+                }
+              ],
+              "meanRgbError": 0.44866763291855205,
+              "repeatedReferenceError": 0,
+              "changedReferenceFrames": 0,
+              "frameCount": 16
+            }
+          }
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "static": [
+        {
+          "demo": "checkbox",
+          "referencePngSha256": "9b59896c9ec084fcf9db6bf8ba8524ecab4e13378e5e0b2ca5263e10fbbb6694",
+          "before": {
+            "bboxMAE": 11.887,
+            "bboxRMSE": 43.421,
+            "stageMAE": 0.734,
+            "subjectMAE": 98.937,
+            "peakMAE": 19.442,
+            "overlap": 0.3454,
+            "centroidDx": 4.909,
+            "centroidDy": -1.403
+          },
+          "after": {
+            "bboxMAE": 2.855,
+            "bboxRMSE": 12.045,
+            "stageMAE": 0.161,
+            "subjectMAE": 29.602,
+            "peakMAE": 6.052,
+            "overlap": 0.8616,
+            "centroidDx": 4.379,
+            "centroidDy": 0.395
+          }
+        },
+        {
+          "demo": "checkbox-colors",
+          "referencePngSha256": "0f7d79ccb1eea5ca5ce3e0f34290183e9aaeb3e95575ea420740f9f9163aedfc",
+          "before": {
+            "bboxMAE": 17.09,
+            "bboxRMSE": 50.836,
+            "stageMAE": 1.113,
+            "subjectMAE": 82.45,
+            "peakMAE": 29.806,
+            "overlap": 0.4792,
+            "centroidDx": 1.229,
+            "centroidDy": 0.883
+          },
+          "after": {
+            "bboxMAE": 4.049,
+            "bboxRMSE": 13.682,
+            "stageMAE": 0.241,
+            "subjectMAE": 22.707,
+            "peakMAE": 6.012,
+            "overlap": 0.8947,
+            "centroidDx": 0.998,
+            "centroidDy": 0.364
+          }
+        },
+        {
+          "demo": "glass-tabs-basic",
+          "referencePngSha256": "8113b96ad6f1443d15924b02b7eb39ace852b306f3c0ee64f0b36d515b406d92",
+          "before": {
+            "bboxMAE": 3.858,
+            "bboxRMSE": 22.959,
+            "stageMAE": 0.688,
+            "subjectMAE": 16.64,
+            "peakMAE": 25.555,
+            "overlap": 0.9109,
+            "centroidDx": -1.326,
+            "centroidDy": -1.231
+          },
+          "after": {
+            "bboxMAE": 3.854,
+            "bboxRMSE": 22.958,
+            "stageMAE": 0.688,
+            "subjectMAE": 16.647,
+            "peakMAE": 25.555,
+            "overlap": 0.9126,
+            "centroidDx": -1.242,
+            "centroidDy": -1.282
+          }
+        },
+        {
+          "demo": "glass-tabs-vertical",
+          "referencePngSha256": "e19e3ab76f996d486f3a23ecb2a18adb9e6431f645e8e8b006054bdad3303ba4",
+          "before": {
+            "bboxMAE": 2.696,
+            "bboxRMSE": 12.266,
+            "stageMAE": 0.496,
+            "subjectMAE": 9.766,
+            "peakMAE": 11.808,
+            "overlap": 0.9388,
+            "centroidDx": -1.006,
+            "centroidDy": -0.07
+          },
+          "after": {
+            "bboxMAE": 2.697,
+            "bboxRMSE": 12.267,
+            "stageMAE": 0.496,
+            "subjectMAE": 9.777,
+            "peakMAE": 11.808,
+            "overlap": 0.9389,
+            "centroidDx": -0.99,
+            "centroidDy": 0.02
+          }
+        }
+      ],
+      "motion": {
+        "pin": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+        "theme": "dark",
+        "viewport": {
+          "width": 680,
+          "height": 520
+        },
+        "warmupMs": 2720,
+        "clockStepMs": 16,
+        "traceIntervalMs": 128,
+        "traceEndMs": 1408,
+        "densePhaseOnsetMs": 128,
+        "driverSha256": "d3965c75e32b6dca80577f2a0c41bdcce49fd6b3212071de8620fbd031097d5b",
+        "motionDriverSha256": "5cdfbb5b46e778aa5275a0851bb4877c34b0bcc94be01b05f7122ff859aee016",
+        "flutter": [
+          "9cb23de64631eab4f7753962350a7e8d5b3da414ee8c1dabe0d3c78ce724c5ad",
+          "d58b3db7058a5358120a07b6b744edac4a4cda1d4020a078b9f39a21de6cd9a6"
+        ],
+        "react": [
+          "3b3f8f14446844bcbb80ac2ee51e954d29c4a7975ce444eb47738f8296dc4134",
+          "3b3f8f14446844bcbb80ac2ee51e954d29c4a7975ce444eb47738f8296dc4134"
+        ],
+        "demos": [
+          {
+            "name": "glass-tabs-basic",
+            "referencePixelsSha256": "919b1563b052310b749e0b179b80a67118e2b3a52ad23aaa672e5d0e7913551d",
+            "before": {
+              "timingMs": 28.11072771122527,
+              "motionError": 0.45047460827820324,
+              "energyRatio": 1.0249153770141353,
+              "referenceChanged": true,
+              "flutterChanged": true,
+              "unresponsivePhases": [],
+              "worstTile": {
+                "error": 0.9961282329255072,
+                "x": 336,
+                "y": 320,
+                "time": 1152
+              },
+              "phases": [
+                {
+                  "phase": "press",
+                  "referenceEnergy": 509251,
+                  "flutterEnergy": 433754,
+                  "energyRatio": 0.8517489410919173,
+                  "unresponsive": false,
+                  "timingMs": 5.264625535156496,
+                  "motionError": 0.28468459870308216
+                },
+                {
+                  "phase": "release",
+                  "referenceEnergy": 10393815,
+                  "flutterEnergy": 10740966,
+                  "energyRatio": 1.0333997670730142,
+                  "unresponsive": false,
+                  "timingMs": 25.518428205481943,
+                  "motionError": 0.4578719315804597
+                }
+              ],
+              "meanRgbError": 0.8534994343891402,
+              "repeatedReferenceError": 0,
+              "changedReferenceFrames": 0,
+              "frameCount": 25
+            },
+            "after": {
+              "timingMs": 23.370775224483445,
+              "motionError": 0.4451822927859988,
+              "energyRatio": 0.9844680386232643,
+              "referenceChanged": true,
+              "flutterChanged": true,
+              "unresponsivePhases": [],
+              "worstTile": {
+                "error": 1,
+                "x": 368,
+                "y": 304,
+                "time": 256
+              },
+              "phases": [
+                {
+                  "phase": "press",
+                  "referenceEnergy": 509251,
+                  "flutterEnergy": 306225,
+                  "energyRatio": 0.6013242978413396,
+                  "unresponsive": false,
+                  "timingMs": 3.1273676355075546,
+                  "motionError": 0.4932309473240169
+                },
+                {
+                  "phase": "release",
+                  "referenceEnergy": 10393815,
+                  "flutterEnergy": 10427495,
+                  "energyRatio": 1.003240388634972,
+                  "unresponsive": false,
+                  "timingMs": 16.70957779045173,
+                  "motionError": 0.44330044555313763
+                }
+              ],
+              "meanRgbError": 0.8228794871794872,
+              "repeatedReferenceError": 0,
+              "changedReferenceFrames": 0,
+              "frameCount": 25
+            }
+          },
+          {
+            "name": "glass-tabs-vertical",
+            "referencePixelsSha256": "7e5dab29e2dbed76e8dc8f6c2f5779365045f807e6c1d2bec6b8a8cd01312117",
+            "before": {
+              "timingMs": 173.79882101656827,
+              "motionError": 0.7615975297744364,
+              "energyRatio": 0.5847670259220576,
+              "referenceChanged": true,
+              "flutterChanged": true,
+              "unresponsivePhases": [],
+              "worstTile": {
+                "error": 1,
+                "x": 224,
+                "y": 176,
+                "time": 80
+              },
+              "phases": [
+                {
+                  "phase": "select",
+                  "referenceEnergy": 5597318,
+                  "flutterEnergy": 3273127,
+                  "energyRatio": 0.5847670259220576,
+                  "unresponsive": false,
+                  "timingMs": 173.79882101656827,
+                  "motionError": 0.7615975297744364
+                }
+              ],
+              "meanRgbError": 0.8933501249057315,
+              "repeatedReferenceError": 0,
+              "changedReferenceFrames": 0,
+              "frameCount": 16
+            },
+            "after": {
+              "timingMs": 9.57976620046594,
+              "motionError": 0.17340598992867448,
+              "energyRatio": 0.9296318343892557,
+              "referenceChanged": true,
+              "flutterChanged": true,
+              "unresponsivePhases": [],
+              "worstTile": {
+                "error": 0.8818986097458222,
+                "x": 224,
+                "y": 192,
+                "time": 16
+              },
+              "phases": [
+                {
+                  "phase": "select",
+                  "referenceEnergy": 5597318,
+                  "flutterEnergy": 5203445,
+                  "energyRatio": 0.9296318343892557,
+                  "unresponsive": false,
+                  "timingMs": 9.57976620046594,
+                  "motionError": 0.17340598992867448
+                }
+              ],
+              "meanRgbError": 0.5118811863687783,
+              "repeatedReferenceError": 0,
+              "changedReferenceFrames": 0,
+              "frameCount": 16
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

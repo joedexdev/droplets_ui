@@ -1,0 +1,1120 @@
+{
+  "baseline": "a349de3ccecdde391539bca720d0effaf9199938",
+  "candidate": "bce7be7016c60fc70cae21c9db9c9e3e15de78df",
+  "reference": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+  "driverSha256": "42ff0505b54158cab0a0d32870a0d53a3ef14794223ada0546f5b61ed18500ca",
+  "runs": [
+    {
+      "name": "gl-1500-before-js",
+      "startedAt": "2026-12-31T16:44:25.773Z",
+      "finishedAt": "2026-12-31T16:44:52.334Z",
+      "browser": "159.0.8154.112",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "rawSha256": "b1ff2f1b221c3403d88452fb222438b18f15029095c5a2c2c713db6f409a341c",
+      "sampleMs": 1500,
+      "samples": 6,
+      "contention": {
+        "heuristic": "suspected when 1-min loadavg > logicalCpus*0.75 or rises by > logicalCpus*0.5 during the run",
+        "maxLoad1": 4.1220703125,
+        "minLoad1": 3.08837890625,
+        "suspected": false
+      },
+      "artifactHashes": {
+        "react": "4f563bd880363949f2a5423c31dc752299065168ef952316355558f2cfb78e7b",
+        "flutter": "bc2c3fe5c275e3ae5116b08a9d8370334fbe60c28e5e9c063f5f9d885e8ab9c8"
+      },
+      "rows": [
+        {
+          "platform": "flutter",
+          "theme": "light",
+          "passive": {
+            "createTexture": [
+              0,
+              0,
+              0
+            ],
+            "texStorage2D": [
+              0,
+              0,
+              0
+            ],
+            "texSubImage2D": [
+              0,
+              0,
+              0
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              0,
+              0,
+              0
+            ],
+            "drawArrays": [
+              0,
+              0,
+              0
+            ],
+            "drawElements": [
+              0,
+              0,
+              0
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              0,
+              0,
+              0
+            ]
+          },
+          "interaction": {
+            "createTexture": [
+              61,
+              72,
+              72
+            ],
+            "texStorage2D": [
+              61,
+              72,
+              72
+            ],
+            "texSubImage2D": [
+              4,
+              4,
+              4
+            ],
+            "bindFramebuffer": [
+              512,
+              611,
+              611
+            ],
+            "framebufferTexture2D": [
+              60,
+              71,
+              71
+            ],
+            "linkProgram": [
+              6,
+              7,
+              7
+            ],
+            "drawArrays": [
+              581,
+              733,
+              733
+            ],
+            "drawElements": [
+              611,
+              795,
+              795
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              4,
+              4
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              1192,
+              1532,
+              1532
+            ]
+          }
+        },
+        {
+          "platform": "flutter",
+          "theme": "dark",
+          "passive": {
+            "createTexture": [
+              0,
+              0,
+              0
+            ],
+            "texStorage2D": [
+              0,
+              0,
+              0
+            ],
+            "texSubImage2D": [
+              0,
+              0,
+              0
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              0,
+              0,
+              0
+            ],
+            "drawArrays": [
+              0,
+              0,
+              0
+            ],
+            "drawElements": [
+              0,
+              0,
+              0
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              0,
+              0,
+              0
+            ]
+          },
+          "interaction": {
+            "createTexture": [
+              61,
+              61,
+              61
+            ],
+            "texStorage2D": [
+              61,
+              61,
+              61
+            ],
+            "texSubImage2D": [
+              4,
+              4,
+              4
+            ],
+            "bindFramebuffer": [
+              512,
+              512,
+              512
+            ],
+            "framebufferTexture2D": [
+              60,
+              60,
+              60
+            ],
+            "linkProgram": [
+              6,
+              6,
+              7
+            ],
+            "drawArrays": [
+              581,
+              577,
+              581
+            ],
+            "drawElements": [
+              549,
+              542,
+              548
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              1
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              1130,
+              1119,
+              1130
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "gl-1500-after-js",
+      "startedAt": "2026-12-31T16:44:52.625Z",
+      "finishedAt": "2026-12-31T16:45:19.246Z",
+      "browser": "159.0.8154.112",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "rawSha256": "4f92fb000f945c9d25b2a7604f732bfac593311ef77e81372538edcc0a9fc5ea",
+      "sampleMs": 1500,
+      "samples": 6,
+      "contention": {
+        "heuristic": "suspected when 1-min loadavg > logicalCpus*0.75 or rises by > logicalCpus*0.5 during the run",
+        "maxLoad1": 3.64013671875,
+        "minLoad1": 3.0869140625,
+        "suspected": false
+      },
+      "artifactHashes": {
+        "react": "4f563bd880363949f2a5423c31dc752299065168ef952316355558f2cfb78e7b",
+        "flutter": "f948e1445fd75b3f8aa542ac19b78fa904cb7f193b69e8df03cad5e585745f49"
+      },
+      "rows": [
+        {
+          "platform": "flutter",
+          "theme": "light",
+          "passive": {
+            "createTexture": [
+              0,
+              0,
+              0
+            ],
+            "texStorage2D": [
+              0,
+              0,
+              0
+            ],
+            "texSubImage2D": [
+              0,
+              0,
+              0
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              0,
+              0,
+              0
+            ],
+            "drawArrays": [
+              0,
+              0,
+              0
+            ],
+            "drawElements": [
+              0,
+              0,
+              0
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              0,
+              0,
+              0
+            ]
+          },
+          "interaction": {
+            "createTexture": [
+              1,
+              1,
+              1
+            ],
+            "texStorage2D": [
+              1,
+              1,
+              1
+            ],
+            "texSubImage2D": [
+              4,
+              4,
+              4
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              1,
+              1,
+              1
+            ],
+            "drawArrays": [
+              186,
+              246,
+              186
+            ],
+            "drawElements": [
+              546,
+              734,
+              546
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              732,
+              980,
+              732
+            ]
+          }
+        },
+        {
+          "platform": "flutter",
+          "theme": "dark",
+          "passive": {
+            "createTexture": [
+              0,
+              0,
+              0
+            ],
+            "texStorage2D": [
+              0,
+              0,
+              0
+            ],
+            "texSubImage2D": [
+              0,
+              0,
+              0
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              0,
+              0,
+              0
+            ],
+            "drawArrays": [
+              0,
+              0,
+              0
+            ],
+            "drawElements": [
+              0,
+              0,
+              0
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              0,
+              0,
+              0
+            ]
+          },
+          "interaction": {
+            "createTexture": [
+              1,
+              1,
+              1
+            ],
+            "texStorage2D": [
+              1,
+              1,
+              1
+            ],
+            "texSubImage2D": [
+              4,
+              4,
+              4
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              1,
+              1,
+              1
+            ],
+            "drawArrays": [
+              249,
+              186,
+              249
+            ],
+            "drawElements": [
+              660,
+              484,
+              660
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              909,
+              670,
+              909
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "gl-3000-before-js",
+      "startedAt": "2026-12-31T16:46:04.424Z",
+      "finishedAt": "2026-12-31T16:46:49.142Z",
+      "browser": "159.0.8154.112",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "rawSha256": "25608f2e74c8f157f37900cfd69e106e1216937df6ad3257d129e6c58521ee38",
+      "sampleMs": 3000,
+      "samples": 6,
+      "contention": {
+        "heuristic": "suspected when 1-min loadavg > logicalCpus*0.75 or rises by > logicalCpus*0.5 during the run",
+        "maxLoad1": 3.908203125,
+        "minLoad1": 2.88525390625,
+        "suspected": false
+      },
+      "artifactHashes": {
+        "react": "4f563bd880363949f2a5423c31dc752299065168ef952316355558f2cfb78e7b",
+        "flutter": "bc2c3fe5c275e3ae5116b08a9d8370334fbe60c28e5e9c063f5f9d885e8ab9c8"
+      },
+      "rows": [
+        {
+          "platform": "flutter",
+          "theme": "light",
+          "passive": {
+            "createTexture": [
+              0,
+              0,
+              0
+            ],
+            "texStorage2D": [
+              0,
+              0,
+              0
+            ],
+            "texSubImage2D": [
+              0,
+              0,
+              0
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              0,
+              0,
+              0
+            ],
+            "drawArrays": [
+              0,
+              0,
+              0
+            ],
+            "drawElements": [
+              0,
+              0,
+              0
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              0,
+              0,
+              0
+            ]
+          },
+          "interaction": {
+            "createTexture": [
+              86,
+              86,
+              74
+            ],
+            "texStorage2D": [
+              86,
+              86,
+              74
+            ],
+            "texSubImage2D": [
+              4,
+              4,
+              4
+            ],
+            "bindFramebuffer": [
+              737,
+              737,
+              629
+            ],
+            "framebufferTexture2D": [
+              85,
+              85,
+              73
+            ],
+            "linkProgram": [
+              7,
+              7,
+              7
+            ],
+            "drawArrays": [
+              1147,
+              1144,
+              899
+            ],
+            "drawElements": [
+              1489,
+              1481,
+              1116
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              4,
+              3,
+              1
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              2640,
+              2628,
+              2016
+            ]
+          }
+        },
+        {
+          "platform": "flutter",
+          "theme": "dark",
+          "passive": {
+            "createTexture": [
+              0,
+              0,
+              0
+            ],
+            "texStorage2D": [
+              0,
+              0,
+              0
+            ],
+            "texSubImage2D": [
+              0,
+              0,
+              0
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              0,
+              0,
+              0
+            ],
+            "drawArrays": [
+              0,
+              0,
+              0
+            ],
+            "drawElements": [
+              0,
+              0,
+              0
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              0,
+              0,
+              0
+            ]
+          },
+          "interaction": {
+            "createTexture": [
+              74,
+              74,
+              86
+            ],
+            "texStorage2D": [
+              74,
+              74,
+              86
+            ],
+            "texSubImage2D": [
+              4,
+              4,
+              4
+            ],
+            "bindFramebuffer": [
+              629,
+              629,
+              737
+            ],
+            "framebufferTexture2D": [
+              73,
+              73,
+              85
+            ],
+            "linkProgram": [
+              6,
+              6,
+              7
+            ],
+            "drawArrays": [
+              899,
+              899,
+              1147
+            ],
+            "drawElements": [
+              995,
+              995,
+              1325
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              2
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              1894,
+              1894,
+              2474
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "gl-3000-after-js",
+      "startedAt": "2026-12-31T16:45:19.542Z",
+      "finishedAt": "2026-12-31T16:46:04.128Z",
+      "browser": "159.0.8154.112",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "rawSha256": "d841ef153358146fc40c7f45be8072c8e3dcbe5102270a931e9294d48bd53f0c",
+      "sampleMs": 3000,
+      "samples": 6,
+      "contention": {
+        "heuristic": "suspected when 1-min loadavg > logicalCpus*0.75 or rises by > logicalCpus*0.5 during the run",
+        "maxLoad1": 3.75927734375,
+        "minLoad1": 2.9521484375,
+        "suspected": false
+      },
+      "artifactHashes": {
+        "react": "4f563bd880363949f2a5423c31dc752299065168ef952316355558f2cfb78e7b",
+        "flutter": "f948e1445fd75b3f8aa542ac19b78fa904cb7f193b69e8df03cad5e585745f49"
+      },
+      "rows": [
+        {
+          "platform": "flutter",
+          "theme": "light",
+          "passive": {
+            "createTexture": [
+              0,
+              0,
+              0
+            ],
+            "texStorage2D": [
+              0,
+              0,
+              0
+            ],
+            "texSubImage2D": [
+              0,
+              0,
+              0
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              0,
+              0,
+              0
+            ],
+            "drawArrays": [
+              0,
+              0,
+              0
+            ],
+            "drawElements": [
+              0,
+              0,
+              0
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              0,
+              0,
+              0
+            ]
+          },
+          "interaction": {
+            "createTexture": [
+              1,
+              1,
+              1
+            ],
+            "texStorage2D": [
+              1,
+              1,
+              1
+            ],
+            "texSubImage2D": [
+              4,
+              4,
+              4
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              1,
+              1,
+              1
+            ],
+            "drawArrays": [
+              495,
+              495,
+              366
+            ],
+            "drawElements": [
+              1477,
+              1477,
+              1086
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              1972,
+              1972,
+              1452
+            ]
+          }
+        },
+        {
+          "platform": "flutter",
+          "theme": "dark",
+          "passive": {
+            "createTexture": [
+              0,
+              0,
+              0
+            ],
+            "texStorage2D": [
+              0,
+              0,
+              0
+            ],
+            "texSubImage2D": [
+              0,
+              0,
+              0
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              0,
+              0,
+              0
+            ],
+            "drawArrays": [
+              0,
+              0,
+              0
+            ],
+            "drawElements": [
+              0,
+              0,
+              0
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              0,
+              0,
+              0
+            ]
+          },
+          "interaction": {
+            "createTexture": [
+              1,
+              1,
+              1
+            ],
+            "texStorage2D": [
+              1,
+              1,
+              1
+            ],
+            "texSubImage2D": [
+              4,
+              4,
+              4
+            ],
+            "bindFramebuffer": [
+              0,
+              0,
+              0
+            ],
+            "framebufferTexture2D": [
+              0,
+              0,
+              0
+            ],
+            "linkProgram": [
+              1,
+              1,
+              1
+            ],
+            "drawArrays": [
+              495,
+              366,
+              495
+            ],
+            "drawElements": [
+              1312,
+              964,
+              1312
+            ],
+            "drawArraysInstanced": [
+              0,
+              0,
+              0
+            ],
+            "drawElementsInstanced": [
+              0,
+              0,
+              0
+            ],
+            "readPixels": [
+              0,
+              0,
+              0
+            ],
+            "drawCalls": [
+              1807,
+              1330,
+              1807
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
