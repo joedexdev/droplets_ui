@@ -90,9 +90,9 @@ both PUBLIC and PRIVATE mirrors:
 - No virtual clock advancement, `warmupMs`, `extraWarmupMs`, `clockStepMs`,
   or ordering phase was changed.
 
-Helper/readiness tests: `tool/compare_gallery_readiness_test.mjs` (20 tests in
+Helper/readiness tests: `tool/compare_gallery_readiness_test.mjs` (26 tests in
 both mirrors); private helper suite with `gallery_motion_test.mjs` and
-`stage_error_test.mjs` passed 32/32.
+`stage_error_test.mjs` passed 38/38.
 
 ## 3. Readiness capture binding schema
 
@@ -118,7 +118,7 @@ contains top-level `captureBinding`:
   "driverSha256": "<sha256 of executed compare_gallery.mjs>",
   "readinessDriverSha256": "<sha256 of tool/gallery_readiness.mjs>",
   "motionDriverSha256": "<sha256 of tool/gallery_motion.mjs>",
-  "readinessPolicy": "<REACT_READINESS_POLICY>",
+  "readinessPolicy": {"react": "<READINESS_MODULE_VERSION>: <REACT_READINESS_POLICY>", "flutter": "<Flutter policy>"},
   "artifacts": {
     "<captured-id>-r.png": "<sha256 of file bytes>",
     "<captured-id>-f.png": "<sha256 of file bytes>"
@@ -153,13 +153,18 @@ Final `capture.json` also carries:
 Current tool hashes at proof time:
 
 - `tool/gallery_readiness.mjs` (both mirrors):
-  `4609927ba5dabb664d79fbead65e9c07e37e5bd13526dfa622db39646554295e`
-- PRIVATE `tool/compare_gallery.mjs`:
+  `b514e3f88523a75c5bc4648f76dcfa23cd0b2d7a087672a0a78d2685d0ef3460`
+- PRIVATE `tool/compare_gallery.mjs` (unchanged frozen driver, captured as
+  `build/fidelity-06/capture-driver-v2/compare_gallery.mjs`):
   `d3965c75e32b6dca80577f2a0c41bdcce49fd6b3212071de8620fbd031097d5b`
 - PUBLIC `tool/compare_gallery.mjs` (package-path difference only):
   `a1f1e93259bfa5b011cfcd81329e866ca86a6ab1bdacbccea680c591ae546fef`
 - `tool/compare_gallery_readiness_test.mjs` (both mirrors):
-  `9a6304d0a60d708ed1d1f4c5c3e85007099203e49e0b1d8474fe5ecd760b1f85`
+  `175d4c359e6bd7c5b4a6521257df03d49217ff5c7b7e8496792c0b5bf054197f`
+- Frozen driver-v2 `gallery_motion.mjs` (same as v1/tool):
+  `5cdfbb5b46e778aa5275a0851bb4877c34b0bcc94be01b05f7122ff859aee016`
+- Frozen driver-v1 remains unchanged; its module hash is the earlier
+  `4609927ba5dabb664d79fbead65e9c07e37e5bd13526dfa622db39646554295e`.
 
 ## 4. Proof of phase and pixel stability
 
@@ -281,5 +286,123 @@ context creation. Total readiness tests: 20; private helper suite: 32/32 pass.
   `WEBGL_lose_context` release. After 60 additional DOM-only readiness probes,
   the created count remains 2, runtime id1 is never lost, and every control
   canvas remains attested with unchanged painted-pixel counts.
+
+## 6. Carousel bent-glass attestation (implemented)
+
+### Initial false fallback
+
+`before-verified/{light,dark}-survey/readiness.json` reported `57 ready + 2
+fallback`, both Carousel demos. The records showed all real glass hosts were
+ready (`glass-carousel-basic`: `hostCount:2`, `readyCount:2`,
+`genericReadyCount:2`, `unreadyCount:0`; `glass-carousel-vertical`:
+`hostCount:5`, `readyCount:5`, `genericReadyCount:5`, `unreadyCount:0`), with
+`webgl2:true`. The status became `fallback` only because the control-canvas
+rule treated the two source `canvas[data-glass-carousel-glass]` WebGL surfaces
+as unattested standalone canvases (`controlCanvasCount:2`,
+`controlCanvasRejected.unknownFamily:2`, `controlCanvasStatus:'unattested'`).
+That was a harness false positive, not source fallback.
+
+### Source proof
+
+In the immutable 64e81488 source `src/components/liquid-glass/glass-carousel.tsx`:
+
+- `show(on)` toggles `frame.toggleAttribute('data-glass-carousel-bent', on)`
+  only with `show(drawn)` after `paint()` returns true; `paint()` runs
+  `gl.clear(...)` and `gl.drawArrays(...)`.
+- `gone()` removes `data-glass-carousel-bent` when either WebGL context is lost;
+  `back()` re-creates program state and draws again.
+- The two canvases are exact direct children of
+  `div[data-glass-carousel-frame][data-glass-carousel-bent]`, with direct
+  `[data-glass-carousel-window][data-slot="carousel-viewport"]` child and parent
+  `div[data-glass-carousel][data-slot="carousel"][role="region"][data-orientation]`;
+  window and root orientations match (`horizontal`/`vertical`).
+- Observed live state in both themes: 2 canvases per carousel, backing
+  `186×390` (basic) / `296×102` (vertical), within frame bounds,
+  `isContextLost:false`, `CURRENT_PROGRAM` non-null, `VIEWPORT` `[0,0,w,h]`,
+  drawing buffer matching backing. Source screenshots show the bent glass
+  ends and Flutter comparison images remain valid.
+
+### Implemented rule
+
+Module version `gallery-readiness/3.0-carousel-attested` adds
+`carouselGlassStructureValid`, `carouselCanvasEvidenceAccepted`, and
+`summarizeCarouselCanvases`:
+
+- Exact source structure only: `data-glass-carousel-glass`, `aria-hidden`,
+  `pointer-events-none`, `absolute`; direct frame child with
+  `data-glass-carousel-frame` + `data-glass-carousel-bent` + direct
+  `data-glass-carousel-window` child; parent `data-glass-carousel` with
+  `data-slot="carousel"`, `role="region"`, valid matching orientation.
+- Geometry: finite nonempty visible canvas/frame boxes, canvas fully within
+  frame bounds.
+- Evidence: existing WebGL2 context only, queried **after** exact structure and
+  nonzero backing dimensions; no context is created or queried on unknown/2D
+  canvases; no GL state changes, context loss, or current-program changes (only
+  read-only `isContextLost`, `getParameter(CURRENT_PROGRAM)`, `getParameter(VIEWPORT)`).
+- All-visible-canvas invariant preserved: control/unknown and carousel
+  candidates are partitioned; unknown or mismatched canvases still fail closed;
+  partial carousel coverage, lost context, missing/blank program/viewport, or
+  missing `webgl2` fail closed. Valid host+carousel pages report
+  `mixed-data-glass-ready+carousel-glass-webgl`; `readyMarker` is null on
+  fallback. Records add `carouselGlassCanvasCount`, `carouselGlassAttestedCount`,
+  `carouselGlassUnattestedCount`, `carouselGlassStatus`,
+  `carouselGlassRejected`, `carouselGlassEvidence` (dims, geometry, bent marker,
+  orientation, context/program/viewport), and `readinessModuleVersion`.
+- Tests: 26 readiness tests pass in both mirrors (exhaustive structure,
+  hierarchy/role/orientation/bent negatives; geometry/WebGL/context/program/
+  viewport negatives; partial coverage; host+unknown; missing WebGL2; static
+  context-lookup safety; module version/policy/binding proof). Private helper
+  suite passes 38/38.
+
+### Verification status (full 59 static baseline complete)
+
+Frozen driver-v2 is `build/fidelity-06/capture-driver-v2` (compare_gallery
+`d3965c75...`, gallery_motion `5cdfbb5b...`, updated gallery_readiness
+`b514e3f8...`); frozen v1 remains unchanged. Fresh full 59 static baseline
+both themes with `--source-identity`-equivalent exact React `64e81488` +
+baseline-all Flutter `4ed` ran into new `build/fidelity-06/before-final-attested`
+with `SURVEY=1 STRICT_READINESS=1 EXTRA_WARMUP_MS=320 READY_TIMEOUT_MS=5000`;
+both themes exited `0`.
+
+- Readiness summary both themes: `total:118`, `reactReady:59`,
+  `reactComponentDrawnReady:2`, `reactControlCanvasReady:6`,
+  `reactFallback:0`, `reactCanvasWithoutHostMarker:0`, `reactNoGlassHost:0`,
+  `flutterCanvasReadyShaderUnobserved:59`, `flutterCanvasNotReady:0`.
+  Ready marker breakdown: 49 `data-glass-ready`, 2
+  `data-glass-moving+rendered-canvas` (Slide), 6
+  `control-canvas+rendered-canvas` (controls), 2
+  `mixed-data-glass-ready+carousel-glass-webgl` (Carousel).
+- Carousel records are ready with 2/2 `carouselGlassAttestedCount`:
+  basic `186×390` horizontal and vertical `296×102` vertical, `frameBent:true`,
+  `webglPresent:true`, `webgl2:true`, `contextLost:false`,
+  `currentProgram:true`, `viewportValid:true`, all attested.
+- Phase metadata equal to `before-verified` (pin, theme, viewport, dpr,
+  locale/timezone, hover, warmup/extra/clock step, trace/dense settings,
+  strictness/ready timeout, Flutter backend/font policy, Flutter main/source
+  index hashes, driver/motion driver hashes).  Binding checks all pass:
+  `artifactsSha256`, `bindingSha256`, every per-PNG artifact hash,
+  `capture.json.readinessSha256`, capture/binding mirror, module version and
+  policy object includes `gallery-readiness/3.0-carousel-attested`.
+  Output file hashes:
+  - light readiness `c72f4883fbd19830b3fab0d65ec9c4bbd59846508adc850a2184ba954939117c`,
+    capture `7c4107b133fbc5401ace08da5a4bfe8bf45603152843a83a5a0e9a67d73a8011`,
+    artifactsSha256 `1b076649f6dcefa856ab70bd8c222730bbc22ebae17a8edfbb1c9e6226c84368`,
+    bindingSha256 `391e9d52f7d25eb1413dd55013387690e0c4519d2660a626cbdc9774800897f3`
+  - dark readiness `87a291f38bb6b0286fc5b2f41f043252a356c2e108d11d35ca5a627fe9a5568c`,
+    capture `9cb5383edb7c4e3647ae8bb1dfb9685ae50e4bdd100eaa18f9334ba37e79f1ae`,
+    artifactsSha256 `ee7d7b6cc9385d3d5d89a1e4cf69272e40a9ea60a93f18599799148ec63d8b57`,
+    bindingSha256 `6e175ca1acd958b7333271e32427d7f40e8f6beedd0ae5d956cb6ae3e14900c4`
+- Byte identity vs valid `before-verified` old captures: **205/236 PNGs are
+  byte-identical** (controls 24/24 identical; Slide React 4/4 identical;
+  Carousel Flutter 4/4 identical; Carousel React 1/4 identical with three
+  tiny diffs of 11 pixels max3, 1 pixel max1, 40 pixels max1; other 172/196).
+  The remaining 31 diffs are established run-to-run raster/animation
+  nondeterminism, not readiness/source changes: old `before` vs
+  `before-verified` already differed on 28/236 PNGs, and an independent third
+  rerun with the same v2 driver produced `new==rerun!=old` for
+  `glass-carousel-basic-r`, `glass-badge-tint-f`, `glass-date-reel-basic-f`;
+  `old==rerun!=new` for `glass-badge-tint-r`; and three distinct hashes for
+  `glass-action-button-reset-r` / `glass-date-reel-basic-r`.  The new baseline
+  is complete and authoritative; old receipts remain untouched.
 
 No final catalog run was started without `FINAL_ARTIFACT_GO`.
