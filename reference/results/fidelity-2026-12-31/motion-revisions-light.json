@@ -1,0 +1,2771 @@
+{
+  "pin": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+  "theme": "light",
+  "viewport": {
+    "width": 680,
+    "height": 520
+  },
+  "warmupMs": 2720,
+  "clockStepMs": 16,
+  "traceIntervalMs": 128,
+  "traceEndMs": 1408,
+  "densePhaseOnsetMs": 128,
+  "driverSha256": "d3965c75e32b6dca80577f2a0c41bdcce49fd6b3212071de8620fbd031097d5b",
+  "motionDriverSha256": "5cdfbb5b46e778aa5275a0851bb4877c34b0bcc94be01b05f7122ff859aee016",
+  "flutter": [
+    "7606ba66ae195837ac7bb3553833cd2a38fc2b0fc4cebd2c8aee51850e61f027",
+    "cd2f2ede4a67548582071de5f8cd1664712db7ad10220c9dfca4c2de59b2f32a"
+  ],
+  "react": [
+    "3b3f8f14446844bcbb80ac2ee51e954d29c4a7975ce444eb47738f8296dc4134",
+    "3b3f8f14446844bcbb80ac2ee51e954d29c4a7975ce444eb47738f8296dc4134"
+  ],
+  "demos": [
+    {
+      "name": "glass-carousel-basic",
+      "referencePixelsSha256": "d7b7e338b817b54f22cfceb08f55252f97c654fe08841404d4253f7e12b80eca",
+      "before": {
+        "timingMs": 50.84783202393396,
+        "motionError": 0.5030777851896011,
+        "energyRatio": 0.9772449334856587,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 640,
+          "y": 352,
+          "time": 16
+        },
+        "phases": [
+          {
+            "phase": "drag",
+            "referenceEnergy": 47281929,
+            "flutterEnergy": 48576853,
+            "energyRatio": 1.0273872920878504,
+            "unresponsive": false,
+            "timingMs": 0.2976330097848936,
+            "motionError": 0.0700071695048243
+          },
+          {
+            "phase": "release",
+            "referenceEnergy": 69805226,
+            "flutterEnergy": 65845976,
+            "energyRatio": 0.9432814672070541,
+            "unresponsive": false,
+            "timingMs": 83.57074061864418,
+            "motionError": 0.8091098816802228
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-carousel-basic-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-carousel-basic-t0016",
+            "time": 16,
+            "phase": "drag",
+            "react": 47256317,
+            "flutter": 48495252,
+            "difference": 6603589
+          },
+          {
+            "id": "glass-carousel-basic-t0032",
+            "time": 32,
+            "phase": "drag",
+            "react": 3087,
+            "flutter": 1358,
+            "difference": 4445
+          },
+          {
+            "id": "glass-carousel-basic-t0048",
+            "time": 48,
+            "phase": "drag",
+            "react": 2860,
+            "flutter": 0,
+            "difference": 2860
+          },
+          {
+            "id": "glass-carousel-basic-t0064",
+            "time": 64,
+            "phase": "drag",
+            "react": 2581,
+            "flutter": 1323,
+            "difference": 3904
+          },
+          {
+            "id": "glass-carousel-basic-t0080",
+            "time": 80,
+            "phase": "drag",
+            "react": 2260,
+            "flutter": 1445,
+            "difference": 3705
+          },
+          {
+            "id": "glass-carousel-basic-t0096",
+            "time": 96,
+            "phase": "drag",
+            "react": 2138,
+            "flutter": 2320,
+            "difference": 4458
+          },
+          {
+            "id": "glass-carousel-basic-t0112",
+            "time": 112,
+            "phase": "drag",
+            "react": 1915,
+            "flutter": 2194,
+            "difference": 4109
+          },
+          {
+            "id": "glass-carousel-basic-t0128",
+            "time": 128,
+            "phase": "drag",
+            "react": 1770,
+            "flutter": 3267,
+            "difference": 5037
+          },
+          {
+            "id": "glass-carousel-basic-t0256",
+            "time": 256,
+            "phase": "drag",
+            "react": 9001,
+            "flutter": 69694,
+            "difference": 78695
+          },
+          {
+            "id": "glass-carousel-basic-t0272",
+            "time": 272,
+            "phase": "release",
+            "react": 3127202,
+            "flutter": 6565,
+            "difference": 3127111
+          },
+          {
+            "id": "glass-carousel-basic-t0288",
+            "time": 288,
+            "phase": "release",
+            "react": 6996636,
+            "flutter": 2365589,
+            "difference": 6408905
+          },
+          {
+            "id": "glass-carousel-basic-t0304",
+            "time": 304,
+            "phase": "release",
+            "react": 7611564,
+            "flutter": 4859919,
+            "difference": 9375013
+          },
+          {
+            "id": "glass-carousel-basic-t0320",
+            "time": 320,
+            "phase": "release",
+            "react": 7684237,
+            "flutter": 5788877,
+            "difference": 11379904
+          },
+          {
+            "id": "glass-carousel-basic-t0336",
+            "time": 336,
+            "phase": "release",
+            "react": 7160200,
+            "flutter": 5957424,
+            "difference": 11758492
+          },
+          {
+            "id": "glass-carousel-basic-t0352",
+            "time": 352,
+            "phase": "release",
+            "react": 7220733,
+            "flutter": 5761226,
+            "difference": 11529155
+          },
+          {
+            "id": "glass-carousel-basic-t0368",
+            "time": 368,
+            "phase": "release",
+            "react": 6206191,
+            "flutter": 5465835,
+            "difference": 10184924
+          },
+          {
+            "id": "glass-carousel-basic-t0384",
+            "time": 384,
+            "phase": "release",
+            "react": 5380956,
+            "flutter": 5135140,
+            "difference": 9260410
+          },
+          {
+            "id": "glass-carousel-basic-t0512",
+            "time": 512,
+            "phase": "release",
+            "react": 13395239,
+            "flutter": 15070591,
+            "difference": 17827998
+          },
+          {
+            "id": "glass-carousel-basic-t0640",
+            "time": 640,
+            "phase": "release",
+            "react": 3984415,
+            "flutter": 8233116,
+            "difference": 11080475
+          },
+          {
+            "id": "glass-carousel-basic-t0768",
+            "time": 768,
+            "phase": "release",
+            "react": 1037542,
+            "flutter": 4083631,
+            "difference": 4705967
+          },
+          {
+            "id": "glass-carousel-basic-t0896",
+            "time": 896,
+            "phase": "release",
+            "react": 168,
+            "flutter": 1838242,
+            "difference": 1838410
+          },
+          {
+            "id": "glass-carousel-basic-t1024",
+            "time": 1024,
+            "phase": "release",
+            "react": 127,
+            "flutter": 1279821,
+            "difference": 1279948
+          },
+          {
+            "id": "glass-carousel-basic-t1152",
+            "time": 1152,
+            "phase": "release",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-carousel-basic-t1216",
+            "time": 1216,
+            "phase": "release",
+            "react": 16,
+            "flutter": 0,
+            "difference": 16
+          }
+        ],
+        "meanRgbError": 5.968971078431372,
+        "repeatedReferenceError": 0,
+        "changedReferenceFrames": 0
+      },
+      "after": {
+        "timingMs": 15.421460005876403,
+        "motionError": 0.34216820061816733,
+        "energyRatio": 0.9675612154040296,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 640,
+          "y": 352,
+          "time": 16
+        },
+        "phases": [
+          {
+            "phase": "drag",
+            "referenceEnergy": 47281929,
+            "flutterEnergy": 48576853,
+            "energyRatio": 1.0273872920878504,
+            "unresponsive": false,
+            "timingMs": 0.2976330097848936,
+            "motionError": 0.0700071695048243
+          },
+          {
+            "phase": "release",
+            "referenceEnergy": 69805226,
+            "flutterEnergy": 64712137,
+            "energyRatio": 0.9270385715820189,
+            "unresponsive": false,
+            "timingMs": 21.140176052768854,
+            "motionError": 0.5361136093635734
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-carousel-basic-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-carousel-basic-t0016",
+            "time": 16,
+            "phase": "drag",
+            "react": 47256317,
+            "flutter": 48495252,
+            "difference": 6603589
+          },
+          {
+            "id": "glass-carousel-basic-t0032",
+            "time": 32,
+            "phase": "drag",
+            "react": 3087,
+            "flutter": 1358,
+            "difference": 4445
+          },
+          {
+            "id": "glass-carousel-basic-t0048",
+            "time": 48,
+            "phase": "drag",
+            "react": 2860,
+            "flutter": 0,
+            "difference": 2860
+          },
+          {
+            "id": "glass-carousel-basic-t0064",
+            "time": 64,
+            "phase": "drag",
+            "react": 2581,
+            "flutter": 1323,
+            "difference": 3904
+          },
+          {
+            "id": "glass-carousel-basic-t0080",
+            "time": 80,
+            "phase": "drag",
+            "react": 2260,
+            "flutter": 1445,
+            "difference": 3705
+          },
+          {
+            "id": "glass-carousel-basic-t0096",
+            "time": 96,
+            "phase": "drag",
+            "react": 2138,
+            "flutter": 2320,
+            "difference": 4458
+          },
+          {
+            "id": "glass-carousel-basic-t0112",
+            "time": 112,
+            "phase": "drag",
+            "react": 1915,
+            "flutter": 2194,
+            "difference": 4109
+          },
+          {
+            "id": "glass-carousel-basic-t0128",
+            "time": 128,
+            "phase": "drag",
+            "react": 1770,
+            "flutter": 3267,
+            "difference": 5037
+          },
+          {
+            "id": "glass-carousel-basic-t0256",
+            "time": 256,
+            "phase": "drag",
+            "react": 9001,
+            "flutter": 69694,
+            "difference": 78695
+          },
+          {
+            "id": "glass-carousel-basic-t0272",
+            "time": 272,
+            "phase": "release",
+            "react": 3127202,
+            "flutter": 6565,
+            "difference": 3127111
+          },
+          {
+            "id": "glass-carousel-basic-t0288",
+            "time": 288,
+            "phase": "release",
+            "react": 6996636,
+            "flutter": 3086656,
+            "difference": 5966168
+          },
+          {
+            "id": "glass-carousel-basic-t0304",
+            "time": 304,
+            "phase": "release",
+            "react": 7611564,
+            "flutter": 6323203,
+            "difference": 7730069
+          },
+          {
+            "id": "glass-carousel-basic-t0320",
+            "time": 320,
+            "phase": "release",
+            "react": 7684237,
+            "flutter": 7399099,
+            "difference": 9020278
+          },
+          {
+            "id": "glass-carousel-basic-t0336",
+            "time": 336,
+            "phase": "release",
+            "react": 7160200,
+            "flutter": 7490750,
+            "difference": 9747864
+          },
+          {
+            "id": "glass-carousel-basic-t0352",
+            "time": 352,
+            "phase": "release",
+            "react": 7220733,
+            "flutter": 7022772,
+            "difference": 9819767
+          },
+          {
+            "id": "glass-carousel-basic-t0368",
+            "time": 368,
+            "phase": "release",
+            "react": 6206191,
+            "flutter": 6676297,
+            "difference": 9353870
+          },
+          {
+            "id": "glass-carousel-basic-t0384",
+            "time": 384,
+            "phase": "release",
+            "react": 5380956,
+            "flutter": 6111195,
+            "difference": 8238907
+          },
+          {
+            "id": "glass-carousel-basic-t0512",
+            "time": 512,
+            "phase": "release",
+            "react": 13395239,
+            "flutter": 14439631,
+            "difference": 5946392
+          },
+          {
+            "id": "glass-carousel-basic-t0640",
+            "time": 640,
+            "phase": "release",
+            "react": 3984415,
+            "flutter": 4412035,
+            "difference": 1702412
+          },
+          {
+            "id": "glass-carousel-basic-t0768",
+            "time": 768,
+            "phase": "release",
+            "react": 1037542,
+            "flutter": 1743934,
+            "difference": 1463440
+          },
+          {
+            "id": "glass-carousel-basic-t0896",
+            "time": 896,
+            "phase": "release",
+            "react": 168,
+            "flutter": 0,
+            "difference": 168
+          },
+          {
+            "id": "glass-carousel-basic-t1024",
+            "time": 1024,
+            "phase": "release",
+            "react": 127,
+            "flutter": 0,
+            "difference": 127
+          },
+          {
+            "id": "glass-carousel-basic-t1152",
+            "time": 1152,
+            "phase": "release",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-carousel-basic-t1216",
+            "time": 1216,
+            "phase": "release",
+            "react": 16,
+            "flutter": 0,
+            "difference": 16
+          }
+        ],
+        "meanRgbError": 4.299022586726998,
+        "repeatedReferenceError": 1.5082956259426848e-7,
+        "changedReferenceFrames": 2
+      }
+    },
+    {
+      "name": "glass-carousel-vertical",
+      "referencePixelsSha256": "6db31ef72b4d6b8ab947c650f924158b673eb5cb28cd9718a72ca4cb193596ac",
+      "before": {
+        "timingMs": 56.801996749496695,
+        "motionError": 0.570186135452728,
+        "energyRatio": 0.959332186208683,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 464,
+          "y": 0,
+          "time": 16
+        },
+        "phases": [
+          {
+            "phase": "drag",
+            "referenceEnergy": 31787307,
+            "flutterEnergy": 31869828,
+            "energyRatio": 1.0025960362103024,
+            "unresponsive": false,
+            "timingMs": 0.36728961446424035,
+            "motionError": 0.05936429592692163
+          },
+          {
+            "phase": "release",
+            "referenceEnergy": 63553102,
+            "flutterEnergy": 59593295,
+            "energyRatio": 0.9376929390480421,
+            "unresponsive": false,
+            "timingMs": 84.10616011477663,
+            "motionError": 0.8342414029376759
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-carousel-vertical-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-carousel-vertical-t0016",
+            "time": 16,
+            "phase": "drag",
+            "react": 31731895,
+            "flutter": 31784334,
+            "difference": 3638055
+          },
+          {
+            "id": "glass-carousel-vertical-t0032",
+            "time": 32,
+            "phase": "drag",
+            "react": 8450,
+            "flutter": 1435,
+            "difference": 9885
+          },
+          {
+            "id": "glass-carousel-vertical-t0048",
+            "time": 48,
+            "phase": "drag",
+            "react": 5607,
+            "flutter": 0,
+            "difference": 5607
+          },
+          {
+            "id": "glass-carousel-vertical-t0064",
+            "time": 64,
+            "phase": "drag",
+            "react": 5251,
+            "flutter": 2851,
+            "difference": 8102
+          },
+          {
+            "id": "glass-carousel-vertical-t0080",
+            "time": 80,
+            "phase": "drag",
+            "react": 4983,
+            "flutter": 1831,
+            "difference": 6814
+          },
+          {
+            "id": "glass-carousel-vertical-t0096",
+            "time": 96,
+            "phase": "drag",
+            "react": 4501,
+            "flutter": 1363,
+            "difference": 5864
+          },
+          {
+            "id": "glass-carousel-vertical-t0112",
+            "time": 112,
+            "phase": "drag",
+            "react": 4081,
+            "flutter": 2995,
+            "difference": 7076
+          },
+          {
+            "id": "glass-carousel-vertical-t0128",
+            "time": 128,
+            "phase": "drag",
+            "react": 3920,
+            "flutter": 3208,
+            "difference": 7128
+          },
+          {
+            "id": "glass-carousel-vertical-t0256",
+            "time": 256,
+            "phase": "drag",
+            "react": 18619,
+            "flutter": 71811,
+            "difference": 90430
+          },
+          {
+            "id": "glass-carousel-vertical-t0272",
+            "time": 272,
+            "phase": "release",
+            "react": 3021341,
+            "flutter": 6754,
+            "difference": 3021249
+          },
+          {
+            "id": "glass-carousel-vertical-t0288",
+            "time": 288,
+            "phase": "release",
+            "react": 6032412,
+            "flutter": 2154392,
+            "difference": 5197104
+          },
+          {
+            "id": "glass-carousel-vertical-t0304",
+            "time": 304,
+            "phase": "release",
+            "react": 6823125,
+            "flutter": 4445697,
+            "difference": 10257648
+          },
+          {
+            "id": "glass-carousel-vertical-t0320",
+            "time": 320,
+            "phase": "release",
+            "react": 7179304,
+            "flutter": 5137017,
+            "difference": 11273789
+          },
+          {
+            "id": "glass-carousel-vertical-t0336",
+            "time": 336,
+            "phase": "release",
+            "react": 6532034,
+            "flutter": 5237772,
+            "difference": 10419708
+          },
+          {
+            "id": "glass-carousel-vertical-t0352",
+            "time": 352,
+            "phase": "release",
+            "react": 5820148,
+            "flutter": 5152040,
+            "difference": 9465378
+          },
+          {
+            "id": "glass-carousel-vertical-t0368",
+            "time": 368,
+            "phase": "release",
+            "react": 6162888,
+            "flutter": 4932506,
+            "difference": 9768202
+          },
+          {
+            "id": "glass-carousel-vertical-t0384",
+            "time": 384,
+            "phase": "release",
+            "react": 5462186,
+            "flutter": 5024839,
+            "difference": 9638705
+          },
+          {
+            "id": "glass-carousel-vertical-t0512",
+            "time": 512,
+            "phase": "release",
+            "react": 12344205,
+            "flutter": 13971720,
+            "difference": 16685579
+          },
+          {
+            "id": "glass-carousel-vertical-t0640",
+            "time": 640,
+            "phase": "release",
+            "react": 4143063,
+            "flutter": 7205526,
+            "difference": 10649033
+          },
+          {
+            "id": "glass-carousel-vertical-t0768",
+            "time": 768,
+            "phase": "release",
+            "react": 503,
+            "flutter": 3737193,
+            "difference": 3737696
+          },
+          {
+            "id": "glass-carousel-vertical-t0896",
+            "time": 896,
+            "phase": "release",
+            "react": 268,
+            "flutter": 1549530,
+            "difference": 1549798
+          },
+          {
+            "id": "glass-carousel-vertical-t1024",
+            "time": 1024,
+            "phase": "release",
+            "react": 184,
+            "flutter": 1038309,
+            "difference": 1038493
+          },
+          {
+            "id": "glass-carousel-vertical-t1152",
+            "time": 1152,
+            "phase": "release",
+            "react": 15636,
+            "flutter": 0,
+            "difference": 15636
+          },
+          {
+            "id": "glass-carousel-vertical-t1216",
+            "time": 1216,
+            "phase": "release",
+            "react": 15805,
+            "flutter": 0,
+            "difference": 15805
+          }
+        ],
+        "meanRgbError": 4.6286187028657615,
+        "repeatedReferenceError": 0,
+        "changedReferenceFrames": 0
+      },
+      "after": {
+        "timingMs": 17.09406987515951,
+        "motionError": 0.4218557211038951,
+        "energyRatio": 0.9504027825179563,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 464,
+          "y": 0,
+          "time": 16
+        },
+        "phases": [
+          {
+            "phase": "drag",
+            "referenceEnergy": 31787307,
+            "flutterEnergy": 31869828,
+            "energyRatio": 1.0025960362103024,
+            "unresponsive": false,
+            "timingMs": 0.36728961446424035,
+            "motionError": 0.05936429592692163
+          },
+          {
+            "phase": "release",
+            "referenceEnergy": 63553102,
+            "flutterEnergy": 58741962,
+            "energyRatio": 0.9242973222613114,
+            "unresponsive": false,
+            "timingMs": 22.55905509292522,
+            "motionError": 0.6105400787066926
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-carousel-vertical-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-carousel-vertical-t0016",
+            "time": 16,
+            "phase": "drag",
+            "react": 31731895,
+            "flutter": 31784334,
+            "difference": 3638055
+          },
+          {
+            "id": "glass-carousel-vertical-t0032",
+            "time": 32,
+            "phase": "drag",
+            "react": 8450,
+            "flutter": 1435,
+            "difference": 9885
+          },
+          {
+            "id": "glass-carousel-vertical-t0048",
+            "time": 48,
+            "phase": "drag",
+            "react": 5607,
+            "flutter": 0,
+            "difference": 5607
+          },
+          {
+            "id": "glass-carousel-vertical-t0064",
+            "time": 64,
+            "phase": "drag",
+            "react": 5251,
+            "flutter": 2851,
+            "difference": 8102
+          },
+          {
+            "id": "glass-carousel-vertical-t0080",
+            "time": 80,
+            "phase": "drag",
+            "react": 4983,
+            "flutter": 1831,
+            "difference": 6814
+          },
+          {
+            "id": "glass-carousel-vertical-t0096",
+            "time": 96,
+            "phase": "drag",
+            "react": 4501,
+            "flutter": 1363,
+            "difference": 5864
+          },
+          {
+            "id": "glass-carousel-vertical-t0112",
+            "time": 112,
+            "phase": "drag",
+            "react": 4081,
+            "flutter": 2995,
+            "difference": 7076
+          },
+          {
+            "id": "glass-carousel-vertical-t0128",
+            "time": 128,
+            "phase": "drag",
+            "react": 3920,
+            "flutter": 3208,
+            "difference": 7128
+          },
+          {
+            "id": "glass-carousel-vertical-t0256",
+            "time": 256,
+            "phase": "drag",
+            "react": 18619,
+            "flutter": 71811,
+            "difference": 90430
+          },
+          {
+            "id": "glass-carousel-vertical-t0272",
+            "time": 272,
+            "phase": "release",
+            "react": 3021341,
+            "flutter": 6754,
+            "difference": 3021249
+          },
+          {
+            "id": "glass-carousel-vertical-t0288",
+            "time": 288,
+            "phase": "release",
+            "react": 6032412,
+            "flutter": 2907968,
+            "difference": 4743016
+          },
+          {
+            "id": "glass-carousel-vertical-t0304",
+            "time": 304,
+            "phase": "release",
+            "react": 6823125,
+            "flutter": 5636436,
+            "difference": 8972205
+          },
+          {
+            "id": "glass-carousel-vertical-t0320",
+            "time": 320,
+            "phase": "release",
+            "react": 7179304,
+            "flutter": 6344541,
+            "difference": 10556213
+          },
+          {
+            "id": "glass-carousel-vertical-t0336",
+            "time": 336,
+            "phase": "release",
+            "react": 6532034,
+            "flutter": 6390169,
+            "difference": 10613357
+          },
+          {
+            "id": "glass-carousel-vertical-t0352",
+            "time": 352,
+            "phase": "release",
+            "react": 5820148,
+            "flutter": 6574914,
+            "difference": 10237890
+          },
+          {
+            "id": "glass-carousel-vertical-t0368",
+            "time": 368,
+            "phase": "release",
+            "react": 6162888,
+            "flutter": 6444426,
+            "difference": 9598456
+          },
+          {
+            "id": "glass-carousel-vertical-t0384",
+            "time": 384,
+            "phase": "release",
+            "react": 5462186,
+            "flutter": 5818660,
+            "difference": 8326356
+          },
+          {
+            "id": "glass-carousel-vertical-t0512",
+            "time": 512,
+            "phase": "release",
+            "react": 12344205,
+            "flutter": 13464615,
+            "difference": 5271786
+          },
+          {
+            "id": "glass-carousel-vertical-t0640",
+            "time": 640,
+            "phase": "release",
+            "react": 4143063,
+            "flutter": 3987258,
+            "difference": 2126893
+          },
+          {
+            "id": "glass-carousel-vertical-t0768",
+            "time": 768,
+            "phase": "release",
+            "react": 503,
+            "flutter": 1166221,
+            "difference": 1166724
+          },
+          {
+            "id": "glass-carousel-vertical-t0896",
+            "time": 896,
+            "phase": "release",
+            "react": 268,
+            "flutter": 0,
+            "difference": 268
+          },
+          {
+            "id": "glass-carousel-vertical-t1024",
+            "time": 1024,
+            "phase": "release",
+            "react": 184,
+            "flutter": 0,
+            "difference": 184
+          },
+          {
+            "id": "glass-carousel-vertical-t1152",
+            "time": 1152,
+            "phase": "release",
+            "react": 15636,
+            "flutter": 0,
+            "difference": 15636
+          },
+          {
+            "id": "glass-carousel-vertical-t1216",
+            "time": 1216,
+            "phase": "release",
+            "react": 15805,
+            "flutter": 0,
+            "difference": 15805
+          }
+        ],
+        "meanRgbError": 3.278879185520362,
+        "repeatedReferenceError": 8.672699849170437e-7,
+        "changedReferenceFrames": 4
+      }
+    },
+    {
+      "name": "glass-select-search",
+      "referencePixelsSha256": "0d0ea72940503271ee240e57d2c25668ee999345379147064b84409b8ad9e5c3",
+      "before": {
+        "timingMs": 32.738037673682946,
+        "motionError": 0.3641784213270594,
+        "energyRatio": 0.9250844065832958,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 240,
+          "y": 80,
+          "time": 64
+        },
+        "phases": [
+          {
+            "phase": "open",
+            "referenceEnergy": 9993713,
+            "flutterEnergy": 10278856,
+            "energyRatio": 1.0285322382181679,
+            "unresponsive": false,
+            "timingMs": 6.773183017917941,
+            "motionError": 0.3328801100639983
+          },
+          {
+            "phase": "query",
+            "referenceEnergy": 4364144,
+            "flutterEnergy": 2691307,
+            "energyRatio": 0.6166861130155192,
+            "unresponsive": false,
+            "timingMs": 89.41302300710811,
+            "motionError": 0.7406555583760698
+          },
+          {
+            "phase": "escape",
+            "referenceEnergy": 4797047,
+            "flutterEnergy": 4749740,
+            "energyRatio": 0.9901383080049039,
+            "unresponsive": false,
+            "timingMs": 0.8869171161490521,
+            "motionError": 0.1524088680306788
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-select-search-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-select-search-t0016",
+            "time": 16,
+            "phase": "open",
+            "react": 177218,
+            "flutter": 0,
+            "difference": 177218
+          },
+          {
+            "id": "glass-select-search-t0032",
+            "time": 32,
+            "phase": "open",
+            "react": 223790,
+            "flutter": 529426,
+            "difference": 437964
+          },
+          {
+            "id": "glass-select-search-t0048",
+            "time": 48,
+            "phase": "open",
+            "react": 315746,
+            "flutter": 342611,
+            "difference": 193747
+          },
+          {
+            "id": "glass-select-search-t0064",
+            "time": 64,
+            "phase": "open",
+            "react": 496477,
+            "flutter": 459805,
+            "difference": 233288
+          },
+          {
+            "id": "glass-select-search-t0080",
+            "time": 80,
+            "phase": "open",
+            "react": 513708,
+            "flutter": 534775,
+            "difference": 242869
+          },
+          {
+            "id": "glass-select-search-t0096",
+            "time": 96,
+            "phase": "open",
+            "react": 661101,
+            "flutter": 614678,
+            "difference": 324657
+          },
+          {
+            "id": "glass-select-search-t0112",
+            "time": 112,
+            "phase": "open",
+            "react": 676170,
+            "flutter": 654318,
+            "difference": 359630
+          },
+          {
+            "id": "glass-select-search-t0128",
+            "time": 128,
+            "phase": "open",
+            "react": 690814,
+            "flutter": 683405,
+            "difference": 399157
+          },
+          {
+            "id": "glass-select-search-t0256",
+            "time": 256,
+            "phase": "open",
+            "react": 2587609,
+            "flutter": 2399795,
+            "difference": 1106836
+          },
+          {
+            "id": "glass-select-search-t0384",
+            "time": 384,
+            "phase": "open",
+            "react": 2088465,
+            "flutter": 2299813,
+            "difference": 1464708
+          },
+          {
+            "id": "glass-select-search-t0480",
+            "time": 480,
+            "phase": "open",
+            "react": 1562615,
+            "flutter": 1760230,
+            "difference": 1808261
+          },
+          {
+            "id": "glass-select-search-t0496",
+            "time": 496,
+            "phase": "query",
+            "react": 707663,
+            "flutter": 1735518,
+            "difference": 1586529
+          },
+          {
+            "id": "glass-select-search-t0512",
+            "time": 512,
+            "phase": "query",
+            "react": 380253,
+            "flutter": 125940,
+            "difference": 351637
+          },
+          {
+            "id": "glass-select-search-t0528",
+            "time": 528,
+            "phase": "query",
+            "react": 252869,
+            "flutter": 74952,
+            "difference": 236857
+          },
+          {
+            "id": "glass-select-search-t0544",
+            "time": 544,
+            "phase": "query",
+            "react": 330391,
+            "flutter": 98609,
+            "difference": 297034
+          },
+          {
+            "id": "glass-select-search-t0560",
+            "time": 560,
+            "phase": "query",
+            "react": 280718,
+            "flutter": 65737,
+            "difference": 273705
+          },
+          {
+            "id": "glass-select-search-t0576",
+            "time": 576,
+            "phase": "query",
+            "react": 323085,
+            "flutter": 55212,
+            "difference": 324445
+          },
+          {
+            "id": "glass-select-search-t0592",
+            "time": 592,
+            "phase": "query",
+            "react": 241001,
+            "flutter": 94033,
+            "difference": 270280
+          },
+          {
+            "id": "glass-select-search-t0608",
+            "time": 608,
+            "phase": "query",
+            "react": 196941,
+            "flutter": 77375,
+            "difference": 210374
+          },
+          {
+            "id": "glass-select-search-t0640",
+            "time": 640,
+            "phase": "query",
+            "react": 287940,
+            "flutter": 87007,
+            "difference": 289503
+          },
+          {
+            "id": "glass-select-search-t0768",
+            "time": 768,
+            "phase": "query",
+            "react": 721429,
+            "flutter": 149741,
+            "difference": 670690
+          },
+          {
+            "id": "glass-select-search-t0896",
+            "time": 896,
+            "phase": "query",
+            "react": 545931,
+            "flutter": 54256,
+            "difference": 556791
+          },
+          {
+            "id": "glass-select-search-t1024",
+            "time": 1024,
+            "phase": "query",
+            "react": 90690,
+            "flutter": 71258,
+            "difference": 151268
+          },
+          {
+            "id": "glass-select-search-t1120",
+            "time": 1120,
+            "phase": "query",
+            "react": 5233,
+            "flutter": 1669,
+            "difference": 6546
+          },
+          {
+            "id": "glass-select-search-t1136",
+            "time": 1136,
+            "phase": "escape",
+            "react": 4765201,
+            "flutter": 4702931,
+            "difference": 1380038
+          },
+          {
+            "id": "glass-select-search-t1152",
+            "time": 1152,
+            "phase": "escape",
+            "react": 16593,
+            "flutter": 3997,
+            "difference": 20534
+          },
+          {
+            "id": "glass-select-search-t1168",
+            "time": 1168,
+            "phase": "escape",
+            "react": 1105,
+            "flutter": 4047,
+            "difference": 5022
+          },
+          {
+            "id": "glass-select-search-t1184",
+            "time": 1184,
+            "phase": "escape",
+            "react": 2110,
+            "flutter": 4580,
+            "difference": 6128
+          },
+          {
+            "id": "glass-select-search-t1200",
+            "time": 1200,
+            "phase": "escape",
+            "react": 1800,
+            "flutter": 3633,
+            "difference": 5335
+          },
+          {
+            "id": "glass-select-search-t1216",
+            "time": 1216,
+            "phase": "escape",
+            "react": 1328,
+            "flutter": 2878,
+            "difference": 4184
+          },
+          {
+            "id": "glass-select-search-t1232",
+            "time": 1232,
+            "phase": "escape",
+            "react": 0,
+            "flutter": 3207,
+            "difference": 3207
+          },
+          {
+            "id": "glass-select-search-t1248",
+            "time": 1248,
+            "phase": "escape",
+            "react": 1935,
+            "flutter": 2992,
+            "difference": 4661
+          },
+          {
+            "id": "glass-select-search-t1280",
+            "time": 1280,
+            "phase": "escape",
+            "react": 1916,
+            "flutter": 5312,
+            "difference": 7160
+          },
+          {
+            "id": "glass-select-search-t1408",
+            "time": 1408,
+            "phase": "escape",
+            "react": 5059,
+            "flutter": 16163,
+            "difference": 18746
+          }
+        ],
+        "meanRgbError": 1.1181879174746823,
+        "repeatedReferenceError": 0,
+        "changedReferenceFrames": 0
+      },
+      "after": {
+        "timingMs": 32.738037673682946,
+        "motionError": 0.3641784213270594,
+        "energyRatio": 0.9250844065832958,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 240,
+          "y": 80,
+          "time": 64
+        },
+        "phases": [
+          {
+            "phase": "open",
+            "referenceEnergy": 9993713,
+            "flutterEnergy": 10278856,
+            "energyRatio": 1.0285322382181679,
+            "unresponsive": false,
+            "timingMs": 6.773183017917941,
+            "motionError": 0.3328801100639983
+          },
+          {
+            "phase": "query",
+            "referenceEnergy": 4364144,
+            "flutterEnergy": 2691307,
+            "energyRatio": 0.6166861130155192,
+            "unresponsive": false,
+            "timingMs": 89.41302300710811,
+            "motionError": 0.7406555583760698
+          },
+          {
+            "phase": "escape",
+            "referenceEnergy": 4797047,
+            "flutterEnergy": 4749740,
+            "energyRatio": 0.9901383080049039,
+            "unresponsive": false,
+            "timingMs": 0.8869171161490521,
+            "motionError": 0.1524088680306788
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-select-search-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-select-search-t0016",
+            "time": 16,
+            "phase": "open",
+            "react": 177218,
+            "flutter": 0,
+            "difference": 177218
+          },
+          {
+            "id": "glass-select-search-t0032",
+            "time": 32,
+            "phase": "open",
+            "react": 223790,
+            "flutter": 529426,
+            "difference": 437964
+          },
+          {
+            "id": "glass-select-search-t0048",
+            "time": 48,
+            "phase": "open",
+            "react": 315746,
+            "flutter": 342611,
+            "difference": 193747
+          },
+          {
+            "id": "glass-select-search-t0064",
+            "time": 64,
+            "phase": "open",
+            "react": 496477,
+            "flutter": 459805,
+            "difference": 233288
+          },
+          {
+            "id": "glass-select-search-t0080",
+            "time": 80,
+            "phase": "open",
+            "react": 513708,
+            "flutter": 534775,
+            "difference": 242869
+          },
+          {
+            "id": "glass-select-search-t0096",
+            "time": 96,
+            "phase": "open",
+            "react": 661101,
+            "flutter": 614678,
+            "difference": 324657
+          },
+          {
+            "id": "glass-select-search-t0112",
+            "time": 112,
+            "phase": "open",
+            "react": 676170,
+            "flutter": 654318,
+            "difference": 359630
+          },
+          {
+            "id": "glass-select-search-t0128",
+            "time": 128,
+            "phase": "open",
+            "react": 690814,
+            "flutter": 683405,
+            "difference": 399157
+          },
+          {
+            "id": "glass-select-search-t0256",
+            "time": 256,
+            "phase": "open",
+            "react": 2587609,
+            "flutter": 2399795,
+            "difference": 1106836
+          },
+          {
+            "id": "glass-select-search-t0384",
+            "time": 384,
+            "phase": "open",
+            "react": 2088465,
+            "flutter": 2299813,
+            "difference": 1464708
+          },
+          {
+            "id": "glass-select-search-t0480",
+            "time": 480,
+            "phase": "open",
+            "react": 1562615,
+            "flutter": 1760230,
+            "difference": 1808261
+          },
+          {
+            "id": "glass-select-search-t0496",
+            "time": 496,
+            "phase": "query",
+            "react": 707663,
+            "flutter": 1735518,
+            "difference": 1586529
+          },
+          {
+            "id": "glass-select-search-t0512",
+            "time": 512,
+            "phase": "query",
+            "react": 380253,
+            "flutter": 125940,
+            "difference": 351637
+          },
+          {
+            "id": "glass-select-search-t0528",
+            "time": 528,
+            "phase": "query",
+            "react": 252869,
+            "flutter": 74952,
+            "difference": 236857
+          },
+          {
+            "id": "glass-select-search-t0544",
+            "time": 544,
+            "phase": "query",
+            "react": 330391,
+            "flutter": 98609,
+            "difference": 297034
+          },
+          {
+            "id": "glass-select-search-t0560",
+            "time": 560,
+            "phase": "query",
+            "react": 280718,
+            "flutter": 65737,
+            "difference": 273705
+          },
+          {
+            "id": "glass-select-search-t0576",
+            "time": 576,
+            "phase": "query",
+            "react": 323085,
+            "flutter": 55212,
+            "difference": 324445
+          },
+          {
+            "id": "glass-select-search-t0592",
+            "time": 592,
+            "phase": "query",
+            "react": 241001,
+            "flutter": 94033,
+            "difference": 270280
+          },
+          {
+            "id": "glass-select-search-t0608",
+            "time": 608,
+            "phase": "query",
+            "react": 196941,
+            "flutter": 77375,
+            "difference": 210374
+          },
+          {
+            "id": "glass-select-search-t0640",
+            "time": 640,
+            "phase": "query",
+            "react": 287940,
+            "flutter": 87007,
+            "difference": 289503
+          },
+          {
+            "id": "glass-select-search-t0768",
+            "time": 768,
+            "phase": "query",
+            "react": 721429,
+            "flutter": 149741,
+            "difference": 670690
+          },
+          {
+            "id": "glass-select-search-t0896",
+            "time": 896,
+            "phase": "query",
+            "react": 545931,
+            "flutter": 54256,
+            "difference": 556791
+          },
+          {
+            "id": "glass-select-search-t1024",
+            "time": 1024,
+            "phase": "query",
+            "react": 90690,
+            "flutter": 71258,
+            "difference": 151268
+          },
+          {
+            "id": "glass-select-search-t1120",
+            "time": 1120,
+            "phase": "query",
+            "react": 5233,
+            "flutter": 1669,
+            "difference": 6546
+          },
+          {
+            "id": "glass-select-search-t1136",
+            "time": 1136,
+            "phase": "escape",
+            "react": 4765201,
+            "flutter": 4702931,
+            "difference": 1380038
+          },
+          {
+            "id": "glass-select-search-t1152",
+            "time": 1152,
+            "phase": "escape",
+            "react": 16593,
+            "flutter": 3997,
+            "difference": 20534
+          },
+          {
+            "id": "glass-select-search-t1168",
+            "time": 1168,
+            "phase": "escape",
+            "react": 1105,
+            "flutter": 4047,
+            "difference": 5022
+          },
+          {
+            "id": "glass-select-search-t1184",
+            "time": 1184,
+            "phase": "escape",
+            "react": 2110,
+            "flutter": 4580,
+            "difference": 6128
+          },
+          {
+            "id": "glass-select-search-t1200",
+            "time": 1200,
+            "phase": "escape",
+            "react": 1800,
+            "flutter": 3633,
+            "difference": 5335
+          },
+          {
+            "id": "glass-select-search-t1216",
+            "time": 1216,
+            "phase": "escape",
+            "react": 1328,
+            "flutter": 2878,
+            "difference": 4184
+          },
+          {
+            "id": "glass-select-search-t1232",
+            "time": 1232,
+            "phase": "escape",
+            "react": 0,
+            "flutter": 3207,
+            "difference": 3207
+          },
+          {
+            "id": "glass-select-search-t1248",
+            "time": 1248,
+            "phase": "escape",
+            "react": 1935,
+            "flutter": 2992,
+            "difference": 4661
+          },
+          {
+            "id": "glass-select-search-t1280",
+            "time": 1280,
+            "phase": "escape",
+            "react": 1916,
+            "flutter": 5312,
+            "difference": 7160
+          },
+          {
+            "id": "glass-select-search-t1408",
+            "time": 1408,
+            "phase": "escape",
+            "react": 5059,
+            "flutter": 16163,
+            "difference": 18746
+          }
+        ],
+        "meanRgbError": 1.1181879174746823,
+        "repeatedReferenceError": 0,
+        "changedReferenceFrames": 0
+      }
+    },
+    {
+      "name": "glass-tab-bar-basic",
+      "referencePixelsSha256": "dbd244cb169e3784a6430a9dfd2ec0784426fba7b32a842f58132ee03680b409",
+      "before": {
+        "timingMs": 36.9894303287378,
+        "motionError": 0.8004628168909734,
+        "energyRatio": 0.4121920835699906,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 288,
+          "y": 240,
+          "time": 48
+        },
+        "phases": [
+          {
+            "phase": "select",
+            "referenceEnergy": 3880436,
+            "flutterEnergy": 1599485,
+            "energyRatio": 0.4121920835699906,
+            "unresponsive": false,
+            "timingMs": 36.9894303287378,
+            "motionError": 0.8004628168909734
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-tab-bar-basic-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-tab-bar-basic-t0016",
+            "time": 16,
+            "phase": "select",
+            "react": 203238,
+            "flutter": 160329,
+            "difference": 191755
+          },
+          {
+            "id": "glass-tab-bar-basic-t0032",
+            "time": 32,
+            "phase": "select",
+            "react": 221048,
+            "flutter": 91217,
+            "difference": 297713
+          },
+          {
+            "id": "glass-tab-bar-basic-t0048",
+            "time": 48,
+            "phase": "select",
+            "react": 372464,
+            "flutter": 136978,
+            "difference": 459718
+          },
+          {
+            "id": "glass-tab-bar-basic-t0064",
+            "time": 64,
+            "phase": "select",
+            "react": 483927,
+            "flutter": 136596,
+            "difference": 559587
+          },
+          {
+            "id": "glass-tab-bar-basic-t0080",
+            "time": 80,
+            "phase": "select",
+            "react": 355683,
+            "flutter": 130519,
+            "difference": 410152
+          },
+          {
+            "id": "glass-tab-bar-basic-t0096",
+            "time": 96,
+            "phase": "select",
+            "react": 259876,
+            "flutter": 112009,
+            "difference": 317077
+          },
+          {
+            "id": "glass-tab-bar-basic-t0112",
+            "time": 112,
+            "phase": "select",
+            "react": 268213,
+            "flutter": 113075,
+            "difference": 328736
+          },
+          {
+            "id": "glass-tab-bar-basic-t0128",
+            "time": 128,
+            "phase": "select",
+            "react": 309686,
+            "flutter": 105368,
+            "difference": 377856
+          },
+          {
+            "id": "glass-tab-bar-basic-t0256",
+            "time": 256,
+            "phase": "select",
+            "react": 711929,
+            "flutter": 129219,
+            "difference": 756680
+          },
+          {
+            "id": "glass-tab-bar-basic-t0384",
+            "time": 384,
+            "phase": "select",
+            "react": 364860,
+            "flutter": 228441,
+            "difference": 328255
+          },
+          {
+            "id": "glass-tab-bar-basic-t0512",
+            "time": 512,
+            "phase": "select",
+            "react": 133593,
+            "flutter": 130943,
+            "difference": 130962
+          },
+          {
+            "id": "glass-tab-bar-basic-t0640",
+            "time": 640,
+            "phase": "select",
+            "react": 88212,
+            "flutter": 61264,
+            "difference": 96290
+          },
+          {
+            "id": "glass-tab-bar-basic-t0768",
+            "time": 768,
+            "phase": "select",
+            "react": 60565,
+            "flutter": 57179,
+            "difference": 83404
+          },
+          {
+            "id": "glass-tab-bar-basic-t0896",
+            "time": 896,
+            "phase": "select",
+            "react": 35838,
+            "flutter": 5339,
+            "difference": 36153
+          },
+          {
+            "id": "glass-tab-bar-basic-t0960",
+            "time": 960,
+            "phase": "select",
+            "react": 11304,
+            "flutter": 1009,
+            "difference": 12135
+          }
+        ],
+        "meanRgbError": 0.5356982937405732,
+        "repeatedReferenceError": 0,
+        "changedReferenceFrames": 0
+      },
+      "after": {
+        "timingMs": 27.65834376844888,
+        "motionError": 0.7376613666111351,
+        "energyRatio": 0.5792166138031912,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 288,
+          "y": 240,
+          "time": 48
+        },
+        "phases": [
+          {
+            "phase": "select",
+            "referenceEnergy": 3880436,
+            "flutterEnergy": 2247613,
+            "energyRatio": 0.5792166138031912,
+            "unresponsive": false,
+            "timingMs": 27.65834376844888,
+            "motionError": 0.7376613666111351
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-tab-bar-basic-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-tab-bar-basic-t0016",
+            "time": 16,
+            "phase": "select",
+            "react": 203238,
+            "flutter": 160329,
+            "difference": 191755
+          },
+          {
+            "id": "glass-tab-bar-basic-t0032",
+            "time": 32,
+            "phase": "select",
+            "react": 221048,
+            "flutter": 94774,
+            "difference": 295340
+          },
+          {
+            "id": "glass-tab-bar-basic-t0048",
+            "time": 48,
+            "phase": "select",
+            "react": 372464,
+            "flutter": 142318,
+            "difference": 456166
+          },
+          {
+            "id": "glass-tab-bar-basic-t0064",
+            "time": 64,
+            "phase": "select",
+            "react": 483927,
+            "flutter": 210743,
+            "difference": 621160
+          },
+          {
+            "id": "glass-tab-bar-basic-t0080",
+            "time": 80,
+            "phase": "select",
+            "react": 355683,
+            "flutter": 192960,
+            "difference": 445301
+          },
+          {
+            "id": "glass-tab-bar-basic-t0096",
+            "time": 96,
+            "phase": "select",
+            "react": 259876,
+            "flutter": 171812,
+            "difference": 360532
+          },
+          {
+            "id": "glass-tab-bar-basic-t0112",
+            "time": 112,
+            "phase": "select",
+            "react": 268213,
+            "flutter": 177033,
+            "difference": 361498
+          },
+          {
+            "id": "glass-tab-bar-basic-t0128",
+            "time": 128,
+            "phase": "select",
+            "react": 309686,
+            "flutter": 191566,
+            "difference": 428462
+          },
+          {
+            "id": "glass-tab-bar-basic-t0256",
+            "time": 256,
+            "phase": "select",
+            "react": 711929,
+            "flutter": 324024,
+            "difference": 680961
+          },
+          {
+            "id": "glass-tab-bar-basic-t0384",
+            "time": 384,
+            "phase": "select",
+            "react": 364860,
+            "flutter": 291756,
+            "difference": 294942
+          },
+          {
+            "id": "glass-tab-bar-basic-t0512",
+            "time": 512,
+            "phase": "select",
+            "react": 133593,
+            "flutter": 165127,
+            "difference": 155928
+          },
+          {
+            "id": "glass-tab-bar-basic-t0640",
+            "time": 640,
+            "phase": "select",
+            "react": 88212,
+            "flutter": 61545,
+            "difference": 96697
+          },
+          {
+            "id": "glass-tab-bar-basic-t0768",
+            "time": 768,
+            "phase": "select",
+            "react": 60565,
+            "flutter": 57278,
+            "difference": 83395
+          },
+          {
+            "id": "glass-tab-bar-basic-t0896",
+            "time": 896,
+            "phase": "select",
+            "react": 35838,
+            "flutter": 5339,
+            "difference": 36153
+          },
+          {
+            "id": "glass-tab-bar-basic-t0960",
+            "time": 960,
+            "phase": "select",
+            "react": 11304,
+            "flutter": 1009,
+            "difference": 12135
+          }
+        ],
+        "meanRgbError": 0.5223729143099548,
+        "repeatedReferenceError": 0,
+        "changedReferenceFrames": 0
+      }
+    },
+    {
+      "name": "glass-tab-bar-lens",
+      "referencePixelsSha256": "8b441e77c4091bb9f0cbead280938f661bf6aeb8c7326285719a16495c468e16",
+      "before": {
+        "timingMs": 51.90978041133539,
+        "motionError": 0.8069892720445742,
+        "energyRatio": 0.5286938165976128,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 368,
+          "y": 176,
+          "time": 48
+        },
+        "phases": [
+          {
+            "phase": "frosted",
+            "referenceEnergy": 3493645,
+            "flutterEnergy": 1539356,
+            "energyRatio": 0.4406160328253157,
+            "unresponsive": false,
+            "timingMs": 25.302266433232095,
+            "motionError": 0.7908281758735991
+          },
+          {
+            "phase": "liquid",
+            "referenceEnergy": 4967150,
+            "flutterEnergy": 2933814,
+            "energyRatio": 0.5906433266561307,
+            "unresponsive": false,
+            "timingMs": 25.005855600141853,
+            "motionError": 0.8172840681213077
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-tab-bar-lens-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-tab-bar-lens-t0016",
+            "time": 16,
+            "phase": "frosted",
+            "react": 197480,
+            "flutter": 159208,
+            "difference": 173418
+          },
+          {
+            "id": "glass-tab-bar-lens-t0032",
+            "time": 32,
+            "phase": "frosted",
+            "react": 220714,
+            "flutter": 87790,
+            "difference": 294898
+          },
+          {
+            "id": "glass-tab-bar-lens-t0048",
+            "time": 48,
+            "phase": "frosted",
+            "react": 367665,
+            "flutter": 137355,
+            "difference": 454450
+          },
+          {
+            "id": "glass-tab-bar-lens-t0064",
+            "time": 64,
+            "phase": "frosted",
+            "react": 420300,
+            "flutter": 139580,
+            "difference": 499442
+          },
+          {
+            "id": "glass-tab-bar-lens-t0080",
+            "time": 80,
+            "phase": "frosted",
+            "react": 314128,
+            "flutter": 135194,
+            "difference": 380420
+          },
+          {
+            "id": "glass-tab-bar-lens-t0096",
+            "time": 96,
+            "phase": "frosted",
+            "react": 217261,
+            "flutter": 120350,
+            "difference": 282145
+          },
+          {
+            "id": "glass-tab-bar-lens-t0112",
+            "time": 112,
+            "phase": "frosted",
+            "react": 222430,
+            "flutter": 115356,
+            "difference": 283434
+          },
+          {
+            "id": "glass-tab-bar-lens-t0128",
+            "time": 128,
+            "phase": "frosted",
+            "react": 256537,
+            "flutter": 107033,
+            "difference": 325420
+          },
+          {
+            "id": "glass-tab-bar-lens-t0256",
+            "time": 256,
+            "phase": "frosted",
+            "react": 667645,
+            "flutter": 126454,
+            "difference": 705171
+          },
+          {
+            "id": "glass-tab-bar-lens-t0384",
+            "time": 384,
+            "phase": "frosted",
+            "react": 382500,
+            "flutter": 225214,
+            "difference": 350452
+          },
+          {
+            "id": "glass-tab-bar-lens-t0512",
+            "time": 512,
+            "phase": "frosted",
+            "react": 139621,
+            "flutter": 126117,
+            "difference": 134432
+          },
+          {
+            "id": "glass-tab-bar-lens-t0640",
+            "time": 640,
+            "phase": "frosted",
+            "react": 87364,
+            "flutter": 59705,
+            "difference": 96557
+          },
+          {
+            "id": "glass-tab-bar-lens-t0656",
+            "time": 656,
+            "phase": "liquid",
+            "react": 197062,
+            "flutter": 146184,
+            "difference": 145176
+          },
+          {
+            "id": "glass-tab-bar-lens-t0672",
+            "time": 672,
+            "phase": "liquid",
+            "react": 238268,
+            "flutter": 331104,
+            "difference": 517344
+          },
+          {
+            "id": "glass-tab-bar-lens-t0688",
+            "time": 688,
+            "phase": "liquid",
+            "react": 444952,
+            "flutter": 240149,
+            "difference": 649301
+          },
+          {
+            "id": "glass-tab-bar-lens-t0704",
+            "time": 704,
+            "phase": "liquid",
+            "react": 489851,
+            "flutter": 270202,
+            "difference": 717187
+          },
+          {
+            "id": "glass-tab-bar-lens-t0720",
+            "time": 720,
+            "phase": "liquid",
+            "react": 428973,
+            "flutter": 283246,
+            "difference": 667159
+          },
+          {
+            "id": "glass-tab-bar-lens-t0736",
+            "time": 736,
+            "phase": "liquid",
+            "react": 372106,
+            "flutter": 224586,
+            "difference": 550760
+          },
+          {
+            "id": "glass-tab-bar-lens-t0752",
+            "time": 752,
+            "phase": "liquid",
+            "react": 379776,
+            "flutter": 217619,
+            "difference": 547473
+          },
+          {
+            "id": "glass-tab-bar-lens-t0768",
+            "time": 768,
+            "phase": "liquid",
+            "react": 400097,
+            "flutter": 192272,
+            "difference": 547121
+          },
+          {
+            "id": "glass-tab-bar-lens-t0896",
+            "time": 896,
+            "phase": "liquid",
+            "react": 1151105,
+            "flutter": 410957,
+            "difference": 1010162
+          },
+          {
+            "id": "glass-tab-bar-lens-t1024",
+            "time": 1024,
+            "phase": "liquid",
+            "react": 610755,
+            "flutter": 359705,
+            "difference": 712962
+          },
+          {
+            "id": "glass-tab-bar-lens-t1152",
+            "time": 1152,
+            "phase": "liquid",
+            "react": 169743,
+            "flutter": 168029,
+            "difference": 277374
+          },
+          {
+            "id": "glass-tab-bar-lens-t1280",
+            "time": 1280,
+            "phase": "liquid",
+            "react": 84462,
+            "flutter": 89761,
+            "difference": 115313
+          }
+        ],
+        "meanRgbError": 0.9184759803921568,
+        "repeatedReferenceError": 0,
+        "changedReferenceFrames": 0
+      },
+      "after": {
+        "timingMs": 33.3334151553294,
+        "motionError": 0.7549525353005183,
+        "energyRatio": 0.6583244245960338,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 368,
+          "y": 176,
+          "time": 48
+        },
+        "phases": [
+          {
+            "phase": "frosted",
+            "referenceEnergy": 3493645,
+            "flutterEnergy": 2117408,
+            "energyRatio": 0.6060741718176861,
+            "unresponsive": false,
+            "timingMs": 22.439162893686728,
+            "motionError": 0.7265543561965998
+          },
+          {
+            "phase": "liquid",
+            "referenceEnergy": 4967150,
+            "flutterEnergy": 3452540,
+            "energyRatio": 0.6950746403873449,
+            "unresponsive": false,
+            "timingMs": 18.01898865813183,
+            "motionError": 0.7738776605789525
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-tab-bar-lens-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-tab-bar-lens-t0016",
+            "time": 16,
+            "phase": "frosted",
+            "react": 197480,
+            "flutter": 159208,
+            "difference": 173418
+          },
+          {
+            "id": "glass-tab-bar-lens-t0032",
+            "time": 32,
+            "phase": "frosted",
+            "react": 220714,
+            "flutter": 91153,
+            "difference": 292559
+          },
+          {
+            "id": "glass-tab-bar-lens-t0048",
+            "time": 48,
+            "phase": "frosted",
+            "react": 367665,
+            "flutter": 142816,
+            "difference": 453389
+          },
+          {
+            "id": "glass-tab-bar-lens-t0064",
+            "time": 64,
+            "phase": "frosted",
+            "react": 420300,
+            "flutter": 221817,
+            "difference": 569515
+          },
+          {
+            "id": "glass-tab-bar-lens-t0080",
+            "time": 80,
+            "phase": "frosted",
+            "react": 314128,
+            "flutter": 188245,
+            "difference": 406491
+          },
+          {
+            "id": "glass-tab-bar-lens-t0096",
+            "time": 96,
+            "phase": "frosted",
+            "react": 217261,
+            "flutter": 162897,
+            "difference": 312488
+          },
+          {
+            "id": "glass-tab-bar-lens-t0112",
+            "time": 112,
+            "phase": "frosted",
+            "react": 222430,
+            "flutter": 157189,
+            "difference": 306409
+          },
+          {
+            "id": "glass-tab-bar-lens-t0128",
+            "time": 128,
+            "phase": "frosted",
+            "react": 256537,
+            "flutter": 165744,
+            "difference": 360131
+          },
+          {
+            "id": "glass-tab-bar-lens-t0256",
+            "time": 256,
+            "phase": "frosted",
+            "react": 667645,
+            "flutter": 303557,
+            "difference": 628542
+          },
+          {
+            "id": "glass-tab-bar-lens-t0384",
+            "time": 384,
+            "phase": "frosted",
+            "react": 382500,
+            "flutter": 296953,
+            "difference": 311149
+          },
+          {
+            "id": "glass-tab-bar-lens-t0512",
+            "time": 512,
+            "phase": "frosted",
+            "react": 139621,
+            "flutter": 167567,
+            "difference": 165266
+          },
+          {
+            "id": "glass-tab-bar-lens-t0640",
+            "time": 640,
+            "phase": "frosted",
+            "react": 87364,
+            "flutter": 60262,
+            "difference": 97378
+          },
+          {
+            "id": "glass-tab-bar-lens-t0656",
+            "time": 656,
+            "phase": "liquid",
+            "react": 197062,
+            "flutter": 146184,
+            "difference": 145176
+          },
+          {
+            "id": "glass-tab-bar-lens-t0672",
+            "time": 672,
+            "phase": "liquid",
+            "react": 238268,
+            "flutter": 333831,
+            "difference": 515557
+          },
+          {
+            "id": "glass-tab-bar-lens-t0688",
+            "time": 688,
+            "phase": "liquid",
+            "react": 444952,
+            "flutter": 245613,
+            "difference": 647035
+          },
+          {
+            "id": "glass-tab-bar-lens-t0704",
+            "time": 704,
+            "phase": "liquid",
+            "react": 489851,
+            "flutter": 348824,
+            "difference": 783427
+          },
+          {
+            "id": "glass-tab-bar-lens-t0720",
+            "time": 720,
+            "phase": "liquid",
+            "react": 428973,
+            "flutter": 329754,
+            "difference": 687347
+          },
+          {
+            "id": "glass-tab-bar-lens-t0736",
+            "time": 736,
+            "phase": "liquid",
+            "react": 372106,
+            "flutter": 260187,
+            "difference": 575431
+          },
+          {
+            "id": "glass-tab-bar-lens-t0752",
+            "time": 752,
+            "phase": "liquid",
+            "react": 379776,
+            "flutter": 254382,
+            "difference": 567716
+          },
+          {
+            "id": "glass-tab-bar-lens-t0768",
+            "time": 768,
+            "phase": "liquid",
+            "react": 400097,
+            "flutter": 245636,
+            "difference": 577473
+          },
+          {
+            "id": "glass-tab-bar-lens-t0896",
+            "time": 896,
+            "phase": "liquid",
+            "react": 1151105,
+            "flutter": 575456,
+            "difference": 933679
+          },
+          {
+            "id": "glass-tab-bar-lens-t1024",
+            "time": 1024,
+            "phase": "liquid",
+            "react": 610755,
+            "flutter": 415794,
+            "difference": 662283
+          },
+          {
+            "id": "glass-tab-bar-lens-t1152",
+            "time": 1152,
+            "phase": "liquid",
+            "react": 169743,
+            "flutter": 206618,
+            "difference": 304751
+          },
+          {
+            "id": "glass-tab-bar-lens-t1280",
+            "time": 1280,
+            "phase": "liquid",
+            "react": 84462,
+            "flutter": 90261,
+            "difference": 115935
+          }
+        ],
+        "meanRgbError": 0.9006439668174963,
+        "repeatedReferenceError": 0,
+        "changedReferenceFrames": 0
+      }
+    },
+    {
+      "name": "glass-tabs-vertical",
+      "referencePixelsSha256": "c5ef0c93167f1a4b6e133b07796c7d58c370c928b6a05b4db309d18abbfa4482",
+      "before": {
+        "timingMs": 39.242780265161244,
+        "motionError": 0.6609262295509677,
+        "energyRatio": 0.8172270229591536,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 208,
+          "y": 256,
+          "time": 256
+        },
+        "phases": [
+          {
+            "phase": "select",
+            "referenceEnergy": 3480137,
+            "flutterEnergy": 2844062,
+            "energyRatio": 0.8172270229591536,
+            "unresponsive": false,
+            "timingMs": 39.242780265161244,
+            "motionError": 0.6609262295509677
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-tabs-vertical-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-tabs-vertical-t0016",
+            "time": 16,
+            "phase": "select",
+            "react": 350781,
+            "flutter": 481549,
+            "difference": 491222
+          },
+          {
+            "id": "glass-tabs-vertical-t0032",
+            "time": 32,
+            "phase": "select",
+            "react": 101474,
+            "flutter": 10380,
+            "difference": 103280
+          },
+          {
+            "id": "glass-tabs-vertical-t0048",
+            "time": 48,
+            "phase": "select",
+            "react": 136709,
+            "flutter": 39839,
+            "difference": 140292
+          },
+          {
+            "id": "glass-tabs-vertical-t0064",
+            "time": 64,
+            "phase": "select",
+            "react": 264849,
+            "flutter": 74327,
+            "difference": 286200
+          },
+          {
+            "id": "glass-tabs-vertical-t0080",
+            "time": 80,
+            "phase": "select",
+            "react": 337676,
+            "flutter": 201467,
+            "difference": 474963
+          },
+          {
+            "id": "glass-tabs-vertical-t0096",
+            "time": 96,
+            "phase": "select",
+            "react": 260919,
+            "flutter": 278594,
+            "difference": 417053
+          },
+          {
+            "id": "glass-tabs-vertical-t0112",
+            "time": 112,
+            "phase": "select",
+            "react": 247268,
+            "flutter": 200241,
+            "difference": 314535
+          },
+          {
+            "id": "glass-tabs-vertical-t0128",
+            "time": 128,
+            "phase": "select",
+            "react": 315291,
+            "flutter": 207786,
+            "difference": 368877
+          },
+          {
+            "id": "glass-tabs-vertical-t0256",
+            "time": 256,
+            "phase": "select",
+            "react": 826294,
+            "flutter": 767684,
+            "difference": 856854
+          },
+          {
+            "id": "glass-tabs-vertical-t0384",
+            "time": 384,
+            "phase": "select",
+            "react": 295161,
+            "flutter": 457111,
+            "difference": 334602
+          },
+          {
+            "id": "glass-tabs-vertical-t0512",
+            "time": 512,
+            "phase": "select",
+            "react": 89963,
+            "flutter": 119117,
+            "difference": 137096
+          },
+          {
+            "id": "glass-tabs-vertical-t0640",
+            "time": 640,
+            "phase": "select",
+            "react": 89541,
+            "flutter": 4895,
+            "difference": 90632
+          },
+          {
+            "id": "glass-tabs-vertical-t0768",
+            "time": 768,
+            "phase": "select",
+            "react": 90407,
+            "flutter": 14,
+            "difference": 90407
+          },
+          {
+            "id": "glass-tabs-vertical-t0896",
+            "time": 896,
+            "phase": "select",
+            "react": 58203,
+            "flutter": 596,
+            "difference": 58485
+          },
+          {
+            "id": "glass-tabs-vertical-t0960",
+            "time": 960,
+            "phase": "select",
+            "react": 15601,
+            "flutter": 462,
+            "difference": 15331
+          }
+        ],
+        "meanRgbError": 0.624007588612368,
+        "repeatedReferenceError": 0,
+        "changedReferenceFrames": 0
+      },
+      "after": {
+        "timingMs": 39.242780265161244,
+        "motionError": 0.6609262295509677,
+        "energyRatio": 0.8172270229591536,
+        "referenceChanged": true,
+        "flutterChanged": true,
+        "unresponsivePhases": [],
+        "worstTile": {
+          "error": 1,
+          "x": 208,
+          "y": 256,
+          "time": 256
+        },
+        "phases": [
+          {
+            "phase": "select",
+            "referenceEnergy": 3480137,
+            "flutterEnergy": 2844062,
+            "energyRatio": 0.8172270229591536,
+            "unresponsive": false,
+            "timingMs": 39.242780265161244,
+            "motionError": 0.6609262295509677
+          }
+        ],
+        "frames": [
+          {
+            "id": "glass-tabs-vertical-t0000",
+            "time": 0,
+            "phase": "rest",
+            "react": 0,
+            "flutter": 0,
+            "difference": 0
+          },
+          {
+            "id": "glass-tabs-vertical-t0016",
+            "time": 16,
+            "phase": "select",
+            "react": 350781,
+            "flutter": 481549,
+            "difference": 491222
+          },
+          {
+            "id": "glass-tabs-vertical-t0032",
+            "time": 32,
+            "phase": "select",
+            "react": 101474,
+            "flutter": 10380,
+            "difference": 103280
+          },
+          {
+            "id": "glass-tabs-vertical-t0048",
+            "time": 48,
+            "phase": "select",
+            "react": 136709,
+            "flutter": 39839,
+            "difference": 140292
+          },
+          {
+            "id": "glass-tabs-vertical-t0064",
+            "time": 64,
+            "phase": "select",
+            "react": 264849,
+            "flutter": 74327,
+            "difference": 286200
+          },
+          {
+            "id": "glass-tabs-vertical-t0080",
+            "time": 80,
+            "phase": "select",
+            "react": 337676,
+            "flutter": 201467,
+            "difference": 474963
+          },
+          {
+            "id": "glass-tabs-vertical-t0096",
+            "time": 96,
+            "phase": "select",
+            "react": 260919,
+            "flutter": 278594,
+            "difference": 417053
+          },
+          {
+            "id": "glass-tabs-vertical-t0112",
+            "time": 112,
+            "phase": "select",
+            "react": 247268,
+            "flutter": 200241,
+            "difference": 314535
+          },
+          {
+            "id": "glass-tabs-vertical-t0128",
+            "time": 128,
+            "phase": "select",
+            "react": 315291,
+            "flutter": 207786,
+            "difference": 368877
+          },
+          {
+            "id": "glass-tabs-vertical-t0256",
+            "time": 256,
+            "phase": "select",
+            "react": 826294,
+            "flutter": 767684,
+            "difference": 856854
+          },
+          {
+            "id": "glass-tabs-vertical-t0384",
+            "time": 384,
+            "phase": "select",
+            "react": 295161,
+            "flutter": 457111,
+            "difference": 334602
+          },
+          {
+            "id": "glass-tabs-vertical-t0512",
+            "time": 512,
+            "phase": "select",
+            "react": 89963,
+            "flutter": 119117,
+            "difference": 137096
+          },
+          {
+            "id": "glass-tabs-vertical-t0640",
+            "time": 640,
+            "phase": "select",
+            "react": 89541,
+            "flutter": 4895,
+            "difference": 90632
+          },
+          {
+            "id": "glass-tabs-vertical-t0768",
+            "time": 768,
+            "phase": "select",
+            "react": 90407,
+            "flutter": 14,
+            "difference": 90407
+          },
+          {
+            "id": "glass-tabs-vertical-t0896",
+            "time": 896,
+            "phase": "select",
+            "react": 58203,
+            "flutter": 596,
+            "difference": 58485
+          },
+          {
+            "id": "glass-tabs-vertical-t0960",
+            "time": 960,
+            "phase": "select",
+            "react": 15601,
+            "flutter": 462,
+            "difference": 15331
+          }
+        ],
+        "meanRgbError": 0.624007588612368,
+        "repeatedReferenceError": 0,
+        "changedReferenceFrames": 0
+      }
+    }
+  ]
+}

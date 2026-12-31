@@ -406,3 +406,52 @@ both themes exited `0`.
   is complete and authoritative; old receipts remain untouched.
 
 No final catalog run was started without `FINAL_ARTIFACT_GO`.
+
+## 7. Catalog dark-theme harness witness correction (2026-12-31)
+
+The frozen a349 catalog harness failed dark cohorts deterministically in
+`setupCatalog()`: after the real second theme click it waited fixed 500 ms, then
+captured `catalog-explicit-dark` as the stale white frame (corner `[255,255,255]`)
+while its own later `failure.png` showed the rendered dark catalog (corner
+`[13,14,16]`, tooltip `current dark`). Both concurrent and serial retries failed;
+this was a harness paint-wait race, not a runtime/theme failure.
+
+Approved harness-only correction in both mirrors
+(`pkg/droplets_ui/example/tool/browser_release_smoke.mjs` and PRIVATE
+`pkg/liquid_ui/example/tool/browser_release_smoke.mjs`):
+
+- Added `catalog_theme_witness.mjs` + `catalog_theme_witness_test.mjs` with
+  pure `decideThemeWitness` and bounded `waitForThemeWitness`:
+  - requires `clicked: true` before observing;
+  - waits for actual AX theme `current light/dark` **and** a bounded sequence
+    of freshly captured frames;
+  - dark acceptance preserves the existing `luminance(light)-luminance(dark)
+    >= 64` threshold; stale frames are rejected and retried up to a bounded
+    8s timeout;
+  - wrong AX state fails closed without capturing/accepting;
+  - the helper never clicks; `setupCatalog` keeps exactly one real theme click
+    per transition and records attempts, AX themes, frame SHA-256/sampled
+    hash/corner RGB/luminance/delta and timing in
+    `report.catalogThemeWitness`.
+  - `report.harnessProvenance` records actual executed runner SHA, all local
+    helper/import hashes, and closure SHA.
+- Negative helper tests cover stale frames then fresh, never-fresh timeout,
+  wrong AX fail, no extra clicks, pre-click rejection, threshold boundary, and
+  harness integration (no fixed 500ms pause). `verify_all` wildcard helper suites
+  pass 116/116 in both mirrors.
+- Frozen updated harness outside archive:
+  `PRIVATE/build/fidelity-06/final-catalog-20261231/updated-harness`:
+  runner `5476232a2dbd229180c94a1071d473e56ecdb01cdaeff599dc272740da33b97f`,
+  helper `79967f5afb29cce7665daa761921c986fd3a23526646a4e64afac5658bc7ec94`,
+  closure `61e166129de63ebffcfa64f89d247eed643593fee4ec1a5c700e8762494d1abe`.
+- Immutable archive a349 untouched (archive runner still
+  `125765672908977fd4bfcd7ef063a4f757dbe16f7da21118ee6bd3c1b0b5397e`);
+  old failed receipts remain preserved/failed.
+- Corrected all-four catalog run on the same archive artifact/fresh manifest
+  passed: all four cohorts passed with 33 pages/6 guides/92 placements/92
+  non-partial interactions/59 code copies/59 returns, 0 failures/errors/blocked;
+  identical five artifact hashes, manifest sourceDigest, identity sha,
+  buildTree sha and actual harness provenance across all reports. Dark witness:
+  desktop 3 attempts (`light`→`dark`→`dark`, accepted `7b6dac6a...`, delta
+  241.07), mobile 4 attempts (`light`→`dark`→`dark`→`dark`, accepted
+  `5a76c28f...`, delta 241.07). `check_final4.py` PASS.

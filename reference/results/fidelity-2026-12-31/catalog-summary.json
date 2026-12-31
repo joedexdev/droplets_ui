@@ -1,0 +1,111 @@
+{
+  "schema": "droplets-final-catalog-summary/1",
+  "sourceCommit": "a349de3ccecdde391539bca720d0effaf9199938",
+  "note": "Curated summary of four original reports retained in local experiment artifact. Report hashes refer to original bytes; this summary is not a raw report or pixel/performance acceptance.",
+  "cohorts": [
+    {
+      "viewport": "desktop",
+      "theme": "light",
+      "status": "passed",
+      "originalReportSha256": "be8c8d061d19d46781561f1a08a682f7f64d0dd2207f7aa28fcb2bf256e2f4bb",
+      "placements": 92,
+      "interactions": 92,
+      "copies": 59,
+      "returns": 59,
+      "guides": 6,
+      "failures": 0,
+      "errors": 0,
+      "blockedExternal": 0,
+      "artifacts": {
+        "main.dart.js": "ace1d633a8b14d87318c50630a481ae1b63ce4c8e729c8f4afbbd1063c74093f",
+        "main.dart.wasm": "bd0d3c5150deddec01143456f9754e5c401fd465189ac86e30f3b4786553e85c",
+        "main.dart.mjs": "753bff8b9051607a161d23fc68e0764d76131a6fc40067bd21815b9eae3df8cb",
+        "flutter_bootstrap.js": "2792c26741ea14d6137442ce4df3806946dba7607bd8c0471a3dc4fdceadd291",
+        "shiki_tokenize_worker.js": "e46d48d74830f506de0201be3a32ee98e06575c4dda967609dbaba164295fbb4"
+      },
+      "sourceDigest": "f68475604c2d2fb83f3903ddb1a8736cc10bb4ffe545f9b1e2f15d94ec47ba15",
+      "harnessRunnerSha256": "5476232a2dbd229180c94a1071d473e56ecdb01cdaeff599dc272740da33b97f",
+      "harnessClosureSha256": "61e166129de63ebffcfa64f89d247eed643593fee4ec1a5c700e8762494d1abe",
+      "startedUtc": "2026-12-31T08:17:38.279Z",
+      "completedUtc": "2026-12-31T08:30:32.838Z"
+    },
+    {
+      "viewport": "desktop",
+      "theme": "dark",
+      "status": "passed",
+      "originalReportSha256": "cd98fbbf11bb8a865d41d17d8d9927c7bf86f8370ccf931001d8a9be5c6546cf",
+      "placements": 92,
+      "interactions": 92,
+      "copies": 59,
+      "returns": 59,
+      "guides": 6,
+      "failures": 0,
+      "errors": 0,
+      "blockedExternal": 0,
+      "artifacts": {
+        "main.dart.js": "ace1d633a8b14d87318c50630a481ae1b63ce4c8e729c8f4afbbd1063c74093f",
+        "main.dart.wasm": "bd0d3c5150deddec01143456f9754e5c401fd465189ac86e30f3b4786553e85c",
+        "main.dart.mjs": "753bff8b9051607a161d23fc68e0764d76131a6fc40067bd21815b9eae3df8cb",
+        "flutter_bootstrap.js": "2792c26741ea14d6137442ce4df3806946dba7607bd8c0471a3dc4fdceadd291",
+        "shiki_tokenize_worker.js": "e46d48d74830f506de0201be3a32ee98e06575c4dda967609dbaba164295fbb4"
+      },
+      "sourceDigest": "f68475604c2d2fb83f3903ddb1a8736cc10bb4ffe545f9b1e2f15d94ec47ba15",
+      "harnessRunnerSha256": "5476232a2dbd229180c94a1071d473e56ecdb01cdaeff599dc272740da33b97f",
+      "harnessClosureSha256": "61e166129de63ebffcfa64f89d247eed643593fee4ec1a5c700e8762494d1abe",
+      "startedUtc": "2026-12-31T08:17:38.279Z",
+      "completedUtc": "2026-12-31T08:30:31.401Z"
+    },
+    {
+      "viewport": "mobile",
+      "theme": "light",
+      "status": "passed",
+      "originalReportSha256": "6e23e8000a165da6aa02341c2ad37f2852d6968958bf55152cff0bb58b45d81f",
+      "placements": 92,
+      "interactions": 92,
+      "copies": 59,
+      "returns": 59,
+      "guides": 6,
+      "failures": 0,
+      "errors": 0,
+      "blockedExternal": 0,
+      "artifacts": {
+        "main.dart.js": "ace1d633a8b14d87318c50630a481ae1b63ce4c8e729c8f4afbbd1063c74093f",
+        "main.dart.wasm": "bd0d3c5150deddec01143456f9754e5c401fd465189ac86e30f3b4786553e85c",
+        "main.dart.mjs": "753bff8b9051607a161d23fc68e0764d76131a6fc40067bd21815b9eae3df8cb",
+        "flutter_bootstrap.js": "2792c26741ea14d6137442ce4df3806946dba7607bd8c0471a3dc4fdceadd291",
+        "shiki_tokenize_worker.js": "e46d48d74830f506de0201be3a32ee98e06575c4dda967609dbaba164295fbb4"
+      },
+      "sourceDigest": "f68475604c2d2fb83f3903ddb1a8736cc10bb4ffe545f9b1e2f15d94ec47ba15",
+      "harnessRunnerSha256": "5476232a2dbd229180c94a1071d473e56ecdb01cdaeff599dc272740da33b97f",
+      "harnessClosureSha256": "61e166129de63ebffcfa64f89d247eed643593fee4ec1a5c700e8762494d1abe",
+      "startedUtc": "2026-12-31T08:30:50.389Z",
+      "completedUtc": "2026-12-31T08:56:02.622Z"
+    },
+    {
+      "viewport": "mobile",
+      "theme": "dark",
+      "status": "passed",
+      "originalReportSha256": "9b0d18c5ece1f962c435171fd192ca249a64233616dbf4da9a0e13fc003bebf5",
+      "placements": 92,
+      "interactions": 92,
+      "copies": 59,
+      "returns": 59,
+      "guides": 6,
+      "failures": 0,
+      "errors": 0,
+      "blockedExternal": 0,
+      "artifacts": {
+        "main.dart.js": "ace1d633a8b14d87318c50630a481ae1b63ce4c8e729c8f4afbbd1063c74093f",
+        "main.dart.wasm": "bd0d3c5150deddec01143456f9754e5c401fd465189ac86e30f3b4786553e85c",
+        "main.dart.mjs": "753bff8b9051607a161d23fc68e0764d76131a6fc40067bd21815b9eae3df8cb",
+        "flutter_bootstrap.js": "2792c26741ea14d6137442ce4df3806946dba7607bd8c0471a3dc4fdceadd291",
+        "shiki_tokenize_worker.js": "e46d48d74830f506de0201be3a32ee98e06575c4dda967609dbaba164295fbb4"
+      },
+      "sourceDigest": "f68475604c2d2fb83f3903ddb1a8736cc10bb4ffe545f9b1e2f15d94ec47ba15",
+      "harnessRunnerSha256": "5476232a2dbd229180c94a1071d473e56ecdb01cdaeff599dc272740da33b97f",
+      "harnessClosureSha256": "61e166129de63ebffcfa64f89d247eed643593fee4ec1a5c700e8762494d1abe",
+      "startedUtc": "2026-12-31T08:30:50.389Z",
+      "completedUtc": "2026-12-31T08:56:02.623Z"
+    }
+  ]
+}
