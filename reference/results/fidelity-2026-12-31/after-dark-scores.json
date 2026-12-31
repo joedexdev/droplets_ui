@@ -1,0 +1,5305 @@
+{
+  "pin": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+  "theme": "dark",
+  "dpr": 1,
+  "viewport": {
+    "width": 680,
+    "height": 520
+  },
+  "warmupMs": 2720,
+  "clockStepMs": 400,
+  "flutterMainSha256": "9cb23de64631eab4f7753962350a7e8d5b3da414ee8c1dabe0d3c78ce724c5ad",
+  "sourceIndexSha256": "3b3f8f14446844bcbb80ac2ee51e954d29c4a7975ce444eb47738f8296dc4134",
+  "densePhaseOnsetMs": 128,
+  "traceEndMs": 6000,
+  "locale": "en-US",
+  "timezoneId": "UTC",
+  "driverSha256": "d3965c75e32b6dca80577f2a0c41bdcce49fd6b3212071de8620fbd031097d5b",
+  "motionDriverSha256": "5cdfbb5b46e778aa5275a0851bb4877c34b0bcc94be01b05f7122ff859aee016",
+  "scoring": {
+    "primaryThreshold": 14,
+    "thresholds": [
+      2,
+      7,
+      14
+    ],
+    "bboxPadLogicalPx": 16,
+    "bboxPadPx": 16,
+    "tileLogicalPx": 40,
+    "tilePx": 40,
+    "highErrorLevel": 40.0,
+    "lowOverlapThreshold": 0.3,
+    "centroidNote": "Unregistered foreground mask centroid offset (flutter - reference); not image registration.",
+    "rmseNote": "RGB channel RMSE sqrt(mean((r_c - f_c)^2)) over 0..255.",
+    "errorOver40Note": "Fraction of pixels where mean RGB abs delta > highErrorLevel.",
+    "ssimNote": "Not implemented (omitted rather than reporting unwindowed similarity)."
+  },
+  "captureBindingStatus": "verified",
+  "captureReadiness": {
+    "passed": 59,
+    "failed": 0,
+    "unknown": 0
+  },
+  "captureReadinessNote": "Fallback scores are diagnostics only. Readiness does not establish pixel parity or per-widget Flutter shader activation.",
+  "pairs": [
+    {
+      "demo": "checkbox",
+      "stageMAE": 0.734,
+      "subjectMAE": 98.937,
+      "overlap": 0.3454,
+      "peakMAE": 19.442,
+      "peakOrigin": [
+        280,
+        280
+      ],
+      "refPixels": 1744,
+      "flutterPixels": 1754,
+      "unionPixels": 2600,
+      "intersectionPixels": 898,
+      "overlapMAE": 50.272,
+      "bbox": [
+        236,
+        207,
+        442,
+        313
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 21836,
+      "bboxMAE": 11.887,
+      "bboxRMSE": 43.421,
+      "stageRMSE": 10.79,
+      "subjectRMSE": 125.809,
+      "stageErrorOver40Fraction": 0.005,
+      "subjectErrorOver40Fraction": 0.68,
+      "bboxErrorOver40Fraction": 0.081,
+      "centroidDx": 4.909,
+      "centroidDy": -1.403,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 2282,
+          "flutterPixels": 2196,
+          "unionPixels": 3105,
+          "intersectionPixels": 1373,
+          "overlap": 0.4422,
+          "subjectMAE": 83.51,
+          "overlapMAE": 42.154,
+          "bbox": [
+            236,
+            206,
+            442,
+            313
+          ],
+          "bboxPixels": 22042,
+          "bboxMAE": 11.776
+        },
+        "7": {
+          "refPixels": 2155,
+          "flutterPixels": 2151,
+          "unionPixels": 2999,
+          "intersectionPixels": 1307,
+          "overlap": 0.4358,
+          "subjectMAE": 86.304,
+          "overlapMAE": 41.512,
+          "bbox": [
+            236,
+            206,
+            442,
+            313
+          ],
+          "bboxPixels": 22042,
+          "bboxMAE": 11.776
+        },
+        "14": {
+          "refPixels": 1744,
+          "flutterPixels": 1754,
+          "unionPixels": 2600,
+          "intersectionPixels": 898,
+          "overlap": 0.3454,
+          "subjectMAE": 98.937,
+          "overlapMAE": 50.272,
+          "bbox": [
+            236,
+            207,
+            442,
+            313
+          ],
+          "bboxPixels": 21836,
+          "bboxMAE": 11.887
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "checkbox-colors",
+      "stageMAE": 1.113,
+      "subjectMAE": 82.45,
+      "overlap": 0.4792,
+      "peakMAE": 29.806,
+      "peakOrigin": [
+        320,
+        320
+      ],
+      "refPixels": 3630,
+      "flutterPixels": 3405,
+      "unionPixels": 4756,
+      "intersectionPixels": 2279,
+      "overlapMAE": 43.333,
+      "bbox": [
+        282,
+        159,
+        396,
+        361
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 23028,
+      "bboxMAE": 17.09,
+      "bboxRMSE": 50.836,
+      "stageRMSE": 12.973,
+      "subjectRMSE": 111.851,
+      "stageErrorOver40Fraction": 0.008476,
+      "subjectErrorOver40Fraction": 0.6302,
+      "bboxErrorOver40Fraction": 0.1301,
+      "centroidDx": 1.229,
+      "centroidDy": 0.883,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 3753,
+          "flutterPixels": 3561,
+          "unionPixels": 4918,
+          "intersectionPixels": 2396,
+          "overlap": 0.4872,
+          "subjectMAE": 79.944,
+          "overlapMAE": 46.996,
+          "bbox": [
+            282,
+            158,
+            396,
+            362
+          ],
+          "bboxPixels": 23256,
+          "bboxMAE": 16.922
+        },
+        "7": {
+          "refPixels": 3675,
+          "flutterPixels": 3519,
+          "unionPixels": 4842,
+          "intersectionPixels": 2352,
+          "overlap": 0.4857,
+          "subjectMAE": 81.134,
+          "overlapMAE": 45.726,
+          "bbox": [
+            282,
+            158,
+            396,
+            362
+          ],
+          "bboxPixels": 23256,
+          "bboxMAE": 16.922
+        },
+        "14": {
+          "refPixels": 3630,
+          "flutterPixels": 3405,
+          "unionPixels": 4756,
+          "intersectionPixels": 2279,
+          "overlap": 0.4792,
+          "subjectMAE": 82.45,
+          "overlapMAE": 43.333,
+          "bbox": [
+            282,
+            159,
+            396,
+            361
+          ],
+          "bboxPixels": 23028,
+          "bboxMAE": 17.09
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-badge-basic",
+      "stageMAE": 1.072,
+      "subjectMAE": 59.951,
+      "overlap": 0.4429,
+      "peakMAE": 28.993,
+      "peakOrigin": [
+        240,
+        200
+      ],
+      "refPixels": 4387,
+      "flutterPixels": 4680,
+      "unionPixels": 6284,
+      "intersectionPixels": 2783,
+      "overlapMAE": 37.492,
+      "bbox": [
+        164,
+        166,
+        526,
+        344
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 64436,
+      "bboxMAE": 5.882,
+      "bboxRMSE": 24.954,
+      "stageRMSE": 10.652,
+      "subjectRMSE": 79.891,
+      "stageErrorOver40Fraction": 0.009579,
+      "subjectErrorOver40Fraction": 0.539,
+      "bboxErrorOver40Fraction": 0.0526,
+      "centroidDx": -8.789,
+      "centroidDy": 4.31,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 4704,
+          "flutterPixels": 4979,
+          "unionPixels": 6573,
+          "intersectionPixels": 3110,
+          "overlap": 0.4731,
+          "subjectMAE": 57.603,
+          "overlapMAE": 40.366,
+          "bbox": [
+            164,
+            166,
+            526,
+            344
+          ],
+          "bboxPixels": 64436,
+          "bboxMAE": 5.882
+        },
+        "7": {
+          "refPixels": 4553,
+          "flutterPixels": 4804,
+          "unionPixels": 6424,
+          "intersectionPixels": 2933,
+          "overlap": 0.4566,
+          "subjectMAE": 58.848,
+          "overlapMAE": 38.873,
+          "bbox": [
+            164,
+            166,
+            526,
+            344
+          ],
+          "bboxPixels": 64436,
+          "bboxMAE": 5.882
+        },
+        "14": {
+          "refPixels": 4387,
+          "flutterPixels": 4680,
+          "unionPixels": 6284,
+          "intersectionPixels": 2783,
+          "overlap": 0.4429,
+          "subjectMAE": 59.951,
+          "overlapMAE": 37.492,
+          "bbox": [
+            164,
+            166,
+            526,
+            344
+          ],
+          "bboxPixels": 64436,
+          "bboxMAE": 5.882
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "range-slider",
+      "stageMAE": 0.975,
+      "subjectMAE": 49.792,
+      "overlap": 0.519,
+      "peakMAE": 32.654,
+      "peakOrigin": [
+        200,
+        240
+      ],
+      "refPixels": 5170,
+      "flutterPixels": 5314,
+      "unionPixels": 6902,
+      "intersectionPixels": 3582,
+      "overlapMAE": 17.466,
+      "bbox": [
+        134,
+        216,
+        547,
+        303
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 35931,
+      "bboxMAE": 9.59,
+      "bboxRMSE": 37.507,
+      "stageRMSE": 11.956,
+      "subjectRMSE": 85.571,
+      "stageErrorOver40Fraction": 0.006295,
+      "subjectErrorOver40Fraction": 0.3225,
+      "bboxErrorOver40Fraction": 0.062,
+      "centroidDx": 1.974,
+      "centroidDy": -4.13,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 5464,
+          "flutterPixels": 5394,
+          "unionPixels": 7025,
+          "intersectionPixels": 3833,
+          "overlap": 0.5456,
+          "subjectMAE": 49.05,
+          "overlapMAE": 19.843,
+          "bbox": [
+            133,
+            216,
+            548,
+            304
+          ],
+          "bboxPixels": 36520,
+          "bboxMAE": 9.436
+        },
+        "7": {
+          "refPixels": 5216,
+          "flutterPixels": 5370,
+          "unionPixels": 6958,
+          "intersectionPixels": 3628,
+          "overlap": 0.5214,
+          "subjectMAE": 49.475,
+          "overlapMAE": 18.317,
+          "bbox": [
+            134,
+            216,
+            548,
+            303
+          ],
+          "bboxPixels": 36018,
+          "bboxMAE": 9.567
+        },
+        "14": {
+          "refPixels": 5170,
+          "flutterPixels": 5314,
+          "unionPixels": 6902,
+          "intersectionPixels": 3582,
+          "overlap": 0.519,
+          "subjectMAE": 49.792,
+          "overlapMAE": 17.466,
+          "bbox": [
+            134,
+            216,
+            547,
+            303
+          ],
+          "bboxPixels": 35931,
+          "bboxMAE": 9.59
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "range-slider-colors",
+      "stageMAE": 3.857,
+      "subjectMAE": 46.85,
+      "overlap": 0.552,
+      "peakMAE": 37.307,
+      "peakOrigin": [
+        400,
+        400
+      ],
+      "refPixels": 21843,
+      "flutterPixels": 23266,
+      "unionPixels": 29065,
+      "intersectionPixels": 16044,
+      "overlapMAE": 10.086,
+      "bbox": [
+        132,
+        78,
+        548,
+        442
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 151424,
+      "bboxMAE": 9.008,
+      "bboxRMSE": 37.672,
+      "stageRMSE": 24.653,
+      "subjectRMSE": 85.983,
+      "stageErrorOver40Fraction": 0.027661,
+      "subjectErrorOver40Fraction": 0.3365,
+      "bboxErrorOver40Fraction": 0.0646,
+      "centroidDx": 0.265,
+      "centroidDy": -3.902,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 22301,
+          "flutterPixels": 23370,
+          "unionPixels": 29342,
+          "intersectionPixels": 16329,
+          "overlap": 0.5565,
+          "subjectMAE": 46.485,
+          "overlapMAE": 12.432,
+          "bbox": [
+            132,
+            78,
+            548,
+            443
+          ],
+          "bboxPixels": 151840,
+          "bboxMAE": 8.983
+        },
+        "7": {
+          "refPixels": 22176,
+          "flutterPixels": 23336,
+          "unionPixels": 29268,
+          "intersectionPixels": 16244,
+          "overlap": 0.555,
+          "subjectMAE": 46.591,
+          "overlapMAE": 11.977,
+          "bbox": [
+            132,
+            78,
+            548,
+            443
+          ],
+          "bboxPixels": 151840,
+          "bboxMAE": 8.983
+        },
+        "14": {
+          "refPixels": 21843,
+          "flutterPixels": 23266,
+          "unionPixels": 29065,
+          "intersectionPixels": 16044,
+          "overlap": 0.552,
+          "subjectMAE": 46.85,
+          "overlapMAE": 10.086,
+          "bbox": [
+            132,
+            78,
+            548,
+            442
+          ],
+          "bboxPixels": 151424,
+          "bboxMAE": 9.008
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-accordion-basic",
+      "stageMAE": 4.989,
+      "subjectMAE": 43.261,
+      "overlap": 0.2102,
+      "peakMAE": 58.6,
+      "peakOrigin": [
+        160,
+        120
+      ],
+      "refPixels": 39978,
+      "flutterPixels": 8772,
+      "unionPixels": 40284,
+      "intersectionPixels": 8466,
+      "overlapMAE": 46.022,
+      "bbox": [
+        64,
+        36,
+        577,
+        469
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 222129,
+      "bboxMAE": 7.936,
+      "bboxRMSE": 27.127,
+      "stageRMSE": 21.5,
+      "subjectRMSE": 63.655,
+      "stageErrorOver40Fraction": 0.018685,
+      "subjectErrorOver40Fraction": 0.164,
+      "bboxErrorOver40Fraction": 0.0297,
+      "centroidDx": 68.28,
+      "centroidDy": 0.087,
+      "lowOverlap": true,
+      "warnings": [
+        "low_overlap"
+      ],
+      "byThreshold": {
+        "2": {
+          "refPixels": 44923,
+          "flutterPixels": 43173,
+          "unionPixels": 46687,
+          "intersectionPixels": 41409,
+          "overlap": 0.8869,
+          "subjectMAE": 37.777,
+          "overlapMAE": 39.546,
+          "bbox": [
+            24,
+            0,
+            656,
+            520
+          ],
+          "bboxPixels": 328640,
+          "bboxMAE": 5.368
+        },
+        "7": {
+          "refPixels": 42298,
+          "flutterPixels": 40733,
+          "unionPixels": 44099,
+          "intersectionPixels": 38932,
+          "overlap": 0.8828,
+          "subjectMAE": 39.949,
+          "overlapMAE": 41.927,
+          "bbox": [
+            64,
+            0,
+            616,
+            509
+          ],
+          "bboxPixels": 280968,
+          "bboxMAE": 6.276
+        },
+        "14": {
+          "refPixels": 39978,
+          "flutterPixels": 8772,
+          "unionPixels": 40284,
+          "intersectionPixels": 8466,
+          "overlap": 0.2102,
+          "subjectMAE": 43.261,
+          "overlapMAE": 46.022,
+          "bbox": [
+            64,
+            36,
+            577,
+            469
+          ],
+          "bboxPixels": 222129,
+          "bboxMAE": 7.936
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-action-button-basic",
+      "stageMAE": 1.657,
+      "subjectMAE": 41.916,
+      "overlap": 0.6871,
+      "peakMAE": 33.646,
+      "peakOrigin": [
+        240,
+        200
+      ],
+      "refPixels": 12015,
+      "flutterPixels": 11456,
+      "unionPixels": 13912,
+      "intersectionPixels": 9559,
+      "overlapMAE": 24.585,
+      "bbox": [
+        197,
+        190,
+        483,
+        319
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 36894,
+      "bboxMAE": 15.885,
+      "bboxRMSE": 46.657,
+      "stageRMSE": 15.071,
+      "subjectRMSE": 75.976,
+      "stageErrorOver40Fraction": 0.015738,
+      "subjectErrorOver40Fraction": 0.4,
+      "bboxErrorOver40Fraction": 0.1508,
+      "centroidDx": -3.557,
+      "centroidDy": -6.808,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 12134,
+          "flutterPixels": 11570,
+          "unionPixels": 14056,
+          "intersectionPixels": 9648,
+          "overlap": 0.6864,
+          "subjectMAE": 41.545,
+          "overlapMAE": 25.053,
+          "bbox": [
+            197,
+            190,
+            483,
+            319
+          ],
+          "bboxPixels": 36894,
+          "bboxMAE": 15.885
+        },
+        "7": {
+          "refPixels": 12072,
+          "flutterPixels": 11524,
+          "unionPixels": 13981,
+          "intersectionPixels": 9615,
+          "overlap": 0.6877,
+          "subjectMAE": 41.748,
+          "overlapMAE": 24.892,
+          "bbox": [
+            197,
+            190,
+            483,
+            319
+          ],
+          "bboxPixels": 36894,
+          "bboxMAE": 15.885
+        },
+        "14": {
+          "refPixels": 12015,
+          "flutterPixels": 11456,
+          "unionPixels": 13912,
+          "intersectionPixels": 9559,
+          "overlap": 0.6871,
+          "subjectMAE": 41.916,
+          "overlapMAE": 24.585,
+          "bbox": [
+            197,
+            190,
+            483,
+            319
+          ],
+          "bboxPixels": 36894,
+          "bboxMAE": 15.885
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-accordion-tiles",
+      "stageMAE": 12.635,
+      "subjectMAE": 40.067,
+      "overlap": 0.1144,
+      "peakMAE": 54.271,
+      "peakOrigin": [
+        200,
+        320
+      ],
+      "refPixels": 111471,
+      "flutterPixels": 12755,
+      "unionPixels": 111471,
+      "intersectionPixels": 12755,
+      "overlapMAE": 60.21,
+      "bbox": [
+        99,
+        64,
+        581,
+        417
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 170146,
+      "bboxMAE": 26.256,
+      "bboxRMSE": 40.661,
+      "stageRMSE": 28.205,
+      "subjectRMSE": 50.234,
+      "stageErrorOver40Fraction": 0.028241,
+      "subjectErrorOver40Fraction": 0.0896,
+      "bboxErrorOver40Fraction": 0.0587,
+      "centroidDx": -46.025,
+      "centroidDy": -14.215,
+      "lowOverlap": true,
+      "warnings": [
+        "low_overlap"
+      ],
+      "byThreshold": {
+        "2": {
+          "refPixels": 113774,
+          "flutterPixels": 111906,
+          "unionPixels": 114086,
+          "intersectionPixels": 111594,
+          "overlap": 0.9782,
+          "subjectMAE": 39.159,
+          "overlapMAE": 39.468,
+          "bbox": [
+            64,
+            24,
+            616,
+            496
+          ],
+          "bboxPixels": 260544,
+          "bboxMAE": 17.147
+        },
+        "7": {
+          "refPixels": 112439,
+          "flutterPixels": 110225,
+          "unionPixels": 112439,
+          "intersectionPixels": 110225,
+          "overlap": 0.9803,
+          "subjectMAE": 39.727,
+          "overlapMAE": 39.914,
+          "bbox": [
+            64,
+            24,
+            581,
+            457
+          ],
+          "bboxPixels": 223861,
+          "bboxMAE": 19.957
+        },
+        "14": {
+          "refPixels": 111471,
+          "flutterPixels": 12755,
+          "unionPixels": 111471,
+          "intersectionPixels": 12755,
+          "overlap": 0.1144,
+          "subjectMAE": 40.067,
+          "overlapMAE": 60.21,
+          "bbox": [
+            99,
+            64,
+            581,
+            417
+          ],
+          "bboxPixels": 170146,
+          "bboxMAE": 26.256
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-select-basic",
+      "stageMAE": 1.825,
+      "subjectMAE": 39.702,
+      "overlap": 0.1381,
+      "peakMAE": 49.032,
+      "peakOrigin": [
+        240,
+        240
+      ],
+      "refPixels": 14077,
+      "flutterPixels": 3560,
+      "unionPixels": 15497,
+      "intersectionPixels": 2140,
+      "overlapMAE": 47.671,
+      "bbox": [
+        104,
+        144,
+        537,
+        390
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 106518,
+      "bboxMAE": 5.998,
+      "bboxRMSE": 21.011,
+      "stageRMSE": 11.537,
+      "subjectRMSE": 54.967,
+      "stageErrorOver40Fraction": 0.006697,
+      "subjectErrorOver40Fraction": 0.1528,
+      "bboxErrorOver40Fraction": 0.0222,
+      "centroidDx": -21.865,
+      "centroidDy": -19.843,
+      "lowOverlap": true,
+      "warnings": [
+        "low_overlap"
+      ],
+      "byThreshold": {
+        "2": {
+          "refPixels": 16692,
+          "flutterPixels": 16543,
+          "unionPixels": 19380,
+          "intersectionPixels": 13855,
+          "overlap": 0.7149,
+          "subjectMAE": 33.074,
+          "overlapMAE": 39.51,
+          "bbox": [
+            64,
+            104,
+            616,
+            430
+          ],
+          "bboxPixels": 179952,
+          "bboxMAE": 3.585
+        },
+        "7": {
+          "refPixels": 15421,
+          "flutterPixels": 15059,
+          "unionPixels": 17823,
+          "intersectionPixels": 12657,
+          "overlap": 0.7101,
+          "subjectMAE": 35.585,
+          "overlapMAE": 41.55,
+          "bbox": [
+            64,
+            104,
+            577,
+            391
+          ],
+          "bboxPixels": 147231,
+          "bboxMAE": 4.377
+        },
+        "14": {
+          "refPixels": 14077,
+          "flutterPixels": 3560,
+          "unionPixels": 15497,
+          "intersectionPixels": 2140,
+          "overlap": 0.1381,
+          "subjectMAE": 39.702,
+          "overlapMAE": 47.671,
+          "bbox": [
+            104,
+            144,
+            537,
+            390
+          ],
+          "bboxPixels": 106518,
+          "bboxMAE": 5.998
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-date-reel-basic",
+      "stageMAE": 2.811,
+      "subjectMAE": 39.116,
+      "overlap": 0.6508,
+      "peakMAE": 30.722,
+      "peakOrigin": [
+        320,
+        200
+      ],
+      "refPixels": 21004,
+      "flutterPixels": 19884,
+      "unionPixels": 24769,
+      "intersectionPixels": 16119,
+      "overlapMAE": 26.247,
+      "bbox": [
+        145,
+        78,
+        536,
+        404
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 127466,
+      "bboxMAE": 7.799,
+      "bboxRMSE": 29.555,
+      "stageRMSE": 17.745,
+      "subjectRMSE": 66.96,
+      "stageErrorOver40Fraction": 0.024712,
+      "subjectErrorOver40Fraction": 0.3528,
+      "bboxErrorOver40Fraction": 0.0686,
+      "centroidDx": -0.239,
+      "centroidDy": -5.838,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 25500,
+          "flutterPixels": 23727,
+          "unionPixels": 29662,
+          "intersectionPixels": 19565,
+          "overlap": 0.6596,
+          "subjectMAE": 33.458,
+          "overlapMAE": 23.407,
+          "bbox": [
+            145,
+            75,
+            536,
+            404
+          ],
+          "bboxPixels": 128639,
+          "bboxMAE": 7.728
+        },
+        "7": {
+          "refPixels": 24767,
+          "flutterPixels": 23329,
+          "unionPixels": 28839,
+          "intersectionPixels": 19257,
+          "overlap": 0.6677,
+          "subjectMAE": 34.287,
+          "overlapMAE": 23.154,
+          "bbox": [
+            145,
+            77,
+            536,
+            404
+          ],
+          "bboxPixels": 127857,
+          "bboxMAE": 7.775
+        },
+        "14": {
+          "refPixels": 21004,
+          "flutterPixels": 19884,
+          "unionPixels": 24769,
+          "intersectionPixels": 16119,
+          "overlap": 0.6508,
+          "subjectMAE": 39.116,
+          "overlapMAE": 26.247,
+          "bbox": [
+            145,
+            78,
+            536,
+            404
+          ],
+          "bboxPixels": 127466,
+          "bboxMAE": 7.799
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-toast-types",
+      "stageMAE": 1.892,
+      "subjectMAE": 37.427,
+      "overlap": 0.2465,
+      "peakMAE": 35.2,
+      "peakOrigin": [
+        360,
+        200
+      ],
+      "refPixels": 17450,
+      "flutterPixels": 4388,
+      "unionPixels": 17519,
+      "intersectionPixels": 4319,
+      "overlapMAE": 35.774,
+      "bbox": [
+        104,
+        144,
+        544,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 102080,
+      "bboxMAE": 6.546,
+      "bboxRMSE": 21.957,
+      "stageRMSE": 11.798,
+      "subjectRMSE": 52.925,
+      "stageErrorOver40Fraction": 0.007579,
+      "subjectErrorOver40Fraction": 0.153,
+      "bboxErrorOver40Fraction": 0.0263,
+      "centroidDx": -4.31,
+      "centroidDy": 3.141,
+      "lowOverlap": true,
+      "warnings": [
+        "low_overlap"
+      ],
+      "byThreshold": {
+        "2": {
+          "refPixels": 20200,
+          "flutterPixels": 19419,
+          "unionPixels": 20330,
+          "intersectionPixels": 19289,
+          "overlap": 0.9488,
+          "subjectMAE": 32.707,
+          "overlapMAE": 33.034,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 3.884
+        },
+        "7": {
+          "refPixels": 18972,
+          "flutterPixels": 17302,
+          "unionPixels": 19062,
+          "intersectionPixels": 17212,
+          "overlap": 0.9029,
+          "subjectMAE": 34.789,
+          "overlapMAE": 35.038,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 4.775
+        },
+        "14": {
+          "refPixels": 17450,
+          "flutterPixels": 4388,
+          "unionPixels": 17519,
+          "intersectionPixels": 4319,
+          "overlap": 0.2465,
+          "subjectMAE": 37.427,
+          "overlapMAE": 35.774,
+          "bbox": [
+            104,
+            144,
+            544,
+            376
+          ],
+          "bboxPixels": 102080,
+          "bboxMAE": 6.546
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "switch",
+      "stageMAE": 0.304,
+      "subjectMAE": 36.433,
+      "overlap": 0.7687,
+      "peakMAE": 27.875,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "refPixels": 2586,
+      "flutterPixels": 2607,
+      "unionPixels": 2936,
+      "intersectionPixels": 2257,
+      "overlapMAE": 16.44,
+      "bbox": [
+        230,
+        229,
+        450,
+        291
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 13640,
+      "bboxMAE": 7.883,
+      "bboxRMSE": 31.064,
+      "stageRMSE": 6.101,
+      "subjectRMSE": 66.944,
+      "stageErrorOver40Fraction": 0.002237,
+      "subjectErrorOver40Fraction": 0.2694,
+      "bboxErrorOver40Fraction": 0.058,
+      "centroidDx": 2.167,
+      "centroidDy": 0.385,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 2732,
+          "flutterPixels": 2688,
+          "unionPixels": 3026,
+          "intersectionPixels": 2394,
+          "overlap": 0.7911,
+          "subjectMAE": 35.525,
+          "overlapMAE": 19.248,
+          "bbox": [
+            229,
+            229,
+            450,
+            291
+          ],
+          "bboxPixels": 13702,
+          "bboxMAE": 7.848
+        },
+        "7": {
+          "refPixels": 2637,
+          "flutterPixels": 2661,
+          "unionPixels": 2982,
+          "intersectionPixels": 2316,
+          "overlap": 0.7767,
+          "subjectMAE": 35.991,
+          "overlapMAE": 17.951,
+          "bbox": [
+            229,
+            229,
+            450,
+            291
+          ],
+          "bboxPixels": 13702,
+          "bboxMAE": 7.848
+        },
+        "14": {
+          "refPixels": 2586,
+          "flutterPixels": 2607,
+          "unionPixels": 2936,
+          "intersectionPixels": 2257,
+          "overlap": 0.7687,
+          "subjectMAE": 36.433,
+          "overlapMAE": 16.44,
+          "bbox": [
+            230,
+            229,
+            450,
+            291
+          ],
+          "bboxPixels": 13640,
+          "bboxMAE": 7.883
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-popover-basic",
+      "stageMAE": 0.89,
+      "subjectMAE": 34.251,
+      "overlap": 0.3463,
+      "peakMAE": 55.481,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 8817,
+      "flutterPixels": 3231,
+      "unionPixels": 8949,
+      "intersectionPixels": 3099,
+      "overlapMAE": 20.576,
+      "bbox": [
+        104,
+        144,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100456,
+      "bboxMAE": 3.125,
+      "bboxRMSE": 15.898,
+      "stageRMSE": 8.474,
+      "subjectRMSE": 53.166,
+      "stageErrorOver40Fraction": 0.002837,
+      "subjectErrorOver40Fraction": 0.1121,
+      "bboxErrorOver40Fraction": 0.01,
+      "centroidDx": -5.619,
+      "centroidDy": -5.165,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 11199,
+          "flutterPixels": 11412,
+          "unionPixels": 11529,
+          "intersectionPixels": 11082,
+          "overlap": 0.9612,
+          "subjectMAE": 27.117,
+          "overlapMAE": 27.563,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 1.826
+        },
+        "7": {
+          "refPixels": 10082,
+          "flutterPixels": 10170,
+          "unionPixels": 10365,
+          "intersectionPixels": 9887,
+          "overlap": 0.9539,
+          "subjectMAE": 30.048,
+          "overlapMAE": 30.201,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 2.245
+        },
+        "14": {
+          "refPixels": 8817,
+          "flutterPixels": 3231,
+          "unionPixels": 8949,
+          "intersectionPixels": 3099,
+          "overlap": 0.3463,
+          "subjectMAE": 34.251,
+          "overlapMAE": 20.576,
+          "bbox": [
+            104,
+            144,
+            537,
+            376
+          ],
+          "bboxPixels": 100456,
+          "bboxMAE": 3.125
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-dialog-basic",
+      "stageMAE": 0.966,
+      "subjectMAE": 33.036,
+      "overlap": 0.3244,
+      "peakMAE": 51.616,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "refPixels": 10160,
+      "flutterPixels": 3300,
+      "unionPixels": 10163,
+      "intersectionPixels": 3297,
+      "overlapMAE": 21.499,
+      "bbox": [
+        104,
+        144,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100456,
+      "bboxMAE": 3.395,
+      "bboxRMSE": 16.646,
+      "stageRMSE": 8.873,
+      "subjectRMSE": 52.276,
+      "stageErrorOver40Fraction": 0.002588,
+      "subjectErrorOver40Fraction": 0.09,
+      "bboxErrorOver40Fraction": 0.0091,
+      "centroidDx": -4.685,
+      "centroidDy": -5.234,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 12446,
+          "flutterPixels": 12286,
+          "unionPixels": 12450,
+          "intersectionPixels": 12282,
+          "overlap": 0.9865,
+          "subjectMAE": 27.268,
+          "overlapMAE": 27.39,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 1.984
+        },
+        "7": {
+          "refPixels": 11448,
+          "flutterPixels": 11050,
+          "unionPixels": 11448,
+          "intersectionPixels": 11050,
+          "overlap": 0.9652,
+          "subjectMAE": 29.607,
+          "overlapMAE": 29.533,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 2.439
+        },
+        "14": {
+          "refPixels": 10160,
+          "flutterPixels": 3300,
+          "unionPixels": 10163,
+          "intersectionPixels": 3297,
+          "overlap": 0.3244,
+          "subjectMAE": 33.036,
+          "overlapMAE": 21.499,
+          "bbox": [
+            104,
+            144,
+            537,
+            376
+          ],
+          "bboxPixels": 100456,
+          "bboxMAE": 3.395
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-dialog-alert",
+      "stageMAE": 0.89,
+      "subjectMAE": 31.809,
+      "overlap": 0.3386,
+      "peakMAE": 51.12,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 9710,
+      "flutterPixels": 3292,
+      "unionPixels": 9713,
+      "intersectionPixels": 3289,
+      "overlapMAE": 20.003,
+      "bbox": [
+        104,
+        144,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100456,
+      "bboxMAE": 3.126,
+      "bboxRMSE": 15.564,
+      "stageRMSE": 8.296,
+      "subjectRMSE": 49.991,
+      "stageErrorOver40Fraction": 0.00241,
+      "subjectErrorOver40Fraction": 0.0877,
+      "bboxErrorOver40Fraction": 0.0085,
+      "centroidDx": -6.368,
+      "centroidDy": -5.271,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 11986,
+          "flutterPixels": 11819,
+          "unionPixels": 11990,
+          "intersectionPixels": 11815,
+          "overlap": 0.9854,
+          "subjectMAE": 26.062,
+          "overlapMAE": 26.122,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 1.827
+        },
+        "7": {
+          "refPixels": 10987,
+          "flutterPixels": 10560,
+          "unionPixels": 10987,
+          "intersectionPixels": 10560,
+          "overlap": 0.9611,
+          "subjectMAE": 28.392,
+          "overlapMAE": 28.241,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 2.245
+        },
+        "14": {
+          "refPixels": 9710,
+          "flutterPixels": 3292,
+          "unionPixels": 9713,
+          "intersectionPixels": 3289,
+          "overlap": 0.3386,
+          "subjectMAE": 31.809,
+          "overlapMAE": 20.003,
+          "bbox": [
+            104,
+            144,
+            537,
+            376
+          ],
+          "bboxPixels": 100456,
+          "bboxMAE": 3.126
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-toast-custom",
+      "stageMAE": 0.945,
+      "subjectMAE": 31.591,
+      "overlap": 0.3348,
+      "peakMAE": 38.37,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "refPixels": 10380,
+      "flutterPixels": 3477,
+      "unionPixels": 10381,
+      "intersectionPixels": 3476,
+      "overlapMAE": 20.126,
+      "bbox": [
+        104,
+        144,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100456,
+      "bboxMAE": 3.319,
+      "bboxRMSE": 15.808,
+      "stageRMSE": 8.426,
+      "subjectRMSE": 49.113,
+      "stageErrorOver40Fraction": 0.002605,
+      "subjectErrorOver40Fraction": 0.0887,
+      "bboxErrorOver40Fraction": 0.0092,
+      "centroidDx": -5.238,
+      "centroidDy": 5.293,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 12672,
+          "flutterPixels": 12482,
+          "unionPixels": 12676,
+          "intersectionPixels": 12478,
+          "overlap": 0.9844,
+          "subjectMAE": 26.172,
+          "overlapMAE": 26.201,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 1.939
+        },
+        "7": {
+          "refPixels": 11674,
+          "flutterPixels": 11093,
+          "unionPixels": 11674,
+          "intersectionPixels": 11093,
+          "overlap": 0.9502,
+          "subjectMAE": 28.373,
+          "overlapMAE": 27.247,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 2.384
+        },
+        "14": {
+          "refPixels": 10380,
+          "flutterPixels": 3477,
+          "unionPixels": 10381,
+          "intersectionPixels": 3476,
+          "overlap": 0.3348,
+          "subjectMAE": 31.591,
+          "overlapMAE": 20.126,
+          "bbox": [
+            104,
+            144,
+            537,
+            376
+          ],
+          "bboxPixels": 100456,
+          "bboxMAE": 3.319
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-sweep-basic",
+      "stageMAE": 1.247,
+      "subjectMAE": 31.156,
+      "overlap": 0.6664,
+      "peakMAE": 57.536,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "refPixels": 11947,
+      "flutterPixels": 9366,
+      "unionPixels": 12790,
+      "intersectionPixels": 8523,
+      "overlapMAE": 15.687,
+      "bbox": [
+        104,
+        143,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100889,
+      "bboxMAE": 4.327,
+      "bboxRMSE": 22.023,
+      "stageRMSE": 11.765,
+      "subjectRMSE": 61.643,
+      "stageErrorOver40Fraction": 0.007412,
+      "subjectErrorOver40Fraction": 0.2049,
+      "bboxErrorOver40Fraction": 0.026,
+      "centroidDx": 0.223,
+      "centroidDy": 0.352,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 14337,
+          "flutterPixels": 17133,
+          "unionPixels": 18777,
+          "intersectionPixels": 12693,
+          "overlap": 0.676,
+          "subjectMAE": 23.343,
+          "overlapMAE": 15.463,
+          "bbox": [
+            64,
+            103,
+            616,
+            416
+          ],
+          "bboxPixels": 172776,
+          "bboxMAE": 2.551
+        },
+        "7": {
+          "refPixels": 13203,
+          "flutterPixels": 13885,
+          "unionPixels": 16144,
+          "intersectionPixels": 10944,
+          "overlap": 0.6779,
+          "subjectMAE": 26.516,
+          "overlapMAE": 16.372,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 3.141
+        },
+        "14": {
+          "refPixels": 11947,
+          "flutterPixels": 9366,
+          "unionPixels": 12790,
+          "intersectionPixels": 8523,
+          "overlap": 0.6664,
+          "subjectMAE": 31.156,
+          "overlapMAE": 15.687,
+          "bbox": [
+            104,
+            143,
+            537,
+            376
+          ],
+          "bboxPixels": 100889,
+          "bboxMAE": 4.327
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-dialog-stack",
+      "stageMAE": 0.841,
+      "subjectMAE": 31.075,
+      "overlap": 0.3381,
+      "peakMAE": 51.45,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 9398,
+      "flutterPixels": 3183,
+      "unionPixels": 9402,
+      "intersectionPixels": 3179,
+      "overlapMAE": 17.493,
+      "bbox": [
+        104,
+        144,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100456,
+      "bboxMAE": 2.956,
+      "bboxRMSE": 15.195,
+      "stageRMSE": 8.099,
+      "subjectRMSE": 49.608,
+      "stageErrorOver40Fraction": 0.002124,
+      "subjectErrorOver40Fraction": 0.0799,
+      "bboxErrorOver40Fraction": 0.0075,
+      "centroidDx": -4.902,
+      "centroidDy": -5.525,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 11664,
+          "flutterPixels": 11489,
+          "unionPixels": 11668,
+          "intersectionPixels": 11485,
+          "overlap": 0.9843,
+          "subjectMAE": 25.327,
+          "overlapMAE": 25.422,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 1.728
+        },
+        "7": {
+          "refPixels": 10671,
+          "flutterPixels": 10251,
+          "unionPixels": 10671,
+          "intersectionPixels": 10251,
+          "overlap": 0.9606,
+          "subjectMAE": 27.646,
+          "overlapMAE": 27.356,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 2.124
+        },
+        "14": {
+          "refPixels": 9398,
+          "flutterPixels": 3183,
+          "unionPixels": 9402,
+          "intersectionPixels": 3179,
+          "overlap": 0.3381,
+          "subjectMAE": 31.075,
+          "overlapMAE": 17.493,
+          "bbox": [
+            104,
+            144,
+            537,
+            376
+          ],
+          "bboxPixels": 100456,
+          "bboxMAE": 2.956
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-sweep-options",
+      "stageMAE": 3.266,
+      "subjectMAE": 30.726,
+      "overlap": 0.4152,
+      "peakMAE": 37.587,
+      "peakOrigin": [
+        320,
+        320
+      ],
+      "refPixels": 30717,
+      "flutterPixels": 17064,
+      "unionPixels": 33763,
+      "intersectionPixels": 14018,
+      "overlapMAE": 11.004,
+      "bbox": [
+        69,
+        73,
+        609,
+        416
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 185220,
+      "bboxMAE": 6.233,
+      "bboxRMSE": 24.32,
+      "stageRMSE": 17.602,
+      "subjectRMSE": 56.63,
+      "stageErrorOver40Fraction": 0.021929,
+      "subjectErrorOver40Fraction": 0.2297,
+      "bboxErrorOver40Fraction": 0.0419,
+      "centroidDx": -3.046,
+      "centroidDy": 13.534,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 35579,
+          "flutterPixels": 38481,
+          "unionPixels": 46535,
+          "intersectionPixels": 27525,
+          "overlap": 0.5915,
+          "subjectMAE": 24.757,
+          "overlapMAE": 16.055,
+          "bbox": [
+            64,
+            60,
+            616,
+            456
+          ],
+          "bboxPixels": 218592,
+          "bboxMAE": 5.284
+        },
+        "7": {
+          "refPixels": 32767,
+          "flutterPixels": 33660,
+          "unionPixels": 42808,
+          "intersectionPixels": 23619,
+          "overlap": 0.5517,
+          "subjectMAE": 26.572,
+          "overlapMAE": 15.377,
+          "bbox": [
+            64,
+            60,
+            609,
+            417
+          ],
+          "bboxPixels": 194565,
+          "bboxMAE": 5.934
+        },
+        "14": {
+          "refPixels": 30717,
+          "flutterPixels": 17064,
+          "unionPixels": 33763,
+          "intersectionPixels": 14018,
+          "overlap": 0.4152,
+          "subjectMAE": 30.726,
+          "overlapMAE": 11.004,
+          "bbox": [
+            69,
+            73,
+            609,
+            416
+          ],
+          "bboxPixels": 185220,
+          "bboxMAE": 6.233
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-button-pull",
+      "stageMAE": 1.026,
+      "subjectMAE": 29.283,
+      "overlap": 0.4159,
+      "peakMAE": 41.097,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 12184,
+      "flutterPixels": 5117,
+      "unionPixels": 12219,
+      "intersectionPixels": 5082,
+      "overlapMAE": 26.568,
+      "bbox": [
+        163,
+        188,
+        517,
+        332
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 50976,
+      "bboxMAE": 7.116,
+      "bboxRMSE": 23.165,
+      "stageRMSE": 8.796,
+      "subjectRMSE": 47.281,
+      "stageErrorOver40Fraction": 0.004007,
+      "subjectErrorOver40Fraction": 0.116,
+      "bboxErrorOver40Fraction": 0.0278,
+      "centroidDx": 32.731,
+      "centroidDy": 1.488,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 14033,
+          "flutterPixels": 13482,
+          "unionPixels": 14041,
+          "intersectionPixels": 13474,
+          "overlap": 0.9596,
+          "subjectMAE": 25.725,
+          "overlapMAE": 25.807,
+          "bbox": [
+            99,
+            188,
+            581,
+            332
+          ],
+          "bboxPixels": 69408,
+          "bboxMAE": 5.228
+        },
+        "7": {
+          "refPixels": 13073,
+          "flutterPixels": 6931,
+          "unionPixels": 13076,
+          "intersectionPixels": 6928,
+          "overlap": 0.5298,
+          "subjectMAE": 27.563,
+          "overlapMAE": 23.901,
+          "bbox": [
+            131,
+            188,
+            549,
+            332
+          ],
+          "bboxPixels": 60192,
+          "bboxMAE": 6.026
+        },
+        "14": {
+          "refPixels": 12184,
+          "flutterPixels": 5117,
+          "unionPixels": 12219,
+          "intersectionPixels": 5082,
+          "overlap": 0.4159,
+          "subjectMAE": 29.283,
+          "overlapMAE": 26.568,
+          "bbox": [
+            163,
+            188,
+            517,
+            332
+          ],
+          "bboxPixels": 50976,
+          "bboxMAE": 7.116
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-dropdown-menu-basic",
+      "stageMAE": 0.677,
+      "subjectMAE": 28.586,
+      "overlap": 0.3746,
+      "peakMAE": 49.349,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 8199,
+      "flutterPixels": 3074,
+      "unionPixels": 8201,
+      "intersectionPixels": 3072,
+      "overlapMAE": 11.883,
+      "bbox": [
+        104,
+        144,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100456,
+      "bboxMAE": 2.378,
+      "bboxRMSE": 12.644,
+      "stageRMSE": 6.74,
+      "subjectRMSE": 44.182,
+      "stageErrorOver40Fraction": 0.001428,
+      "subjectErrorOver40Fraction": 0.0616,
+      "bboxErrorOver40Fraction": 0.005,
+      "centroidDx": -7.163,
+      "centroidDy": -5.585,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 10544,
+          "flutterPixels": 10273,
+          "unionPixels": 10548,
+          "intersectionPixels": 10269,
+          "overlap": 0.9735,
+          "subjectMAE": 22.544,
+          "overlapMAE": 22.818,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 1.391
+        },
+        "7": {
+          "refPixels": 9438,
+          "flutterPixels": 9098,
+          "unionPixels": 9438,
+          "intersectionPixels": 9098,
+          "overlap": 0.964,
+          "subjectMAE": 25.09,
+          "overlapMAE": 24.847,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 1.709
+        },
+        "14": {
+          "refPixels": 8199,
+          "flutterPixels": 3074,
+          "unionPixels": 8201,
+          "intersectionPixels": 3072,
+          "overlap": 0.3746,
+          "subjectMAE": 28.586,
+          "overlapMAE": 11.883,
+          "bbox": [
+            104,
+            144,
+            537,
+            376
+          ],
+          "bboxPixels": 100456,
+          "bboxMAE": 2.378
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-dropdown-menu-stretch",
+      "stageMAE": 0.665,
+      "subjectMAE": 28.353,
+      "overlap": 0.3799,
+      "peakMAE": 49.404,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 8118,
+      "flutterPixels": 3087,
+      "unionPixels": 8120,
+      "intersectionPixels": 3085,
+      "overlapMAE": 12.454,
+      "bbox": [
+        104,
+        144,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100456,
+      "bboxMAE": 2.336,
+      "bboxRMSE": 12.405,
+      "stageRMSE": 6.612,
+      "subjectRMSE": 43.563,
+      "stageErrorOver40Fraction": 0.001456,
+      "subjectErrorOver40Fraction": 0.0634,
+      "bboxErrorOver40Fraction": 0.0051,
+      "centroidDx": -6.893,
+      "centroidDy": -5.496,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 10462,
+          "flutterPixels": 10187,
+          "unionPixels": 10466,
+          "intersectionPixels": 10183,
+          "overlap": 0.973,
+          "subjectMAE": 22.314,
+          "overlapMAE": 22.518,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 1.366
+        },
+        "7": {
+          "refPixels": 9361,
+          "flutterPixels": 9022,
+          "unionPixels": 9361,
+          "intersectionPixels": 9022,
+          "overlap": 0.9638,
+          "subjectMAE": 24.847,
+          "overlapMAE": 24.561,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 1.679
+        },
+        "14": {
+          "refPixels": 8118,
+          "flutterPixels": 3087,
+          "unionPixels": 8120,
+          "intersectionPixels": 3085,
+          "overlap": 0.3799,
+          "subjectMAE": 28.353,
+          "overlapMAE": 12.454,
+          "bbox": [
+            104,
+            144,
+            537,
+            376
+          ],
+          "bboxPixels": 100456,
+          "bboxMAE": 2.336
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-toast-basic",
+      "stageMAE": 0.587,
+      "subjectMAE": 26.154,
+      "overlap": 0.4036,
+      "peakMAE": 48.194,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 7766,
+      "flutterPixels": 3154,
+      "unionPixels": 7780,
+      "intersectionPixels": 3140,
+      "overlapMAE": 10.799,
+      "bbox": [
+        104,
+        144,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100456,
+      "bboxMAE": 2.061,
+      "bboxRMSE": 11.936,
+      "stageRMSE": 6.362,
+      "subjectRMSE": 42.829,
+      "stageErrorOver40Fraction": 0.001383,
+      "subjectErrorOver40Fraction": 0.0629,
+      "bboxErrorOver40Fraction": 0.0049,
+      "centroidDx": -5.109,
+      "centroidDy": -5.13,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 9997,
+          "flutterPixels": 9838,
+          "unionPixels": 10001,
+          "intersectionPixels": 9834,
+          "overlap": 0.9833,
+          "subjectMAE": 20.599,
+          "overlapMAE": 20.632,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 1.206
+        },
+        "7": {
+          "refPixels": 9003,
+          "flutterPixels": 8665,
+          "unionPixels": 9003,
+          "intersectionPixels": 8665,
+          "overlap": 0.9625,
+          "subjectMAE": 22.823,
+          "overlapMAE": 22.49,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 1.482
+        },
+        "14": {
+          "refPixels": 7766,
+          "flutterPixels": 3154,
+          "unionPixels": 7780,
+          "intersectionPixels": 3140,
+          "overlap": 0.4036,
+          "subjectMAE": 26.154,
+          "overlapMAE": 10.799,
+          "bbox": [
+            104,
+            144,
+            537,
+            376
+          ],
+          "bboxPixels": 100456,
+          "bboxMAE": 2.061
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-badge-colors",
+      "stageMAE": 2.922,
+      "subjectMAE": 24.675,
+      "overlap": 0.8483,
+      "peakMAE": 32.356,
+      "peakOrigin": [
+        160,
+        320
+      ],
+      "refPixels": 38695,
+      "flutterPixels": 38619,
+      "unionPixels": 41829,
+      "intersectionPixels": 35485,
+      "overlapMAE": 6.899,
+      "bbox": [
+        110,
+        163,
+        577,
+        348
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 86395,
+      "bboxMAE": 11.96,
+      "bboxRMSE": 44.858,
+      "stageRMSE": 22.173,
+      "subjectRMSE": 64.466,
+      "stageErrorOver40Fraction": 0.022656,
+      "subjectErrorOver40Fraction": 0.1915,
+      "bboxErrorOver40Fraction": 0.0927,
+      "centroidDx": -6.431,
+      "centroidDy": 2.403,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 38936,
+          "flutterPixels": 38672,
+          "unionPixels": 41993,
+          "intersectionPixels": 35615,
+          "overlap": 0.8481,
+          "subjectMAE": 24.6,
+          "overlapMAE": 7.31,
+          "bbox": [
+            110,
+            163,
+            577,
+            348
+          ],
+          "bboxPixels": 86395,
+          "bboxMAE": 11.96
+        },
+        "7": {
+          "refPixels": 38822,
+          "flutterPixels": 38659,
+          "unionPixels": 41900,
+          "intersectionPixels": 35581,
+          "overlap": 0.8492,
+          "subjectMAE": 24.647,
+          "overlapMAE": 7.21,
+          "bbox": [
+            110,
+            163,
+            577,
+            348
+          ],
+          "bboxPixels": 86395,
+          "bboxMAE": 11.96
+        },
+        "14": {
+          "refPixels": 38695,
+          "flutterPixels": 38619,
+          "unionPixels": 41829,
+          "intersectionPixels": 35485,
+          "overlap": 0.8483,
+          "subjectMAE": 24.675,
+          "overlapMAE": 6.899,
+          "bbox": [
+            110,
+            163,
+            577,
+            348
+          ],
+          "bboxPixels": 86395,
+          "bboxMAE": 11.96
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-select-search",
+      "stageMAE": 1.206,
+      "subjectMAE": 24.598,
+      "overlap": 0.3356,
+      "peakMAE": 35.731,
+      "peakOrigin": [
+        240,
+        80
+      ],
+      "refPixels": 16852,
+      "flutterPixels": 5680,
+      "unionPixels": 16870,
+      "intersectionPixels": 5662,
+      "overlapMAE": 4.249,
+      "bbox": [
+        104,
+        28,
+        537,
+        469
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 190953,
+      "bboxMAE": 2.227,
+      "bboxRMSE": 9.313,
+      "stageRMSE": 6.844,
+      "subjectRMSE": 31.219,
+      "stageErrorOver40Fraction": 0.001253,
+      "subjectErrorOver40Fraction": 0.0263,
+      "bboxErrorOver40Fraction": 0.0023,
+      "centroidDx": -10.742,
+      "centroidDy": 107.794,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 21237,
+          "flutterPixels": 20899,
+          "unionPixels": 21250,
+          "intersectionPixels": 20886,
+          "overlap": 0.9829,
+          "subjectMAE": 19.911,
+          "overlapMAE": 20.094,
+          "bbox": [
+            64,
+            0,
+            616,
+            520
+          ],
+          "bboxPixels": 287040,
+          "bboxMAE": 1.486
+        },
+        "7": {
+          "refPixels": 19125,
+          "flutterPixels": 18675,
+          "unionPixels": 19138,
+          "intersectionPixels": 18662,
+          "overlap": 0.9751,
+          "subjectMAE": 21.962,
+          "overlapMAE": 21.783,
+          "bbox": [
+            64,
+            0,
+            577,
+            509
+          ],
+          "bboxPixels": 261117,
+          "bboxMAE": 1.633
+        },
+        "14": {
+          "refPixels": 16852,
+          "flutterPixels": 5680,
+          "unionPixels": 16870,
+          "intersectionPixels": 5662,
+          "overlap": 0.3356,
+          "subjectMAE": 24.598,
+          "overlapMAE": 4.249,
+          "bbox": [
+            104,
+            28,
+            537,
+            469
+          ],
+          "bboxPixels": 190953,
+          "bboxMAE": 2.227
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-menu-options",
+      "stageMAE": 0.573,
+      "subjectMAE": 22.341,
+      "overlap": 0.5463,
+      "peakMAE": 49.179,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 8650,
+      "flutterPixels": 4917,
+      "unionPixels": 8774,
+      "intersectionPixels": 4793,
+      "overlapMAE": 7.766,
+      "bbox": [
+        104,
+        64,
+        537,
+        417
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 152849,
+      "bboxMAE": 1.325,
+      "bboxRMSE": 9.543,
+      "stageRMSE": 6.274,
+      "subjectRMSE": 39.723,
+      "stageErrorOver40Fraction": 0.001878,
+      "subjectErrorOver40Fraction": 0.0757,
+      "bboxErrorOver40Fraction": 0.0043,
+      "centroidDx": -4.0,
+      "centroidDy": -3.876,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 12357,
+          "flutterPixels": 12901,
+          "unionPixels": 12981,
+          "intersectionPixels": 12277,
+          "overlap": 0.9458,
+          "subjectMAE": 15.54,
+          "overlapMAE": 15.857,
+          "bbox": [
+            64,
+            24,
+            616,
+            496
+          ],
+          "bboxPixels": 260544,
+          "bboxMAE": 0.778
+        },
+        "7": {
+          "refPixels": 10643,
+          "flutterPixels": 10486,
+          "unionPixels": 10910,
+          "intersectionPixels": 10219,
+          "overlap": 0.9367,
+          "subjectMAE": 18.374,
+          "overlapMAE": 18.68,
+          "bbox": [
+            64,
+            24,
+            577,
+            457
+          ],
+          "bboxPixels": 222129,
+          "bboxMAE": 0.912
+        },
+        "14": {
+          "refPixels": 8650,
+          "flutterPixels": 4917,
+          "unionPixels": 8774,
+          "intersectionPixels": 4793,
+          "overlap": 0.5463,
+          "subjectMAE": 22.341,
+          "overlapMAE": 7.766,
+          "bbox": [
+            104,
+            64,
+            537,
+            417
+          ],
+          "bboxPixels": 152849,
+          "bboxMAE": 1.325
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-menu-sides",
+      "stageMAE": 0.705,
+      "subjectMAE": 21.338,
+      "overlap": 0.443,
+      "peakMAE": 31.554,
+      "peakOrigin": [
+        320,
+        200
+      ],
+      "refPixels": 11284,
+      "flutterPixels": 4999,
+      "unionPixels": 11284,
+      "intersectionPixels": 4999,
+      "overlapMAE": 5.017,
+      "bbox": [
+        104,
+        76,
+        537,
+        429
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 152849,
+      "bboxMAE": 1.629,
+      "bboxRMSE": 7.443,
+      "stageRMSE": 4.893,
+      "subjectRMSE": 27.264,
+      "stageErrorOver40Fraction": 0.000486,
+      "subjectErrorOver40Fraction": 0.0152,
+      "bboxErrorOver40Fraction": 0.0011,
+      "centroidDx": -5.151,
+      "centroidDy": -4.705,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 15323,
+          "flutterPixels": 15203,
+          "unionPixels": 15635,
+          "intersectionPixels": 14891,
+          "overlap": 0.9524,
+          "subjectMAE": 15.823,
+          "overlapMAE": 16.235,
+          "bbox": [
+            64,
+            36,
+            616,
+            508
+          ],
+          "bboxPixels": 260544,
+          "bboxMAE": 0.956
+        },
+        "7": {
+          "refPixels": 13416,
+          "flutterPixels": 12317,
+          "unionPixels": 13416,
+          "intersectionPixels": 12317,
+          "overlap": 0.9181,
+          "subjectMAE": 18.271,
+          "overlapMAE": 18.064,
+          "bbox": [
+            64,
+            36,
+            577,
+            469
+          ],
+          "bboxPixels": 222129,
+          "bboxMAE": 1.121
+        },
+        "14": {
+          "refPixels": 11284,
+          "flutterPixels": 4999,
+          "unionPixels": 11284,
+          "intersectionPixels": 4999,
+          "overlap": 0.443,
+          "subjectMAE": 21.338,
+          "overlapMAE": 5.017,
+          "bbox": [
+            104,
+            76,
+            537,
+            429
+          ],
+          "bboxPixels": 152849,
+          "bboxMAE": 1.629
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-button-group-split",
+      "stageMAE": 2.499,
+      "subjectMAE": 21.174,
+      "overlap": 0.9385,
+      "peakMAE": 33.057,
+      "peakOrigin": [
+        440,
+        200
+      ],
+      "refPixels": 39652,
+      "flutterPixels": 38970,
+      "unionPixels": 40559,
+      "intersectionPixels": 38063,
+      "overlapMAE": 20.888,
+      "bbox": [
+        19,
+        175,
+        663,
+        346
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 110124,
+      "bboxMAE": 8.024,
+      "bboxRMSE": 25.945,
+      "stageRMSE": 14.479,
+      "subjectRMSE": 42.725,
+      "stageErrorOver40Fraction": 0.010727,
+      "subjectErrorOver40Fraction": 0.0935,
+      "bboxErrorOver40Fraction": 0.0344,
+      "centroidDx": -0.317,
+      "centroidDy": -1.169,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 40924,
+          "flutterPixels": 41001,
+          "unionPixels": 42140,
+          "intersectionPixels": 39785,
+          "overlap": 0.9441,
+          "subjectMAE": 20.604,
+          "overlapMAE": 20.959,
+          "bbox": [
+            18,
+            174,
+            663,
+            346
+          ],
+          "bboxPixels": 110940,
+          "bboxMAE": 7.965
+        },
+        "7": {
+          "refPixels": 40665,
+          "flutterPixels": 39263,
+          "unionPixels": 41134,
+          "intersectionPixels": 38794,
+          "overlap": 0.9431,
+          "subjectMAE": 21.001,
+          "overlapMAE": 20.793,
+          "bbox": [
+            18,
+            174,
+            663,
+            346
+          ],
+          "bboxPixels": 110940,
+          "bboxMAE": 7.965
+        },
+        "14": {
+          "refPixels": 39652,
+          "flutterPixels": 38970,
+          "unionPixels": 40559,
+          "intersectionPixels": 38063,
+          "overlap": 0.9385,
+          "subjectMAE": 21.174,
+          "overlapMAE": 20.888,
+          "bbox": [
+            19,
+            175,
+            663,
+            346
+          ],
+          "bboxPixels": 110124,
+          "bboxMAE": 8.024
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-dropdown-menu-group",
+      "stageMAE": 1.112,
+      "subjectMAE": 20.303,
+      "overlap": 0.8949,
+      "peakMAE": 29.586,
+      "peakOrigin": [
+        440,
+        240
+      ],
+      "refPixels": 18159,
+      "flutterPixels": 17462,
+      "unionPixels": 18798,
+      "intersectionPixels": 16823,
+      "overlapMAE": 18.853,
+      "bbox": [
+        98,
+        144,
+        583,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 112520,
+      "bboxMAE": 3.491,
+      "bboxRMSE": 16.763,
+      "stageRMSE": 9.456,
+      "subjectRMSE": 40.982,
+      "stageErrorOver40Fraction": 0.006261,
+      "subjectErrorOver40Fraction": 0.1178,
+      "bboxErrorOver40Fraction": 0.0197,
+      "centroidDx": 0.058,
+      "centroidDy": -0.111,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 20676,
+          "flutterPixels": 20056,
+          "unionPixels": 21287,
+          "intersectionPixels": 19445,
+          "overlap": 0.9135,
+          "subjectMAE": 18.154,
+          "overlapMAE": 16.878,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 2.283
+        },
+        "7": {
+          "refPixels": 19593,
+          "flutterPixels": 18638,
+          "unionPixels": 20187,
+          "intersectionPixels": 18044,
+          "overlap": 0.8938,
+          "subjectMAE": 19.089,
+          "overlapMAE": 17.851,
+          "bbox": [
+            64,
+            104,
+            583,
+            377
+          ],
+          "bboxPixels": 141687,
+          "bboxMAE": 2.775
+        },
+        "14": {
+          "refPixels": 18159,
+          "flutterPixels": 17462,
+          "unionPixels": 18798,
+          "intersectionPixels": 16823,
+          "overlap": 0.8949,
+          "subjectMAE": 20.303,
+          "overlapMAE": 18.853,
+          "bbox": [
+            98,
+            144,
+            583,
+            376
+          ],
+          "bboxPixels": 112520,
+          "bboxMAE": 3.491
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-button-link",
+      "stageMAE": 0.713,
+      "subjectMAE": 20.046,
+      "overlap": 0.8638,
+      "peakMAE": 13.146,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 11784,
+      "flutterPixels": 11570,
+      "unionPixels": 12530,
+      "intersectionPixels": 10824,
+      "overlapMAE": 11.015,
+      "bbox": [
+        199,
+        179,
+        482,
+        347
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 47544,
+      "bboxMAE": 5.306,
+      "bboxRMSE": 23.085,
+      "stageRMSE": 8.465,
+      "subjectRMSE": 44.96,
+      "stageErrorOver40Fraction": 0.006649,
+      "subjectErrorOver40Fraction": 0.1876,
+      "bboxErrorOver40Fraction": 0.0494,
+      "centroidDx": -0.474,
+      "centroidDy": -1.621,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 12026,
+          "flutterPixels": 11689,
+          "unionPixels": 12677,
+          "intersectionPixels": 11038,
+          "overlap": 0.8707,
+          "subjectMAE": 19.887,
+          "overlapMAE": 12.745,
+          "bbox": [
+            199,
+            179,
+            482,
+            347
+          ],
+          "bboxPixels": 47544,
+          "bboxMAE": 5.306
+        },
+        "7": {
+          "refPixels": 11912,
+          "flutterPixels": 11611,
+          "unionPixels": 12608,
+          "intersectionPixels": 10915,
+          "overlap": 0.8657,
+          "subjectMAE": 19.973,
+          "overlapMAE": 11.563,
+          "bbox": [
+            199,
+            179,
+            482,
+            347
+          ],
+          "bboxPixels": 47544,
+          "bboxMAE": 5.306
+        },
+        "14": {
+          "refPixels": 11784,
+          "flutterPixels": 11570,
+          "unionPixels": 12530,
+          "intersectionPixels": 10824,
+          "overlap": 0.8638,
+          "subjectMAE": 20.046,
+          "overlapMAE": 11.015,
+          "bbox": [
+            199,
+            179,
+            482,
+            347
+          ],
+          "bboxPixels": 47544,
+          "bboxMAE": 5.306
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "switch-colors",
+      "stageMAE": 0.446,
+      "subjectMAE": 19.928,
+      "overlap": 0.8893,
+      "peakMAE": 22.304,
+      "peakOrigin": [
+        360,
+        280
+      ],
+      "refPixels": 7519,
+      "flutterPixels": 7420,
+      "unionPixels": 7907,
+      "intersectionPixels": 7032,
+      "overlapMAE": 8.13,
+      "bbox": [
+        263,
+        158,
+        416,
+        363
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 31365,
+      "bboxMAE": 5.032,
+      "bboxRMSE": 25.878,
+      "stageRMSE": 7.707,
+      "subjectRMSE": 51.539,
+      "stageErrorOver40Fraction": 0.00254,
+      "subjectErrorOver40Fraction": 0.1136,
+      "bboxErrorOver40Fraction": 0.0286,
+      "centroidDx": 0.368,
+      "centroidDy": -0.028,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 7627,
+          "flutterPixels": 7453,
+          "unionPixels": 7948,
+          "intersectionPixels": 7132,
+          "overlap": 0.8973,
+          "subjectMAE": 19.858,
+          "overlapMAE": 9.187,
+          "bbox": [
+            263,
+            158,
+            416,
+            363
+          ],
+          "bboxPixels": 31365,
+          "bboxMAE": 5.032
+        },
+        "7": {
+          "refPixels": 7561,
+          "flutterPixels": 7443,
+          "unionPixels": 7920,
+          "intersectionPixels": 7084,
+          "overlap": 0.8944,
+          "subjectMAE": 19.912,
+          "overlapMAE": 8.787,
+          "bbox": [
+            263,
+            158,
+            416,
+            363
+          ],
+          "bboxPixels": 31365,
+          "bboxMAE": 5.032
+        },
+        "14": {
+          "refPixels": 7519,
+          "flutterPixels": 7420,
+          "unionPixels": 7907,
+          "intersectionPixels": 7032,
+          "overlap": 0.8893,
+          "subjectMAE": 19.928,
+          "overlapMAE": 8.13,
+          "bbox": [
+            263,
+            158,
+            416,
+            363
+          ],
+          "bboxPixels": 31365,
+          "bboxMAE": 5.032
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-card-basic",
+      "stageMAE": 4.642,
+      "subjectMAE": 16.979,
+      "overlap": 0.9483,
+      "peakMAE": 60.154,
+      "peakOrigin": [
+        120,
+        200
+      ],
+      "refPixels": 93332,
+      "flutterPixels": 93574,
+      "unionPixels": 95934,
+      "intersectionPixels": 90972,
+      "overlapMAE": 14.054,
+      "bbox": [
+        0,
+        156,
+        680,
+        364
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 141440,
+      "bboxMAE": 11.604,
+      "bboxRMSE": 32.304,
+      "stageRMSE": 20.431,
+      "subjectRMSE": 39.213,
+      "stageErrorOver40Fraction": 0.027627,
+      "subjectErrorOver40Fraction": 0.1018,
+      "bboxErrorOver40Fraction": 0.0691,
+      "centroidDx": 0.326,
+      "centroidDy": 0.041,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 95018,
+          "flutterPixels": 94430,
+          "unionPixels": 97520,
+          "intersectionPixels": 91928,
+          "overlap": 0.9427,
+          "subjectMAE": 16.79,
+          "overlapMAE": 14.054,
+          "bbox": [
+            0,
+            155,
+            680,
+            365
+          ],
+          "bboxPixels": 142800,
+          "bboxMAE": 11.493
+        },
+        "7": {
+          "refPixels": 94333,
+          "flutterPixels": 94022,
+          "unionPixels": 97016,
+          "intersectionPixels": 91339,
+          "overlap": 0.9415,
+          "subjectMAE": 16.867,
+          "overlapMAE": 14.052,
+          "bbox": [
+            0,
+            155,
+            680,
+            365
+          ],
+          "bboxPixels": 142800,
+          "bboxMAE": 11.493
+        },
+        "14": {
+          "refPixels": 93332,
+          "flutterPixels": 93574,
+          "unionPixels": 95934,
+          "intersectionPixels": 90972,
+          "overlap": 0.9483,
+          "subjectMAE": 16.979,
+          "overlapMAE": 14.054,
+          "bbox": [
+            0,
+            156,
+            680,
+            364
+          ],
+          "bboxPixels": 141440,
+          "bboxMAE": 11.604
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-button-group-basic",
+      "stageMAE": 0.74,
+      "subjectMAE": 16.696,
+      "overlap": 0.9566,
+      "peakMAE": 25.531,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "refPixels": 14907,
+      "flutterPixels": 14659,
+      "unionPixels": 15111,
+      "intersectionPixels": 14455,
+      "overlapMAE": 15.815,
+      "bbox": [
+        104,
+        144,
+        542,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 101616,
+      "bboxMAE": 2.571,
+      "bboxRMSE": 13.707,
+      "stageRMSE": 7.348,
+      "subjectRMSE": 35.515,
+      "stageErrorOver40Fraction": 0.003821,
+      "subjectErrorOver40Fraction": 0.0894,
+      "bboxErrorOver40Fraction": 0.0133,
+      "centroidDx": -0.1,
+      "centroidDy": -0.05,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 17506,
+          "flutterPixels": 17252,
+          "unionPixels": 17681,
+          "intersectionPixels": 17077,
+          "overlap": 0.9658,
+          "subjectMAE": 14.472,
+          "overlapMAE": 14.084,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 1.52
+        },
+        "7": {
+          "refPixels": 16388,
+          "flutterPixels": 15931,
+          "unionPixels": 16548,
+          "intersectionPixels": 15771,
+          "overlap": 0.953,
+          "subjectMAE": 15.399,
+          "overlapMAE": 14.867,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 1.869
+        },
+        "14": {
+          "refPixels": 14907,
+          "flutterPixels": 14659,
+          "unionPixels": 15111,
+          "intersectionPixels": 14455,
+          "overlap": 0.9566,
+          "subjectMAE": 16.696,
+          "overlapMAE": 15.815,
+          "bbox": [
+            104,
+            144,
+            542,
+            376
+          ],
+          "bboxPixels": 101616,
+          "bboxMAE": 2.571
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-tabs-basic",
+      "stageMAE": 0.688,
+      "subjectMAE": 16.64,
+      "overlap": 0.9109,
+      "peakMAE": 25.555,
+      "peakOrigin": [
+        280,
+        200
+      ],
+      "refPixels": 13786,
+      "flutterPixels": 13691,
+      "unionPixels": 14379,
+      "intersectionPixels": 13098,
+      "overlapMAE": 7.83,
+      "bbox": [
+        182,
+        167,
+        499,
+        366
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 63083,
+      "bboxMAE": 3.858,
+      "bboxRMSE": 22.959,
+      "stageRMSE": 9.697,
+      "subjectRMSE": 48.078,
+      "stageErrorOver40Fraction": 0.004313,
+      "subjectErrorOver40Fraction": 0.1061,
+      "bboxErrorOver40Fraction": 0.0242,
+      "centroidDx": -1.326,
+      "centroidDy": -1.231,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 16572,
+          "flutterPixels": 16510,
+          "unionPixels": 17010,
+          "intersectionPixels": 16072,
+          "overlap": 0.9449,
+          "subjectMAE": 14.276,
+          "overlapMAE": 7.457,
+          "bbox": [
+            182,
+            167,
+            499,
+            366
+          ],
+          "bboxPixels": 63083,
+          "bboxMAE": 3.858
+        },
+        "7": {
+          "refPixels": 14549,
+          "flutterPixels": 15147,
+          "unionPixels": 15630,
+          "intersectionPixels": 14066,
+          "overlap": 0.8999,
+          "subjectMAE": 15.41,
+          "overlapMAE": 8.055,
+          "bbox": [
+            182,
+            167,
+            499,
+            366
+          ],
+          "bboxPixels": 63083,
+          "bboxMAE": 3.858
+        },
+        "14": {
+          "refPixels": 13786,
+          "flutterPixels": 13691,
+          "unionPixels": 14379,
+          "intersectionPixels": 13098,
+          "overlap": 0.9109,
+          "subjectMAE": 16.64,
+          "overlapMAE": 7.83,
+          "bbox": [
+            182,
+            167,
+            499,
+            366
+          ],
+          "bboxPixels": 63083,
+          "bboxMAE": 3.858
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-action-button-reset",
+      "stageMAE": 0.774,
+      "subjectMAE": 16.625,
+      "overlap": 0.9237,
+      "peakMAE": 38.604,
+      "peakOrigin": [
+        240,
+        240
+      ],
+      "refPixels": 16374,
+      "flutterPixels": 15192,
+      "unionPixels": 16409,
+      "intersectionPixels": 15157,
+      "overlapMAE": 12.08,
+      "bbox": [
+        125,
+        219,
+        556,
+        301
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 35342,
+      "bboxMAE": 7.747,
+      "bboxRMSE": 31.45,
+      "stageRMSE": 9.943,
+      "subjectRMSE": 46.154,
+      "stageErrorOver40Fraction": 0.006833,
+      "subjectErrorOver40Fraction": 0.1472,
+      "bboxErrorOver40Fraction": 0.0684,
+      "centroidDx": -3.16,
+      "centroidDy": -0.003,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 16520,
+          "flutterPixels": 15367,
+          "unionPixels": 16551,
+          "intersectionPixels": 15336,
+          "overlap": 0.9266,
+          "subjectMAE": 16.505,
+          "overlapMAE": 12.256,
+          "bbox": [
+            125,
+            219,
+            556,
+            301
+          ],
+          "bboxPixels": 35342,
+          "bboxMAE": 7.747
+        },
+        "7": {
+          "refPixels": 16452,
+          "flutterPixels": 15274,
+          "unionPixels": 16476,
+          "intersectionPixels": 15250,
+          "overlap": 0.9256,
+          "subjectMAE": 16.572,
+          "overlapMAE": 12.142,
+          "bbox": [
+            125,
+            219,
+            556,
+            301
+          ],
+          "bboxPixels": 35342,
+          "bboxMAE": 7.747
+        },
+        "14": {
+          "refPixels": 16374,
+          "flutterPixels": 15192,
+          "unionPixels": 16409,
+          "intersectionPixels": 15157,
+          "overlap": 0.9237,
+          "subjectMAE": 16.625,
+          "overlapMAE": 12.08,
+          "bbox": [
+            125,
+            219,
+            556,
+            301
+          ],
+          "bboxPixels": 35342,
+          "bboxMAE": 7.747
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-button-clear",
+      "stageMAE": 0.201,
+      "subjectMAE": 16.577,
+      "overlap": 0.842,
+      "peakMAE": 21.653,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 3572,
+      "flutterPixels": 3693,
+      "unionPixels": 3944,
+      "intersectionPixels": 3321,
+      "overlapMAE": 4.922,
+      "bbox": [
+        104,
+        144,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100456,
+      "bboxMAE": 0.702,
+      "bboxRMSE": 9.848,
+      "stageRMSE": 5.249,
+      "subjectRMSE": 49.624,
+      "stageErrorOver40Fraction": 0.001083,
+      "subjectErrorOver40Fraction": 0.0971,
+      "bboxErrorOver40Fraction": 0.0038,
+      "centroidDx": 0.408,
+      "centroidDy": 0.397,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 6722,
+          "flutterPixels": 7008,
+          "unionPixels": 7502,
+          "intersectionPixels": 6228,
+          "overlap": 0.8302,
+          "subjectMAE": 9.248,
+          "overlapMAE": 3.976,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 0.413
+        },
+        "7": {
+          "refPixels": 4997,
+          "flutterPixels": 4888,
+          "unionPixels": 5262,
+          "intersectionPixels": 4623,
+          "overlap": 0.8786,
+          "subjectMAE": 12.824,
+          "overlapMAE": 4.399,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 0.507
+        },
+        "14": {
+          "refPixels": 3572,
+          "flutterPixels": 3693,
+          "unionPixels": 3944,
+          "intersectionPixels": 3321,
+          "overlap": 0.842,
+          "subjectMAE": 16.577,
+          "overlapMAE": 4.922,
+          "bbox": [
+            104,
+            144,
+            537,
+            376
+          ],
+          "bboxPixels": 100456,
+          "bboxMAE": 0.702
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-slide-to-confirm-mirror",
+      "stageMAE": 2.712,
+      "subjectMAE": 16.161,
+      "overlap": 0.9397,
+      "peakMAE": 50.384,
+      "peakOrigin": [
+        40,
+        240
+      ],
+      "refPixels": 57282,
+      "flutterPixels": 57544,
+      "unionPixels": 59199,
+      "intersectionPixels": 55627,
+      "overlapMAE": 5.852,
+      "bbox": [
+        0,
+        142,
+        680,
+        378
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 160480,
+      "bboxMAE": 5.975,
+      "bboxRMSE": 32.085,
+      "stageRMSE": 21.615,
+      "subjectRMSE": 52.824,
+      "stageErrorOver40Fraction": 0.017084,
+      "subjectErrorOver40Fraction": 0.102,
+      "bboxErrorOver40Fraction": 0.0376,
+      "centroidDx": -1.691,
+      "centroidDy": -0.466,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 57625,
+          "flutterPixels": 57755,
+          "unionPixels": 59487,
+          "intersectionPixels": 55893,
+          "overlap": 0.9396,
+          "subjectMAE": 16.11,
+          "overlapMAE": 6.11,
+          "bbox": [
+            0,
+            142,
+            680,
+            378
+          ],
+          "bboxPixels": 160480,
+          "bboxMAE": 5.975
+        },
+        "7": {
+          "refPixels": 57450,
+          "flutterPixels": 57705,
+          "unionPixels": 59395,
+          "intersectionPixels": 55760,
+          "overlap": 0.9388,
+          "subjectMAE": 16.129,
+          "overlapMAE": 6.008,
+          "bbox": [
+            0,
+            142,
+            680,
+            378
+          ],
+          "bboxPixels": 160480,
+          "bboxMAE": 5.975
+        },
+        "14": {
+          "refPixels": 57282,
+          "flutterPixels": 57544,
+          "unionPixels": 59199,
+          "intersectionPixels": 55627,
+          "overlap": 0.9397,
+          "subjectMAE": 16.161,
+          "overlapMAE": 5.852,
+          "bbox": [
+            0,
+            142,
+            680,
+            378
+          ],
+          "bboxPixels": 160480,
+          "bboxMAE": 5.975
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-button-corners",
+      "stageMAE": 1.985,
+      "subjectMAE": 14.975,
+      "overlap": 0.6698,
+      "peakMAE": 46.103,
+      "peakOrigin": [
+        280,
+        240
+      ],
+      "refPixels": 39253,
+      "flutterPixels": 26494,
+      "unionPixels": 39373,
+      "intersectionPixels": 26374,
+      "overlapMAE": 9.168,
+      "bbox": [
+        0,
+        100,
+        680,
+        420
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 217600,
+      "bboxMAE": 3.226,
+      "bboxRMSE": 14.279,
+      "stageRMSE": 11.201,
+      "subjectRMSE": 33.251,
+      "stageErrorOver40Fraction": 0.004867,
+      "subjectErrorOver40Fraction": 0.0437,
+      "bboxErrorOver40Fraction": 0.0079,
+      "centroidDx": 25.16,
+      "centroidDy": -0.06,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 39890,
+          "flutterPixels": 51775,
+          "unionPixels": 55889,
+          "intersectionPixels": 35776,
+          "overlap": 0.6401,
+          "subjectMAE": 12.469,
+          "overlapMAE": 13.761,
+          "bbox": [
+            0,
+            100,
+            680,
+            420
+          ],
+          "bboxPixels": 217600,
+          "bboxMAE": 3.226
+        },
+        "7": {
+          "refPixels": 39543,
+          "flutterPixels": 35547,
+          "unionPixels": 46235,
+          "intersectionPixels": 28855,
+          "overlap": 0.6241,
+          "subjectMAE": 14.135,
+          "overlapMAE": 9.531,
+          "bbox": [
+            0,
+            100,
+            680,
+            420
+          ],
+          "bboxPixels": 217600,
+          "bboxMAE": 3.226
+        },
+        "14": {
+          "refPixels": 39253,
+          "flutterPixels": 26494,
+          "unionPixels": 39373,
+          "intersectionPixels": 26374,
+          "overlap": 0.6698,
+          "subjectMAE": 14.975,
+          "overlapMAE": 9.168,
+          "bbox": [
+            0,
+            100,
+            680,
+            420
+          ],
+          "bboxPixels": 217600,
+          "bboxMAE": 3.226
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-button-tinted",
+      "stageMAE": 1.512,
+      "subjectMAE": 14.058,
+      "overlap": 0.9506,
+      "peakMAE": 31.219,
+      "peakOrigin": [
+        280,
+        200
+      ],
+      "refPixels": 37453,
+      "flutterPixels": 36083,
+      "unionPixels": 37700,
+      "intersectionPixels": 35836,
+      "overlapMAE": 12.433,
+      "bbox": [
+        100,
+        167,
+        580,
+        353
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 89280,
+      "bboxMAE": 5.989,
+      "bboxRMSE": 27.785,
+      "stageRMSE": 13.962,
+      "subjectRMSE": 42.747,
+      "stageErrorOver40Fraction": 0.01084,
+      "subjectErrorOver40Fraction": 0.1017,
+      "bboxErrorOver40Fraction": 0.0429,
+      "centroidDx": 0.637,
+      "centroidDy": 0.24,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 38272,
+          "flutterPixels": 36369,
+          "unionPixels": 38331,
+          "intersectionPixels": 36310,
+          "overlap": 0.9473,
+          "subjectMAE": 13.929,
+          "overlapMAE": 13.434,
+          "bbox": [
+            100,
+            167,
+            580,
+            353
+          ],
+          "bboxPixels": 89280,
+          "bboxMAE": 5.989
+        },
+        "7": {
+          "refPixels": 37971,
+          "flutterPixels": 36250,
+          "unionPixels": 38177,
+          "intersectionPixels": 36044,
+          "overlap": 0.9441,
+          "subjectMAE": 13.973,
+          "overlapMAE": 12.781,
+          "bbox": [
+            100,
+            167,
+            580,
+            353
+          ],
+          "bboxPixels": 89280,
+          "bboxMAE": 5.989
+        },
+        "14": {
+          "refPixels": 37453,
+          "flutterPixels": 36083,
+          "unionPixels": 37700,
+          "intersectionPixels": 35836,
+          "overlap": 0.9506,
+          "subjectMAE": 14.058,
+          "overlapMAE": 12.433,
+          "bbox": [
+            100,
+            167,
+            580,
+            353
+          ],
+          "bboxPixels": 89280,
+          "bboxMAE": 5.989
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-input-basic",
+      "stageMAE": 0.908,
+      "subjectMAE": 12.284,
+      "overlap": 0.8505,
+      "peakMAE": 19.74,
+      "peakOrigin": [
+        480,
+        240
+      ],
+      "refPixels": 22033,
+      "flutterPixels": 22304,
+      "unionPixels": 23960,
+      "intersectionPixels": 20377,
+      "overlapMAE": 10.875,
+      "bbox": [
+        40,
+        144,
+        581,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 125512,
+      "bboxMAE": 2.523,
+      "bboxRMSE": 10.204,
+      "stageRMSE": 6.085,
+      "subjectRMSE": 23.188,
+      "stageErrorOver40Fraction": 0.003385,
+      "subjectErrorOver40Fraction": 0.05,
+      "bboxErrorOver40Fraction": 0.0095,
+      "centroidDx": 3.037,
+      "centroidDy": 0.004,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 24550,
+          "flutterPixels": 24791,
+          "unionPixels": 27546,
+          "intersectionPixels": 21795,
+          "overlap": 0.7912,
+          "subjectMAE": 11.564,
+          "overlapMAE": 10.887,
+          "bbox": [
+            0,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 192192,
+          "bboxMAE": 1.671
+        },
+        "7": {
+          "refPixels": 23600,
+          "flutterPixels": 23518,
+          "unionPixels": 25746,
+          "intersectionPixels": 21372,
+          "overlap": 0.8301,
+          "subjectMAE": 12.068,
+          "overlapMAE": 10.915,
+          "bbox": [
+            0,
+            104,
+            581,
+            377
+          ],
+          "bboxPixels": 158613,
+          "bboxMAE": 2.014
+        },
+        "14": {
+          "refPixels": 22033,
+          "flutterPixels": 22304,
+          "unionPixels": 23960,
+          "intersectionPixels": 20377,
+          "overlap": 0.8505,
+          "subjectMAE": 12.284,
+          "overlapMAE": 10.875,
+          "bbox": [
+            40,
+            144,
+            581,
+            376
+          ],
+          "bboxPixels": 125512,
+          "bboxMAE": 2.523
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-menu-basic",
+      "stageMAE": 0.183,
+      "subjectMAE": 11.535,
+      "overlap": 0.7038,
+      "peakMAE": 32.944,
+      "peakOrigin": [
+        320,
+        240
+      ],
+      "refPixels": 5375,
+      "flutterPixels": 3783,
+      "unionPixels": 5375,
+      "intersectionPixels": 3783,
+      "overlapMAE": 1.885,
+      "bbox": [
+        104,
+        104,
+        537,
+        416
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 135096,
+      "bboxMAE": 0.475,
+      "bboxRMSE": 4.002,
+      "stageRMSE": 2.474,
+      "subjectRMSE": 19.972,
+      "stageErrorOver40Fraction": 9.6e-05,
+      "subjectErrorOver40Fraction": 0.0063,
+      "bboxErrorOver40Fraction": 0.0003,
+      "centroidDx": -2.864,
+      "centroidDy": -2.749,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 8501,
+          "flutterPixels": 8711,
+          "unionPixels": 8813,
+          "intersectionPixels": 8399,
+          "overlap": 0.953,
+          "subjectMAE": 7.283,
+          "overlapMAE": 7.45,
+          "bbox": [
+            64,
+            64,
+            616,
+            456
+          ],
+          "bboxPixels": 216384,
+          "bboxMAE": 0.299
+        },
+        "7": {
+          "refPixels": 6853,
+          "flutterPixels": 6696,
+          "unionPixels": 6853,
+          "intersectionPixels": 6696,
+          "overlap": 0.9771,
+          "subjectMAE": 9.207,
+          "overlapMAE": 8.768,
+          "bbox": [
+            64,
+            64,
+            577,
+            417
+          ],
+          "bboxPixels": 181089,
+          "bboxMAE": 0.356
+        },
+        "14": {
+          "refPixels": 5375,
+          "flutterPixels": 3783,
+          "unionPixels": 5375,
+          "intersectionPixels": 3783,
+          "overlap": 0.7038,
+          "subjectMAE": 11.535,
+          "overlapMAE": 1.885,
+          "bbox": [
+            104,
+            104,
+            537,
+            416
+          ],
+          "bboxPixels": 135096,
+          "bboxMAE": 0.475
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-tabs-vertical",
+      "stageMAE": 0.496,
+      "subjectMAE": 9.766,
+      "overlap": 0.9388,
+      "peakMAE": 11.808,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "refPixels": 16565,
+      "flutterPixels": 16589,
+      "unionPixels": 17100,
+      "intersectionPixels": 16054,
+      "overlapMAE": 7.266,
+      "bbox": [
+        166,
+        155,
+        475,
+        365
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 64890,
+      "bboxMAE": 2.696,
+      "bboxRMSE": 12.266,
+      "stageRMSE": 5.255,
+      "subjectRMSE": 23.842,
+      "stageErrorOver40Fraction": 0.003968,
+      "subjectErrorOver40Fraction": 0.082,
+      "bboxErrorOver40Fraction": 0.0216,
+      "centroidDx": -1.006,
+      "centroidDy": -0.07,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 35672,
+          "flutterPixels": 35392,
+          "unionPixels": 35753,
+          "intersectionPixels": 35311,
+          "overlap": 0.9876,
+          "subjectMAE": 4.896,
+          "overlapMAE": 4.818,
+          "bbox": [
+            166,
+            154,
+            515,
+            366
+          ],
+          "bboxPixels": 73988,
+          "bboxMAE": 2.371
+        },
+        "7": {
+          "refPixels": 32480,
+          "flutterPixels": 32018,
+          "unionPixels": 32532,
+          "intersectionPixels": 31966,
+          "overlap": 0.9826,
+          "subjectMAE": 5.245,
+          "overlapMAE": 5.108,
+          "bbox": [
+            166,
+            154,
+            514,
+            366
+          ],
+          "bboxPixels": 73776,
+          "bboxMAE": 2.378
+        },
+        "14": {
+          "refPixels": 16565,
+          "flutterPixels": 16589,
+          "unionPixels": 17100,
+          "intersectionPixels": 16054,
+          "overlap": 0.9388,
+          "subjectMAE": 9.766,
+          "overlapMAE": 7.266,
+          "bbox": [
+            166,
+            155,
+            475,
+            365
+          ],
+          "bboxPixels": 64890,
+          "bboxMAE": 2.696
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-tabs-icons",
+      "stageMAE": 1.154,
+      "subjectMAE": 9.014,
+      "overlap": 0.7908,
+      "peakMAE": 43.84,
+      "peakOrigin": [
+        320,
+        320
+      ],
+      "refPixels": 39668,
+      "flutterPixels": 40172,
+      "unionPixels": 44583,
+      "intersectionPixels": 35257,
+      "overlapMAE": 3.763,
+      "bbox": [
+        180,
+        140,
+        500,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 75520,
+      "bboxMAE": 5.402,
+      "bboxRMSE": 18.21,
+      "stageRMSE": 8.415,
+      "subjectRMSE": 23.675,
+      "stageErrorOver40Fraction": 0.007952,
+      "subjectErrorOver40Fraction": 0.0631,
+      "bboxErrorOver40Fraction": 0.0372,
+      "centroidDx": -0.291,
+      "centroidDy": -2.082,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 42890,
+          "flutterPixels": 40544,
+          "unionPixels": 45230,
+          "intersectionPixels": 38204,
+          "overlap": 0.8447,
+          "subjectMAE": 9.007,
+          "overlapMAE": 6.255,
+          "bbox": [
+            180,
+            140,
+            500,
+            376
+          ],
+          "bboxPixels": 75520,
+          "bboxMAE": 5.402
+        },
+        "7": {
+          "refPixels": 40500,
+          "flutterPixels": 40452,
+          "unionPixels": 45113,
+          "intersectionPixels": 35839,
+          "overlap": 0.7944,
+          "subjectMAE": 9.018,
+          "overlapMAE": 4.008,
+          "bbox": [
+            180,
+            140,
+            500,
+            376
+          ],
+          "bboxPixels": 75520,
+          "bboxMAE": 5.402
+        },
+        "14": {
+          "refPixels": 39668,
+          "flutterPixels": 40172,
+          "unionPixels": 44583,
+          "intersectionPixels": 35257,
+          "overlap": 0.7908,
+          "subjectMAE": 9.014,
+          "overlapMAE": 3.763,
+          "bbox": [
+            180,
+            140,
+            500,
+            376
+          ],
+          "bboxPixels": 75520,
+          "bboxMAE": 5.402
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-button-props",
+      "stageMAE": 1.822,
+      "subjectMAE": 9.0,
+      "overlap": 0.8182,
+      "peakMAE": 18.58,
+      "peakOrigin": [
+        160,
+        320
+      ],
+      "refPixels": 69682,
+      "flutterPixels": 57478,
+      "unionPixels": 69939,
+      "intersectionPixels": 57221,
+      "overlapMAE": 5.941,
+      "bbox": [
+        36,
+        35,
+        611,
+        485
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 258750,
+      "bboxMAE": 2.49,
+      "bboxRMSE": 9.826,
+      "stageRMSE": 8.405,
+      "subjectRMSE": 18.862,
+      "stageErrorOver40Fraction": 0.006143,
+      "subjectErrorOver40Fraction": 0.0311,
+      "bboxErrorOver40Fraction": 0.0084,
+      "centroidDx": 11.443,
+      "centroidDy": -11.753,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 72107,
+          "flutterPixels": 68930,
+          "unionPixels": 72207,
+          "intersectionPixels": 68830,
+          "overlap": 0.9532,
+          "subjectMAE": 8.868,
+          "overlapMAE": 8.569,
+          "bbox": [
+            36,
+            35,
+            613,
+            485
+          ],
+          "bboxPixels": 259650,
+          "bboxMAE": 2.482
+        },
+        "7": {
+          "refPixels": 71010,
+          "flutterPixels": 58685,
+          "unionPixels": 71226,
+          "intersectionPixels": 58469,
+          "overlap": 0.8209,
+          "subjectMAE": 8.957,
+          "overlapMAE": 6.139,
+          "bbox": [
+            36,
+            35,
+            612,
+            485
+          ],
+          "bboxPixels": 259200,
+          "bboxMAE": 2.486
+        },
+        "14": {
+          "refPixels": 69682,
+          "flutterPixels": 57478,
+          "unionPixels": 69939,
+          "intersectionPixels": 57221,
+          "overlap": 0.8182,
+          "subjectMAE": 9.0,
+          "overlapMAE": 5.941,
+          "bbox": [
+            36,
+            35,
+            611,
+            485
+          ],
+          "bboxPixels": 258750,
+          "bboxMAE": 2.49
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-carousel-vertical",
+      "stageMAE": 2.721,
+      "subjectMAE": 8.625,
+      "overlap": 0.8699,
+      "peakMAE": 34.228,
+      "peakOrigin": [
+        160,
+        120
+      ],
+      "refPixels": 96186,
+      "flutterPixels": 108869,
+      "unionPixels": 109659,
+      "intersectionPixels": 95396,
+      "overlapMAE": 2.627,
+      "bbox": [
+        128,
+        0,
+        552,
+        520
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 220480,
+      "bboxMAE": 4.364,
+      "bboxRMSE": 14.63,
+      "stageRMSE": 11.552,
+      "subjectRMSE": 20.719,
+      "stageErrorOver40Fraction": 0.031321,
+      "subjectErrorOver40Fraction": 0.101,
+      "bboxErrorOver40Fraction": 0.0502,
+      "centroidDx": -9.035,
+      "centroidDy": -1.039,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 110015,
+          "flutterPixels": 109770,
+          "unionPixels": 111559,
+          "intersectionPixels": 108226,
+          "overlap": 0.9701,
+          "subjectMAE": 8.591,
+          "overlapMAE": 8.003,
+          "bbox": [
+            128,
+            0,
+            552,
+            520
+          ],
+          "bboxPixels": 220480,
+          "bboxMAE": 4.364
+        },
+        "7": {
+          "refPixels": 108453,
+          "flutterPixels": 109336,
+          "unionPixels": 110852,
+          "intersectionPixels": 106937,
+          "overlap": 0.9647,
+          "subjectMAE": 8.615,
+          "overlapMAE": 7.515,
+          "bbox": [
+            128,
+            0,
+            552,
+            520
+          ],
+          "bboxPixels": 220480,
+          "bboxMAE": 4.364
+        },
+        "14": {
+          "refPixels": 96186,
+          "flutterPixels": 108869,
+          "unionPixels": 109659,
+          "intersectionPixels": 95396,
+          "overlap": 0.8699,
+          "subjectMAE": 8.625,
+          "overlapMAE": 2.627,
+          "bbox": [
+            128,
+            0,
+            552,
+            520
+          ],
+          "bboxPixels": 220480,
+          "bboxMAE": 4.364
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-search-basic",
+      "stageMAE": 0.513,
+      "subjectMAE": 7.695,
+      "overlap": 0.9617,
+      "peakMAE": 16.447,
+      "peakOrigin": [
+        160,
+        240
+      ],
+      "refPixels": 21946,
+      "flutterPixels": 22820,
+      "unionPixels": 22820,
+      "intersectionPixels": 21946,
+      "overlapMAE": 7.545,
+      "bbox": [
+        100,
+        144,
+        580,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 111360,
+      "bboxMAE": 1.624,
+      "bboxRMSE": 5.687,
+      "stageRMSE": 3.192,
+      "subjectRMSE": 12.515,
+      "stageErrorOver40Fraction": 0.001092,
+      "subjectErrorOver40Fraction": 0.0169,
+      "bboxErrorOver40Fraction": 0.0035,
+      "centroidDx": 0.087,
+      "centroidDy": 0.056,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 24665,
+          "flutterPixels": 25534,
+          "unionPixels": 25534,
+          "intersectionPixels": 24665,
+          "overlap": 0.966,
+          "subjectMAE": 7.074,
+          "overlapMAE": 7.143,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 1.053
+        },
+        "7": {
+          "refPixels": 23685,
+          "flutterPixels": 24151,
+          "unionPixels": 24153,
+          "intersectionPixels": 23683,
+          "overlap": 0.9805,
+          "subjectMAE": 7.39,
+          "overlapMAE": 7.402,
+          "bbox": [
+            64,
+            104,
+            580,
+            377
+          ],
+          "bboxPixels": 140868,
+          "bboxMAE": 1.286
+        },
+        "14": {
+          "refPixels": 21946,
+          "flutterPixels": 22820,
+          "unionPixels": 22820,
+          "intersectionPixels": 21946,
+          "overlap": 0.9617,
+          "subjectMAE": 7.695,
+          "overlapMAE": 7.545,
+          "bbox": [
+            100,
+            144,
+            580,
+            376
+          ],
+          "bboxPixels": 111360,
+          "bboxMAE": 1.624
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-dialog-inline",
+      "stageMAE": 2.686,
+      "subjectMAE": 5.867,
+      "overlap": 0.9715,
+      "peakMAE": 64.639,
+      "peakOrigin": [
+        360,
+        400
+      ],
+      "refPixels": 160168,
+      "flutterPixels": 158620,
+      "unionPixels": 161701,
+      "intersectionPixels": 157087,
+      "overlapMAE": 2.77,
+      "bbox": [
+        56,
+        62,
+        624,
+        464
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 228336,
+      "bboxMAE": 4.158,
+      "bboxRMSE": 23.323,
+      "stageRMSE": 18.742,
+      "subjectRMSE": 27.714,
+      "stageErrorOver40Fraction": 0.025831,
+      "subjectErrorOver40Fraction": 0.0565,
+      "bboxErrorOver40Fraction": 0.04,
+      "centroidDx": 0.045,
+      "centroidDy": 1.085,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 238901,
+          "flutterPixels": 238631,
+          "unionPixels": 238952,
+          "intersectionPixels": 238580,
+          "overlap": 0.9984,
+          "subjectMAE": 3.974,
+          "overlapMAE": 3.885,
+          "bbox": [
+            36,
+            36,
+            644,
+            484
+          ],
+          "bboxPixels": 272384,
+          "bboxMAE": 3.486
+        },
+        "7": {
+          "refPixels": 160299,
+          "flutterPixels": 158639,
+          "unionPixels": 161795,
+          "intersectionPixels": 157143,
+          "overlap": 0.9712,
+          "subjectMAE": 5.867,
+          "overlapMAE": 2.8,
+          "bbox": [
+            56,
+            62,
+            624,
+            464
+          ],
+          "bboxPixels": 228336,
+          "bboxMAE": 4.158
+        },
+        "14": {
+          "refPixels": 160168,
+          "flutterPixels": 158620,
+          "unionPixels": 161701,
+          "intersectionPixels": 157087,
+          "overlap": 0.9715,
+          "subjectMAE": 5.867,
+          "overlapMAE": 2.77,
+          "bbox": [
+            56,
+            62,
+            624,
+            464
+          ],
+          "bboxPixels": 228336,
+          "bboxMAE": 4.158
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-button-scrim",
+      "stageMAE": 3.019,
+      "subjectMAE": 5.321,
+      "overlap": 0.9869,
+      "peakMAE": 51.518,
+      "peakOrigin": [
+        80,
+        280
+      ],
+      "refPixels": 198101,
+      "flutterPixels": 198063,
+      "unionPixels": 199392,
+      "intersectionPixels": 196772,
+      "overlapMAE": 3.286,
+      "bbox": [
+        0,
+        52,
+        680,
+        468
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 282880,
+      "bboxMAE": 3.774,
+      "bboxRMSE": 23.55,
+      "stageRMSE": 21.064,
+      "subjectRMSE": 28.045,
+      "stageErrorOver40Fraction": 0.017837,
+      "subjectErrorOver40Fraction": 0.0316,
+      "bboxErrorOver40Fraction": 0.0223,
+      "centroidDx": 0.257,
+      "centroidDy": -0.126,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 257556,
+          "flutterPixels": 257609,
+          "unionPixels": 257619,
+          "intersectionPixels": 257546,
+          "overlap": 0.9997,
+          "subjectMAE": 4.144,
+          "overlapMAE": 4.142,
+          "bbox": [
+            0,
+            52,
+            680,
+            468
+          ],
+          "bboxPixels": 282880,
+          "bboxMAE": 3.774
+        },
+        "7": {
+          "refPixels": 257291,
+          "flutterPixels": 257567,
+          "unionPixels": 257586,
+          "intersectionPixels": 257272,
+          "overlap": 0.9988,
+          "subjectMAE": 4.144,
+          "overlapMAE": 4.137,
+          "bbox": [
+            0,
+            52,
+            680,
+            468
+          ],
+          "bboxPixels": 282880,
+          "bboxMAE": 3.774
+        },
+        "14": {
+          "refPixels": 198101,
+          "flutterPixels": 198063,
+          "unionPixels": 199392,
+          "intersectionPixels": 196772,
+          "overlap": 0.9869,
+          "subjectMAE": 5.321,
+          "overlapMAE": 3.286,
+          "bbox": [
+            0,
+            52,
+            680,
+            468
+          ],
+          "bboxPixels": 282880,
+          "bboxMAE": 3.774
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-badge-product",
+      "stageMAE": 0.851,
+      "subjectMAE": 4.873,
+      "overlap": 0.9781,
+      "peakMAE": 40.102,
+      "peakOrigin": [
+        200,
+        360
+      ],
+      "refPixels": 60986,
+      "flutterPixels": 60863,
+      "unionPixels": 61599,
+      "intersectionPixels": 60250,
+      "overlapMAE": 1.778,
+      "bbox": [
+        164,
+        92,
+        527,
+        413
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 116523,
+      "bboxMAE": 2.582,
+      "bboxRMSE": 20.064,
+      "stageRMSE": 11.518,
+      "subjectRMSE": 27.594,
+      "stageErrorOver40Fraction": 0.005376,
+      "subjectErrorOver40Fraction": 0.0309,
+      "bboxErrorOver40Fraction": 0.0163,
+      "centroidDx": -0.026,
+      "centroidDy": 0.193,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 78397,
+          "flutterPixels": 78242,
+          "unionPixels": 78955,
+          "intersectionPixels": 77684,
+          "overlap": 0.9839,
+          "subjectMAE": 3.81,
+          "overlapMAE": 1.488,
+          "bbox": [
+            164,
+            92,
+            527,
+            413
+          ],
+          "bboxPixels": 116523,
+          "bboxMAE": 2.582
+        },
+        "7": {
+          "refPixels": 61103,
+          "flutterPixels": 60899,
+          "unionPixels": 61689,
+          "intersectionPixels": 60313,
+          "overlap": 0.9777,
+          "subjectMAE": 4.874,
+          "overlapMAE": 1.849,
+          "bbox": [
+            164,
+            92,
+            527,
+            413
+          ],
+          "bboxPixels": 116523,
+          "bboxMAE": 2.582
+        },
+        "14": {
+          "refPixels": 60986,
+          "flutterPixels": 60863,
+          "unionPixels": 61599,
+          "intersectionPixels": 60250,
+          "overlap": 0.9781,
+          "subjectMAE": 4.873,
+          "overlapMAE": 1.778,
+          "bbox": [
+            164,
+            92,
+            527,
+            413
+          ],
+          "bboxPixels": 116523,
+          "bboxMAE": 2.582
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-button-group-vertical",
+      "stageMAE": 2.361,
+      "subjectMAE": 4.542,
+      "overlap": 0.9998,
+      "peakMAE": 81.853,
+      "peakOrigin": [
+        560,
+        240
+      ],
+      "refPixels": 183817,
+      "flutterPixels": 183792,
+      "unionPixels": 183825,
+      "intersectionPixels": 183784,
+      "overlapMAE": 4.533,
+      "bbox": [
+        36,
+        84,
+        644,
+        436
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 214016,
+      "bboxMAE": 3.902,
+      "bboxRMSE": 15.936,
+      "stageRMSE": 12.398,
+      "subjectRMSE": 17.195,
+      "stageErrorOver40Fraction": 0.018654,
+      "subjectErrorOver40Fraction": 0.0359,
+      "bboxErrorOver40Fraction": 0.0308,
+      "centroidDx": -0.039,
+      "centroidDy": -0.01,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 183870,
+          "flutterPixels": 183886,
+          "unionPixels": 183888,
+          "intersectionPixels": 183868,
+          "overlap": 0.9999,
+          "subjectMAE": 4.541,
+          "overlapMAE": 4.541,
+          "bbox": [
+            36,
+            84,
+            644,
+            436
+          ],
+          "bboxPixels": 214016,
+          "bboxMAE": 3.902
+        },
+        "7": {
+          "refPixels": 183853,
+          "flutterPixels": 183840,
+          "unionPixels": 183868,
+          "intersectionPixels": 183825,
+          "overlap": 0.9998,
+          "subjectMAE": 4.541,
+          "overlapMAE": 4.534,
+          "bbox": [
+            36,
+            84,
+            644,
+            436
+          ],
+          "bboxPixels": 214016,
+          "bboxMAE": 3.902
+        },
+        "14": {
+          "refPixels": 183817,
+          "flutterPixels": 183792,
+          "unionPixels": 183825,
+          "intersectionPixels": 183784,
+          "overlap": 0.9998,
+          "subjectMAE": 4.542,
+          "overlapMAE": 4.533,
+          "bbox": [
+            36,
+            84,
+            644,
+            436
+          ],
+          "bboxPixels": 214016,
+          "bboxMAE": 3.902
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-tab-bar-basic",
+      "stageMAE": 0.259,
+      "subjectMAE": 4.228,
+      "overlap": 0.9925,
+      "peakMAE": 9.409,
+      "peakOrigin": [
+        280,
+        240
+      ],
+      "refPixels": 18793,
+      "flutterPixels": 18847,
+      "unionPixels": 18891,
+      "intersectionPixels": 18749,
+      "overlapMAE": 4.192,
+      "bbox": [
+        104,
+        144,
+        537,
+        376
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 100456,
+      "bboxMAE": 0.901,
+      "bboxRMSE": 5.367,
+      "stageRMSE": 2.861,
+      "subjectRMSE": 12.338,
+      "stageErrorOver40Fraction": 0.001111,
+      "subjectErrorOver40Fraction": 0.0208,
+      "bboxErrorOver40Fraction": 0.0039,
+      "centroidDx": -0.551,
+      "centroidDy": 0.012,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 25345,
+          "flutterPixels": 25299,
+          "unionPixels": 25349,
+          "intersectionPixels": 25295,
+          "overlap": 0.9979,
+          "subjectMAE": 3.41,
+          "overlapMAE": 3.408,
+          "bbox": [
+            64,
+            104,
+            616,
+            416
+          ],
+          "bboxPixels": 172224,
+          "bboxMAE": 0.531
+        },
+        "7": {
+          "refPixels": 21158,
+          "flutterPixels": 22823,
+          "unionPixels": 22878,
+          "intersectionPixels": 21103,
+          "overlap": 0.9224,
+          "subjectMAE": 3.663,
+          "overlapMAE": 3.838,
+          "bbox": [
+            64,
+            104,
+            577,
+            377
+          ],
+          "bboxPixels": 140049,
+          "bboxMAE": 0.652
+        },
+        "14": {
+          "refPixels": 18793,
+          "flutterPixels": 18847,
+          "unionPixels": 18891,
+          "intersectionPixels": 18749,
+          "overlap": 0.9925,
+          "subjectMAE": 4.228,
+          "overlapMAE": 4.192,
+          "bbox": [
+            104,
+            144,
+            537,
+            376
+          ],
+          "bboxPixels": 100456,
+          "bboxMAE": 0.901
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-badge-inline",
+      "stageMAE": 1.277,
+      "subjectMAE": 4.223,
+      "overlap": 0.9914,
+      "peakMAE": 22.995,
+      "peakOrigin": [
+        120,
+        320
+      ],
+      "refPixels": 105895,
+      "flutterPixels": 106812,
+      "unionPixels": 106812,
+      "intersectionPixels": 105895,
+      "overlapMAE": 4.104,
+      "bbox": [
+        100,
+        116,
+        580,
+        404
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 138240,
+      "bboxMAE": 3.267,
+      "bboxRMSE": 20.245,
+      "stageRMSE": 12.658,
+      "subjectRMSE": 23.03,
+      "stageErrorOver40Fraction": 0.008773,
+      "subjectErrorOver40Fraction": 0.029,
+      "bboxErrorOver40Fraction": 0.0224,
+      "centroidDx": 0.006,
+      "centroidDy": -0.001,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 106015,
+          "flutterPixels": 106968,
+          "unionPixels": 106968,
+          "intersectionPixels": 106015,
+          "overlap": 0.9911,
+          "subjectMAE": 4.222,
+          "overlapMAE": 4.104,
+          "bbox": [
+            100,
+            116,
+            580,
+            404
+          ],
+          "bboxPixels": 138240,
+          "bboxMAE": 3.267
+        },
+        "7": {
+          "refPixels": 105982,
+          "flutterPixels": 106884,
+          "unionPixels": 106884,
+          "intersectionPixels": 105982,
+          "overlap": 0.9916,
+          "subjectMAE": 4.223,
+          "overlapMAE": 4.104,
+          "bbox": [
+            100,
+            116,
+            580,
+            404
+          ],
+          "bboxPixels": 138240,
+          "bboxMAE": 3.267
+        },
+        "14": {
+          "refPixels": 105895,
+          "flutterPixels": 106812,
+          "unionPixels": 106812,
+          "intersectionPixels": 105895,
+          "overlap": 0.9914,
+          "subjectMAE": 4.223,
+          "overlapMAE": 4.104,
+          "bbox": [
+            100,
+            116,
+            580,
+            404
+          ],
+          "bboxPixels": 138240,
+          "bboxMAE": 3.267
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-tab-bar-lens",
+      "stageMAE": 0.463,
+      "subjectMAE": 4.193,
+      "overlap": 0.9771,
+      "peakMAE": 7.061,
+      "peakOrigin": [
+        280,
+        200
+      ],
+      "refPixels": 34084,
+      "flutterPixels": 33484,
+      "unionPixels": 34176,
+      "intersectionPixels": 33392,
+      "overlapMAE": 4.215,
+      "bbox": [
+        145,
+        155,
+        536,
+        366
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 82501,
+      "bboxMAE": 1.953,
+      "bboxRMSE": 8.055,
+      "stageRMSE": 3.892,
+      "subjectRMSE": 12.479,
+      "stageErrorOver40Fraction": 0.00209,
+      "subjectErrorOver40Fraction": 0.0216,
+      "bboxErrorOver40Fraction": 0.009,
+      "centroidDx": 0.222,
+      "centroidDy": -0.542,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 43078,
+          "flutterPixels": 42972,
+          "unionPixels": 43078,
+          "intersectionPixels": 42972,
+          "overlap": 0.9975,
+          "subjectMAE": 3.585,
+          "overlapMAE": 3.582,
+          "bbox": [
+            144,
+            154,
+            536,
+            366
+          ],
+          "bboxPixels": 83104,
+          "bboxMAE": 1.941
+        },
+        "7": {
+          "refPixels": 36063,
+          "flutterPixels": 37316,
+          "unionPixels": 37489,
+          "intersectionPixels": 35890,
+          "overlap": 0.9573,
+          "subjectMAE": 3.906,
+          "overlapMAE": 4.022,
+          "bbox": [
+            144,
+            154,
+            536,
+            366
+          ],
+          "bboxPixels": 83104,
+          "bboxMAE": 1.941
+        },
+        "14": {
+          "refPixels": 34084,
+          "flutterPixels": 33484,
+          "unionPixels": 34176,
+          "intersectionPixels": 33392,
+          "overlap": 0.9771,
+          "subjectMAE": 4.193,
+          "overlapMAE": 4.215,
+          "bbox": [
+            145,
+            155,
+            536,
+            366
+          ],
+          "bboxPixels": 82501,
+          "bboxMAE": 1.953
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-carousel-basic",
+      "stageMAE": 2.192,
+      "subjectMAE": 3.926,
+      "overlap": 0.9385,
+      "peakMAE": 31.366,
+      "peakOrigin": [
+        360,
+        440
+      ],
+      "refPixels": 182729,
+      "flutterPixels": 193629,
+      "unionPixels": 194147,
+      "intersectionPixels": 182211,
+      "overlapMAE": 1.053,
+      "bbox": [
+        0,
+        36,
+        680,
+        484
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 304640,
+      "bboxMAE": 2.544,
+      "bboxRMSE": 11.098,
+      "stageRMSE": 10.301,
+      "subjectRMSE": 13.883,
+      "stageErrorOver40Fraction": 0.023665,
+      "subjectErrorOver40Fraction": 0.0431,
+      "bboxErrorOver40Fraction": 0.0275,
+      "centroidDx": 0.107,
+      "centroidDy": 12.866,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 194507,
+          "flutterPixels": 194415,
+          "unionPixels": 195830,
+          "intersectionPixels": 193092,
+          "overlap": 0.986,
+          "subjectMAE": 3.941,
+          "overlapMAE": 3.549,
+          "bbox": [
+            0,
+            36,
+            680,
+            484
+          ],
+          "bboxPixels": 304640,
+          "bboxMAE": 2.544
+        },
+        "7": {
+          "refPixels": 193516,
+          "flutterPixels": 194219,
+          "unionPixels": 195370,
+          "intersectionPixels": 192365,
+          "overlap": 0.9846,
+          "subjectMAE": 3.942,
+          "overlapMAE": 3.363,
+          "bbox": [
+            0,
+            36,
+            680,
+            484
+          ],
+          "bboxPixels": 304640,
+          "bboxMAE": 2.544
+        },
+        "14": {
+          "refPixels": 182729,
+          "flutterPixels": 193629,
+          "unionPixels": 194147,
+          "intersectionPixels": 182211,
+          "overlap": 0.9385,
+          "subjectMAE": 3.926,
+          "overlapMAE": 1.053,
+          "bbox": [
+            0,
+            36,
+            680,
+            484
+          ],
+          "bboxPixels": 304640,
+          "bboxMAE": 2.544
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-badge-palette",
+      "stageMAE": 0.907,
+      "subjectMAE": 3.477,
+      "overlap": 0.9974,
+      "peakMAE": 20.585,
+      "peakOrigin": [
+        320,
+        160
+      ],
+      "refPixels": 91733,
+      "flutterPixels": 91915,
+      "unionPixels": 91943,
+      "intersectionPixels": 91705,
+      "overlapMAE": 3.386,
+      "bbox": [
+        100,
+        130,
+        580,
+        390
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 124800,
+      "bboxMAE": 2.569,
+      "bboxRMSE": 13.682,
+      "stageRMSE": 8.128,
+      "subjectRMSE": 15.939,
+      "stageErrorOver40Fraction": 0.006683,
+      "subjectErrorOver40Fraction": 0.0257,
+      "bboxErrorOver40Fraction": 0.0189,
+      "centroidDx": 0.053,
+      "centroidDy": 0.005,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 92288,
+          "flutterPixels": 92328,
+          "unionPixels": 92328,
+          "intersectionPixels": 92288,
+          "overlap": 0.9996,
+          "subjectMAE": 3.47,
+          "overlapMAE": 3.471,
+          "bbox": [
+            100,
+            130,
+            580,
+            390
+          ],
+          "bboxPixels": 124800,
+          "bboxMAE": 2.569
+        },
+        "7": {
+          "refPixels": 92091,
+          "flutterPixels": 92174,
+          "unionPixels": 92184,
+          "intersectionPixels": 92081,
+          "overlap": 0.9989,
+          "subjectMAE": 3.472,
+          "overlapMAE": 3.434,
+          "bbox": [
+            100,
+            130,
+            580,
+            390
+          ],
+          "bboxPixels": 124800,
+          "bboxMAE": 2.569
+        },
+        "14": {
+          "refPixels": 91733,
+          "flutterPixels": 91915,
+          "unionPixels": 91943,
+          "intersectionPixels": 91705,
+          "overlap": 0.9974,
+          "subjectMAE": 3.477,
+          "overlapMAE": 3.386,
+          "bbox": [
+            100,
+            130,
+            580,
+            390
+          ],
+          "bboxPixels": 124800,
+          "bboxMAE": 2.569
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-badge-dock",
+      "stageMAE": 0.16,
+      "subjectMAE": 3.021,
+      "overlap": 0.9923,
+      "peakMAE": 16.239,
+      "peakOrigin": [
+        440,
+        200
+      ],
+      "refPixels": 18491,
+      "flutterPixels": 18407,
+      "unionPixels": 18520,
+      "intersectionPixels": 18378,
+      "overlapMAE": 2.936,
+      "bbox": [
+        195,
+        203,
+        518,
+        312
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 35207,
+      "bboxMAE": 1.607,
+      "bboxRMSE": 10.687,
+      "stageRMSE": 3.372,
+      "subjectRMSE": 14.731,
+      "stageErrorOver40Fraction": 0.001114,
+      "subjectErrorOver40Fraction": 0.0213,
+      "bboxErrorOver40Fraction": 0.0112,
+      "centroidDx": -0.719,
+      "centroidDy": 0.176,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 18647,
+          "flutterPixels": 18558,
+          "unionPixels": 18670,
+          "intersectionPixels": 18535,
+          "overlap": 0.9928,
+          "subjectMAE": 3.02,
+          "overlapMAE": 2.953,
+          "bbox": [
+            195,
+            203,
+            518,
+            312
+          ],
+          "bboxPixels": 35207,
+          "bboxMAE": 1.607
+        },
+        "7": {
+          "refPixels": 18563,
+          "flutterPixels": 18484,
+          "unionPixels": 18605,
+          "intersectionPixels": 18442,
+          "overlap": 0.9912,
+          "subjectMAE": 3.024,
+          "overlapMAE": 2.946,
+          "bbox": [
+            195,
+            203,
+            518,
+            312
+          ],
+          "bboxPixels": 35207,
+          "bboxMAE": 1.607
+        },
+        "14": {
+          "refPixels": 18491,
+          "flutterPixels": 18407,
+          "unionPixels": 18520,
+          "intersectionPixels": 18378,
+          "overlap": 0.9923,
+          "subjectMAE": 3.021,
+          "overlapMAE": 2.936,
+          "bbox": [
+            195,
+            203,
+            518,
+            312
+          ],
+          "bboxPixels": 35207,
+          "bboxMAE": 1.607
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-slide-to-confirm-compact",
+      "stageMAE": 0.182,
+      "subjectMAE": 2.811,
+      "overlap": 0.999,
+      "peakMAE": 15.121,
+      "peakOrigin": [
+        360,
+        240
+      ],
+      "refPixels": 22550,
+      "flutterPixels": 22566,
+      "unionPixels": 22569,
+      "intersectionPixels": 22547,
+      "overlapMAE": 2.81,
+      "bbox": [
+        196,
+        196,
+        484,
+        324
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 36864,
+      "bboxMAE": 1.745,
+      "bboxRMSE": 10.218,
+      "stageRMSE": 3.299,
+      "subjectRMSE": 13.056,
+      "stageErrorOver40Fraction": 0.001386,
+      "subjectErrorOver40Fraction": 0.0217,
+      "bboxErrorOver40Fraction": 0.0133,
+      "centroidDx": 0.004,
+      "centroidDy": -0.007,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 22688,
+          "flutterPixels": 22700,
+          "unionPixels": 22704,
+          "intersectionPixels": 22684,
+          "overlap": 0.9991,
+          "subjectMAE": 2.811,
+          "overlapMAE": 2.81,
+          "bbox": [
+            196,
+            196,
+            484,
+            324
+          ],
+          "bboxPixels": 36864,
+          "bboxMAE": 1.745
+        },
+        "7": {
+          "refPixels": 22607,
+          "flutterPixels": 22660,
+          "unionPixels": 22660,
+          "intersectionPixels": 22607,
+          "overlap": 0.9977,
+          "subjectMAE": 2.812,
+          "overlapMAE": 2.81,
+          "bbox": [
+            196,
+            196,
+            484,
+            324
+          ],
+          "bboxPixels": 36864,
+          "bboxMAE": 1.745
+        },
+        "14": {
+          "refPixels": 22550,
+          "flutterPixels": 22566,
+          "unionPixels": 22569,
+          "intersectionPixels": 22547,
+          "overlap": 0.999,
+          "subjectMAE": 2.811,
+          "overlapMAE": 2.81,
+          "bbox": [
+            196,
+            196,
+            484,
+            324
+          ],
+          "bboxPixels": 36864,
+          "bboxMAE": 1.745
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-badge-tint",
+      "stageMAE": 0.501,
+      "subjectMAE": 2.021,
+      "overlap": 0.9999,
+      "peakMAE": 22.428,
+      "peakOrigin": [
+        200,
+        160
+      ],
+      "refPixels": 87501,
+      "flutterPixels": 87508,
+      "unionPixels": 87510,
+      "intersectionPixels": 87499,
+      "overlapMAE": 2.02,
+      "bbox": [
+        132,
+        129,
+        548,
+        391
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 108992,
+      "bboxMAE": 1.624,
+      "bboxRMSE": 12.831,
+      "stageRMSE": 7.124,
+      "subjectRMSE": 14.319,
+      "stageErrorOver40Fraction": 0.004709,
+      "subjectErrorOver40Fraction": 0.019,
+      "bboxErrorOver40Fraction": 0.0153,
+      "centroidDx": -0.002,
+      "centroidDy": 0.001,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 87523,
+          "flutterPixels": 87524,
+          "unionPixels": 87534,
+          "intersectionPixels": 87513,
+          "overlap": 0.9998,
+          "subjectMAE": 2.022,
+          "overlapMAE": 2.021,
+          "bbox": [
+            132,
+            129,
+            548,
+            391
+          ],
+          "bboxPixels": 108992,
+          "bboxMAE": 1.624
+        },
+        "7": {
+          "refPixels": 87508,
+          "flutterPixels": 87524,
+          "unionPixels": 87530,
+          "intersectionPixels": 87502,
+          "overlap": 0.9997,
+          "subjectMAE": 2.022,
+          "overlapMAE": 2.02,
+          "bbox": [
+            132,
+            129,
+            548,
+            391
+          ],
+          "bboxPixels": 108992,
+          "bboxMAE": 1.624
+        },
+        "14": {
+          "refPixels": 87501,
+          "flutterPixels": 87508,
+          "unionPixels": 87510,
+          "intersectionPixels": 87499,
+          "overlap": 0.9999,
+          "subjectMAE": 2.021,
+          "overlapMAE": 2.02,
+          "bbox": [
+            132,
+            129,
+            548,
+            391
+          ],
+          "bboxPixels": 108992,
+          "bboxMAE": 1.624
+        }
+      },
+      "captureReadiness": "passed"
+    },
+    {
+      "demo": "glass-card-widgets",
+      "stageMAE": 1.78,
+      "subjectMAE": 1.996,
+      "overlap": 1.0,
+      "peakMAE": 21.246,
+      "peakOrigin": [
+        160,
+        200
+      ],
+      "refPixels": 315401,
+      "flutterPixels": 315412,
+      "unionPixels": 315412,
+      "intersectionPixels": 315401,
+      "overlapMAE": 1.995,
+      "bbox": [
+        0,
+        9,
+        680,
+        511
+      ],
+      "bboxPad": 16,
+      "bboxPixels": 341360,
+      "bboxMAE": 1.844,
+      "bboxRMSE": 10.466,
+      "stageRMSE": 10.283,
+      "subjectRMSE": 10.887,
+      "stageErrorOver40Fraction": 0.014197,
+      "subjectErrorOver40Fraction": 0.0159,
+      "bboxErrorOver40Fraction": 0.0147,
+      "centroidDx": 0.001,
+      "centroidDy": 0.001,
+      "lowOverlap": false,
+      "warnings": [],
+      "byThreshold": {
+        "2": {
+          "refPixels": 315420,
+          "flutterPixels": 315412,
+          "unionPixels": 315420,
+          "intersectionPixels": 315412,
+          "overlap": 1.0,
+          "subjectMAE": 1.996,
+          "overlapMAE": 1.996,
+          "bbox": [
+            0,
+            9,
+            680,
+            511
+          ],
+          "bboxPixels": 341360,
+          "bboxMAE": 1.844
+        },
+        "7": {
+          "refPixels": 315410,
+          "flutterPixels": 315412,
+          "unionPixels": 315415,
+          "intersectionPixels": 315407,
+          "overlap": 1.0,
+          "subjectMAE": 1.996,
+          "overlapMAE": 1.996,
+          "bbox": [
+            0,
+            9,
+            680,
+            511
+          ],
+          "bboxPixels": 341360,
+          "bboxMAE": 1.844
+        },
+        "14": {
+          "refPixels": 315401,
+          "flutterPixels": 315412,
+          "unionPixels": 315412,
+          "intersectionPixels": 315401,
+          "overlap": 1.0,
+          "subjectMAE": 1.996,
+          "overlapMAE": 1.995,
+          "bbox": [
+            0,
+            9,
+            680,
+            511
+          ],
+          "bboxPixels": 341360,
+          "bboxMAE": 1.844
+        }
+      },
+      "captureReadiness": "passed"
+    }
+  ]
+}
