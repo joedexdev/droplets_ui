@@ -99,3 +99,49 @@ Residuals to track honestly:
 - **Overstated sentence in `carousel-gaps-2026-12-31.md`:** *"One loop boundary crossing per drag/flick is seamless"* holds for the 7-slide pinned demos (where `center = 3` gives 3 slots each side, though dragging all the way to slot `0`/`6` still approaches the edge with ~`0.05–0.13` slide margin on `basic`), **but does not hold for small peeking carousels that pass `_canLoopFor`** such as `(4, 0.5)` or `(4, 0.4)` (#1), where even a single-page wrap drag shows 25–30% blank space until release.
 - **Hard wall on `count = 3, viewportFraction = 1.0`:** `center = 1` gives only 1 slot in each direction, so any drag > 1.0 page or hard flick hits `maxScrollExtent` rather than projecting across the wrap boundary.
 - **No browser/device measurement in this review:** Findings are based on source inspection and deterministic Flutter widget/unit tests only; no Chrome, phone, build, GPU, or capture-cost measurement was run.
+
+---
+
+## Follow-up recheck — 2026-12-31 (`a349de3` vs `b30ddab`)
+
+Scope: Read-only independent second-opinion recheck of all 9 original findings against the committed fix revision. No runtime, demo, test, or config files were edited; no Chrome, device, build, or performance run was performed.
+
+- **Follow-up source identity:**
+  - PUBLIC HEAD (rechecked revision): `a349de3ccecdde391539bca720d0effaf9199938` (`a349de3`)
+  - Base compared against: `b30ddab1cbe131a8320520298845d569ea57f601` (`b30ddab`)
+  - PRIVATE HEAD (mirrored): `d556097d4765e1c63a44d06c10c79dd5eac26281` (`d556097`)
+  - SHA-256 of `git diff b30ddab a349de3` across `droplet_carousel.dart`, `droplet_carousel_edge.dart`, `droplet_carousel_test.dart`, `droplet_carousel_edge_test.dart`: `9ef51f23f2cf1e1c34480fe4fcba2836a75a151a70e6e6b70c44cec4852970a0` (exact match with the working tree reviewed and tested prior to commit)
+  - Diff size: `4 files changed, 993 insertions(+), 152 deletions(-)`
+
+### Verification run (narrowly scoped)
+
+- `pkg/droplets_ui`:
+  `flutter test --no-pub test/droplet_carousel_test.dart test/droplet_carousel_edge_test.dart test/carousel_mouse_test.dart`
+  → **73 passed** (`exit 0`)
+- `pkg/droplets_ui/example`:
+  `flutter test --no-pub test/carousel_fidelity_test.dart test/carousel_gallery_test.dart`
+  → **8 passed** (`exit 0`)
+
+### Per-finding status
+
+| # | Original finding | Status | Verification (lines & tests) |
+|---|---|---|---|
+| 1 | Small-count peeking carousels expose blank viewport edges under `_canLoopFor` | **Fixed** | `droplet_carousel.dart:520-527` enforces `coverage = max(2*radius + 3, _maxViewportSlotsFor(fraction))` and `safeWindow = count - 1 - 2*radius >= count ~/ 2`. Verified numerically: `(4, 0.4)` (`coverage=5`), `(4, 0.5)` (`coverage=5`), `(5, 0.3)` (`coverage=7`), `(8, 0.3)` (`safeWindow=3 < 4`) all fall back to finite tracks; `(5, 0.4)`, `(5, 0.5)`, `(9, 0.3)`, and 7-slide pinned demos (`basic` `~0.4765`, `vertical` `~0.633`, `safeWindow=4 >= 3`) loop with covered ±1 drag room and full shortest-glide window. Covered by `small counts fall back when viewport coverage exceeds pages`, `directional loop guard falls back for small peeking counts`, and `long delta loop glide stays inside safe target window`. |
+| 2 | `_scrollInProgress` / `_userScrolling` stuck after `_replacePhysical` | **Fixed** | `droplet_carousel.dart:605-615` clears `_scrollInProgress`, `_userScrolling`, `_autoplayRestartPending`, `_jumpSuppressionDepth`, `_suppressScrollNotifications`, `_suppressEdgeScrollNotifications`, and `_suppressPhysicalPage`. `droplet_carousel_edge.dart:546-552,579-583` also clears `_scrollActive` and cancels `_contentTimer` on controller/`itemCount` change. Covered by `replacing physical mid-scroll resets scroll flags for autoplay`. |
+| 3 | `DropletCarouselEdge` captures mid-ballistic-fling on `UserScrollNotification(idle)` | **Fixed** | `droplet_carousel_edge.dart:673-685` ends `_scrollActive` only on real `ScrollEndNotification`. Both `_capture()` (`:662`) and `_handleContentPaint()` (`:735,:740`) also guard on `_isScrolling` (`position.isScrollingNotifier.value`). Covered by `ticking edge content does not capture during ballistic fling`. |
+| 4 | `visualOffset` modulo wrap causes `±count * unit` discontinuity in `DropletCarouselEdge._shift` | **Fixed** | `droplet_carousel_edge.dart:257-261` adds `carouselEdgeCyclicDelta` using Dart Euclidean `%` (always non-negative for positive divisor), verified for `-1360 → +340`, `+1360 → -340`, `-1700 → 0`, NaN, and zero period; applied at `:616-623` when `visualOffset != null`. Covered by `edge cyclic delta folds whole-period recenter jumps` and `recenter keeps bend shift continuous and adds no capture`. |
+| 5 | `_scheduleReconcile` bypasses `_notifyPageChanged` (duplicate `onPageChanged`) | **Fixed** | `droplet_carousel.dart:748` calls `_notifyPageChanged(_index)`. Covered by `itemCount clamp callback is deduplicated across a jump`. |
+| 6 | Mid-flight `animateToPage` retarget snaps `physical.page` via `raw.round()` | **Fixed** | `droplet_carousel.dart:1061-1126` (`_planLoopGlide`) and `:1182-1213` (`_startProgrammatic`) preserve the continuous fractional `physicalPage` (`centerLogical = _modDouble(physicalPage + _rotation, count)`) and select the shortest covered glide without rounding; non-looping calls animate directly from the live fractional page. Covered by `retargeting a mid-flight animateToPage keeps fractional page` (`viewportFraction: 1.0`). |
+| 7 | External controls rebuild on every scroll pixel/frame | **Fixed** | `_CarouselStepButtonState` (`droplet_carousel.dart:1668-1701`) and `_DropletCarouselIndicatorsState` (`:1907-1940`) snapshot `widget.controller?.index` and ignore notifications when the discrete index is unchanged. Covered by `external controls rebuild only on discrete index changes` (`builds == 0` during partial drag). |
+| 8 | `_jumpPhysical` lacks nesting counter; `_capture()` drops dirty-paint refreshes; recenter triggers extra edge capture | **Fixed** | `_jumpPixels` (`droplet_carousel.dart:873-899`) uses synchronous `try/finally` with `_jumpSuppressionDepth` and saves/restores `_suppressEdgeScrollNotifications` (`suppressEdge: true` on `_recenterAtRest`, `_finishProgrammatic`, and `_planLoopGlide` rotation adjustment; `false` on explicit `jumpToPage` and reduced/zero-duration jumps so explicit jumps still recapture once). `droplet_carousel_edge.dart:747` checks `scrollNotificationsSuppressed`. `_scheduleCaptureFrame` (`:644-655`) bounds retries to `_captureRetryAttempts < 2` (max 3 total attempts). Covered by `explicit carousel jump recaptures bend source once` and `edge capture retries after a dirty-paint skip`. |
+| 9 | `PageView` scroll semantics report physical slot indices | **Fixed** | `droplet_carousel.dart:1359-1391` switches to `PageView.custom` with `SliverChildBuilderDelegate(..., semanticIndexCallback: (Widget _, int slot) => _logicalForSlot(slot))`. Covered by `scroll semantics report logical slide indices` and `peeking scroll semantics expose logical child indices`. |
+
+### Verdict and remaining minor residuals (non-blocking)
+
+**Verdict: All 9 original findings are resolved with targeted regression coverage; no blocking issues found in `a349de3`.**
+
+Minor non-blocking residuals to keep documented:
+1. **Finite-ring one-gesture multi-wrap limitation (honestly documented):** As stated in `docs/reviews/carousel-gaps-2026-12-31.md`, a single continuous drag/flick cannot wrap multiple times inside one gesture and clamps at the physical ring edge until release; configurations failing `_canLoopFor` fall back to a finite non-looping track with rewind animations and no duplicate pages/semantics.
+2. **Non-monotonic semantic indices when a peeking viewport straddles the wrap seam:** When a loop-active peeking carousel rests near `0` (e.g. `count = 5, initialPage = 0, viewportFraction = 0.5`), visible slots hold logical pages `[4, 0, 1]`, so `IndexedSemantics` indices are accurately logical (`4, 0, 1`) rather than physical (`1, 2, 3`), though non-monotonic across the seam—inherent to reordering logical slides on a finite ring.
+3. **Test coverage note (non-bug):** `retargeting a mid-flight animateToPage keeps fractional page` exercises `viewportFraction: 1.0`. The peeking rotation-changing branch in `_planLoopGlide` (`plan.rotation != _rotation` with `_jumpPhysicalPage(plan.start, suppressEdge: true)`) is mathematically sound (shifting pixels by an integer multiple of `unit` preserves fractional position visually) and has no observed defect, though it is not directly exercised with `viewportFraction < 1.0` mid-glide.
+4. **No browser/device measurement in this recheck:** Results are based on source inspection and deterministic Flutter widget/unit tests only; real Gallery/browser/device checks remain owned by root's `a349de3` verification pass.
