@@ -1,5 +1,7 @@
 # Bounded browser release smoke
 
+See [Gallery startup](GALLERY_STARTUP.md) for the web release preparation and timing procedure.
+
 From `pkg/droplets_ui/example`, after building the dedicated diagnostic release
 (the default `lib/main.dart` now opens interactive documentation):
 
@@ -248,9 +250,10 @@ its exact SHA-256 and the release build bytes, every CLI recipe/source/command
 against `gallery_commands.json` and the generated Gallery command map, every
 recipe shader against its packaged asset, and walks all 33 pages + 6 guides;
 the legacy pinned schema keeps its 26-page comparison scope. Reports now also
-carry `report.buildArtifactSha256` for `main.dart.js`, `main.dart.wasm`,
+carry `report.buildArtifactSha256` for `index.html`, `assets/FontManifest.json`,
+`main.dart.js`, `main.dart.wasm`,
 `main.dart.mjs`, `flutter_bootstrap.js` and `shiki_tokenize_worker.js` (all
-five required for a release smoke; `--allow-missing-build-artifacts` exists
+seven required for a release smoke, `--allow-missing-build-artifacts` exists
 only for non-release diagnostics). `--catalog-selected-pages` and
 `--catalog-selected-variants` retry a subset while retaining the complete
 33-page/92-placement manifest in the report (`selectedPages`/`selectedGuides`).

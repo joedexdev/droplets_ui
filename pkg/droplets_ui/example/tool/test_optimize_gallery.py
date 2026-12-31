@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from check_font_coverage import FONTS, cmap
-from optimize_gallery import BOOT, LANDING_SHADERS, SUBSETS, prepare, repertoire
+from optimize_gallery import BOOT, LANDING_SHADERS, SUBSETS, prepare, repertoire, version_tree
 
 
 class GalleryReleaseTests(unittest.TestCase):
@@ -25,7 +25,7 @@ class GalleryReleaseTests(unittest.TestCase):
             dest.parent.mkdir(exist_ok=True)
             dest.write_text(name)
         (self.web / 'flutter_bootstrap.js').write_text(
-            '/*dart2js dart2wasm*/' + json.dumps(config, separators=(',', ':')))
+            '/*dart2js dart2wasm*/' + json.dumps(config, separators=(',', ':')) + '\n_flutter.loader.load({});')
         assets = self.web / 'assets'
         font_dir = assets / 'assets/fonts'
         font_dir.mkdir(parents=True)
@@ -38,6 +38,18 @@ class GalleryReleaseTests(unittest.TestCase):
         shaders.mkdir(parents=True)
         for name in LANDING_SHADERS:
             (shaders / (name + '.frag')).write_text('{}')
+
+    def test_paths_and_data_both_determine_cache_version(self):
+        engine = version_tree(self.web, 'canvaskit')
+        file = self.web / 'canvaskit/skwasm.wasm'
+        file.write_bytes(b'another release')
+        changed = version_tree(self.web, 'canvaskit')
+        self.assertNotEqual(engine, changed)
+        file.rename(file.with_name('different.wasm'))
+        renamed = version_tree(self.web, 'canvaskit')
+        self.assertNotIn(renamed, (engine, changed))
+        self.assertEqual((self.web / engine / 'canvaskit/skwasm.wasm').read_bytes(),
+                         b'canvaskit/skwasm.wasm')
 
     def test_repertoire_includes_escape_forms(self):
         (self.web / 'demo.dart').write_text(r'ğ \u2318 \u{1f50d}')
@@ -60,6 +72,10 @@ class GalleryReleaseTests(unittest.TestCase):
         prepare(self.web)
         page = (self.web / 'index.html').read_text()
         self.assertNotIn(BOOT, page)
+        for name in ('assets/FontManifest.json', 'canvaskit/skwasm.wasm'):
+            copy, = (self.web / 'v').glob('*/' + name)
+            self.assertEqual(copy.read_bytes(), (self.web / name).read_bytes())
+            self.assertIn('v/' + copy.relative_to(self.web / 'v').parts[0] + '/', page)
         for name in ('main.dart.wasm', 'main.dart.mjs', 'main.dart.js'):
             self.assertIn(name + '?v=' + hashlib.sha256(name.encode()).hexdigest()[:24], page)
         points = repertoire(SOURCE_ROOTS)

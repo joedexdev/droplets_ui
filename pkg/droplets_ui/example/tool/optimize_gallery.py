@@ -9,6 +9,7 @@ import io
 import json
 from pathlib import Path
 import re
+import shutil
 
 from check_font_coverage import SOURCE_ROOTS, check
 
@@ -56,6 +57,24 @@ def subset_bytes(path, points):
     if not expected <= set(TTFont(data).getBestCmap()):
         raise ValueError(f'Dropped required glyphs from {path.name}')
     return data.getvalue()
+
+
+def version_tree(web, name):
+    # Hash paths as well as file contents. A shader update must invalidate
+    # assets without also expiring an unchanged Flutter engine.
+    root = web / name
+    digest = hashlib.sha256()
+    for path in sorted(root.rglob('*')):
+        if path.is_symlink():
+            raise ValueError(f'Unexpected symlink {path}')
+        if path.is_file():
+            digest.update(path.relative_to(web).as_posix().encode() + bytes(1))
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    base = 'v/' + digest.hexdigest()[:24] + '/'
+    # Keep a portable directory for static servers and the smoke runner.
+    # The release packager deduplicates the two paths using archive links.
+    shutil.copytree(root, web / base / name)
+    return base
 
 
 def prepare(web, roots=SOURCE_ROOTS):
@@ -115,6 +134,16 @@ def prepare(web, roots=SOURCE_ROOTS):
         if loader.count(key) != 1:
             raise ValueError(f'Unexpected Flutter build config for {name}')
         loader = loader.replace(key, f'"{field}":"{name}?v={version}"')
+    marker = '_flutter.loader.load({'
+    if loader.count(marker) != 1 or (web / 'v').exists():
+        raise ValueError('Expected a fresh Gallery with the default Flutter loader')
+    for dest, data in pending.items():
+        dest.write_bytes(data)
+    manifest.write_text(json.dumps(fonts, separators=(',', ':')))
+    assets = version_tree(web, 'assets')
+    engine = version_tree(web, 'canvaskit')
+    config = {'assetBase': assets, 'canvasKitBaseUrl': engine + 'canvaskit/'}
+    loader = loader.replace(marker, marker + 'config: ' + json.dumps(config) + ',')
     startup = '<script>' + loader + '</script>\n' + """<script>
   // Queue these after the loader starts the main downloads. Anonymous
   // fetches match Flutter's request mode so the response is reused.
@@ -125,14 +154,11 @@ def prepare(web, roots=SOURCE_ROOTS):
       hint.fetchPriority = 'low';
       hint.as = 'fetch';
       hint.crossOrigin = 'anonymous';
-      hint.href = url;
+      hint.href = """ + json.dumps(assets) + """ + url;
       document.head.append(hint);
     }
-  }, 0);
+  }, 24);
 </script>"""
-    for dest, data in pending.items():
-        dest.write_bytes(data)
-    manifest.write_text(json.dumps(fonts, separators=(',', ':')))
     index.write_text(page.replace(BOOT, startup))
     return sum(map(len, pending.values())), len(hints)
 

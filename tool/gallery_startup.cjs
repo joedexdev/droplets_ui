@@ -38,10 +38,18 @@ async function serve(dir) {
   if (brotli) dir = dir.slice(3);
   const cache = new Map();
   function add(p = '') {
-    for (const f of fs.readdirSync(path.join(dir, p), { withFileTypes: true })) {
+    for (const f of fs.readdirSync(path.join(dir, p), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const file = path.join(p, f.name);
       if (f.isDirectory()) add(file);
       if (!f.isFile() || /\.(map|gz|br|symbols)$/.test(file)) continue;
+      const key = file.split(path.sep).join('/');
+      const alias = key.replace(/^v\/[0-9a-f]{24}\//, '');
+      if (alias !== key && cache.has('/' + alias)) {
+        const original = cache.get('/' + alias);
+        if (sha(fs.readFileSync(path.join(dir, file))) !== original.hash) throw Error('Cache alias mismatch');
+        cache.set('/' + key, original);
+        continue;
+      }
       const data = fs.readFileSync(path.join(dir, file)),
         ext = file.split('.').pop();
       const br =
@@ -55,7 +63,7 @@ async function serve(dir) {
           ? z.gzipSync(data, { level: 9 })
           : data;
       const zipped = gz.length < data.length;
-      cache.set('/' + file.split(path.sep).join('/'), {
+      cache.set('/' + key, {
         br,
         data: zipped ? gz : data,
         hash: sha(data),
@@ -77,7 +85,8 @@ async function serve(dir) {
       'X-Content-Type-Options': 'nosniff',
       ETag: '"' + f.hash + '"',
     };
-    if (/^\/main\.dart\.(js|mjs|wasm)\?v=[a-f0-9]{24}$/.test(req.url))
+    if (/^\/v\/[0-9a-f]{24}\/(assets|canvaskit)\//.test(u) ||
+        /^\/main\.dart\.(js|mjs|wasm)\?v=[a-f0-9]{24}$/.test(req.url))
       headers['Cache-Control'] = 'public, max-age=86400, immutable';
     if (req.headers['if-none-match'] === headers.ETag) return res.writeHead(304, headers).end();
     if (f.zipped) headers['Content-Encoding'] = f.br ? 'br' : 'gzip';

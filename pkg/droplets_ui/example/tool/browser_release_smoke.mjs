@@ -1852,7 +1852,7 @@ async function runDocs(v, labels) {
     }
     const request = await until('actual bundled range source response', () =>
       report.requests.find(r => r.viewport === v.name && r.status === 200 &&
-        new URL(r.url).pathname === '/assets/' + asset));
+        new URL(r.url).pathname.replace(/^\/v\/[0-9a-f]{24}\//, '/') === '/assets/' + asset));
     // The source must also be exposed by the rendered code view, not merely
     // present in the build. Selected source text must be accessible as a name
     // or value without focusing a disabled editor.
