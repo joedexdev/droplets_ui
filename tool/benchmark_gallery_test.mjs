@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  parseArgs, BenchmarkArgError, DEFAULT_CONFIG, VIEWPORT, MIN_SAMPLE_MS, MIN_REPETITIONS,
+  installWebGLCallProbe, parseArgs, BenchmarkArgError, DEFAULT_CONFIG, VIEWPORT, MIN_SAMPLE_MS, MIN_REPETITIONS,
   resolveSafePath, createStaticServer, percentile, frameStats, deltaMetrics, median, iqr,
   seededRandom, makeSchedule, inspectFlutterArtifact, discoverDemoNames, interactionPlan, interactionCoverage, requireMatchedInteractions,
   isContentionSuspected, enforceContentionPolicy, READINESS, NEW_SIX, FLUTTER_HEAP_LIMITATION,
@@ -388,4 +388,32 @@ test('component interaction claims reject generic pointer sweeps', () => {
   assert.doesNotThrow(()=>requireMatchedInteractions(NEW_SIX,'matched'));
   assert.throws(()=>requireMatchedInteractions(['unknown-demo'],'matched'),/Missing component/);
   assert.doesNotThrow(()=>requireMatchedInteractions(['unknown-demo'],'allow-generic'));
+});
+
+test('WebGL2 diagnostics cannot be confused with process CPU or worker measurements', () => {
+  assert.equal(parseArgs([]).webglCalls, false);
+  const args = ['--webgl-calls', 'on', '--flutter-backend', 'canvaskit', '--platforms', 'flutter'];
+  assert.throws(() => parseArgs(args), /requires/);
+  args.push('--process-cpu', 'off');
+  assert.equal(parseArgs(args).webglCalls, true);
+  args[3] = 'skwasm';
+  assert.throws(() => parseArgs(args), /requires/);
+});
+
+test('WebGL2 probe forwards calls, excludes warmup and isolates windows', () => {
+  const prototype = new Proxy({}, { get: (target, key) => target[key] ??
+    function (id) { return [this.label, key, id]; } });
+  const scope = { WebGL2RenderingContext: { prototype } };
+  installWebGLCallProbe(scope);
+  const gl = Object.assign(Object.create(prototype), {label: 'ctx'});
+  gl.createTexture();
+  scope.__galleryCalls.start();
+  assert.deepEqual(gl.bindFramebuffer(5), ['ctx', 'bindFramebuffer', 5]);
+  const passive = scope.__galleryCalls.stop();
+  gl.bindFramebuffer(7);
+  scope.__galleryCalls.start();
+  gl.createTexture();
+  const interaction = scope.__galleryCalls.stop();
+  assert.deepEqual([passive.createTexture, passive.bindFramebuffer], [0, 1]);
+  assert.deepEqual([interaction.createTexture, interaction.bindFramebuffer], [1, 0]);
 });

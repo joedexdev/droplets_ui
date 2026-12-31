@@ -51,6 +51,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   modes: ['cold', 'warm'],
   flutterBackend: 'auto',
   processCpu: true,
+  webglCalls: false,
   contentionPolicy: 'record',
   interactionPolicy: 'allow-generic',
   repetitions: MIN_REPETITIONS,
@@ -148,6 +149,9 @@ export function parseArgs(argv) {
       case 'contention-policy':
         if (!['record', 'fail'].includes(value)) argError('--contention-policy must be record or fail');
         cfg.contentionPolicy = value; break;
+      case 'webgl-calls':
+        if (!['on', 'off'].includes(value)) argError('--webgl-calls must be on or off');
+        cfg.webglCalls = value === 'on'; break;
       case 'process-cpu':
         if (!['on', 'off'].includes(value)) argError('--process-cpu must be on or off');
         cfg.processCpu = value === 'on'; break;
@@ -165,6 +169,10 @@ export function parseArgs(argv) {
   }
   if (cfg.sampleMs < MIN_SAMPLE_MS) argError(`--sample-ms must be at least ${MIN_SAMPLE_MS} ms`);
   if (cfg.repetitions < MIN_REPETITIONS) argError(`--repetitions must be at least ${MIN_REPETITIONS}`);
+  if (cfg.webglCalls && (cfg.processCpu || cfg.flutterBackend !== 'canvaskit' ||
+      cfg.platforms.length !== 1 || cfg.platforms[0] !== 'flutter')) {
+    argError('--webgl-calls on requires --process-cpu off --platforms flutter --flutter-backend canvaskit');
+  }
   return cfg;
 }
 
@@ -187,6 +195,8 @@ Options:
   --interaction-policy matched|allow-generic
                          Require an explicit component interaction recipe, or
                          record generic sweeps as unmatched (default allow-generic)
+  --webgl-calls on|off   Diagnostic only. Count main-thread WebGL2 calls per window.
+                         Requires --platforms flutter --flutter-backend canvaskit --process-cpu off.
   --contention-policy record|fail
                          Fail before measurement on high host load; reject a
                          contended final run after saving its diagnostic report
@@ -638,6 +648,28 @@ function servedSummary(servedMap) {
   };
 }
 
+// Injected only for dedicated CanvasKit diagnostics. Worker contexts are out
+// of reach of this probe. Never use an instrumented run as a timing baseline.
+export function installWebGLCallProbe(scope = window) {
+  const proto = scope.WebGL2RenderingContext.prototype;
+  const names = ['createTexture', 'texStorage2D', 'texSubImage2D', 'bindFramebuffer',
+    'framebufferTexture2D', 'linkProgram', 'drawArrays', 'drawElements',
+    'drawArraysInstanced', 'drawElementsInstanced', 'readPixels'];
+  let active = null;
+  for (const name of names) {
+    const original = proto[name];
+    if (typeof original !== 'function') throw Error('Missing WebGL2 method ' + name);
+    proto[name] = function (...args) {
+      if (active) active[name]++;
+      return Reflect.apply(original, this, args);
+    };
+  }
+  scope.__galleryCalls = {
+    start() { active = Object.fromEntries(names.map(key => [key, 0])); },
+    stop() { const counts = active; active = null; return counts; },
+  };
+}
+
 // ---------- in-page probe (real rAF clock, no fake timers) ----------
 /* c8 ignore start -- runs inside Chromium */
 function initProbe(platform) {
@@ -755,10 +787,10 @@ function initProbe(platform) {
         ...glassCounts(),
       };
     },
-    start() { state.frames = []; state.collecting = true; return performance.now(); },
+    start() { window.__galleryCalls?.start(); state.frames = []; state.collecting = true; return performance.now(); },
     stop() {
       state.collecting = false;
-      return { frames: state.frames.slice(), stoppedAt: performance.now() };
+      return { frames: state.frames.slice(), stoppedAt: performance.now(), webglCalls: window.__galleryCalls?.stop() };
     },
   };
 }
@@ -1143,6 +1175,7 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
       });
       let sample;
       try {
+        if (cfg.webglCalls) await context.addInitScript(installWebGLCallProbe);
         await context.addInitScript(initProbe, task.platform);
         const cdp = await context.newCDPSession(page);
         await cdp.send('Performance.enable');
@@ -1235,6 +1268,9 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
         const cdpInteractionAfter = await cdpMetrics(cdp);
 
         const passiveDurationMs = passiveStopped.stoppedAt - passiveStartedAt;
+        if (cfg.webglCalls && (!passiveStopped.webglCalls || !interactionStopped.webglCalls)) {
+          throw Error('WebGL2 call probe failed to install');
+        }
         const interactionDurationMs = interactionStopped.stoppedAt - interactionStartedAt;
         const passiveFrames = frameStats(passiveStopped.frames);
         const interactionFrames = frameStats(interactionStopped.frames);
@@ -1278,6 +1314,7 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
               durationMs: passiveDurationMs, frames: passiveFrames,
               cdp: { before: cdpPassiveBefore, after: cdpPassiveAfter, deltas: passiveDeltas },
               processCpu: passiveProcessCpu,
+              ...(cfg.webglCalls ? { webglCalls: passiveStopped.webglCalls } : {}),
             },
             interaction: {
               id: plan.id, description: plan.description, durationMs: interactionDurationMs,
@@ -1285,6 +1322,7 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
               frames: interactionFrames,
               cdp: { before: cdpInteractionBefore, after: cdpInteractionAfter, deltas: interactionDeltas },
               processCpu: interactionProcessCpu,
+              ...(cfg.webglCalls ? { webglCalls: interactionStopped.webglCalls } : {}),
             },
           },
           idleRendererWork: {
@@ -1341,7 +1379,7 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
       viewport: { ...VIEWPORT }, dpr: DPR, compression: cfg.compression,
       sampleMs: cfg.sampleMs, settleMs: cfg.settleMs, repetitions: cfg.repetitions,
       seed: cfg.seed, themes: cfg.themes, platforms: cfg.platforms, modes: cfg.modes,
-      flutterBackendPolicy: cfg.flutterBackend, processCpu: cfg.processCpu,
+      flutterBackendPolicy: cfg.flutterBackend, processCpu: cfg.processCpu, webglCalls: !!cfg.webglCalls,
       contentionPolicy: cfg.contentionPolicy ?? 'record',
       interactionPolicy: cfg.interactionPolicy ?? 'allow-generic',
       crossOriginHeaders: { ...CROSS_ORIGIN_HEADERS },
@@ -1423,6 +1461,21 @@ function aggregate(samples, keyFn) {
 export function buildSummary(report) {
   const lines = [];
   const { config, host, artifacts, labels, readiness } = report;
+  if (config.webglCalls) {
+    lines.push('# CanvasKit WebGL2 diagnostics', '',
+      'Main-thread API calls only. Instrumentation changes timing. These counts do not measure GPU time or memory.', '',
+      '| Demo | Theme | Repetition | Window | Textures created | Framebuffer binds | Programs linked | Draws |',
+      '|---|---|---:|---|---:|---:|---:|---:|');
+    for (const sample of report.samples) {
+      for (const [phase, window] of Object.entries(sample.phases)) {
+        const c = window.webglCalls;
+        const draws = c.drawArrays + c.drawElements + c.drawArraysInstanced + c.drawElementsInstanced;
+        lines.push([sample.demo, sample.theme, sample.repetition, phase, c.createTexture,
+          c.bindFramebuffer, c.linkProgram, draws].join(' | '));
+      }
+    }
+    return lines.join('\n') + '\n';
+  }
   lines.push('# Browser cost benchmark summary', '');
   lines.push(`- Generated: ${report.generatedAt}`);
   lines.push(`- Scope: ${config.demos.length} demo(s) [${config.demos.join(', ')}], themes ${config.themes.join('/')}, platforms ${config.platforms.join('/')}, modes ${config.modes.join('/')}, ${config.repetitions} repetitions, seed ${config.seed}.`);

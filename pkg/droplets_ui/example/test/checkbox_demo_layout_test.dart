@@ -83,6 +83,20 @@ void main() {
         closeTo(42, 1e-9),
       );
     }
+    for (var i = 0; i < 3; i++) {
+      final midpoint = tester.getCenter(colors.at(i)) + const Offset(0, 21);
+      for (final side in [-1, 1]) {
+        final hit = side < 0 ? i : i + 1;
+        final point = midpoint + Offset(0, side.toDouble());
+        await tester.tapAt(point);
+        await tester.pumpAndSettle();
+        for (var j = 0; j < 4; j++) {
+          expect(tester.widget<DropletCheckbox>(colors.at(j)).value, j != hit);
+        }
+        await tester.tapAt(point);
+        await tester.pumpAndSettle();
+      }
+    }
     await tester.tap(find.text('Orange'));
     await tester.pumpAndSettle();
     expect(tester.widget<DropletCheckbox>(colors.at(2)).value, isFalse);
@@ -98,7 +112,7 @@ void main() {
     final boxes = find.byType(DropletCheckbox);
     expect(
       tester.getCenter(boxes.last).dy - tester.getCenter(boxes.first).dy,
-      greaterThanOrEqualTo(48),
+      greaterThanOrEqualTo(55),
     );
     await tester.tap(find.text('Remember this device'));
     await tester.pumpAndSettle();

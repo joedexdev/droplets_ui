@@ -22,4 +22,10 @@ Gallery examples below use the package import. The command beside each example l
 - [accordion_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/accordion_basic_demo.dart) — `droplet add accordion`.
 - [accordion_tiles_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/accordion_tiles_demo.dart) — `droplet add accordion`.
 
+### Supporting Dart files
+
+Keep these paths relative to the Gallery's `lib/` directory when copying examples.
+
+- [`catalog_demos/reference_button_stage.dart`](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_demos/reference_button_stage.dart)
+
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

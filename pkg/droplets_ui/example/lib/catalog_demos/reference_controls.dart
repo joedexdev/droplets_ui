@@ -16,6 +16,75 @@ const controlLabelStyle = TextStyle(
   letterSpacing: 0,
 );
 
+/// The reference centers 22px checkboxes with a 16 or 20px gap. A 48px
+/// control still gets laid out in full. Each row owns the taps up to the
+/// midpoint to its neighbour, with the full outer padding at either end.
+class CheckboxDemoColumn extends StatelessWidget {
+  const CheckboxDemoColumn({
+    super.key,
+    required this.gap,
+    required this.children,
+  });
+
+  final double gap;
+  final List<ControlRow> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final line = scaler.scale(13) * controlLabelStyle.height!;
+    const target = 48.0;
+    final pitch = (line < 22 ? 22 : line) + gap;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // If any caption needs a second line, allow natural row heights.
+        final wraps =
+            constraints.hasBoundedWidth &&
+            children.any((row) {
+              final painter = TextPainter(
+                text: TextSpan(
+                  text: row.label,
+                  style: DefaultTextStyle.of(context).style
+                      .merge(controlLabelStyle),
+                ),
+                textDirection: Directionality.of(context),
+                textScaler: scaler,
+              )..layout();
+              final width = painter.width;
+              painter.dispose();
+              return width + target + 12 > constraints.maxWidth;
+            });
+        final extra = wraps ? gap : pitch - (line > target ? line : target);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: extra > 0 ? extra : 0,
+          children: [
+            for (var i = 0; i < children.length; i++)
+              if (extra >= 0 || children.length == 1)
+                children[i]
+              else
+                Align(
+                  alignment: i == 0
+                      ? Alignment.topLeft
+                      : i == children.length - 1
+                      ? Alignment.bottomLeft
+                      : Alignment.centerLeft,
+                  widthFactor: 1,
+                  heightFactor:
+                      1 +
+                      extra /
+                          target *
+                          (i == 0 || i == children.length - 1 ? .5 : 1),
+                  child: children[i],
+                ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// Keep the native 48px target. Checkbox already supplies 13px on each side.
 class ControlRow extends StatelessWidget {
   const ControlRow(

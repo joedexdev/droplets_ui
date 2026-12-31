@@ -2,7 +2,6 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../catalog_demos/reference_controls.dart';
-import 'checkbox_demo_layout.dart';
 
 class CheckboxBasicDemo extends StatefulWidget {
   const CheckboxBasicDemo({super.key});

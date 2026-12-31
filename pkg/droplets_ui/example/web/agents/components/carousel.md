@@ -22,4 +22,10 @@ Gallery examples below use the package import. The command beside each example l
 - [carousel_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/carousel_basic_demo.dart) — `droplet add carousel`.
 - [carousel_vertical_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/carousel_vertical_demo.dart) — `droplet add carousel`.
 
+### Supporting Dart files
+
+Keep these paths relative to the Gallery's `lib/` directory when copying examples.
+
+- [`catalog_variants/carousel_demo_support.dart`](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/carousel_demo_support.dart)
+
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

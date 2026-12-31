@@ -20,6 +20,11 @@ class QuietFiles(http.server.SimpleHTTPRequestHandler):
 
 
 class AgentDocsTest(unittest.TestCase):
+    def test_checkbox_examples_link_direct_and_transitive_helpers_once(self):
+        page = docs.build()[docs.WEB / "agents/components/checkbox.md"]
+        for name in ("catalog_demos/reference_controls.dart", "catalog_appearance.dart"):
+            self.assertEqual(page.count(docs.raw(docs.GALLERY / "lib" / name)), 1)
+
     def test_registry_rejects_missing_and_cyclic_dependencies(self):
         registry = docs.runpy.run_path(str(docs.CLI / "tool/build_registry.py"))
         registry["validate_catalog"]()

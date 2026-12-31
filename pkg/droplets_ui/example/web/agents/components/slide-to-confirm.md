@@ -22,4 +22,11 @@ Gallery examples below use the package import. The command beside each example l
 - [slide_to_confirm_compact_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/slide_to_confirm_compact_demo.dart) — `droplet add slide-to-confirm`.
 - [slide_to_confirm_mirror_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_variants/slide_to_confirm_mirror_demo.dart) — `droplet add slide-to-confirm action-target`.
 
+### Supporting Dart files
+
+Keep these paths relative to the Gallery's `lib/` directory when copying examples.
+
+- [`catalog_appearance.dart`](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_appearance.dart)
+- [`catalog_icons.dart`](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_icons.dart)
+
 [Installation and scene setup](https://droplets.makerr.site/agents/getting-started.md) · [All components](https://droplets.makerr.site/llms.txt)

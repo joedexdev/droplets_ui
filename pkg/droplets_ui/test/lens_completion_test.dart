@@ -520,20 +520,22 @@ void main() {
       Widget host(
         Rect target, {
         bool reduced = false,
+        Color track = const Color(0xff25272b),
+        double radius = 24,
         Color ink = const Color(0xff123456),
       }) => _host(
         DropletTabsOpticalLens(
           target: target,
           selectedTarget: target,
           axis: Axis.vertical,
-          trackColor: const Color(0xff25272b),
+          trackColor: track,
           surfaceColor: const Color(0xff121315),
           restingColor: const Color(0x57000000),
           material: DropletMaterial.clear,
           motion: reduced ? DropletMotion.none : DropletMotion.elastic,
           paintTrack: false,
           trackInset: EdgeInsets.zero,
-          trackRadius: 24,
+          trackRadius: radius,
           child: SizedBox(
             width: 108,
             height: 180,
@@ -551,6 +553,28 @@ void main() {
       await _waitLabels(tester);
       await tester.pumpAndSettle();
       DropletTabsOpticalLens.resetDebugCounters();
+      List<CustomPainter> painters() => tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: find.byType(DropletTabsOpticalLens),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((paint) => paint.painter!)
+          .toList();
+      final initial = painters();
+      expect(initial, hasLength(2));
+      await tester.pumpWidget(host(start));
+      final rebuilt = painters();
+      for (var i = 0; i < 2; i++) {
+        expect(rebuilt[i].shouldRepaint(initial[i]), isFalse);
+      }
+      await tester.pumpWidget(
+        host(start, track: const Color(0xff123456), radius: 18),
+      );
+      expect(painters().last.shouldRepaint(rebuilt.last), isTrue);
+      await tester.pump(const Duration(milliseconds: 96));
+      expect(DropletTabsOpticalLens.debugCaptureCount, 0);
       await tester.pumpWidget(host(end));
       double y() => _lensProperty(tester, 'lensY')! as double;
       double glow() => _lensProperty(tester, 'landingGlow')! as double;

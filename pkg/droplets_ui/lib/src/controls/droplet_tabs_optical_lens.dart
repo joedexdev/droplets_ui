@@ -219,10 +219,13 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         wasReduced != _reduced ||
         oldWidget.paintTrack != widget.paintTrack ||
         oldWidget.cornerRadius != widget.cornerRadius ||
-        oldWidget.trackColor != widget.trackColor ||
-        oldWidget.surfaceColor != widget.surfaceColor ||
         oldWidget.trackInset != widget.trackInset ||
-        oldWidget.trackRadius != widget.trackRadius) {
+        // A hybrid snapshot holds only ink. Its background and radius are
+        // live uniforms. The generic surface bakes them into the picture.
+        (!_direct &&
+            (oldWidget.trackColor != widget.trackColor ||
+                oldWidget.surfaceColor != widget.surfaceColor ||
+                oldWidget.trackRadius != widget.trackRadius))) {
       _invalidate();
     }
     if (_leaving &&
@@ -392,10 +395,10 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     DropletTabsOpticalLens.debugTickCount++;
     final dt = (elapsed - _last).inMicroseconds / 1000000;
     _last = elapsed;
-    final wasActive = _active;
+    final wasVisible = _lensVisible;
     final opacity = _fade;
     _advance(target, _direct ? math.min(dt, 1 / 30) : dt);
-    if (_direct && (wasActive != _active || opacity != _fade)) {
+    if (_direct && (wasVisible != _lensVisible || opacity != _fade)) {
       _highlightFrame.value++;
     }
     _frame.value++;
@@ -786,13 +789,15 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
   double get _topRoom => (_height * .3 + 6).roundToDouble();
   double get _bottomRoom => (_height * 1.1 + 8).roundToDouble();
 
-  void _paintTrack(Canvas canvas, bool front, double layoutTop) {
+  bool get _lensVisible => _active && _bud.x >= .02;
+
+  void _paintTrack(Canvas canvas, bool front, double top, double bottom) {
     final snapshot = _snapshot;
     final target = widget.target;
     if (snapshot == null || snapshot.lens == null || target == null) return;
     final apart = widget.apart || _leaving;
     if (!front) {
-      if (_active && !apart) return;
+      if (_lensVisible && !apart) return;
       final rest = apart ? widget.selectedTarget : target;
       if (rest == null || _fade <= 0) return;
       final color = widget.restingColor;
@@ -813,7 +818,6 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     final track = widget.trackColor;
     final surface = widget.surfaceColor;
     final pill = widget.restingColor;
-    final top = _topRoom, bottom = _bottomRoom;
     final shader = snapshot.lens!;
     shader
       ..setFloat(0, size.width)
@@ -854,9 +858,9 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         );
     if (bounds.isEmpty) return;
     canvas.save();
-    // Positioned.fill keeps its layout origin until the next build. The
-    // optical padding can shrink on every tick for unequal option heights.
-    canvas.translate(16, layoutTop);
+    // Use the same origin, fade and bounds as the laid-out repaint layer,
+    // even while the option height is springing between unequal targets.
+    canvas.translate(16, top);
     canvas.drawRect(bounds, snapshot.paint..shader = shader);
     canvas.restore();
   }
@@ -963,18 +967,49 @@ final class _TabsSnapshot {
 
 class _TrackPainter extends CustomPainter {
   _TrackPainter(this.owner, {required this.front})
-    : layoutTop = owner._topRoom,
+    : top = owner._topRoom,
+      bottom = owner._bottomRoom,
+      // Compare immutable values. Reading oldDelegate.owner.widget in
+      // shouldRepaint would compare the updated widget with itself.
+      inputs = front
+          ? (
+              owner._frame.value,
+              owner._snapshot,
+              owner._active,
+              owner._devicePixelRatio,
+              owner.widget.target,
+              owner.widget.trackRadius,
+              owner.widget.trackColor,
+              owner.widget.surfaceColor,
+              owner.widget.restingColor,
+            )
+          : (
+              owner._highlightFrame.value,
+              owner._lensVisible,
+              owner._leaving,
+              owner.widget.apart,
+              owner.widget.target,
+              owner.widget.selectedTarget,
+              owner.widget.restingColor,
+            ),
       super(repaint: front ? owner._frame : owner._highlightFrame);
-  final double layoutTop;
+
   final _DropletTabsOpticalLensState owner;
   final bool front;
+  final double top, bottom;
+  final Object inputs;
 
   @override
   void paint(Canvas canvas, Size size) =>
-      owner._paintTrack(canvas, front, layoutTop);
+      owner._paintTrack(canvas, front, top, bottom);
 
   @override
-  bool shouldRepaint(_TrackPainter oldDelegate) => true;
+  bool shouldRepaint(_TrackPainter oldDelegate) =>
+      owner != oldDelegate.owner ||
+      front != oldDelegate.front ||
+      top != oldDelegate.top ||
+      bottom != oldDelegate.bottom ||
+      inputs != oldDelegate.inputs;
 }
 
 // engine.ts GLOW_BRIEF + choice parameters. Retarget on another arrival so

@@ -61,6 +61,27 @@ def field(path, name):
     return re.search(rf"^{name}:\s*(\S+)", text, re.M)[1]
 
 
+def gallery_helpers(examples):
+    """Collect local Dart support files for the linked Gallery examples."""
+    pending = [GALLERY / name for name, _ in examples]
+    seen = set(pending)
+    helpers = []
+    while pending:
+        source = pending.pop()
+        for uri in re.findall(r"""^(?:import|export|part)\s+['"]([^'"]+)['"]""",
+                              source.read_text(), re.MULTILINE):
+            if ":" in uri:
+                continue
+            dependency = (source.parent / uri).resolve()
+            if not dependency.is_relative_to(GALLERY / 'lib') or not dependency.is_file():
+                raise ValueError(f"Invalid Gallery dependency in {source.name}: {uri}")
+            if dependency not in seen:
+                seen.add(dependency)
+                helpers.append(dependency)
+                pending.append(dependency)
+    return sorted(helpers)
+
+
 def build():
     registry = runpy.run_path(str(CLI / "tool/build_registry.py"))
     roots = registry["ROOTS"]
@@ -116,6 +137,13 @@ def build():
             body.append(f"- [{Path(path).stem}]({raw(GALLERY / path)}) — `droplet add {' '.join(ids)}`.")
         if len(selected) > 4:
             body.append(f"- [More recipes]({raw(CLI / 'gallery_commands.json')}).")
+        helpers = gallery_helpers(selected[:4])
+        if helpers:
+            body.extend(["", "### Supporting Dart files", "",
+                         "Keep these paths relative to the Gallery's `lib/` directory when copying examples.", ""])
+            for helper in helpers:
+                relative = helper.relative_to(GALLERY / "lib").as_posix()
+                body.append(f"- [`{relative}`]({raw(helper)})")
         body.extend(["", f"[Installation and scene setup]({base}getting-started.md) · [All components]({SITE}/llms.txt)"])
         pages[WEB / f"agents/components/{slug}.md"] = "\n".join(body) + "\n"
     index += ["", "## Optional",
