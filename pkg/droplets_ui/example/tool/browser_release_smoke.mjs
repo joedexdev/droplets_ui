@@ -13,6 +13,7 @@ import { catalogHeroAsset, assertCatalogInteractionCoverage, runCatalogInteracti
 import { createStableIndexTarget, catalogHeaderPresent } from './catalog_index_navigation.mjs';
 import { hashBuildArtifacts, RELEASE_BUILD_ARTIFACTS } from './build_artifacts.mjs';
 import { validateCompiledShaderAsset } from './compiled_shader.mjs';
+import { THEME_LABEL, THEME_LUMINANCE_DELTA, THEME_WITNESS_INTERVAL_MS, THEME_WITNESS_TIMEOUT_MS, THEME_WITNESS_VERSION, luminance, waitForThemeWitness } from './catalog_theme_witness.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -60,6 +61,12 @@ const buildArtifacts = hashBuildArtifacts(build, {
 });
 const temp = mkdtempSync(join(tmpdir(), 'liquid-release-smoke-'));
 const profile = join(temp, 'chrome-profile');
+const harnessHelperFiles = ['browser_release_smoke.mjs', 'catalog_interactions.mjs', 'catalog_index_navigation.mjs', 'build_artifacts.mjs', 'compiled_shader.mjs', 'catalog_theme_witness.mjs'];
+const harnessHashes = Object.fromEntries(harnessHelperFiles.map(name => [name,
+  createHash('sha256').update(readFileSync(join(here, name))).digest('hex')]));
+const harnessClosureSha256 = createHash('sha256').update(JSON.stringify(
+  Object.fromEntries(Object.entries(harnessHashes).sort(([a], [b]) => a.localeCompare(b)))
+)).digest('hex');
 const report = {
   status: 'failed', build, chrome, timeoutSeconds: seconds,
   startedUtc: new Date().toISOString(), errors: [], browserEvents: [],
@@ -70,10 +77,18 @@ const report = {
   buildArtifactSha256: buildArtifacts.hashes,
   buildArtifactsRequired: RELEASE_BUILD_ARTIFACTS,
   buildArtifactsMissing: buildArtifacts.missing,
-  runnerSha256: createHash('sha256').update(readFileSync(fileURLToPath(import.meta.url))).digest('hex'),
-  recipesSha256: createHash('sha256').update(readFileSync(join(here, 'catalog_interactions.mjs'))).digest('hex'),
+  runnerSha256: harnessHashes['browser_release_smoke.mjs'],
+  recipesSha256: harnessHashes['catalog_interactions.mjs'],
   sourceRoot,
   runnerPath: fileURLToPath(import.meta.url),
+  harnessProvenance: {
+    schema: 'catalog-harness-provenance/1',
+    themeWitnessVersion: THEME_WITNESS_VERSION,
+    runnerPath: fileURLToPath(import.meta.url),
+    runnerSha256: harnessHashes['browser_release_smoke.mjs'],
+    helpers: harnessHashes,
+    closureSha256: harnessClosureSha256,
+  },
 };
 if (sourceIdentityPath) {
   const bytes = readFileSync(resolve(sourceIdentityPath));
@@ -1153,16 +1168,86 @@ async function runCatalog(v, labels) {
     await requireLabel('Component catalog');
     await requireLabel('33 live demonstrations');
     // Use actual public theme action, not a private app state mutation.
-    const themeLabel = 'Cycle light, dark and system theme';
-    await click(themeLabel, {roles:['button'],contains:true});
-    await pause(500);
-    const light = await screenshot(prefix+'explicit-light');
-    if (catalogTheme==='dark') {
+    const themeLabel = THEME_LABEL;
+    report.catalogThemeWitness ??= {
+      schema: 'catalog-theme-witness-report/1',
+      version: THEME_WITNESS_VERSION,
+      themeLabel,
+      luminanceThreshold: THEME_LUMINANCE_DELTA,
+      timeoutMs: THEME_WITNESS_TIMEOUT_MS,
+      intervalMs: THEME_WITNESS_INTERVAL_MS,
+      transitions: [],
+    };
+    const captureThemeTransition = async ({expectedTheme, baselineLuminance = null}) => {
+      const canonicalName = prefix + 'explicit-' + expectedTheme;
+      const entry = {
+        prefix, expectedTheme, clickLabel: themeLabel, clicks: 1,
+        luminanceThreshold: expectedTheme === 'dark' ? THEME_LUMINANCE_DELTA : null,
+        baselineLuminance,
+        attempts: 0, axThemes: [], frames: [], accepted: null, lastDecision: null,
+        startedHostMs: Date.now(),
+      };
+      report.catalogThemeWitness.transitions.push(entry);
+      // One real public theme click per transition; the bounded witness only
+      // observes AX state and fresh screenshots and never clicks again.
       await click(themeLabel, {roles:['button'],contains:true});
-      await pause(500);
-      const dark = await screenshot(prefix+'explicit-dark');
-      const luminance = rgb=>.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
-      if (luminance(light.cornerRgb)-luminance(dark.cornerRgb)<64) throw Error('Catalog dark theme not actually rendered');
+      const clickedHostMs = Date.now();
+      const attemptFrames = new Map();
+      const witness = await waitForThemeWitness({
+        expectedTheme,
+        baselineLuminance,
+        threshold: THEME_LUMINANCE_DELTA,
+        clicked: true,
+        observeAx: () => axNames(),
+        captureFrame: async ({attempt}) => {
+          const rawName = canonicalName + '-attempt-' + attempt;
+          const stats = await screenshot(rawName);
+          attemptFrames.set(attempt, {rawName, stats});
+          return stats;
+        },
+        timeoutMs: THEME_WITNESS_TIMEOUT_MS,
+        intervalMs: THEME_WITNESS_INTERVAL_MS,
+        onAttempt: observation => {
+          entry.attempts = observation.attempts;
+          entry.elapsedMs = observation.elapsedMs;
+          entry.axThemes.push(observation.axTheme);
+          entry.lastDecision = observation.decision;
+          if (observation.captureError) entry.lastCaptureError = observation.captureError;
+          if (observation.axError) entry.lastAxError = observation.axError;
+          if (observation.frame) entry.frames.push(observation.frame);
+        },
+      });
+      const acceptedAttempt = attemptFrames.get(witness.attempts);
+      if (!acceptedAttempt) throw Error('Theme witness accepted without a captured frame');
+      const canonicalPath = join(out, activeViewport.name + '-' + canonicalName + '.png');
+      if (existsSync(canonicalPath)) throw Error('Theme witness canonical screenshot already exists: ' + canonicalName);
+      writeFileSync(canonicalPath,
+        readFileSync(join(out, activeViewport.name + '-' + acceptedAttempt.rawName + '.png')), {flag:'wx'});
+      report.screenshots[activeViewport.name + '-' + canonicalName] = acceptedAttempt.stats;
+      entry.accepted = {
+        attempt: witness.attempts,
+        axTheme: witness.axThemes.at(-1),
+        sha256: acceptedAttempt.stats.sha256,
+        sampledRgbSha256: acceptedAttempt.stats.sampledRgbSha256,
+        cornerRgb: acceptedAttempt.stats.cornerRgb,
+        luminance: witness.decision.luminance,
+        delta: witness.decision.delta,
+        before: acceptedAttempt.stats.before,
+        after: acceptedAttempt.stats.after,
+        attempts: witness.attempts,
+        elapsedMs: witness.elapsedMs,
+        clickedHostMs,
+      };
+      entry.elapsedMs = witness.elapsedMs;
+      return acceptedAttempt.stats;
+    };
+    const light = await captureThemeTransition({expectedTheme: 'light'});
+    if (catalogTheme === 'dark') {
+      const lightLuminance = luminance(light.cornerRgb);
+      const dark = await captureThemeTransition({expectedTheme: 'dark', baselineLuminance: lightLuminance});
+      if (luminance(light.cornerRgb) - luminance(dark.cornerRgb) < THEME_LUMINANCE_DELTA) {
+        throw Error('Catalog dark theme not actually rendered');
+      }
     }
   }
   await setupCatalog('catalog-');
