@@ -20,7 +20,8 @@ if (
   !process.env.CHROMIUM
 )
   throw Error('Expected CHROMIUM and OUT ROUNDS MBPS LATENCY_MS BUILD [BUILD ...]');
-if (fs.existsSync(out + '.json')) throw Error('Output exists');
+if (fs.existsSync(out + '.json') || fs.existsSync(out + '.failure.json'))
+  throw Error('Output exists');
 const mime = {
   html: 'text/html',
   js: 'application/javascript',
@@ -123,17 +124,31 @@ async function serve(dir) {
       try {
         const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
         const errors = [];
+        const pending = new Map();
+        const completed = [];
+        const describe = (request) => {
+          const url = new URL(request.url());
+          return url.origin === new URL(entries[index].url).origin
+            ? url.pathname
+            : '[external]';
+        };
+        page.on('requestfinished', (r) => {
+          pending.delete(r);
+          completed.push(describe(r));
+        });
         page.on('requestfailed', (r) => {
+          pending.delete(r);
           if (r.failure()?.errorText !== 'net::ERR_ABORTED')
-            errors.push(new URL(r.url()).pathname + ' ' + r.failure()?.errorText);
+            errors.push(describe(r) + ' ' + r.failure()?.errorText);
         });
         page.on('request', (r) => {
+          pending.set(r, Date.now());
           if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== new URL(entries[index].url).origin)
             errors.push('unexpected external request');
         });
         page.on('pageerror', (e) => errors.push(String(e)));
         page.on('response', (r) => {
-          if (r.status() >= 400) errors.push(r.url());
+          if (r.status() >= 400) errors.push(describe(r.request()) + ' ' + r.status());
         });
         const c = await page.context().newCDPSession(page);
         await c.send('Network.enable');
@@ -157,9 +172,26 @@ async function serve(dir) {
           );
         });
         for (const mode of ['cold', 'reload']) {
-          if (mode === 'cold') await page.goto(entries[index].url, { waitUntil: 'commit' });
-          else await page.reload({ waitUntil: 'commit' });
-          await page.waitForFunction(() => window.shown > 0, null, { timeout: 120000 });
+          completed.length = 0;
+          pending.clear();
+          const start = Date.now();
+          try {
+            if (mode === 'cold') await page.goto(entries[index].url, { waitUntil: 'commit' });
+            else await page.reload({ waitUntil: 'commit' });
+            await page.waitForFunction(() => window.shown > 0, null, { timeout: 120000 });
+          } catch (error) {
+            // Keep a stalled navigation visible even if prior pairs completed.
+            const end = Date.now();
+            const failure = {
+              index, i, mode, elapsedMs: end - start, reason: error.name,
+              pending: [...pending].map(([request, since]) => ({
+                path: describe(request), elapsedMs: end - since,
+              })),
+              completed, errors,
+            };
+            fs.writeFileSync(out + '.failure.json', JSON.stringify(failure, null, 2));
+            throw error;
+          }
           const row = await page.evaluate(() => {
             const gl = document.createElement('canvas').getContext('webgl2');
             const renderer = gl?.getParameter(

@@ -1,0 +1,909 @@
+{
+  "source": [
+    "bce7be7016c60fc70cae21c9db9c9e3e15de78df",
+    "5a6462a7af877dd10c89f2211eb1308ed246ba49"
+  ],
+  "builds": [
+    {
+      "brotli": false,
+      "hashes": {
+        "/assets/assets/fonts/CalSans.ttf": "d6d89f5501e22d9bb7ad7b72870e3eac7458b95852625e8de29820c0a6aa5ae5",
+        "/assets/assets/fonts/Geist.ttf": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659",
+        "/assets/assets/fonts/GeistMono.ttf": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
+        "/assets/assets/fonts/NotoSansSymbols.ttf": "f7e7e04b4a24b6c78893d50cbfd2b2f6cae49617ab047bfef668d252adb128f7",
+        "/assets/assets/fonts/NotoSansSymbols2.ttf": "7d5fb73b7ca67a6798101741f5d280a3d016a56a197afcd4199dbb57b4b82a21",
+        "/assets/FontManifest.json": "4e11960c184925cffb1ec036068aed71331014618ee08e5f3bf1fc454ccd1ca7",
+        "/assets/fonts/fallback/Roboto-Regular.ttf": "79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95",
+        "/canvaskit/canvaskit.wasm": "f3c2ff164f324217ebe1d84900110e425c0195fc63f34e8b58de842a047e0c1c",
+        "/canvaskit/chromium/canvaskit.wasm": "e269e717aad848981ed07db8573b4f7923ccd557d2e696f2944f541f4ff3df9f",
+        "/canvaskit/skwasm_heavy.wasm": "7f038b46cf04e0237a80a506cfab62af7195d487a4a00949c99274737a88373b",
+        "/canvaskit/skwasm.wasm": "eee8d9962314004a929380cfcc44ccdec7319710647529265fb9abd3a05cc2a7",
+        "/canvaskit/webparagraph/canvaskit.wasm": "01f0337c620a2afe20b92578ab5ec8db8e5bb6eccdef751d30bac9d1d683988e",
+        "/canvaskit/wimp.wasm": "ff8c68c4930436f8b0e9e18d75e8dd643c4f0c6fc26acb52de6ed7196b05d113",
+        "/flutter_bootstrap.js": "cd6ab8bac954256d86882efd236b9036996d5ddd95f5aedf137dd909f89341c1",
+        "/index.html": "3d33de2a455d1257163570119cb73ea274ef8da4e730483cc7978538d6688aa5",
+        "/main.dart.wasm": "8521644915e0e6957448c1e63592cfec905c86192ff0c145027c220eedd39596"
+      }
+    },
+    {
+      "brotli": true,
+      "hashes": {
+        "/assets/assets/fonts/CalSans-615b11359e489158.ttf": "615b11359e489158543bce410ec2d9faf80fc4a1f14889a33da3da689fb51d44",
+        "/assets/assets/fonts/CalSans.ttf": "d6d89f5501e22d9bb7ad7b72870e3eac7458b95852625e8de29820c0a6aa5ae5",
+        "/assets/assets/fonts/Geist.ttf": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659",
+        "/assets/assets/fonts/GeistMono.ttf": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
+        "/assets/assets/fonts/NotoSansSymbols-922c022dd9cee807.ttf": "922c022dd9cee8077697a43b8220db287929140054fb278ae68d7478fff0540f",
+        "/assets/assets/fonts/NotoSansSymbols.ttf": "f7e7e04b4a24b6c78893d50cbfd2b2f6cae49617ab047bfef668d252adb128f7",
+        "/assets/assets/fonts/NotoSansSymbols2-23fb2eafc869e993.ttf": "23fb2eafc869e99331c613b785ba01a81cd696480d79916da30990e11544df36",
+        "/assets/assets/fonts/NotoSansSymbols2.ttf": "7d5fb73b7ca67a6798101741f5d280a3d016a56a197afcd4199dbb57b4b82a21",
+        "/assets/FontManifest.json": "2afe1e5b46cbe3fc0345dd9caf6e8df37a64484f46f3301ff9570868f9df91e0",
+        "/assets/fonts/fallback/Roboto-Regular.ttf": "79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95",
+        "/canvaskit/canvaskit.wasm": "f3c2ff164f324217ebe1d84900110e425c0195fc63f34e8b58de842a047e0c1c",
+        "/canvaskit/chromium/canvaskit.wasm": "e269e717aad848981ed07db8573b4f7923ccd557d2e696f2944f541f4ff3df9f",
+        "/canvaskit/skwasm_heavy.wasm": "7f038b46cf04e0237a80a506cfab62af7195d487a4a00949c99274737a88373b",
+        "/canvaskit/skwasm.wasm": "eee8d9962314004a929380cfcc44ccdec7319710647529265fb9abd3a05cc2a7",
+        "/canvaskit/webparagraph/canvaskit.wasm": "01f0337c620a2afe20b92578ab5ec8db8e5bb6eccdef751d30bac9d1d683988e",
+        "/canvaskit/wimp.wasm": "ff8c68c4930436f8b0e9e18d75e8dd643c4f0c6fc26acb52de6ed7196b05d113",
+        "/flutter_bootstrap.js": "8906c305d7b84b3fb596ef2011832dd9166f342e115d13b682d5f4bb4a12518c",
+        "/index.html": "4549538ad5e4904de3df819c719dae95717789f6cb281f8429ca6edc0b012770",
+        "/main.dart.wasm": "8521644915e0e6957448c1e63592cfec905c86192ff0c145027c220eedd39596",
+        "/v/543d4ef1999322caaae1883f/canvaskit/canvaskit.wasm": "f3c2ff164f324217ebe1d84900110e425c0195fc63f34e8b58de842a047e0c1c",
+        "/v/543d4ef1999322caaae1883f/canvaskit/chromium/canvaskit.wasm": "e269e717aad848981ed07db8573b4f7923ccd557d2e696f2944f541f4ff3df9f",
+        "/v/543d4ef1999322caaae1883f/canvaskit/skwasm_heavy.wasm": "7f038b46cf04e0237a80a506cfab62af7195d487a4a00949c99274737a88373b",
+        "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": "eee8d9962314004a929380cfcc44ccdec7319710647529265fb9abd3a05cc2a7",
+        "/v/543d4ef1999322caaae1883f/canvaskit/webparagraph/canvaskit.wasm": "01f0337c620a2afe20b92578ab5ec8db8e5bb6eccdef751d30bac9d1d683988e",
+        "/v/543d4ef1999322caaae1883f/canvaskit/wimp.wasm": "ff8c68c4930436f8b0e9e18d75e8dd643c4f0c6fc26acb52de6ed7196b05d113",
+        "/v/8c3492f4f6986b2efe618736/assets/assets/fonts/CalSans-615b11359e489158.ttf": "615b11359e489158543bce410ec2d9faf80fc4a1f14889a33da3da689fb51d44",
+        "/v/8c3492f4f6986b2efe618736/assets/assets/fonts/CalSans.ttf": "d6d89f5501e22d9bb7ad7b72870e3eac7458b95852625e8de29820c0a6aa5ae5",
+        "/v/8c3492f4f6986b2efe618736/assets/assets/fonts/Geist.ttf": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659",
+        "/v/8c3492f4f6986b2efe618736/assets/assets/fonts/GeistMono.ttf": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
+        "/v/8c3492f4f6986b2efe618736/assets/assets/fonts/NotoSansSymbols-922c022dd9cee807.ttf": "922c022dd9cee8077697a43b8220db287929140054fb278ae68d7478fff0540f",
+        "/v/8c3492f4f6986b2efe618736/assets/assets/fonts/NotoSansSymbols.ttf": "f7e7e04b4a24b6c78893d50cbfd2b2f6cae49617ab047bfef668d252adb128f7",
+        "/v/8c3492f4f6986b2efe618736/assets/assets/fonts/NotoSansSymbols2-23fb2eafc869e993.ttf": "23fb2eafc869e99331c613b785ba01a81cd696480d79916da30990e11544df36",
+        "/v/8c3492f4f6986b2efe618736/assets/assets/fonts/NotoSansSymbols2.ttf": "7d5fb73b7ca67a6798101741f5d280a3d016a56a197afcd4199dbb57b4b82a21",
+        "/v/8c3492f4f6986b2efe618736/assets/FontManifest.json": "2afe1e5b46cbe3fc0345dd9caf6e8df37a64484f46f3301ff9570868f9df91e0",
+        "/v/8c3492f4f6986b2efe618736/assets/fonts/fallback/Roboto-Regular.ttf": "79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "group": "10 Mbps",
+      "downloadMbps": 10,
+      "latencyMs": 80,
+      "rawSha256": "986e804e755bd149cf689c68feddfe53c7889cf3a7dbca358b54909f50ff24f4",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "samples": [
+        {
+          "build": 0,
+          "round": 0,
+          "visit": "cold",
+          "flutterMs": 4095,
+          "shownMs": 4130,
+          "transferBytes": 4136679,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 89,
+          "wasmEndMs": 2558,
+          "fontEndMs": 3797,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 0,
+          "visit": "reload",
+          "flutterMs": 818,
+          "shownMs": 849,
+          "transferBytes": 5400,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 87,
+          "wasmEndMs": 380,
+          "fontEndMs": 578,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        },
+        {
+          "build": 1,
+          "round": 0,
+          "visit": "cold",
+          "flutterMs": 2584,
+          "shownMs": 2617,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 93,
+          "wasmEndMs": 2410,
+          "fontEndMs": 933,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 0,
+          "visit": "reload",
+          "flutterMs": 207,
+          "shownMs": 242,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 82,
+          "wasmEndMs": 113,
+          "fontEndMs": 123,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        },
+        {
+          "build": 1,
+          "round": 1,
+          "visit": "cold",
+          "flutterMs": 2577,
+          "shownMs": 2610,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 92,
+          "wasmEndMs": 2403,
+          "fontEndMs": 923,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 1,
+          "visit": "reload",
+          "flutterMs": 205,
+          "shownMs": 238,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 81,
+          "wasmEndMs": 110,
+          "fontEndMs": 121,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        },
+        {
+          "build": 0,
+          "round": 1,
+          "visit": "cold",
+          "flutterMs": 3994,
+          "shownMs": 4027,
+          "transferBytes": 4136679,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 88,
+          "wasmEndMs": 2540,
+          "fontEndMs": 3741,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 1,
+          "visit": "reload",
+          "flutterMs": 739,
+          "shownMs": 773,
+          "transferBytes": 5400,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 83,
+          "wasmEndMs": 353,
+          "fontEndMs": 532,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        },
+        {
+          "build": 0,
+          "round": 2,
+          "visit": "cold",
+          "flutterMs": 3994,
+          "shownMs": 4027,
+          "transferBytes": 4136679,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 87,
+          "wasmEndMs": 2540,
+          "fontEndMs": 3742,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 2,
+          "visit": "reload",
+          "flutterMs": 759,
+          "shownMs": 793,
+          "transferBytes": 5400,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 85,
+          "wasmEndMs": 356,
+          "fontEndMs": 536,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        },
+        {
+          "build": 1,
+          "round": 2,
+          "visit": "cold",
+          "flutterMs": 2573,
+          "shownMs": 2606,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 88,
+          "wasmEndMs": 2398,
+          "fontEndMs": 919,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 2,
+          "visit": "reload",
+          "flutterMs": 192,
+          "shownMs": 225,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 84,
+          "wasmEndMs": 112,
+          "fontEndMs": 122,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        },
+        {
+          "build": 1,
+          "round": 3,
+          "visit": "cold",
+          "flutterMs": 2576,
+          "shownMs": 2609,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 92,
+          "wasmEndMs": 2403,
+          "fontEndMs": 920,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 3,
+          "visit": "reload",
+          "flutterMs": 205,
+          "shownMs": 239,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 83,
+          "wasmEndMs": 111,
+          "fontEndMs": 120,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        },
+        {
+          "build": 0,
+          "round": 3,
+          "visit": "cold",
+          "flutterMs": 3990,
+          "shownMs": 4023,
+          "transferBytes": 4136679,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 84,
+          "wasmEndMs": 2536,
+          "fontEndMs": 3736,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 3,
+          "visit": "reload",
+          "flutterMs": 740,
+          "shownMs": 773,
+          "transferBytes": 5400,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 82,
+          "wasmEndMs": 353,
+          "fontEndMs": 528,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "mode": "cold",
+          "before": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+          "after": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+          "size": [
+            1280,
+            800
+          ],
+          "changedPixels": 0,
+          "changedBounds": null,
+          "maxChannelDifference": 0
+        },
+        {
+          "mode": "reload",
+          "before": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+          "after": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+          "size": [
+            1280,
+            800
+          ],
+          "changedPixels": 0,
+          "changedBounds": null,
+          "maxChannelDifference": 0
+        }
+      ]
+    },
+    {
+      "group": "50 Mbps",
+      "downloadMbps": 50,
+      "latencyMs": 120,
+      "rawSha256": "8909fcd67a4bdc340070635e1c9451c724933a14fe36bd6c49315545dc79d5ab",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "samples": [
+        {
+          "build": 0,
+          "round": 0,
+          "visit": "cold",
+          "flutterMs": 1674,
+          "shownMs": 1707,
+          "transferBytes": 4136679,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 125,
+          "wasmEndMs": 866,
+          "fontEndMs": 1328,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 0,
+          "visit": "reload",
+          "flutterMs": 1136,
+          "shownMs": 1171,
+          "transferBytes": 5100,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 126,
+          "wasmEndMs": 532,
+          "fontEndMs": 813,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        },
+        {
+          "build": 1,
+          "round": 0,
+          "visit": "cold",
+          "flutterMs": 888,
+          "shownMs": 922,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 124,
+          "wasmEndMs": 725,
+          "fontEndMs": 625,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 0,
+          "visit": "reload",
+          "flutterMs": 250,
+          "shownMs": 283,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 121,
+          "wasmEndMs": 163,
+          "fontEndMs": 166,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        },
+        {
+          "build": 1,
+          "round": 1,
+          "visit": "cold",
+          "flutterMs": 892,
+          "shownMs": 925,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 127,
+          "wasmEndMs": 728,
+          "fontEndMs": 628,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 1,
+          "visit": "reload",
+          "flutterMs": 247,
+          "shownMs": 284,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 122,
+          "wasmEndMs": 166,
+          "fontEndMs": 168,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        },
+        {
+          "build": 0,
+          "round": 1,
+          "visit": "cold",
+          "flutterMs": 1676,
+          "shownMs": 1710,
+          "transferBytes": 4136679,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 127,
+          "wasmEndMs": 869,
+          "fontEndMs": 1335,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 1,
+          "visit": "reload",
+          "flutterMs": 1136,
+          "shownMs": 1169,
+          "transferBytes": 5100,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 125,
+          "wasmEndMs": 531,
+          "fontEndMs": 809,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        },
+        {
+          "build": 0,
+          "round": 2,
+          "visit": "cold",
+          "flutterMs": 1672,
+          "shownMs": 1705,
+          "transferBytes": 4136679,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 123,
+          "wasmEndMs": 864,
+          "fontEndMs": 1331,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 2,
+          "visit": "reload",
+          "flutterMs": 1118,
+          "shownMs": 1152,
+          "transferBytes": 5100,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 126,
+          "wasmEndMs": 527,
+          "fontEndMs": 802,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        },
+        {
+          "build": 1,
+          "round": 2,
+          "visit": "cold",
+          "flutterMs": 889,
+          "shownMs": 922,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 124,
+          "wasmEndMs": 726,
+          "fontEndMs": 626,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 2,
+          "visit": "reload",
+          "flutterMs": 251,
+          "shownMs": 284,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 122,
+          "wasmEndMs": 165,
+          "fontEndMs": 168,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        },
+        {
+          "build": 1,
+          "round": 3,
+          "visit": "cold",
+          "flutterMs": 889,
+          "shownMs": 922,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 124,
+          "wasmEndMs": 726,
+          "fontEndMs": 626,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 3,
+          "visit": "reload",
+          "flutterMs": 251,
+          "shownMs": 283,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 122,
+          "wasmEndMs": 164,
+          "fontEndMs": 167,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        },
+        {
+          "build": 0,
+          "round": 3,
+          "visit": "cold",
+          "flutterMs": 1673,
+          "shownMs": 1706,
+          "transferBytes": 4127774,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 124,
+          "wasmEndMs": 867,
+          "fontEndMs": 1336,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 3,
+          "visit": "reload",
+          "flutterMs": 1129,
+          "shownMs": 1162,
+          "transferBytes": 5100,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 121,
+          "wasmEndMs": 528,
+          "fontEndMs": 806,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "mode": "cold",
+          "before": "c35b1e49ed4516fc33eda982a969d5c3f6013dabf99de7922ec4ad3504505048",
+          "after": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+          "size": [
+            1280,
+            800
+          ],
+          "changedPixels": 5797,
+          "changedBounds": [
+            567,
+            320,
+            653,
+            406
+          ],
+          "maxChannelDifference": 66
+        },
+        {
+          "mode": "reload",
+          "before": "c35b1e49ed4516fc33eda982a969d5c3f6013dabf99de7922ec4ad3504505048",
+          "after": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+          "size": [
+            1280,
+            800
+          ],
+          "changedPixels": 5797,
+          "changedBounds": [
+            567,
+            320,
+            653,
+            406
+          ],
+          "maxChannelDifference": 66
+        }
+      ]
+    },
+    {
+      "group": "Live baseline",
+      "downloadMbps": 0,
+      "latencyMs": 0,
+      "rawSha256": "3e598cfa7f257373290a5fa530d6ded82b774e6ec1e23bfcde1504879b1ac4a6",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "samples": [
+        {
+          "build": 0,
+          "round": 0,
+          "visit": "cold",
+          "flutterMs": 96211,
+          "shownMs": 96244,
+          "transferBytes": 4127774,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 642,
+          "wasmEndMs": 3193,
+          "fontEndMs": 95053,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 0,
+          "visit": "reload",
+          "flutterMs": 2072,
+          "shownMs": 2107,
+          "transferBytes": 5100,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 208,
+          "wasmEndMs": 971,
+          "fontEndMs": 1578,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        },
+        {
+          "build": 0,
+          "round": 1,
+          "visit": "cold",
+          "flutterMs": 5971,
+          "shownMs": 6004,
+          "transferBytes": 4127774,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 745,
+          "wasmEndMs": 3491,
+          "fontEndMs": 5403,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 1,
+          "visit": "reload",
+          "flutterMs": 2386,
+          "shownMs": 2419,
+          "transferBytes": 5400,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 318,
+          "wasmEndMs": 1008,
+          "fontEndMs": 1446,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        },
+        {
+          "build": 0,
+          "round": 2,
+          "visit": "cold",
+          "flutterMs": 5618,
+          "shownMs": 5651,
+          "transferBytes": 4127774,
+          "ttfTransferBytes": 1265544,
+          "htmlEndMs": 652,
+          "wasmEndMs": 3110,
+          "fontEndMs": 5084,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 1544504,
+            "/main.dart.wasm": 1245281
+          }
+        },
+        {
+          "build": 0,
+          "round": 2,
+          "visit": "reload",
+          "flutterMs": 1777,
+          "shownMs": 1809,
+          "transferBytes": 5100,
+          "ttfTransferBytes": 300,
+          "htmlEndMs": 233,
+          "wasmEndMs": 891,
+          "fontEndMs": 1329,
+          "wasmTransfers": {
+            "/canvaskit/skwasm.wasm": 300,
+            "/main.dart.wasm": 300
+          }
+        }
+      ]
+    },
+    {
+      "group": "Live candidate",
+      "downloadMbps": 0,
+      "latencyMs": 0,
+      "rawSha256": "f658e9d1a52516199e2c75d0931900d4de1753ea1aa06bd60040adcc20c2c486",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "samples": [
+        {
+          "build": 1,
+          "round": 0,
+          "visit": "cold",
+          "flutterMs": 3324,
+          "shownMs": 3357,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 894,
+          "wasmEndMs": 3139,
+          "fontEndMs": 2600,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 0,
+          "visit": "reload",
+          "flutterMs": 483,
+          "shownMs": 516,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 337,
+          "wasmEndMs": 394,
+          "fontEndMs": 393,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        },
+        {
+          "build": 1,
+          "round": 1,
+          "visit": "cold",
+          "flutterMs": 3101,
+          "shownMs": 3133,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 757,
+          "wasmEndMs": 2917,
+          "fontEndMs": 2497,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 1,
+          "visit": "reload",
+          "flutterMs": 307,
+          "shownMs": 339,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 198,
+          "wasmEndMs": 228,
+          "fontEndMs": 238,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        },
+        {
+          "build": 1,
+          "round": 2,
+          "visit": "cold",
+          "flutterMs": 3557,
+          "shownMs": 3590,
+          "transferBytes": 2739552,
+          "ttfTransferBytes": 468385,
+          "htmlEndMs": 779,
+          "wasmEndMs": 3371,
+          "fontEndMs": 2489,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 1216563,
+            "/main.dart.wasm": 973077
+          }
+        },
+        {
+          "build": 1,
+          "round": 2,
+          "visit": "reload",
+          "flutterMs": 351,
+          "shownMs": 387,
+          "transferBytes": 300,
+          "ttfTransferBytes": 0,
+          "htmlEndMs": 205,
+          "wasmEndMs": 264,
+          "fontEndMs": 263,
+          "wasmTransfers": {
+            "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm": 0,
+            "/main.dart.wasm": 0
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "mode": "cold",
+          "before": "c35b1e49ed4516fc33eda982a969d5c3f6013dabf99de7922ec4ad3504505048",
+          "after": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+          "size": [
+            1280,
+            800
+          ],
+          "changedPixels": 5797,
+          "changedBounds": [
+            567,
+            320,
+            653,
+            406
+          ],
+          "maxChannelDifference": 66
+        },
+        {
+          "mode": "reload",
+          "before": "c35b1e49ed4516fc33eda982a969d5c3f6013dabf99de7922ec4ad3504505048",
+          "after": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+          "size": [
+            1280,
+            800
+          ],
+          "changedPixels": 5797,
+          "changedBounds": [
+            567,
+            320,
+            653,
+            406
+          ],
+          "maxChannelDifference": 66
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+[
+  {
+    "fixture": "sprint",
+    "sha256": "d1549eae90bb213e56b7330825b8badf188cd5abb46cdf01ec7df4756bb5f4ff",
+    "mbps": 50,
+    "rtt": 120,
+    "samples": [
+      {
+        "variant": "deployed",
+        "round": 0,
+        "visit": "cold",
+        "shownMs": 948,
+        "transferBytes": 2739552,
+        "htmlEndMs": 125,
+        "appRequestMs": 304
+      },
+      {
+        "variant": "deployed",
+        "round": 0,
+        "visit": "reload",
+        "shownMs": 288,
+        "transferBytes": 300,
+        "htmlEndMs": 126,
+        "appRequestMs": 145
+      },
+      {
+        "variant": "earlier Wasm",
+        "round": 0,
+        "visit": "cold",
+        "shownMs": 920,
+        "transferBytes": 2739691,
+        "htmlEndMs": 123,
+        "appRequestMs": 163
+      },
+      {
+        "variant": "earlier Wasm",
+        "round": 0,
+        "visit": "reload",
+        "shownMs": 285,
+        "transferBytes": 300,
+        "htmlEndMs": 123,
+        "appRequestMs": 140
+      },
+      {
+        "variant": "combined fonts",
+        "round": 0,
+        "visit": "cold",
+        "shownMs": 1004,
+        "transferBytes": 2864425,
+        "htmlEndMs": 123,
+        "appRequestMs": 293
+      },
+      {
+        "variant": "combined fonts",
+        "round": 0,
+        "visit": "reload",
+        "shownMs": 335,
+        "transferBytes": 300,
+        "htmlEndMs": 125,
+        "appRequestMs": 143
+      },
+      {
+        "variant": "both",
+        "round": 0,
+        "visit": "cold",
+        "shownMs": 1007,
+        "transferBytes": 2864565,
+        "htmlEndMs": 125,
+        "appRequestMs": 165
+      },
+      {
+        "variant": "both",
+        "round": 0,
+        "visit": "reload",
+        "shownMs": 336,
+        "transferBytes": 300,
+        "htmlEndMs": 124,
+        "appRequestMs": 142
+      },
+      {
+        "variant": "earlier Wasm",
+        "round": 1,
+        "visit": "cold",
+        "shownMs": 927,
+        "transferBytes": 2739691,
+        "htmlEndMs": 128,
+        "appRequestMs": 168
+      },
+      {
+        "variant": "earlier Wasm",
+        "round": 1,
+        "visit": "reload",
+        "shownMs": 281,
+        "transferBytes": 300,
+        "htmlEndMs": 122,
+        "appRequestMs": 140
+      },
+      {
+        "variant": "combined fonts",
+        "round": 1,
+        "visit": "cold",
+        "shownMs": 1009,
+        "transferBytes": 2864425,
+        "htmlEndMs": 127,
+        "appRequestMs": 297
+      },
+      {
+        "variant": "combined fonts",
+        "round": 1,
+        "visit": "reload",
+        "shownMs": 333,
+        "transferBytes": 300,
+        "htmlEndMs": 122,
+        "appRequestMs": 142
+      },
+      {
+        "variant": "both",
+        "round": 1,
+        "visit": "cold",
+        "shownMs": 1010,
+        "transferBytes": 2864565,
+        "htmlEndMs": 128,
+        "appRequestMs": 169
+      },
+      {
+        "variant": "both",
+        "round": 1,
+        "visit": "reload",
+        "shownMs": 334,
+        "transferBytes": 300,
+        "htmlEndMs": 123,
+        "appRequestMs": 142
+      },
+      {
+        "variant": "deployed",
+        "round": 1,
+        "visit": "cold",
+        "shownMs": 925,
+        "transferBytes": 2739552,
+        "htmlEndMs": 127,
+        "appRequestMs": 298
+      },
+      {
+        "variant": "deployed",
+        "round": 1,
+        "visit": "reload",
+        "shownMs": 284,
+        "transferBytes": 300,
+        "htmlEndMs": 122,
+        "appRequestMs": 141
+      },
+      {
+        "variant": "combined fonts",
+        "round": 2,
+        "visit": "cold",
+        "shownMs": 1006,
+        "transferBytes": 2864425,
+        "htmlEndMs": 125,
+        "appRequestMs": 294
+      },
+      {
+        "variant": "combined fonts",
+        "round": 2,
+        "visit": "reload",
+        "shownMs": 331,
+        "transferBytes": 300,
+        "htmlEndMs": 122,
+        "appRequestMs": 141
+      },
+      {
+        "variant": "both",
+        "round": 2,
+        "visit": "cold",
+        "shownMs": 1011,
+        "transferBytes": 2864565,
+        "htmlEndMs": 128,
+        "appRequestMs": 168
+      },
+      {
+        "variant": "both",
+        "round": 2,
+        "visit": "reload",
+        "shownMs": 335,
+        "transferBytes": 300,
+        "htmlEndMs": 124,
+        "appRequestMs": 142
+      },
+      {
+        "variant": "deployed",
+        "round": 2,
+        "visit": "cold",
+        "shownMs": 927,
+        "transferBytes": 2739552,
+        "htmlEndMs": 128,
+        "appRequestMs": 299
+      },
+      {
+        "variant": "deployed",
+        "round": 2,
+        "visit": "reload",
+        "shownMs": 284,
+        "transferBytes": 300,
+        "htmlEndMs": 122,
+        "appRequestMs": 141
+      },
+      {
+        "variant": "earlier Wasm",
+        "round": 2,
+        "visit": "cold",
+        "shownMs": 925,
+        "transferBytes": 2739691,
+        "htmlEndMs": 127,
+        "appRequestMs": 168
+      },
+      {
+        "variant": "earlier Wasm",
+        "round": 2,
+        "visit": "reload",
+        "shownMs": 284,
+        "transferBytes": 300,
+        "htmlEndMs": 122,
+        "appRequestMs": 140
+      }
+    ]
+  },
+  {
+    "fixture": "recheck",
+    "sha256": "61029d66777d604437346c0aa236c6fba6186be38cc7d53a718d890695f1af7a",
+    "mbps": 0,
+    "rtt": 0,
+    "samples": [
+      {
+        "variant": "deployed with diagnostics",
+        "round": 0,
+        "visit": "cold",
+        "shownMs": 3286,
+        "transferBytes": 2739552,
+        "htmlEndMs": 639,
+        "appRequestMs": 1411
+      },
+      {
+        "variant": "deployed with diagnostics",
+        "round": 0,
+        "visit": "reload",
+        "shownMs": 381,
+        "transferBytes": 300,
+        "htmlEndMs": 199,
+        "appRequestMs": 224
+      }
+    ]
+  },
+  {
+    "fixture": "priority",
+    "sha256": "0df749c5fd81ddbc60793488b499180bedb356b4e533a624ce7dc48d64098bc2",
+    "mbps": 0,
+    "rtt": 0,
+    "samples": [
+      {
+        "variant": "deployed",
+        "round": 0,
+        "visit": "cold",
+        "shownMs": 6834,
+        "transferBytes": 2739552,
+        "htmlEndMs": 690,
+        "appRequestMs": 1400
+      },
+      {
+        "variant": "deployed",
+        "round": 0,
+        "visit": "reload",
+        "shownMs": 531,
+        "transferBytes": 300,
+        "htmlEndMs": 348,
+        "appRequestMs": 374
+      },
+      {
+        "variant": "Wasm preloaded at head",
+        "round": 0,
+        "visit": "cold",
+        "shownMs": 14843,
+        "transferBytes": 2739552,
+        "htmlEndMs": 933,
+        "appRequestMs": 977
+      },
+      {
+        "variant": "Wasm preloaded at head",
+        "round": 0,
+        "visit": "reload",
+        "shownMs": 424,
+        "transferBytes": 300,
+        "htmlEndMs": 244,
+        "appRequestMs": 255
+      },
+      {
+        "variant": "Wasm preloaded at head",
+        "round": 1,
+        "visit": "cold",
+        "shownMs": 3131,
+        "transferBytes": 2739552,
+        "htmlEndMs": 669,
+        "appRequestMs": 713
+      },
+      {
+        "variant": "Wasm preloaded at head",
+        "round": 1,
+        "visit": "reload",
+        "shownMs": 371,
+        "transferBytes": 300,
+        "htmlEndMs": 206,
+        "appRequestMs": 219
+      },
+      {
+        "variant": "deployed",
+        "round": 1,
+        "visit": "cold",
+        "shownMs": 3116,
+        "transferBytes": 2739552,
+        "htmlEndMs": 690,
+        "appRequestMs": 1400
+      },
+      {
+        "variant": "deployed",
+        "round": 1,
+        "visit": "reload",
+        "shownMs": 386,
+        "transferBytes": 300,
+        "htmlEndMs": 206,
+        "appRequestMs": 231
+      }
+    ],
+    "failure": {
+      "variant": "deployed",
+      "round": 2,
+      "visit": "cold",
+      "timeoutMs": 120000
+    }
+  }
+]

@@ -1,0 +1,58 @@
+--- a/lib/component_phone_benchmark.dart
++++ b/lib/component_phone_benchmark.dart
+@@ -50,18 +49,0 @@
+-  TrialSpec('carousel-basic', 'glass-carousel-basic', 'idle', 1200),
+-  TrialSpec('carousel-basic', 'glass-carousel-basic', 'rebuild', 1600),
+-  TrialSpec('carousel-basic', 'glass-carousel-basic', 'autoplay', 2400),
+-  TrialSpec('carousel-basic', 'glass-carousel-basic', 'selection', 1600),
+-  TrialSpec('carousel-basic', 'glass-carousel-basic', 'pointer', 1600),
+-  TrialSpec('carousel-vertical', 'glass-carousel-vertical', 'idle', 1200),
+-  TrialSpec('carousel-vertical', 'glass-carousel-vertical', 'rebuild', 1600),
+-  TrialSpec('carousel-vertical', 'glass-carousel-vertical', 'autoplay', 2400),
+-  TrialSpec('carousel-vertical', 'glass-carousel-vertical', 'selection', 1600),
+-  TrialSpec('carousel-vertical', 'glass-carousel-vertical', 'pointer', 1600),
+-  TrialSpec('tab-bar-basic', 'glass-tab-bar-basic', 'idle', 1200),
+-  TrialSpec('tab-bar-basic', 'glass-tab-bar-basic', 'rebuild', 1600),
+-  TrialSpec('tab-bar-basic', 'glass-tab-bar-basic', 'selection', 1600),
+-  TrialSpec('tab-bar-basic', 'glass-tab-bar-basic', 'pointer', 1600),
+-  TrialSpec('tab-bar-lens', 'glass-tab-bar-lens', 'idle', 1200),
+-  TrialSpec('tab-bar-lens', 'glass-tab-bar-lens', 'rebuild', 1600),
+-  TrialSpec('tab-bar-lens', 'glass-tab-bar-lens', 'selection', 1600),
+-  TrialSpec('tab-bar-lens', 'glass-tab-bar-lens', 'pointer', 1600),
+@@ -72,5 +53,0 @@
+-  TrialSpec('select-search', 'glass-select-search', 'idle', 1200),
+-  TrialSpec('select-search', 'glass-select-search', 'rebuild', 1600),
+-  TrialSpec('select-search', 'glass-select-search', 'open', 1700),
+-  TrialSpec('select-search', 'glass-select-search', 'query', 1700),
+-  TrialSpec('select-search', 'glass-select-search', 'selection', 2100),
+@@ -827,0 +805,4 @@
++      final preparing = <ui.FrameTiming>[];
++      void observe(List<ui.FrameTiming> batch) => preparing.addAll(batch);
++      SchedulerBinding.instance.addTimingsCallback(observe);
++      final prepareStart = _clock.elapsedMicroseconds;
+@@ -839,0 +821,3 @@
++      final prepareWall = _clock.elapsedMicroseconds - prepareStart;
++      await Future<void>.delayed(const Duration(milliseconds: 650));
++      SchedulerBinding.instance.removeTimingsCallback(observe);
+@@ -843,0 +828,2 @@
++        'warmupWallUs': prepareWall,
++        'warmupFramesUs': preparing.map((v)=>[v.buildDuration.inMicroseconds,v.rasterDuration.inMicroseconds,v.totalSpan.inMicroseconds]).toList(),
+--- a/macos/Runner/Configs/AppInfo.xcconfig
++++ b/macos/Runner/Configs/AppInfo.xcconfig
+@@ -8 +8 @@
+-PRODUCT_NAME = droplets_ui_example
++PRODUCT_NAME = droplets_ui_bench_mac
+@@ -11 +11 @@
+-PRODUCT_BUNDLE_IDENTIFIER = com.example.dropletsUiExample
++PRODUCT_BUNDLE_IDENTIFIER = com.example.dropletsUiBenchMac
+--- a/tool/component_macos_profile.py
++++ b/tool/component_macos_profile.py
+@@ -267 +267 @@
+-            "launchMethod": "direct-app-executable",
++            "launchMethod": "launchservices-open",
+@@ -285 +285 @@
+-        [str(bundle["executablePath"])],
++        [os.environ["T"]+"/foreground.sh",str(Path(bundle["executablePath"]).resolve().parents[2])],
+@@ -337 +337 @@
+-                ps_rss = sample_process_rss_kib(proc.pid)
++                ps_rss = None

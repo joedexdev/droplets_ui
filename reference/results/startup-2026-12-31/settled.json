@@ -1,0 +1,74 @@
+{
+  "runtime": [
+    {
+      "i": 0,
+      "engine": "wasm",
+      "valid": true,
+      "errors": [],
+      "sha": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+      "entries": [
+        "/canvaskit/skwasm.wasm",
+        "/main.dart.wasm"
+      ]
+    },
+    {
+      "i": 0,
+      "engine": "js",
+      "valid": true,
+      "errors": [],
+      "sha": "cf5b3eeada2fbb7201078166ca61a427a8b09442fbece2df51f770a8092d21e4",
+      "entries": [
+        "/canvaskit/chromium/canvaskit.wasm",
+        "/main.dart.js"
+      ]
+    },
+    {
+      "i": 1,
+      "engine": "wasm",
+      "valid": true,
+      "errors": [],
+      "sha": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+      "entries": [
+        "/v/543d4ef1999322caaae1883f/canvaskit/skwasm.wasm",
+        "/main.dart.wasm"
+      ]
+    },
+    {
+      "i": 1,
+      "engine": "js",
+      "valid": true,
+      "errors": [],
+      "sha": "cf5b3eeada2fbb7201078166ca61a427a8b09442fbece2df51f770a8092d21e4",
+      "entries": [
+        "/v/543d4ef1999322caaae1883f/canvaskit/chromium/canvaskit.wasm",
+        "/main.dart.js"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "mode": "wasm",
+      "before": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+      "after": "f04daac0b7e0d2d94fe8f72be6326fd2b584065e747b4f039d4d78b8a7f87404",
+      "size": [
+        1280,
+        800
+      ],
+      "changedPixels": 0,
+      "changedBounds": null,
+      "maxChannelDifference": 0
+    },
+    {
+      "mode": "js",
+      "before": "cf5b3eeada2fbb7201078166ca61a427a8b09442fbece2df51f770a8092d21e4",
+      "after": "cf5b3eeada2fbb7201078166ca61a427a8b09442fbece2df51f770a8092d21e4",
+      "size": [
+        1280,
+        800
+      ],
+      "changedPixels": 0,
+      "changedBounds": null,
+      "maxChannelDifference": 0
+    }
+  ]
+}

@@ -1,14 +1,20 @@
 # Development preview status
 
+## Startup and tab selection · 2026-12-31
+
+The [live Gallery](https://droplets.makerr.site/) serves **02176fbc7946ff54** from public commit `5a6462a`. The runtime and CLI on pub.dev remain **0.2.0-dev.4**. [Startup and frame measurements](measurements/startup-2026-12-31.md) show a median 3.36 s first visit and 387 ms reload over public HTTPS, 1.79× and 5.44× faster respectively. The controlled cold runs improved 1.54–1.85×. All four focused Gallery checks and both repository verification suites passed.
+
+The macOS Vertical Tabs first-selection raster peak fell from 54.96 to 4.09 ms after preparation. The total frame peak improved 9.60×. Longer preparation frames and increased process memory remain concerns. No new phone measurements were available.
+
 ## Hybrid tab motion and Gallery update · 2026-12-31
 
-The [live Gallery](https://droplets.makerr.site/) serves **2d7ad2585423754a** from public source `bce7be7`. It replaces `0290521293716c75`. The development branch and Gallery include these changes. The runtime and CLI on pub.dev remain at **0.2.0-dev.4**.
+The earlier Gallery served **2d7ad2585423754a** from public source `bce7be7`. It replaced `0290521293716c75`. The development branch and Gallery include these changes. The runtime and CLI on pub.dev remain at **0.2.0-dev.4**.
 
 Basic and Vertical Tabs now draw the clear lens and shadow together and reuse the captured labels as the indicator moves. Checkbox demos use reference row spacing and support tapping the caption. Vertical Tabs motion error fell 71% in light mode and 77% in dark mode. Checkbox bounding-box error fell 76–86%. Resting Vertical Tabs error rose slightly.
 
 [Matched measurements](measurements/hybrid-tabs-2026-12-31.md) showed 12–24% less median browser CPU time over four selections. React also varied across runs and remained faster. CanvasKit recorded five intervals over 20 ms versus two before, while Skwasm recorded none in either build. On macOS, the median of total frame p95 increased 19% for selection and 22% for pointer motion. One selection frame reached 89.73 ms. No current Android device was visible in ADB. A 100× application speedup remains unproven.
 
-Both verification suites passed. The current Gallery run exercised Tabs and Checkbox in light and dark modes on desktop and emulated mobile. All 32 interactions, 24 source copies and 24 returns passed with Skwasm and Metal confirmed. The [full catalog walk](reviews/catalog-2026-12-31.md) below applies to the earlier dev.4 artifact. [Release checks](measurements/release-2026-12-31.md) cover hosting and public HTTPS verification.
+Both verification suites passed. That Gallery run exercised Tabs and Checkbox in light and dark modes on desktop and emulated mobile. All 32 interactions, 24 source copies and 24 returns passed with Skwasm and Metal confirmed. The [full catalog walk](reviews/catalog-2026-12-31.md) below applies to the earlier dev.4 artifact. [Release checks](measurements/release-2026-12-31.md) cover hosting and public HTTPS verification.
 
 ## Fidelity, complete catalog and published dev.4 · 2026-12-31
 

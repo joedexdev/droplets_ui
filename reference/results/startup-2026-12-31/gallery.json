@@ -1,0 +1,215 @@
+{
+  "source": "5a6462a7af877dd10c89f2211eb1308ed246ba49",
+  "docsSmokeSha256": "1a691bba4d93d958f3a4de0d633cd823b54193beb8c4be98dd1bd489c6a0e1ec",
+  "buildArtifacts": {
+    "index.html": "4549538ad5e4904de3df819c719dae95717789f6cb281f8429ca6edc0b012770",
+    "assets/FontManifest.json": "2afe1e5b46cbe3fc0345dd9caf6e8df37a64484f46f3301ff9570868f9df91e0",
+    "main.dart.js": "b20004f2d0b1ce339a982b372090432ace98098e34b3e673f643f66c3e5cef7e",
+    "main.dart.wasm": "8521644915e0e6957448c1e63592cfec905c86192ff0c145027c220eedd39596",
+    "main.dart.mjs": "753bff8b9051607a161d23fc68e0764d76131a6fc40067bd21815b9eae3df8cb",
+    "flutter_bootstrap.js": "8906c305d7b84b3fb596ef2011832dd9166f342e115d13b682d5f4bb4a12518c",
+    "shiki_tokenize_worker.js": "e46d48d74830f506de0201be3a32ee98e06575c4dda967609dbaba164295fbb4"
+  },
+  "inventory": {
+    "componentPages": 33,
+    "placements": 92,
+    "variantPlacements": 59,
+    "distinctSources": 71,
+    "cliSources": 71,
+    "sourceCliItems": 38,
+    "guides": 6,
+    "shaderAssets": 41
+  },
+  "tabShader": {
+    "sourceSha256": "9d9260f74e1be452ecc1d104613f6e29eef70f712aeef3ce01f04e1d1895aef5",
+    "compiledAssetSha256": "a0837ee1fcedcda2767034355b0d3de2a88bd33945ce18184dafc68477d479fe",
+    "compiledAssetBytes": 11121,
+    "formatVersion": 2,
+    "backends": [
+      "sksl"
+    ],
+    "validation": "compiled-json-structure-only; not source-equivalence proof"
+  },
+  "catalog": [
+    {
+      "view": "desktop",
+      "theme": "light",
+      "reportSha256": "3f60de9d336dd5031c11a6bbb0ef09d732e3df8102c86f72c672c70d98d2409e",
+      "runnerSha256": "89fb1b6d0c686b5e8797eb5502466105c4b00e9895088d7ae04a6a81d8d94606",
+      "recipesSha256": "11c672a355941d8373946569eca4d28d0c0d339422f8e396b383f8d3329c50c5",
+      "previews": [
+        "tabs_basic_demo",
+        "tabs_basic_demo",
+        "tabs_custom_demo",
+        "tabs_icons_demo",
+        "tabs_vertical_demo",
+        "checkbox_basic_demo",
+        "checkbox_basic_demo",
+        "checkbox_colors_demo"
+      ],
+      "codeCopies": 6,
+      "returns": 6,
+      "confirmedStates": 8,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "vertical": [
+        {
+          "phase": "select-crop",
+          "status": "witness-observed",
+          "expected": {
+            "pattern": "Trim frame to 16:9 or 4:5"
+          },
+          "after": [
+            "{\"name\":\"Trim frame to 16:9 or 4:5\",\"role\":\"InlineTextBox\"}",
+            "{\"name\":\"Trim frame to 16:9 or 4:5\",\"role\":\"StaticText\"}"
+          ]
+        },
+        {
+          "phase": "select-layers",
+          "status": "witness-observed",
+          "expected": {
+            "pattern": "Group, mask and reorder"
+          },
+          "after": [
+            "{\"name\":\"Group, mask and reorder\",\"role\":\"InlineTextBox\"}",
+            "{\"name\":\"Group, mask and reorder\",\"role\":\"StaticText\"}"
+          ]
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "theme": "dark",
+      "reportSha256": "0d95a5e053a40342e2913b1447c8dbae81bf720adaecb2f9dadae78ea2e13e44",
+      "runnerSha256": "89fb1b6d0c686b5e8797eb5502466105c4b00e9895088d7ae04a6a81d8d94606",
+      "recipesSha256": "11c672a355941d8373946569eca4d28d0c0d339422f8e396b383f8d3329c50c5",
+      "previews": [
+        "tabs_basic_demo",
+        "tabs_basic_demo",
+        "tabs_custom_demo",
+        "tabs_icons_demo",
+        "tabs_vertical_demo",
+        "checkbox_basic_demo",
+        "checkbox_basic_demo",
+        "checkbox_colors_demo"
+      ],
+      "codeCopies": 6,
+      "returns": 6,
+      "confirmedStates": 8,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "vertical": [
+        {
+          "phase": "select-crop",
+          "status": "witness-observed",
+          "expected": {
+            "pattern": "Trim frame to 16:9 or 4:5"
+          },
+          "after": [
+            "{\"name\":\"Trim frame to 16:9 or 4:5\",\"role\":\"InlineTextBox\"}",
+            "{\"name\":\"Trim frame to 16:9 or 4:5\",\"role\":\"StaticText\"}"
+          ]
+        },
+        {
+          "phase": "select-layers",
+          "status": "witness-observed",
+          "expected": {
+            "pattern": "Group, mask and reorder"
+          },
+          "after": [
+            "{\"name\":\"Group, mask and reorder\",\"role\":\"InlineTextBox\"}",
+            "{\"name\":\"Group, mask and reorder\",\"role\":\"StaticText\"}"
+          ]
+        }
+      ]
+    },
+    {
+      "view": "mobile",
+      "theme": "light",
+      "reportSha256": "eef91a68b06d58f07e477ab51a50eb3d2638521f6cd32d04b3b0d5f889fadf7a",
+      "runnerSha256": "89fb1b6d0c686b5e8797eb5502466105c4b00e9895088d7ae04a6a81d8d94606",
+      "recipesSha256": "11c672a355941d8373946569eca4d28d0c0d339422f8e396b383f8d3329c50c5",
+      "previews": [
+        "tabs_basic_demo",
+        "tabs_basic_demo",
+        "tabs_custom_demo",
+        "tabs_icons_demo",
+        "tabs_vertical_demo",
+        "checkbox_basic_demo",
+        "checkbox_basic_demo",
+        "checkbox_colors_demo"
+      ],
+      "codeCopies": 6,
+      "returns": 6,
+      "confirmedStates": 8,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "vertical": [
+        {
+          "phase": "select-crop",
+          "status": "witness-observed",
+          "expected": {
+            "pattern": "Trim frame to 16:9 or 4:5"
+          },
+          "after": [
+            "{\"name\":\"Trim frame to 16:9 or 4:5\",\"role\":\"InlineTextBox\"}",
+            "{\"name\":\"Trim frame to 16:9 or 4:5\",\"role\":\"StaticText\"}"
+          ]
+        },
+        {
+          "phase": "select-layers",
+          "status": "witness-observed",
+          "expected": {
+            "pattern": "Group, mask and reorder"
+          },
+          "after": [
+            "{\"name\":\"Group, mask and reorder\",\"role\":\"InlineTextBox\"}",
+            "{\"name\":\"Group, mask and reorder\",\"role\":\"StaticText\"}"
+          ]
+        }
+      ]
+    },
+    {
+      "view": "mobile",
+      "theme": "dark",
+      "reportSha256": "708227b3b793f9631709fe72f85a281d6d9e8d75633cf22cf02da461603023dc",
+      "runnerSha256": "89fb1b6d0c686b5e8797eb5502466105c4b00e9895088d7ae04a6a81d8d94606",
+      "recipesSha256": "11c672a355941d8373946569eca4d28d0c0d339422f8e396b383f8d3329c50c5",
+      "previews": [
+        "tabs_basic_demo",
+        "tabs_basic_demo",
+        "tabs_custom_demo",
+        "tabs_icons_demo",
+        "tabs_vertical_demo",
+        "checkbox_basic_demo",
+        "checkbox_basic_demo",
+        "checkbox_colors_demo"
+      ],
+      "codeCopies": 6,
+      "returns": 6,
+      "confirmedStates": 8,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "vertical": [
+        {
+          "phase": "select-crop",
+          "status": "witness-observed",
+          "expected": {
+            "pattern": "Trim frame to 16:9 or 4:5"
+          },
+          "after": [
+            "{\"name\":\"Trim frame to 16:9 or 4:5\",\"role\":\"InlineTextBox\"}",
+            "{\"name\":\"Trim frame to 16:9 or 4:5\",\"role\":\"StaticText\"}"
+          ]
+        },
+        {
+          "phase": "select-layers",
+          "status": "witness-observed",
+          "expected": {
+            "pattern": "Group, mask and reorder"
+          },
+          "after": [
+            "{\"name\":\"Group, mask and reorder\",\"role\":\"InlineTextBox\"}",
+            "{\"name\":\"Group, mask and reorder\",\"role\":\"StaticText\"}"
+          ]
+        }
+      ]
+    }
+  ]
+}
