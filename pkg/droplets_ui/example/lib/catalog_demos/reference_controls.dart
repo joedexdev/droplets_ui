@@ -23,12 +23,14 @@ class ControlRow extends StatelessWidget {
     this.label, {
     super.key,
     this.description,
+    this.onLabelTap,
     this.gap = 0,
   });
 
   final Widget control;
   final String label;
   final String? description;
+  final VoidCallback? onLabelTap;
   final double gap;
 
   @override
@@ -42,7 +44,43 @@ class ControlRow extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: controlLabelStyle),
+            if (onLabelTap == null)
+              Text(label, style: controlLabelStyle)
+            else
+              // The checkbox already announces its label and action. Match
+              // the source's 12px gap and Geist baseline at regular scale.
+              ExcludeSemantics(
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onLabelTap,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Align(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: Transform.translate(
+                          offset: Offset(
+                            -1,
+                            MediaQuery.textScalerOf(context).scale(13) <= 16
+                                ? -2
+                                : 0,
+                          ),
+                          child: Text(
+                            label,
+                            style: controlLabelStyle.copyWith(
+                              color: CatalogAppearance.of(context).isDark
+                                  ? CatalogAppearance.white
+                                  : const Color(0xff171717),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             if (description != null)
               Text(
                 description!,

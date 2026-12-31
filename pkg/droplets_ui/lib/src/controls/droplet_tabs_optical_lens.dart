@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/droplet_material.dart';
+import '../foundation/droplet_shader_programs.dart';
 import '../foundation/droplet_source.dart';
 import '../foundation/droplet_surface.dart';
 import '../physics/droplet_motion.dart';
@@ -99,6 +100,9 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
   // foreground boundary. The foreground subtree, capture boundary and track
   // are never rebuilt by a spring frame.
   final _frame = ValueNotifier<int>(0);
+  // While the lens is in flight the static layer is empty. Invalidating it
+  // would repaint the entire surrounding track on every animation tick.
+  final _highlightFrame = ValueNotifier<int>(0);
   // Highlight fade opacity: 1 shown, 0 hidden. Both directions use a fresh
   // 140 ms Curves.easeOut segment from the current opacity (source fade /
   // fade.reverse()), independent of the bud spring.
@@ -121,11 +125,40 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
   double _ratio = 1;
   bool _highContrast = false;
   bool _dependenciesReady = false;
+  double _devicePixelRatio = 1;
+  final _landing = _TabLanding();
+  bool _traveling = false;
+
+  // This specialization handles the source's clear pill on a separate hybrid
+  // track. Custom optics, shaped corners and inset tracks use DropletSurface.
+  bool get _hybrid =>
+      !widget.paintTrack &&
+      widget.trackInset == EdgeInsets.zero &&
+      widget.cornerRadius == null &&
+      widget.trackColor.a == 1 &&
+      widget.surfaceColor.a == 1 &&
+      _material == DropletMaterial.clear;
+
+  bool get _direct => _hybrid && _snapshot?.lens != null && _canCapture;
+  static const _asset = 'packages/droplets_ui/shaders/tabs_lens.frag';
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(IntProperty('captureRevision', _revision));
+    properties.add(
+      DiagnosticsProperty<Size?>(
+        'labelPixels',
+        _snapshot?.lens == null
+            ? null
+            : Size(
+                _snapshot!.image.width.toDouble(),
+                _snapshot!.image.height.toDouble(),
+              ),
+      ),
+    );
+    properties.add(DoubleProperty('landingGlow', _landing.amount));
+    properties.add(DoubleProperty('lensY', _y.x));
   }
 
   bool get _canCapture => !_reduced && !_highContrast && !_material.isSolid;
@@ -146,10 +179,10 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
         (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
     final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final ratio =
-        (MediaQuery.maybeDevicePixelRatioOf(context) ??
-                View.of(context).devicePixelRatio)
-            .clamp(1.0, 2.0);
+    _devicePixelRatio =
+        MediaQuery.maybeDevicePixelRatioOf(context) ??
+        View.of(context).devicePixelRatio;
+    final ratio = _devicePixelRatio.clamp(1.0, 2.0);
     final material = widget.material ?? theme.material;
     final needsCapture =
         !_dependenciesReady ||
@@ -184,6 +217,8 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     _material = widget.material ?? theme.material;
     if (previous != _material ||
         wasReduced != _reduced ||
+        oldWidget.paintTrack != widget.paintTrack ||
+        oldWidget.cornerRadius != widget.cornerRadius ||
         oldWidget.trackColor != widget.trackColor ||
         oldWidget.surfaceColor != widget.surfaceColor ||
         oldWidget.trackInset != widget.trackInset ||
@@ -270,6 +305,8 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     final target = widget.target;
     if (target == null || !_canCapture || widget.snap) {
       _ticker.stop();
+      _traveling = false;
+      _landing.reset();
       if (target != null) _place(target);
       _open.snap(0);
       _bud.snap(1);
@@ -304,6 +341,16 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
       if (!_ticker.isActive) {
         _last = Duration.zero;
         _ticker.start();
+        // A quick selection is first observed during build. Upstream advances
+        // by 1/60 on that first frame instead of painting the old position.
+        if (_direct &&
+            !widget.pressed &&
+            !widget.dragging &&
+            !widget.apart &&
+            !_leaving &&
+            (_x.x != target.center.dx || _y.x != target.center.dy)) {
+          _advance(target, 1 / 60);
+        }
       }
     }
   }
@@ -345,6 +392,16 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     DropletTabsOpticalLens.debugTickCount++;
     final dt = (elapsed - _last).inMicroseconds / 1000000;
     _last = elapsed;
+    final wasActive = _active;
+    final opacity = _fade;
+    _advance(target, _direct ? math.min(dt, 1 / 30) : dt);
+    if (_direct && (wasActive != _active || opacity != _fade)) {
+      _highlightFrame.value++;
+    }
+    _frame.value++;
+  }
+
+  void _advance(Rect target, double dt) {
     final h = _stepFade(dt);
     if (_leaving) {
       _bud.step(0, _motion.press, dt);
@@ -359,7 +416,8 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         _active = _leaving = false;
         _ticker.stop();
       }
-      _frame.value++;
+      _traveling = false;
+      _landing.reset();
       return;
     }
     final spec = widget.dragging
@@ -377,9 +435,12 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         (Offset(_x.x, _y.x) - target.center).distance >
             (widget.axis == Axis.vertical ? target.height : target.width) * .06;
     final open = widget.pressed || widget.dragging || travel || widget.apart;
+    if (_direct && _traveling && !open) _landing.start();
+    _traveling = travel;
+    final lit = _direct && _landing.step(dt);
     final e = _open.step(open ? 1 : 0, _motion.press, dt);
     final f = _bud.step(1, _motion.press, dt);
-    if (!(a || b || c || d || g || e || f || h || _fadeAnimating)) {
+    if (!(a || b || c || d || g || e || f || h || lit || _fadeAnimating)) {
       // A stationary held lens remains visible, not continuously ticking.
       if (!open) {
         _active = false;
@@ -389,7 +450,6 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
       }
       _ticker.stop();
     }
-    _frame.value++;
   }
 
   // Repaint notification comes from the real foreground boundary, not
@@ -402,12 +462,14 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
 
   void _invalidate() {
     _revision++;
-    if (!_canCapture) {
+    if (!_canCapture || (_snapshot?.lens != null && !_hybrid)) {
       _captureCooldown?.cancel();
       _captureCooldown = null;
       _snapshot?.dispose();
       _snapshot = null;
-      return;
+      _landing.reset();
+      _traveling = false;
+      if (!_canCapture) return;
     }
     _scheduleCapture();
   }
@@ -460,7 +522,11 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     // allocations. Engine raster scratch is not included in this bound.
     final old = _snapshot?.image;
     final retainedPixels = old == null ? 0 : old.width * old.height;
-    if (w > 4096 || h > 4096 || retainedPixels + w * h + fw * fh > 1000000) {
+    final direct = _hybrid;
+    if (fw > 4096 ||
+        fh > 4096 ||
+        (!direct && (w > 4096 || h > 4096)) ||
+        retainedPixels + (direct ? 0 : w * h) + fw * fh > 1000000) {
       if (_snapshot != null) {
         setState(() {
           _snapshot?.dispose();
@@ -474,9 +540,27 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     final track = widget.trackColor, surface = widget.surfaceColor;
     final material = _material;
     ui.Image? foreground, result;
+    ui.FragmentShader? lens;
     try {
       foreground = await box.toImage(pixelRatio: ratio);
       if (!mounted || revision != _revision || !_canCapture) return;
+      if (direct) {
+        // Only the transparent labels are captured. The shader composites
+        // them above the moving pill at the refracted coordinates.
+        final program = await DropletShaderPrograms.loadAsset(_asset);
+        if (!mounted || revision != _revision || !_canCapture || !_hybrid) {
+          return;
+        }
+        lens = program.fragmentShader();
+        lens.setImageSampler(0, foreground, filterQuality: FilterQuality.low);
+        final next = _TabsSnapshot(foreground, size, ratio, Offset.zero, lens);
+        foreground = null;
+        lens = null;
+        final previous = _snapshot;
+        setState(() => _snapshot = next);
+        previous?.dispose();
+        return;
+      }
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
       canvas.drawColor(surface, BlendMode.src);
@@ -535,6 +619,7 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         });
       }
     } finally {
+      lens?.dispose();
       foreground?.dispose();
       result?.dispose();
       _capturing = false;
@@ -555,6 +640,7 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     _ticker.dispose();
     _captureCooldown?.cancel();
     _frame.dispose();
+    _highlightFrame.dispose();
     _snapshot?.dispose();
     _snapshot = null;
     super.dispose();
@@ -696,6 +782,87 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
     );
   }
 
+  double get _height => math.max(widget.target?.height ?? 0, _h.x);
+  double get _topRoom => (_height * .3 + 6).roundToDouble();
+  double get _bottomRoom => (_height * 1.1 + 8).roundToDouble();
+
+  void _paintTrack(Canvas canvas, bool front, double layoutTop) {
+    final snapshot = _snapshot;
+    final target = widget.target;
+    if (snapshot == null || snapshot.lens == null || target == null) return;
+    final apart = widget.apart || _leaving;
+    if (!front) {
+      if (_active && !apart) return;
+      final rest = apart ? widget.selectedTarget : target;
+      if (rest == null || _fade <= 0) return;
+      final color = widget.restingColor;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rest, Radius.circular(rest.shortestSide / 2)),
+        _pillPaint..color = color.withValues(alpha: color.a * _fade),
+      );
+      return;
+    }
+    if (!_active) return;
+    final bud = _bud.x.clamp(0.0, 1.15);
+    if (bud < .02) return;
+    final p = _open.x.clamp(-.12, 1.15);
+    final rect = _currentRect(p, bud);
+    final size = snapshot.size;
+    final unit = math.max(.001, _h.x * bud / 80);
+    final pc = p.clamp(0.0, 1.0);
+    final track = widget.trackColor;
+    final surface = widget.surfaceColor;
+    final pill = widget.restingColor;
+    final top = _topRoom, bottom = _bottomRoom;
+    final shader = snapshot.lens!;
+    shader
+      ..setFloat(0, size.width)
+      ..setFloat(1, size.height)
+      ..setFloat(2, rect.center.dx)
+      ..setFloat(3, rect.center.dy)
+      ..setFloat(4, rect.width / 2)
+      ..setFloat(5, rect.height / 2)
+      ..setFloat(6, unit)
+      ..setFloat(7, pc)
+      ..setFloat(8, 1 / _devicePixelRatio)
+      ..setFloat(9, widget.trackRadius)
+      ..setFloat(10, track.r)
+      ..setFloat(11, track.g)
+      ..setFloat(12, track.b)
+      ..setFloat(13, surface.r)
+      ..setFloat(14, surface.g)
+      ..setFloat(15, surface.b)
+      ..setFloat(16, pill.r)
+      ..setFloat(17, pill.g)
+      ..setFloat(18, pill.b)
+      ..setFloat(19, pill.a)
+      ..setFloat(20, size.height * _landing.reach)
+      ..setFloat(21, _landing.amount)
+      ..setFloat(22, top)
+      ..setFloat(23, bottom);
+    final soft = 30.6 * unit * (.6 + .4 * pc);
+    final offset = 19.8 * unit * (.5 + .5 * pc);
+    final pad = 3 / _devicePixelRatio;
+    final bounds =
+        Rect.fromLTRB(
+          rect.left - 1.5 * soft - pad,
+          rect.top - 1.5 * soft - pad,
+          rect.right + 1.5 * soft + pad,
+          rect.bottom + 1.5 * soft + 1.6 * offset + pad,
+        ).intersect(
+          Rect.fromLTRB(-16, -top, size.width + 16, size.height + bottom),
+        );
+    if (bounds.isEmpty) return;
+    canvas.save();
+    // Positioned.fill keeps its layout origin until the next build. The
+    // optical padding can shrink on every tick for unequal option heights.
+    canvas.translate(16, layoutTop);
+    canvas.drawRect(bounds, snapshot.paint..shader = shader);
+    canvas.restore();
+  }
+
+  final _pillPaint = Paint();
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -719,10 +886,12 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         Positioned.fill(
           child: IgnorePointer(
             child: ExcludeSemantics(
-              child: AnimatedBuilder(
-                animation: _frame,
-                builder: (context, _) => _restingLayer(),
-              ),
+              child: _direct
+                  ? CustomPaint(painter: _TrackPainter(this, front: false))
+                  : AnimatedBuilder(
+                      animation: _frame,
+                      builder: (context, _) => _restingLayer(),
+                    ),
             ),
           ),
         ),
@@ -731,23 +900,38 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
           onPainted: _painted,
           child: widget.child,
         ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: ExcludeSemantics(
-              child: AnimatedBuilder(
-                animation: _frame,
-                builder: (context, _) => _lensLayer(),
+        if (_direct)
+          Positioned.fill(
+            left: -16,
+            right: -16,
+            top: -_topRoom,
+            bottom: -_bottomRoom,
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(painter: _TrackPainter(this, front: true)),
+              ),
+            ),
+          )
+        else
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: AnimatedBuilder(
+                  animation: _frame,
+                  builder: (context, _) => _lensLayer(),
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
 }
 
 final class _TabsSnapshot {
-  _TabsSnapshot(this.image, this.size, this.ratio, this.padding);
+  _TabsSnapshot(this.image, this.size, this.ratio, this.padding, [this.lens]);
+  final ui.FragmentShader? lens;
+  late final paint = Paint();
   final ui.Image image;
   final Size size;
   final double ratio;
@@ -768,7 +952,68 @@ final class _TabsSnapshot {
         : null;
   }
 
-  void dispose() => image.dispose();
+  void dispose() {
+    if (lens != null) {
+      paint.shader = null;
+      lens!.dispose();
+    }
+    image.dispose();
+  }
+}
+
+class _TrackPainter extends CustomPainter {
+  _TrackPainter(this.owner, {required this.front})
+    : layoutTop = owner._topRoom,
+      super(repaint: front ? owner._frame : owner._highlightFrame);
+  final double layoutTop;
+  final _DropletTabsOpticalLensState owner;
+  final bool front;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      owner._paintTrack(canvas, front, layoutTop);
+
+  @override
+  bool shouldRepaint(_TrackPainter oldDelegate) => true;
+}
+
+// engine.ts GLOW_BRIEF + choice parameters. Retarget on another arrival so
+// overlapping pulses add up continuously rather than restarting at zero.
+final class _TabLanding {
+  static const _rise = DropletSpringSpec(omega: 90, zeta: 1);
+  static const _fall = DropletSpringSpec(omega: 11, zeta: 1);
+  static const _spread = DropletSpringSpec(omega: 10, zeta: 1);
+  final _glow = DropletSpringState(0);
+  final _radius = DropletSpringState(0);
+  double _hold = 0, _level = 0;
+
+  double get amount => _glow.x > .004 ? 3.55 * _glow.x : 0;
+  double get reach => 1.6 + 1.2 * _radius.x.clamp(0.0, 1.0);
+
+  void start() {
+    if (_glow.x < .08) _radius.snap(0);
+    _level = math.min(3, math.max(0.0, _glow.x) + .45);
+    _hold = .05;
+  }
+
+  void reset() {
+    _glow.snap(0);
+    _radius.snap(0);
+    _hold = _level = 0;
+  }
+
+  bool step(double dt) {
+    if (_level == 0) return false;
+    final holding = _hold > 0;
+    _hold = math.max(0, _hold - dt);
+    _glow.step(holding ? _level : 0, holding ? _rise : _fall, dt);
+    if (!holding && _glow.x <= .004) {
+      reset();
+      return false;
+    }
+    _radius.step(1, _spread, dt);
+    return true;
+  }
 }
 
 class _TabsCaptureBoundary extends SingleChildRenderObjectWidget {

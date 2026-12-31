@@ -23,7 +23,12 @@ class CurrentCatalogManifestTest(unittest.TestCase):
         self.assertEqual(len(m["sources"]), 71)
         self.assertEqual(len(m["cliRecipes"]), 71)
         self.assertEqual(len(m["cliItems"]), 38)
-        self.assertEqual(m["counts"]["shaderAssets"], 40)
+        self.assertEqual(m["counts"]["shaderAssets"], 41)
+        self.assertIn("tabs_lens.frag", m["shaders"])
+        for page in m["pages"]:
+            for preview in [page, *page["variants"]]:
+                if "tabs" in preview["cliIds"]:
+                    self.assertIn("tabs_lens.frag", preview["shaders"])
         example = audit.EXAMPLE
         for asset, sha in m["sources"].items():
             self.assertEqual(

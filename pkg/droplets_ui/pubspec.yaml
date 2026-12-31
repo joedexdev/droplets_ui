@@ -27,6 +27,7 @@ dev_dependencies:
 flutter:
   shaders:
     - shaders/button_shadow.frag
+    - shaders/tabs_lens.frag
     - shaders/surface.frag
     - shaders/surface_edge_tinted.frag
     - shaders/surface_edge_tinted_live.frag

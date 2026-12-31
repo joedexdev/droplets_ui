@@ -53,6 +53,25 @@ Future<DropletSurface> _waitOptical(WidgetTester tester) async {
   fail('captured optical lens did not appear');
 }
 
+Object? _lensProperty(WidgetTester tester, String name) => tester
+    .state(find.byType(DropletTabsOpticalLens))
+    .toDiagnosticsNode()
+    .getProperties()
+    .singleWhere((property) => property.name == name)
+    .value;
+
+Future<Size> _waitLabels(WidgetTester tester) async {
+  for (var i = 0; i < 90; i++) {
+    await tester.runAsync<void>(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    final size = _lensProperty(tester, 'labelPixels');
+    if (size is Size) return size;
+  }
+  fail('the hybrid lens did not bind a live label image');
+}
+
 Future<Map<String, int>> _countRebuilds(Future<void> Function() action) async {
   final counts = <String, int>{};
   final previous = debugOnRebuildDirtyWidget;
@@ -486,13 +505,80 @@ void main() {
         ),
       );
       await tester.pump();
-      final optical = await _waitOptical(tester);
-      final source = optical.source!;
-      // Padding derives from the 140x48 option, not the 320 px stacked track:
-      // snapshot stays well inside the 1M px budget at DPR 2.
-      expect(source.image.width, lessThan(900));
-      expect(source.image.height, lessThan(1000));
-      expect(source.image.width * source.image.height, lessThan(900000));
+      // The hybrid path samples the unpadded real foreground directly.
+      // Require a loaded shader and assert the actual retained pixel budget.
+      expect(await _waitLabels(tester), const Size(340, 640));
+      expect(DropletTabsOpticalLens.debugCaptureCount, 1);
+    },
+  );
+
+  testWidgets(
+    'hybrid selection paints every tick without widget builds, then returns the pill',
+    (tester) async {
+      const start = Rect.fromLTWH(4, 4, 100, 40);
+      const end = Rect.fromLTWH(4, 92, 100, 40);
+      Widget host(
+        Rect target, {
+        bool reduced = false,
+        Color ink = const Color(0xff123456),
+      }) => _host(
+        DropletTabsOpticalLens(
+          target: target,
+          selectedTarget: target,
+          axis: Axis.vertical,
+          trackColor: const Color(0xff25272b),
+          surfaceColor: const Color(0xff121315),
+          restingColor: const Color(0x57000000),
+          material: DropletMaterial.clear,
+          motion: reduced ? DropletMotion.none : DropletMotion.elastic,
+          paintTrack: false,
+          trackInset: EdgeInsets.zero,
+          trackRadius: 24,
+          child: SizedBox(
+            width: 108,
+            height: 180,
+            child: Center(
+              child: SizedBox(
+                width: 8,
+                height: 8,
+                child: ColoredBox(color: ink),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(host(start));
+      await _waitLabels(tester);
+      await tester.pumpAndSettle();
+      DropletTabsOpticalLens.resetDebugCounters();
+      await tester.pumpWidget(host(end));
+      double y() => _lensProperty(tester, 'lensY')! as double;
+      double glow() => _lensProperty(tester, 'landingGlow')! as double;
+      expect(y(), greaterThan(start.center.dy));
+      expect(glow(), 0);
+      final counts = await _countRebuilds(() async {
+        for (var i = 0; i < 18; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+      });
+      expect(y(), closeTo(end.center.dy, 3));
+      expect(glow(), greaterThan(1));
+      expect(DropletTabsOpticalLens.debugTickCount, 18);
+      expect(DropletTabsOpticalLens.debugCaptureCount, 0);
+      expect(counts, isEmpty);
+      await tester.pumpAndSettle(const Duration(milliseconds: 16));
+      expect(glow(), 0);
+      expect(y(), end.center.dy);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await tester.pumpWidget(host(start, ink: const Color(0xff405060)));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(DropletTabsOpticalLens.debugCaptureCount, 1);
+      await tester.pumpWidget(host(end, reduced: true));
+      expect(_lensProperty(tester, 'labelPixels'), isNull);
+      expect(glow(), 0);
+      expect(y(), end.center.dy);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     },
   );
 

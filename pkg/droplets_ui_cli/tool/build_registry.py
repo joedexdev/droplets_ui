@@ -143,6 +143,7 @@ def make_registry():
         'droplet_sweep_prefilter.dart': lambda n: n == 'page_sweep_prepare.frag',
         'droplet_sweep_surface.dart': lambda n: n == 'page_sweep.frag',
         'droplet_gather_surface.dart': lambda n: n == 'page_gather.frag',
+        'droplet_tabs_optical_lens.dart': lambda n: n == 'tabs_lens.frag',
         'droplet_button_shadow.dart': lambda n: n == 'button_shadow.frag',
         'droplet_carousel_edge.dart': lambda n: n == 'carousel_edge.frag',
     }
