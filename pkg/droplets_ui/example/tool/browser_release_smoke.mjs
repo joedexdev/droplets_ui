@@ -2063,7 +2063,15 @@ try {
       await browser.send('Browser.grantPermissions',{origin,permissions:['clipboardReadWrite','clipboardSanitizedWrite']});
       report.clipboardPermissionScope=origin;
     }
-    report.gpu = (await browser.send('SystemInfo.getInfo')).gpu;
+    // DevToolsActivePort can appear before the GPU process reports its
+    // renderer. Wait for a name only. A software renderer still fails below.
+    const readGpu = async () => (await browser.send('SystemInfo.getInfo')).gpu;
+    report.gpu = hardware
+      ? await until('GPU renderer identity', async () => {
+          const gpu = await readGpu();
+          return gpu?.auxAttributes?.glRenderer?.trim() ? gpu : null;
+        }, 5000)
+      : await readGpu();
     const renderer = report.gpu?.auxAttributes?.glRenderer ?? '';
     report.gpuRenderer = renderer;
     if (hardware && (!renderer || /swiftshader|software|\bwarp\b|basic render/i.test(renderer))) {
