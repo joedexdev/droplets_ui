@@ -10,6 +10,7 @@ import 'package:droplets_ui/droplets_ui.dart'
         DropletTheme,
         DropletThemeData;
 import 'package:droplets_ui/src/controls/droplet_carousel.dart';
+import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -1307,7 +1308,7 @@ void main() {
     tester,
   ) async {
     final controller = DropletCarouselController(
-      initialPage: 3,
+      initialPage: 4,
       viewportFraction: 0.5,
     );
     addTearDown(controller.dispose);
@@ -1316,7 +1317,7 @@ void main() {
     await tester.pumpWidget(
       host(
         carousel(
-          itemCount: 4,
+          itemCount: 5,
           controller: controller,
           onPageChanged: changed.add,
           itemBuilder: (context, logical) => _StatefulPage(
@@ -1327,15 +1328,15 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(controller.index, 3);
-    expect(controller.page, closeTo(3, 1e-9));
+    expect(controller.index, 4);
+    expect(controller.page, closeTo(4, 1e-9));
 
     // Mutate visible page state to prove rotation reuses the same State.
     final before = _pageStates(tester);
-    expect(before.containsKey(3), isTrue);
-    await tester.tap(find.byKey(const ValueKey('page-tap-3')));
+    expect(before.containsKey(4), isTrue);
+    await tester.tap(find.byKey(const ValueKey('page-tap-4')));
     await tester.pump();
-    expect(find.text('Page 3 #1'), findsOneWidget);
+    expect(find.text('Page 4 #1'), findsOneWidget);
 
     // Forward wrap: last -> first; page moves continuously before settling.
     final forward = controller.animateToPage(
@@ -1347,8 +1348,8 @@ void main() {
     expect(changed, [0]);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    expect(controller.page!, greaterThan(3));
-    expect(controller.page!, lessThan(4));
+    expect(controller.page!, greaterThan(4));
+    expect(controller.page!, lessThan(5));
     await tester.pumpAndSettle();
     await forward;
     expect(controller.page, closeTo(0, 1e-6));
@@ -1364,29 +1365,29 @@ void main() {
         );
       }
     }
-    expect(find.text('Page 3 #1'), findsOneWidget);
+    expect(find.text('Page 4 #1'), findsOneWidget);
 
     // Backward wrap: first -> last.
     await tester.tap(find.byKey(const ValueKey('page-tap-0')));
     await tester.pump();
     expect(find.text('Page 0 #1'), findsOneWidget);
     final backward = controller.animateToPage(
-      3,
+      4,
       duration: const Duration(milliseconds: 400),
       curve: Curves.linear,
     );
-    expect(controller.index, 3);
-    expect(changed, [0, 3]);
+    expect(controller.index, 4);
+    expect(changed, [0, 4]);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    expect(controller.page!, greaterThan(3));
-    expect(controller.page!, lessThan(4));
+    expect(controller.page!, greaterThan(4));
+    expect(controller.page!, lessThan(5));
     await tester.pumpAndSettle();
     await backward;
-    expect(controller.page, closeTo(3, 1e-6));
+    expect(controller.page, closeTo(4, 1e-6));
     final afterBackward = _pageStates(tester);
-    expect(afterBackward.containsKey(3), isTrue);
-    expect(find.text('Page 3 #1'), findsOneWidget);
+    expect(afterBackward.containsKey(4), isTrue);
+    expect(find.text('Page 4 #1'), findsOneWidget);
     expect(find.text('Page 0 #1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -1442,7 +1443,7 @@ void main() {
     tester,
   ) async {
     final controller = DropletCarouselController(
-      initialPage: 3,
+      initialPage: 4,
       viewportFraction: 0.5,
     );
     addTearDown(controller.dispose);
@@ -1451,7 +1452,7 @@ void main() {
     await tester.pumpWidget(
       host(
         carousel(
-          itemCount: 4,
+          itemCount: 5,
           controller: controller,
           onPageChanged: changed.add,
           itemBuilder: (context, logical) => _StatefulPage(
@@ -1480,9 +1481,9 @@ void main() {
     }
     await tester.drag(find.byType(PageView), const Offset(180, 0));
     await tester.pumpAndSettle();
-    expect(controller.index, 3);
-    expect(changed, [0, 3]);
-    expect(controller.page, closeTo(3, 1e-6));
+    expect(controller.index, 4);
+    expect(changed, [0, 4]);
+    expect(controller.page, closeTo(4, 1e-6));
     expect(find.byType(_StatefulPage), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -1494,7 +1495,7 @@ void main() {
       viewportFraction: 0.5,
     );
     await tester.pumpWidget(
-      host(carousel(itemCount: 4, controller: controller)),
+      host(carousel(itemCount: 5, controller: controller)),
     );
     await tester.pump();
     final next = controller.nextPage(
@@ -1524,10 +1525,10 @@ void main() {
       duration: const Duration(milliseconds: 200),
       curve: Curves.linear,
     );
-    expect(controller.index, 3);
+    expect(controller.index, 4);
     await tester.pumpAndSettle();
     await wrapBack;
-    expect(controller.page, closeTo(3, 1e-6));
+    expect(controller.page, closeTo(4, 1e-6));
     final wrapForward = controller.nextPage(
       duration: const Duration(milliseconds: 200),
       curve: Curves.linear,
@@ -1562,7 +1563,7 @@ void main() {
     tester,
   ) async {
     final controller = DropletCarouselController(
-      initialPage: 3,
+      initialPage: 4,
       viewportFraction: 0.5,
     );
     addTearDown(controller.dispose);
@@ -1570,7 +1571,7 @@ void main() {
     await tester.pumpWidget(
       host(
         carousel(
-          itemCount: 4,
+          itemCount: 5,
           scrollDirection: Axis.vertical,
           controller: controller,
           onPageChanged: changed.add,
@@ -1594,10 +1595,11 @@ void main() {
     }
     await tester.drag(find.byType(PageView), const Offset(0, 130));
     await tester.pumpAndSettle();
-    expect(controller.index, 3);
-    expect(changed, [0, 3]);
+    expect(controller.index, 4);
+    expect(changed, [0, 4]);
     expect(tester.takeException(), isNull);
   });
+
   testWidgets('continuous pointer drag crosses loop boundary without rebase', (
     tester,
   ) async {
@@ -1744,13 +1746,17 @@ void main() {
   testWidgets('small counts fall back when viewport coverage exceeds pages', (
     tester,
   ) async {
-    // max viewport slots = ceil(1 / fraction) + 1 = 5: four unique pages
-    // cannot fill the viewport cyclically without showing one twice.
+    // Directional room (2r+3 pages) and shortest-glide window must both fit;
+    // otherwise a loop can expose blank edges or duplicate a page.
     for (final (count, fraction, loops) in [
       (4, 0.3, false),
-      (5, 0.3, true),
+      (8, 0.3, false),
+      (9, 0.3, true),
       (3, 0.4, false),
-      (4, 0.4, true),
+      (4, 0.4, false),
+      (5, 0.4, true),
+      (4, 0.5, false),
+      (5, 0.5, true),
     ]) {
       final controller = DropletCarouselController(
         initialPage: count - 1,
@@ -1804,5 +1810,351 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       controller.dispose();
     }
+  });
+  testWidgets('directional loop guard falls back for small peeking counts', (
+    tester,
+  ) async {
+    for (final (count, fraction) in [(4, 0.4), (4, 0.5), (5, 0.3)]) {
+      final controller = DropletCarouselController(
+        initialPage: count - 1,
+        viewportFraction: fraction,
+      );
+      final changed = <int>[];
+      await tester.pumpWidget(
+        host(
+          carousel(
+            itemCount: count,
+            controller: controller,
+            onPageChanged: changed.add,
+            itemBuilder: (context, logical) =>
+                _StatefulPage(logical: logical, onState: (_) {}),
+          ),
+        ),
+      );
+      await tester.pump();
+      final box = tester.getRect(find.byType(PageView));
+      await tester.drag(
+        find.byType(PageView),
+        Offset(-box.width * fraction, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        controller.index,
+        count - 1,
+        reason: '($count, $fraction) must fall back instead of blank wrapping',
+      );
+      expect(changed, isEmpty);
+      final seen = <int>{};
+      for (final element in find.byType(_StatefulPage).evaluate()) {
+        final logical = (element.widget as _StatefulPage).logical;
+        expect(seen.add(logical), isTrue);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      controller.dispose();
+    }
+  });
+
+  testWidgets('long delta loop glide stays inside safe target window', (
+    tester,
+  ) async {
+    final controller = DropletCarouselController(
+      initialPage: 0,
+      viewportFraction: 0.5,
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      host(
+        carousel(
+          itemCount: 5,
+          controller: controller,
+          itemBuilder: (context, logical) =>
+              _StatefulPage(logical: logical, onState: (_) {}),
+        ),
+      ),
+    );
+    await tester.pump();
+    final before = _pageStates(tester);
+    expect(controller.index, 0);
+    final travel = controller.animateToPage(
+      2,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.linear,
+    );
+    expect(controller.index, 2);
+    expect(controller.page, closeTo(0, 1e-9));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    final physical = tester.widget<PageView>(find.byType(PageView)).controller!;
+    expect(physical.page, greaterThan(1));
+    expect(physical.page, lessThan(3));
+    expect(controller.page, closeTo(1, 0.08));
+    await tester.pumpAndSettle();
+    await travel;
+    expect(controller.page, closeTo(2, 1e-6));
+    final after = _pageStates(tester);
+    for (final entry in after.entries) {
+      if (before.containsKey(entry.key)) {
+        expect(identical(before[entry.key], entry.value), isTrue);
+      }
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'replacing physical mid-scroll resets scroll flags for autoplay',
+    (tester) async {
+      final controller = DropletCarouselController();
+      addTearDown(controller.dispose);
+      final changed = <int>[];
+      Widget build(int count) => host(
+        carousel(
+          itemCount: count,
+          controller: controller,
+          autoplay: true,
+          onPageChanged: changed.add,
+        ),
+      );
+      await tester.pumpWidget(build(4));
+      await tester.pump();
+      final drag = await tester.startGesture(
+        tester.getCenter(find.byType(PageView)),
+      );
+      await drag.moveBy(const Offset(-30, 0));
+      await tester.pump();
+      expect(controller.page!, greaterThan(0));
+      expect(changed, isEmpty);
+
+      await tester.pumpWidget(build(5));
+      await drag.up();
+      await tester.pump();
+      await advance(tester);
+      expect(changed, isNotEmpty);
+      expect(controller.index, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('itemCount clamp callback is deduplicated across a jump', (
+    tester,
+  ) async {
+    final controller = DropletCarouselController(initialPage: 4);
+    addTearDown(controller.dispose);
+    final changed = <int>[];
+    Widget build(int count) => host(
+      carousel(
+        itemCount: count,
+        controller: controller,
+        onPageChanged: changed.add,
+      ),
+    );
+    await tester.pumpWidget(build(5));
+    await tester.pump();
+    await tester.pumpWidget(build(3), phase: EnginePhase.build);
+    controller.jumpToPage(2);
+    await tester.pump();
+    expect(changed, [2]);
+    expect(controller.index, 2);
+    expect(controller.page, closeTo(2, 1e-6));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('retargeting a mid-flight animateToPage keeps fractional page', (
+    tester,
+  ) async {
+    final controller = DropletCarouselController(initialPage: 0);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      host(carousel(itemCount: 6, controller: controller)),
+    );
+    await tester.pump();
+    final first = controller.animateToPage(
+      3,
+      duration: const Duration(seconds: 2),
+      curve: Curves.linear,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 750));
+    final before = controller.page!;
+    expect(before, greaterThan(1));
+    expect(before, lessThan(2));
+    final second = controller.animateToPage(
+      2,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.linear,
+    );
+    expect(controller.page, closeTo(before, 1e-6));
+    await tester.pump();
+    expect(controller.page!, closeTo(before, 0.05));
+    await tester.pumpAndSettle();
+    await first;
+    await second;
+    expect(controller.page, closeTo(2, 1e-6));
+    expect(controller.index, 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('external controls rebuild only on discrete index changes', (
+    tester,
+  ) async {
+    final controller = DropletCarouselController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      host(
+        Column(
+          children: [
+            Expanded(
+              child: carousel(
+                itemCount: 5,
+                controller: controller,
+                itemBuilder: (context, index) =>
+                    Center(child: Text('Page $index')),
+              ),
+            ),
+            DropletCarouselControls(
+              controller: controller,
+              itemCount: 5,
+              loop: false,
+              showPlayPause: false,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final stepElements = find
+        .byWidgetPredicate(
+          (w) => w.runtimeType.toString() == '_CarouselStepButton',
+        )
+        .evaluate()
+        .toSet();
+    final indicatorElement = tester.element(
+      find.byType(DropletCarouselIndicators),
+    );
+    var builds = 0;
+    debugOnRebuildDirtyWidget = (element, builtOnce) {
+      if (stepElements.contains(element) || element == indicatorElement) {
+        builds++;
+      }
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(PageView)),
+    );
+    await gesture.moveBy(const Offset(-40, 0));
+    await tester.pump();
+    expect(controller.page!, greaterThan(0));
+    expect(controller.index, 0);
+    expect(builds, 0);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(controller.index, 0);
+    expect(builds, 0);
+
+    final next = controller.nextPage(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.linear,
+    );
+    await tester.pumpAndSettle();
+    await next;
+    expect(controller.index, 1);
+    expect(builds, greaterThan(0));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('scroll semantics report logical slide indices', (tester) async {
+    final handle = tester.ensureSemantics();
+    int? scrollIndex() {
+      int? found;
+      void visit(SemanticsNode node) {
+        if (found == null && node.scrollIndex != null) {
+          found = node.scrollIndex;
+        }
+        node.visitChildren((child) {
+          visit(child);
+          return true;
+        });
+      }
+
+      // ignore: deprecated_member_use
+      final owner = tester.binding.pipelineOwner.semanticsOwner!;
+      visit(owner.rootSemanticsNode!);
+      return found;
+    }
+
+    final controller = DropletCarouselController(initialPage: 3);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      host(
+        carousel(
+          itemCount: 5,
+          controller: controller,
+          itemBuilder: (context, index) =>
+              Semantics(label: 'Page $index', child: Text('Page $index')),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(controller.index, 3);
+    expect(scrollIndex(), 3);
+    controller.jumpToPage(1);
+    await tester.pump();
+    expect(controller.index, 1);
+    expect(scrollIndex(), 1);
+    expect(tester.takeException(), isNull);
+    handle.dispose();
+  });
+  testWidgets('peeking scroll semantics expose logical child indices', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final controller = DropletCarouselController(
+      initialPage: 3,
+      viewportFraction: 0.5,
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      host(
+        carousel(
+          itemCount: 5,
+          controller: controller,
+          itemBuilder: (context, index) =>
+              Semantics(label: 'Page $index', child: Text('Page $index')),
+        ),
+      ),
+    );
+    await tester.pump();
+    int? scrollIndex;
+    final pageIndexes = <int>{};
+    void visit(SemanticsNode node) {
+      if (node.scrollIndex != null) scrollIndex ??= node.scrollIndex;
+      final label = node.label;
+      if (label.startsWith('Page ')) {
+        final parsed = int.tryParse(label.split('\n').first.substring(5));
+        if (parsed != null) pageIndexes.add(node.indexInParent!);
+      }
+      node.visitChildren((child) {
+        visit(child);
+        return true;
+      });
+    }
+
+    // ignore: deprecated_member_use
+    final owner = tester.binding.pipelineOwner.semanticsOwner!;
+    visit(owner.rootSemanticsNode!);
+    expect(scrollIndex, 2);
+    expect(pageIndexes, containsAll(<int>[2, 3, 4]));
+    expect(pageIndexes.any((i) => i < 2), isFalse);
+
+    controller.jumpToPage(1);
+    await tester.pump();
+    scrollIndex = null;
+    pageIndexes.clear();
+    visit(owner.rootSemanticsNode!);
+    expect(scrollIndex, 0);
+    expect(pageIndexes, containsAll(<int>[0, 1, 2]));
+    expect(tester.takeException(), isNull);
+    handle.dispose();
   });
 }

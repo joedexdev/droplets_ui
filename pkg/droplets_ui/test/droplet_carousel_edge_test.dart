@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:droplets_ui/src/controls/droplet_carousel.dart';
 import 'package:droplets_ui/src/controls/droplet_carousel_edge.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -816,6 +817,278 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  test('edge cyclic delta folds whole-period recenter jumps', () {
+    expect(carouselEdgeCyclicDelta(-1360, 1700), closeTo(340, 1e-9));
+    expect(carouselEdgeCyclicDelta(340, 1700), closeTo(340, 1e-9));
+    expect(carouselEdgeCyclicDelta(1360, 1700), closeTo(-340, 1e-9));
+    expect(carouselEdgeCyclicDelta(-1700, 1700), closeTo(0, 1e-9));
+    expect(carouselEdgeCyclicDelta(double.nan, 1700), isNaN);
+    expect(carouselEdgeCyclicDelta(50, 0), 50);
+  });
+
+  testWidgets('recenter keeps bend shift continuous and adds no capture', (
+    tester,
+  ) async {
+    DropletCarouselEdge.debugCaptureCount = 0;
+    final controller = DropletCarouselController(
+      initialPage: 1,
+      viewportFraction: 0.5,
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(devicePixelRatio: 1),
+          child: Center(
+            child: SizedBox(
+              width: 680,
+              height: 360,
+              child: DropletCarousel.builder(
+                controller: controller,
+                itemCount: 5,
+                bend: _bend,
+                slideGap: 16,
+                itemBuilder: _plainPage,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(DropletCarouselEdge), findsOneWidget);
+    final initialCaptures = DropletCarouselEdge.debugCaptureCount;
+    expect(initialCaptures, greaterThanOrEqualTo(1));
+    final edgeElement = tester.element(find.byType(DropletCarouselEdge));
+    final physical = tester.widget<PageView>(find.byType(PageView)).controller!;
+    final shifts = <double>[];
+    void record() {
+      shifts.add(DropletCarouselEdge.debugShiftOf(edgeElement));
+    }
+
+    physical.addListener(record);
+    await tester.drag(find.byType(PageView), const Offset(-210, 0));
+    await tester.pumpAndSettle();
+    physical.removeListener(record);
+    expect(controller.index, 2);
+    final unit = 680 * 0.5;
+    expect(shifts, isNotEmpty);
+    expect(
+      shifts.every((s) => s.isFinite && s.abs() <= unit + 1),
+      isTrue,
+      reason: 'cyclic recenter must not jump by count*unit: $shifts',
+    );
+    expect(
+      shifts.any((s) => s > unit * 0.9),
+      isTrue,
+      reason: 'drag shift should approach one page: $shifts',
+    );
+    expect(DropletCarouselEdge.debugCaptureCount, initialCaptures + 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('explicit carousel jump recaptures bend source once', (
+    tester,
+  ) async {
+    DropletCarouselEdge.debugCaptureCount = 0;
+    final controller = DropletCarouselController(
+      initialPage: 1,
+      viewportFraction: 0.5,
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(devicePixelRatio: 1),
+          child: Center(
+            child: SizedBox(
+              width: 680,
+              height: 360,
+              child: DropletCarousel.builder(
+                controller: controller,
+                itemCount: 5,
+                bend: _bend,
+                slideGap: 16,
+                itemBuilder: _plainPage,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final initial = DropletCarouselEdge.debugCaptureCount;
+    expect(initial, greaterThanOrEqualTo(1));
+    controller.jumpToPage(3);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump();
+    expect(DropletCarouselEdge.debugCaptureCount, initial + 1);
+    expect(find.byType(ShaderMask), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ticking edge content does not capture during ballistic fling', (
+    tester,
+  ) async {
+    DropletCarouselEdge.debugCaptureCount = 0;
+    final controller = DropletCarouselController(
+      initialPage: 0,
+      viewportFraction: (308 + 16) / 680,
+    );
+    addTearDown(controller.dispose);
+    final ticking = ValueNotifier<bool>(false);
+    addTearDown(ticking.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(devicePixelRatio: 1),
+          child: Center(
+            child: SizedBox(
+              width: 680,
+              height: 360,
+              child: DropletCarousel.builder(
+                controller: controller,
+                itemCount: 5,
+                bend: _bend,
+                slideGap: 16,
+                itemBuilder: (context, index) =>
+                    _TickingSlide(ticking: ticking, tint: index * 30),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final physical = tester.widget<PageView>(find.byType(PageView)).controller!;
+
+    ticking.value = true;
+    final gesture = await tester.startGesture(const Offset(500, 200));
+    await gesture.moveBy(
+      const Offset(-50, 0),
+      timeStamp: const Duration(milliseconds: 20),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    await gesture.moveBy(
+      const Offset(-50, 0),
+      timeStamp: const Duration(milliseconds: 40),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    await gesture.up(timeStamp: const Duration(milliseconds: 50));
+    final releaseCaptures = DropletCarouselEdge.debugCaptureCount;
+    expect(physical.position.isScrollingNotifier.value, isTrue);
+    var sawScrolling = false;
+    for (var i = 0; i < 120; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      if (physical.position.isScrollingNotifier.value) {
+        sawScrolling = true;
+        expect(
+          DropletCarouselEdge.debugCaptureCount,
+          releaseCaptures,
+          reason: 'capture started during ballistic scroll at frame $i',
+        );
+      } else {
+        break;
+      }
+    }
+    expect(sawScrolling, isTrue);
+    ticking.value = false;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 64));
+    await tester.pump();
+    final after = DropletCarouselEdge.debugCaptureCount;
+    expect(after - releaseCaptures, 1);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(DropletCarouselEdge.debugCaptureCount, after);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('edge capture retries after a dirty-paint skip', (tester) async {
+    DropletCarouselEdge.debugCaptureCount = 0;
+    final controller = DropletCarouselController(
+      viewportFraction: (308 + 16) / 680,
+    );
+    addTearDown(controller.dispose);
+    final revision = ValueNotifier<int>(0);
+    addTearDown(revision.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(devicePixelRatio: 1),
+          child: Center(
+            child: SizedBox(
+              width: 680,
+              height: 360,
+              child: DropletCarousel.builder(
+                controller: controller,
+                itemCount: 5,
+                bend: _bend,
+                slideGap: 16,
+                itemBuilder: (context, index) => ValueListenableBuilder<int>(
+                  valueListenable: revision,
+                  builder: (context, value, _) => ColoredBox(
+                    color: Color(0xFF334455 + (value + index) * 0x010101),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final initial = DropletCarouselEdge.debugCaptureCount;
+    expect(initial, greaterThanOrEqualTo(1));
+    final boundaryFinder = find
+        .descendant(
+          of: find.byType(DropletCarouselEdge),
+          matching: find.byType(RepaintBoundary),
+        )
+        .first;
+    final boundary = tester.renderObject<RenderRepaintBoundary>(boundaryFinder);
+    expect(boundary.debugNeedsPaint, isFalse);
+
+    revision.value++;
+    await tester.pump();
+    tester.binding.addPostFrameCallback((_) => boundary.markNeedsPaint());
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(DropletCarouselEdge.debugCaptureCount, initial);
+    await tester.pump();
+    expect(DropletCarouselEdge.debugCaptureCount, initial + 1);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(DropletCarouselEdge.debugCaptureCount, initial + 1);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Widget _plainPage(BuildContext context, int index) =>

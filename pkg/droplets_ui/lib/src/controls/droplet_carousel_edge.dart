@@ -249,6 +249,17 @@ const List<Color> carouselEdgeMaskColors = _maskColors;
 double carouselEdgeShift(double pixelsDelta, {required bool rtl}) =>
     rtl ? -pixelsDelta : pixelsDelta;
 
+/// Wrap a scroll delta to the shortest equivalent offset on a cyclic track.
+/// Rotation recentering can shift the reduced logical coordinate by a whole
+/// number of page periods; folding it here keeps the cached edge snapshot
+/// attached to the same visible slides across the recenter.
+@visibleForTesting
+double carouselEdgeCyclicDelta(double delta, double period) {
+  if (!delta.isFinite || !period.isFinite || period <= 0) return delta;
+  final half = period / 2;
+  return ((delta + half) % period) - half;
+}
+
 /// Opt-in progressive fade and blur at a carousel's two ends, matching the
 /// source `fade` prop on `GlassCarouselSlides` (glass-carousel.tsx at
 /// 64e81488). Off by default; the pinned demos use `bend` only.
@@ -368,6 +379,7 @@ class DropletCarouselEdge extends StatefulWidget {
     this.fade,
     this.contentRevision,
     this.visualOffset,
+    this.scrollNotificationsSuppressed,
   });
 
   static const String asset = 'packages/droplets_ui/shaders/carousel_edge.frag';
@@ -397,6 +409,20 @@ class DropletCarouselEdge extends StatefulWidget {
   /// by an internal physical-page jump.
   final double Function()? visualOffset;
 
+  /// Optional predicate for internal jump notifications that must not be
+  /// treated as user scrolls/capture boundaries by the edge cache.
+  final bool Function()? scrollNotificationsSuppressed;
+
+  /// Current cached-source shift for tests.
+  @visibleForTesting
+  static double debugShiftOf(Element element) {
+    if (element is StatefulElement) {
+      final state = element.state;
+      if (state is _DropletCarouselEdgeState) return state._shift.value;
+    }
+    return double.nan;
+  }
+
   @override
   State<DropletCarouselEdge> createState() => _DropletCarouselEdgeState();
 }
@@ -419,6 +445,8 @@ Future<ui.FragmentProgram?> _loadCarouselProgram() =>
       }
     });
 
+enum _CaptureOutcome { captured, skipped, retry }
+
 class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
   final GlobalKey _boundaryKey = GlobalKey();
   ui.FragmentShader? _shader;
@@ -431,6 +459,7 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
   bool _rtl = false;
   bool _scrollActive = false;
   Timer? _contentTimer;
+  int _captureRetryAttempts = 0;
   // A throttle, not a debounce: the first content paint opens a window and
   // later paints within it coalesce into the one capture at its close. A
   // continuously ticking video/painter therefore keeps refreshing the edge
@@ -517,6 +546,9 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_handleController);
       widget.controller.addListener(_handleController);
+      _scrollActive = false;
+      _contentTimer?.cancel();
+      _contentTimer = null;
       invalidate = true;
       _invalidateCache();
     }
@@ -544,6 +576,11 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
     if (oldWidget.axis != widget.axis ||
         oldWidget.slideGap != widget.slideGap ||
         oldWidget.itemCount != widget.itemCount) {
+      if (oldWidget.itemCount != widget.itemCount) {
+        _scrollActive = false;
+        _contentTimer?.cancel();
+        _contentTimer = null;
+      }
       invalidate = true;
       if (widget.bend != null) _invalidateCache();
     }
@@ -561,6 +598,13 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
     _scheduleCapture();
   }
 
+  bool get _isScrolling {
+    final controller = widget.controller;
+    return controller.hasClients &&
+        controller.positions.length == 1 &&
+        controller.position.isScrollingNotifier.value;
+  }
+
   void _handleController() {
     final controller = widget.controller;
     final source = _source;
@@ -568,7 +612,15 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
     if (source == null || !identical(source.controller, controller)) return;
     final visualPixels =
         widget.visualOffset?.call() ?? controller.position.pixels;
-    final delta = visualPixels - source.pixelsAlong;
+    var delta = visualPixels - source.pixelsAlong;
+    if (widget.visualOffset != null) {
+      final position = controller.position;
+      final period =
+          position.viewportDimension *
+          controller.viewportFraction *
+          widget.itemCount;
+      delta = carouselEdgeCyclicDelta(delta, period);
+    }
     // Horizontal RTL reverses the visual travel: increasing pixels moves the
     // slides right, so the cached source sample must move the other way.
     _shift.value = widget.axis == Axis.horizontal
@@ -583,50 +635,69 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
     _contentTimer?.cancel();
     _contentTimer = null;
     if (_captureScheduled) return;
+    _captureRetryAttempts = 0;
     _captureScheduled = true;
     final epoch = ++_captureEpoch;
+    _scheduleCaptureFrame(epoch);
+  }
+
+  void _scheduleCaptureFrame(int epoch) {
     WidgetsBinding.instance.ensureVisualUpdate();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _captureScheduled = false;
       if (!mounted || !_loaded || epoch != _captureEpoch) return;
-      _capture();
+      final outcome = _capture();
+      if (outcome == _CaptureOutcome.retry && _captureRetryAttempts < 2) {
+        _captureRetryAttempts++;
+        _captureScheduled = true;
+        _scheduleCaptureFrame(epoch);
+      }
     });
   }
 
-  void _capture() {
-    if (!mounted || _shader == null || widget.bend == null) return;
+  _CaptureOutcome _capture() {
+    if (!mounted || _shader == null || widget.bend == null) {
+      return _CaptureOutcome.skipped;
+    }
+    if (_scrollActive || _isScrolling) return _CaptureOutcome.skipped;
     final signature = _signature ?? _readSignature(context);
     final render = _boundaryKey.currentContext?.findRenderObject();
     if (render is! RenderRepaintBoundary ||
         !render.attached ||
         !render.hasSize) {
-      return;
+      return _CaptureOutcome.retry;
     }
-    if (render.size.isEmpty || render.debugNeedsPaint) return;
+    if (render.size.isEmpty || render.debugNeedsPaint) {
+      // A dirty boundary became paint-clean after the next frame; retry once
+      // rather than dropping the requested refresh entirely.
+      return _CaptureOutcome.retry;
+    }
     final viewport = render.size;
     final area = viewport.width * viewport.height;
-    if (!area.isFinite || area <= 0) return;
+    if (!area.isFinite || area <= 0) return _CaptureOutcome.skipped;
     final dpr =
         MediaQuery.maybeDevicePixelRatioOf(context) ??
         View.of(context).devicePixelRatio;
     var ratio = math.min(2.0, dpr.isFinite && dpr > 0 ? dpr : 1.0);
     // Pixel budget and texture dimension caps, so wide/DPR carousels never
     // block the UI thread with an oversized synchronous snapshot.
-    if (area > DropletCarouselEdge.maxSnapshotPixels) return;
+    if (area > DropletCarouselEdge.maxSnapshotPixels) {
+      return _CaptureOutcome.skipped;
+    }
     ratio = math.min(
       ratio,
       math.sqrt(DropletCarouselEdge.maxSnapshotPixels / area),
     );
     final longest = math.max(viewport.width, viewport.height);
     ratio = math.min(ratio, DropletCarouselEdge.maxSnapshotDimension / longest);
-    if (!ratio.isFinite || ratio <= 0.01) return;
+    if (!ratio.isFinite || ratio <= 0.01) return _CaptureOutcome.skipped;
     ui.Image? image;
     try {
       image = render.toImageSync(pixelRatio: ratio);
     } catch (_) {
       image = null;
     }
-    if (image == null) return;
+    if (image == null) return _CaptureOutcome.retry;
     final controller = widget.controller;
     final horizontal = widget.axis == Axis.horizontal;
     final along = horizontal ? viewport.width : viewport.height;
@@ -657,28 +728,32 @@ class _DropletCarouselEdgeState extends State<DropletCarouselEdge> {
     if (old != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => old.image.dispose());
     }
+    return _CaptureOutcome.captured;
   }
 
   void _handleContentPaint() {
-    if (!mounted || _scrollActive || _source == null) return;
+    if (!mounted || _scrollActive || _isScrolling || _source == null) return;
     // A capture already scheduled for this frame renders the latest state.
     if (_captureScheduled || _contentTimer != null) return;
     _contentTimer = Timer(_contentSettle, () {
       _contentTimer = null;
-      if (!mounted || _scrollActive || _source == null) return;
+      if (!mounted || _scrollActive || _isScrolling || _source == null) return;
       _scheduleCapture();
     });
   }
 
   bool _handleScroll(ScrollNotification notification) {
     if (notification.depth != 0) return false;
+    if (widget.scrollNotificationsSuppressed?.call() ?? false) return false;
     if (notification is ScrollStartNotification) {
       _scrollActive = true;
       _contentTimer?.cancel();
       _contentTimer = null;
-    } else if (notification is ScrollEndNotification ||
-        notification is UserScrollNotification &&
-            notification.direction == ScrollDirection.idle) {
+    } else if (notification is ScrollEndNotification) {
+      // UserScrollNotification(idle) is emitted when a drag hands off to a
+      // ballistic fling, before the scroll actually stops. Only the real
+      // ScrollEnd ends suppression; the post-frame capture sees the settled
+      // non-scrolling position.
       _scrollActive = false;
       _contentTimer?.cancel();
       _contentTimer = null;

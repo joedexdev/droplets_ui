@@ -282,7 +282,10 @@ class DropletCarouselController extends ChangeNotifier {
   }
 }
 
-int _controllerIndex(DropletCarouselController controller, {int? itemCount}) {
+int _controllerLogicalIndex(
+  DropletCarouselController controller, {
+  int? itemCount,
+}) {
   var page = controller.index ?? controller.initialPage;
   if (itemCount != null && itemCount > 0) {
     page = page.clamp(0, itemCount - 1);
@@ -296,7 +299,7 @@ int? _stepTarget(
   bool loop,
   bool previous,
 ) {
-  final current = _controllerIndex(controller, itemCount: itemCount);
+  final current = _controllerLogicalIndex(controller, itemCount: itemCount);
   final count = itemCount;
   if (count != null) {
     if (count <= 1) return null;
@@ -435,6 +438,8 @@ class _DropletCarouselState extends State<DropletCarousel>
   bool _loopActive = false;
   bool _suppressPhysicalPage = false;
   bool _suppressScrollNotifications = false;
+  bool _suppressEdgeScrollNotifications = false;
+  int _jumpSuppressionDepth = 0;
   Completer<void>? _pendingAnimation;
   int _animationSerial = 0;
 
@@ -476,10 +481,19 @@ class _DropletCarouselState extends State<DropletCarousel>
   static int _mod(int value, int count) =>
       count <= 0 ? 0 : ((value % count) + count) % count;
 
+  static double _modDouble(double value, int count) {
+    if (count <= 0) return 0;
+    final wrapped = value % count;
+    final result = wrapped < 0 ? wrapped + count : wrapped;
+    return result >= count ? 0 : result;
+  }
+
   static int _neighborRadiusFor(double fraction) {
     if (!fraction.isFinite || fraction <= 0) return 0;
     final value = 1 / (2 * fraction) - 0.5;
-    return value <= 0 ? 0 : value.ceil();
+    if (value <= 0) return 0;
+    if (!value.isFinite || value > (1 << 20)) return 1 << 20;
+    return value.ceil();
   }
 
   /// Maximum number of page cells a viewport can intersect at a fractional
@@ -495,13 +509,22 @@ class _DropletCarouselState extends State<DropletCarousel>
   }
 
   /// Mirrors source `canLoop`: maxScroll >= 2 * step - 1 requires at least
-  /// three pages for integer page steps of at least one pixel, and the
-  /// viewport must not cover more cells than there are unique logical pages.
-  /// Otherwise a cyclic ring would have to show the same page at both edges.
+  /// three pages for integer page steps of at least one pixel. A single
+  /// one-page drag in either direction must also stay fully inside the
+  /// physical ring: with `r` neighbors visible around a centered page, the
+  /// center needs `r + 1` slots of room on both sides (`2r + 3` slots total).
+  /// Finally, every shortest programmatic glide (up to `count ~/ 2` pages)
+  /// must fit between two fully-covered integer slots. Otherwise the loop
+  /// falls back to a finite track rather than exposing blank edges or
+  /// duplicating pages.
   static bool _canLoopFor(int count, double fraction) {
     if (count < 3) return false;
     if (!fraction.isFinite || fraction <= 0) return false;
-    return count >= _maxViewportSlotsFor(fraction);
+    final radius = _neighborRadiusFor(fraction);
+    final coverage = math.max(2 * radius + 3, _maxViewportSlotsFor(fraction));
+    if (count < coverage) return false;
+    final safeWindow = count - 1 - 2 * radius;
+    return safeWindow >= count ~/ 2;
   }
 
   int _logicalForSlot(int slot) {
@@ -522,8 +545,7 @@ class _DropletCarouselState extends State<DropletCarousel>
     final count = widget.itemCount;
     if (count <= 0) return 0;
     if (!_loopActive) return physicalPage.clamp(0.0, count - 1.0).toDouble();
-    final raw = (physicalPage + _rotation) % count;
-    return raw < 0 ? raw + count : raw;
+    return _modDouble(physicalPage + _rotation, count);
   }
 
   double get _controllerPage {
@@ -581,6 +603,16 @@ class _DropletCarouselState extends State<DropletCarousel>
   }
 
   void _replacePhysical(int logicalInitial) {
+    // The old PageView is torn down without a ScrollEndNotification, so any
+    // in-progress scroll state it owned must be cleared before autoplay can
+    // resume.
+    _scrollInProgress = false;
+    _userScrolling = false;
+    _autoplayRestartPending = false;
+    _jumpSuppressionDepth = 0;
+    _suppressScrollNotifications = false;
+    _suppressEdgeScrollNotifications = false;
+    _suppressPhysicalPage = false;
     final old = _physical;
     old?.removeListener(_handlePhysicalScroll);
     if (old != null) {
@@ -713,8 +745,7 @@ class _DropletCarouselState extends State<DropletCarousel>
       _reconcileScheduled = false;
       if (!mounted || _disposed) return;
       if (_pendingClamp == _index && widget.itemCount > 0) {
-        _reportedIndex = _index;
-        widget.onPageChanged?.call(_index);
+        _notifyPageChanged(_index);
         _carouselController._notify();
       }
       _pendingClamp = null;
@@ -816,16 +847,55 @@ class _DropletCarouselState extends State<DropletCarousel>
     });
   }
 
-  void _jumpPhysical(int page) {
+  void _jumpPhysical(int page, {bool suppressEdge = false}) =>
+      _jumpPhysicalPage(page.toDouble(), suppressEdge: suppressEdge);
+
+  void _jumpPhysicalPage(double page, {bool suppressEdge = false}) {
     final physical = _physical;
-    if (physical == null || !physical.hasClients) return;
+    if (physical == null ||
+        !physical.hasClients ||
+        physical.positions.length != 1) {
+      return;
+    }
+    final position = physical.position;
+    if (!position.hasPixels || !position.hasViewportDimension) return;
+    final currentPage = physical.page;
+    if (currentPage == null || !currentPage.isFinite) return;
+    final unit =
+        position.viewportDimension * _carouselController.viewportFraction;
+    if (!unit.isFinite || unit <= 0) return;
+    final count = widget.itemCount;
+    final target = count <= 0 ? 0.0 : page.clamp(0.0, (count - 1).toDouble());
+    final targetPixels = position.pixels + (target - currentPage) * unit;
+    _jumpPixels(targetPixels, suppressEdge: suppressEdge);
+  }
+
+  void _jumpPixels(double pixels, {bool suppressEdge = false}) {
+    final physical = _physical;
+    if (physical == null ||
+        !physical.hasClients ||
+        physical.positions.length != 1) {
+      return;
+    }
+    // Suppress only the synchronous notifications dispatched by jumpTo.
+    // Restoring immediately (with a nesting depth for safety) avoids stale
+    // post-frame callbacks clearing a later jump's suppression early, and
+    // leaves the following animateToPage's ScrollStart/End visible.
+    _jumpSuppressionDepth++;
+    final previousEdgeSuppression = _suppressEdgeScrollNotifications;
     _suppressScrollNotifications = true;
     _suppressPhysicalPage = true;
-    physical.jumpToPage(page);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _suppressScrollNotifications = false;
-      _suppressPhysicalPage = false;
-    });
+    _suppressEdgeScrollNotifications = previousEdgeSuppression || suppressEdge;
+    try {
+      physical.position.jumpTo(pixels);
+    } finally {
+      _jumpSuppressionDepth--;
+      _suppressEdgeScrollNotifications = previousEdgeSuppression;
+      if (_jumpSuppressionDepth == 0) {
+        _suppressScrollNotifications = false;
+        _suppressPhysicalPage = false;
+      }
+    }
   }
 
   void _recenterAtRest({required int logical}) {
@@ -847,7 +917,7 @@ class _DropletCarouselState extends State<DropletCarousel>
     setState(() {
       _rotation = newRotation;
     });
-    _jumpPhysical(center);
+    _jumpPhysical(center, suppressEdge: true);
     _carouselController._notify();
   }
 
@@ -988,6 +1058,73 @@ class _DropletCarouselState extends State<DropletCarousel>
     }
   }
 
+  ({double start, int targetSlot, int rotation})? _planLoopGlide({
+    required double physicalPage,
+    required int targetLogical,
+  }) {
+    final count = widget.itemCount;
+    final fraction = _carouselController.viewportFraction;
+    if (count <= 0 || !fraction.isFinite || fraction <= 0) return null;
+    final halfViewport = 1 / (2 * fraction);
+    final safeLow = math.max(0.0, halfViewport - 0.5);
+    final safeHigh = math.min(
+      (count - 1).toDouble(),
+      count - halfViewport - 0.5,
+    );
+    if (safeHigh < safeLow) return null;
+    final firstSafeSlot = _neighborRadius;
+    final lastSafeSlot = count - 1 - _neighborRadius;
+    if (firstSafeSlot > lastSafeSlot) return null;
+    final centerLogical = _modDouble(physicalPage + _rotation, count);
+    const epsilon = 1e-7;
+
+    double? bestStart;
+    int? bestTargetSlot;
+    int? bestRotation;
+    var bestTravel = double.infinity;
+    var bestForward = false;
+    var bestRotationDistance = 1 << 30;
+    var bestJump = double.infinity;
+    for (var slot = firstSafeSlot; slot <= lastSafeSlot; slot++) {
+      final rotation = _mod(targetLogical - slot, count);
+      final start = _modDouble(centerLogical - rotation, count);
+      if (start < safeLow - epsilon || start > safeHigh + epsilon) continue;
+      final travel = (slot - start).abs();
+      final forward = slot >= start;
+      var rotationDistance = (rotation - _rotation).abs();
+      if (rotationDistance > count ~/ 2) {
+        rotationDistance = count - rotationDistance;
+      }
+      final jump = (start - physicalPage).abs();
+      final sameTravel = (travel - bestTravel).abs() <= epsilon;
+      final better =
+          travel < bestTravel - epsilon ||
+          (sameTravel &&
+              ((forward && !bestForward) ||
+                  (forward == bestForward &&
+                      (rotationDistance < bestRotationDistance ||
+                          (rotationDistance == bestRotationDistance &&
+                              jump < bestJump - epsilon)))));
+      if (better) {
+        bestStart = start;
+        bestTargetSlot = slot;
+        bestRotation = rotation;
+        bestTravel = travel;
+        bestForward = forward;
+        bestRotationDistance = rotationDistance;
+        bestJump = jump;
+      }
+    }
+    if (bestStart == null || bestTargetSlot == null || bestRotation == null) {
+      return null;
+    }
+    return (
+      start: bestStart,
+      targetSlot: bestTargetSlot,
+      rotation: bestRotation,
+    );
+  }
+
   Future<void> _startProgrammatic(Duration duration, Curve curve, int target) {
     if (!mounted || _disposed) return Future<void>.value();
     final count = widget.itemCount;
@@ -997,21 +1134,14 @@ class _DropletCarouselState extends State<DropletCarousel>
     final wasNavigating = _navigating;
     _navigating = false;
     final physical = _physical;
-    final hadClients = physical != null && physical.hasClients;
-    int fromLogical = _index;
-    int currentSlot = 0;
+    final hadClients =
+        physical != null &&
+        physical.hasClients &&
+        physical.positions.length == 1;
+    double? rawPage;
     if (hadClients) {
       final raw = physical.page;
-      if (raw != null && raw.isFinite) {
-        currentSlot = raw.round().clamp(0, count - 1);
-        if ((raw - currentSlot).abs() > 1e-6) {
-          _jumpPhysical(currentSlot);
-        }
-        fromLogical = _logicalForSlot(currentSlot);
-      }
-    } else if (_loopActive) {
-      currentSlot = count ~/ 2;
-      fromLogical = _index;
+      if (raw != null && raw.isFinite) rawPage = raw;
     }
     final stopAtEnd =
         !widget.loop && count > 1 && _playing && bounded >= count - 1;
@@ -1035,65 +1165,51 @@ class _DropletCarouselState extends State<DropletCarousel>
       if (!completer.isCompleted) completer.complete();
       return completer.future;
     }
-    if (_loopActive) {
-      final rawDelta = _mod(bounded - fromLogical, count);
-      final delta = rawDelta > count ~/ 2 ? rawDelta - count : rawDelta;
-      if (delta == 0) {
-        _recenterAtRest(logical: bounded);
-        _navigating = false;
-        if (identical(_pendingAnimation, completer)) _pendingAnimation = null;
-        _syncAutoplay();
-        if (!completer.isCompleted) completer.complete();
-        return completer.future;
-      }
-      final radius = _neighborRadius;
-      var low = math.max(radius, radius - delta);
-      var high = math.min(count - 1 - radius, count - 1 - radius - delta);
-      if (low > high) {
-        low = math.max(0, -delta);
-        high = math.min(count - 1, count - 1 - delta);
-      }
-      final startSlot = currentSlot.clamp(low, high);
-      final newRotation = _mod(_rotation + currentSlot - startSlot, count);
-      final targetSlot = startSlot + delta;
-      if (newRotation != _rotation) {
-        setState(() => _rotation = newRotation);
-      }
-      if (startSlot != currentSlot) _jumpPhysical(startSlot);
-      if (_reduced || duration.inMicroseconds <= 0) {
-        _jumpPhysical(targetSlot);
-        _finishProgrammatic(serial, bounded, completer);
-        return completer.future;
-      }
-      _runProgrammaticAnimation(
-        physical,
-        serial,
-        bounded,
-        completer,
-        targetSlot: targetSlot,
-        duration: duration,
-        curve: curve,
-      );
-      return completer.future;
-    }
-    if (bounded == currentSlot && (_controllerPage - bounded).abs() < 1e-6) {
-      _navigating = false;
-      if (identical(_pendingAnimation, completer)) _pendingAnimation = null;
-      _syncAutoplay();
-      if (!completer.isCompleted) completer.complete();
-      return completer.future;
-    }
     if (_reduced || duration.inMicroseconds <= 0) {
-      _jumpPhysical(bounded);
+      if (_loopActive) {
+        final center = count ~/ 2;
+        final newRotation = _mod(bounded - center, count);
+        if (newRotation != _rotation) {
+          setState(() => _rotation = newRotation);
+        }
+        _jumpPhysical(center);
+      } else {
+        _jumpPhysical(bounded);
+      }
       _finishProgrammatic(serial, bounded, completer);
       return completer.future;
+    }
+    if (_loopActive) {
+      final fromPage = rawPage ?? (count ~/ 2).toDouble();
+      final plan = _planLoopGlide(
+        physicalPage: fromPage,
+        targetLogical: bounded,
+      );
+      if (plan != null) {
+        if (plan.rotation != _rotation) {
+          setState(() => _rotation = plan.rotation);
+        }
+        if ((plan.start - fromPage).abs() > 1e-6) {
+          _jumpPhysicalPage(plan.start, suppressEdge: true);
+        }
+        _runProgrammaticAnimation(
+          physical,
+          serial,
+          bounded,
+          completer,
+          targetSlot: plan.targetSlot,
+          duration: duration,
+          curve: curve,
+        );
+        return completer.future;
+      }
     }
     _runProgrammaticAnimation(
       physical,
       serial,
       bounded,
       completer,
-      targetSlot: bounded,
+      targetSlot: _loopActive ? _slotForLogical(bounded) : bounded,
       duration: duration,
       curve: curve,
     );
@@ -1144,7 +1260,7 @@ class _DropletCarouselState extends State<DropletCarousel>
           final centerRotation = _mod(targetLogical - center, count);
           if (current != center || centerRotation != _rotation) {
             setState(() => _rotation = centerRotation);
-            _jumpPhysical(center);
+            _jumpPhysical(center, suppressEdge: true);
           }
         }
       }
@@ -1240,7 +1356,7 @@ class _DropletCarouselState extends State<DropletCarousel>
           },
         );
     final physical = _physical!;
-    Widget pages = PageView.builder(
+    Widget pages = PageView.custom(
       key: ObjectKey(physical),
       controller: physical,
       scrollDirection: widget.scrollDirection,
@@ -1252,23 +1368,26 @@ class _DropletCarouselState extends State<DropletCarousel>
       // SDK projection/min-fling target law rather than PageScrollPhysics's
       // fixed half-page velocity threshold.
       pageSnapping: false,
-      itemCount: widget.itemCount,
       onPageChanged: _handlePhysicalPageChanged,
-      findChildIndexCallback: (Key key) {
-        if (key is ValueKey<int>) return _slotForLogical(key.value);
-        return null;
-      },
-      itemBuilder: (context, slot) {
-        final logical = _logicalForSlot(slot);
-        Widget page = widget.itemBuilder(context, logical);
-        if (widget.bend != null) {
-          page = _CarouselPagePaintObserver(
-            onPaint: _handlePagePaint,
-            child: page,
-          );
-        }
-        return KeyedSubtree(key: ValueKey<int>(logical), child: page);
-      },
+      childrenDelegate: SliverChildBuilderDelegate(
+        (context, slot) {
+          final logical = _logicalForSlot(slot);
+          Widget page = widget.itemBuilder(context, logical);
+          if (widget.bend != null) {
+            page = _CarouselPagePaintObserver(
+              onPaint: _handlePagePaint,
+              child: page,
+            );
+          }
+          return KeyedSubtree(key: ValueKey<int>(logical), child: page);
+        },
+        childCount: widget.itemCount,
+        findChildIndexCallback: (Key key) {
+          if (key is ValueKey<int>) return _slotForLogical(key.value);
+          return null;
+        },
+        semanticIndexCallback: (Widget _, int slot) => _logicalForSlot(slot),
+      ),
     );
     if (widget.bend != null || widget.fade != null) {
       pages = DropletCarouselEdge(
@@ -1280,6 +1399,7 @@ class _DropletCarouselState extends State<DropletCarousel>
         itemCount: widget.itemCount,
         contentRevision: widget.bend == null ? null : _contentRevision,
         visualOffset: _loopActive ? () => _visualPixels(physical) : null,
+        scrollNotificationsSuppressed: () => _suppressEdgeScrollNotifications,
         child: pages,
       );
     }
@@ -1545,20 +1665,28 @@ class _CarouselStepButton extends StatefulWidget {
 }
 
 class _CarouselStepButtonState extends State<_CarouselStepButton> {
+  int? _controllerIndexSnapshot;
+
   @override
   void initState() {
     super.initState();
+    _controllerIndexSnapshot = widget.controller?.index;
     widget.controller?.addListener(_changed);
     _refreshAfterFrame();
   }
 
   void _changed() {
+    final index = widget.controller?.index;
+    if (index == _controllerIndexSnapshot) return;
+    _controllerIndexSnapshot = index;
     if (mounted) setState(() {});
   }
 
   void _refreshAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      _controllerIndexSnapshot = widget.controller?.index;
+      setState(() {});
     });
   }
 
@@ -1568,6 +1696,7 @@ class _CarouselStepButtonState extends State<_CarouselStepButton> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller?.removeListener(_changed);
       widget.controller?.addListener(_changed);
+      _controllerIndexSnapshot = widget.controller?.index;
       _refreshAfterFrame();
     }
   }
@@ -1775,20 +1904,28 @@ class DropletCarouselIndicators extends StatefulWidget {
 typedef DropletCarouselIndicator = DropletCarouselIndicators;
 
 class _DropletCarouselIndicatorsState extends State<DropletCarouselIndicators> {
+  int? _controllerIndexSnapshot;
+
   @override
   void initState() {
     super.initState();
+    _controllerIndexSnapshot = widget.controller?.index;
     widget.controller?.addListener(_changed);
     _refreshAfterFrame();
   }
 
   void _changed() {
+    final index = widget.controller?.index;
+    if (index == _controllerIndexSnapshot) return;
+    _controllerIndexSnapshot = index;
     if (mounted) setState(() {});
   }
 
   void _refreshAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      _controllerIndexSnapshot = widget.controller?.index;
+      setState(() {});
     });
   }
 
@@ -1798,6 +1935,7 @@ class _DropletCarouselIndicatorsState extends State<DropletCarouselIndicators> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller?.removeListener(_changed);
       widget.controller?.addListener(_changed);
+      _controllerIndexSnapshot = widget.controller?.index;
       _refreshAfterFrame();
     }
   }
@@ -1818,7 +1956,10 @@ class _DropletCarouselIndicatorsState extends State<DropletCarouselIndicators> {
                 (scope != null
                     ? scope._index
                     : widget.controller != null
-                    ? _controllerIndex(widget.controller!, itemCount: count)
+                    ? _controllerLogicalIndex(
+                        widget.controller!,
+                        itemCount: count,
+                      )
                     : 0))
             .clamp(0, count - 1);
     ValueChanged<int>? handler = widget.onSelected;
