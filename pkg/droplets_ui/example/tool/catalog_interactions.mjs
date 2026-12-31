@@ -352,8 +352,8 @@ export const catalogInteractionPlan = Object.freeze({
     tap(label('Liquid lens',{roles:['group']}),null,'liquid-bar'),
   ],['Two independent controlled bars; pointer sample exercises both lens kinds.']),
   tabs_vertical_demo:plan([
-    tap(choice('Crop'),null,'select-crop'),
-    tap(choice('Layers'),null,'select-layers'),
+    tap(choice('Crop'),match(/Trim frame to 16:9 or 4:5/),'select-crop'),
+    tap(choice('Layers'),match(/Group, mask and reorder/),'select-layers'),
   ],['Vertical lens and drag geometry are local; exact label colour cut remains open.']),
 });
 

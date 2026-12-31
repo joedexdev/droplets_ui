@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { catalogHeroAsset, assertCatalogInteractionCoverage, runCatalogInteraction, returnedTileContainsOriginalPoint } from './catalog_interactions.mjs';
 import { createStableIndexTarget, catalogHeaderPresent } from './catalog_index_navigation.mjs';
+import { assertHardwareRenderer, verifyFlutterRuntime } from './browser_runtime.mjs';
 import { hashBuildArtifacts, RELEASE_BUILD_ARTIFACTS } from './build_artifacts.mjs';
 import { validateCompiledShaderAsset } from './compiled_shader.mjs';
 import { THEME_LABEL, THEME_LUMINANCE_DELTA, THEME_WITNESS_INTERVAL_MS, THEME_WITNESS_TIMEOUT_MS, THEME_WITNESS_VERSION, luminance, waitForThemeWitness } from './catalog_theme_witness.mjs';
@@ -36,6 +37,7 @@ const seconds = Number(arg('--timeout-seconds') ?? 180);
 const viewport = arg('--viewport') ?? 'all';
 const scope = arg('--scope') ?? 'full';
 const hardware = args.includes('--hardware');
+const requireWasm = args.includes('--require-wasm');
 const catalogTheme = arg('--catalog-theme') ?? 'light';
 const catalogContinue = args.includes('--catalog-continue');
 const catalogScrollDiagnostics = args.includes('--catalog-scroll-diagnostics');
@@ -61,7 +63,7 @@ const buildArtifacts = hashBuildArtifacts(build, {
 });
 const temp = mkdtempSync(join(tmpdir(), 'liquid-release-smoke-'));
 const profile = join(temp, 'chrome-profile');
-const harnessHelperFiles = ['browser_release_smoke.mjs', 'catalog_interactions.mjs', 'catalog_index_navigation.mjs', 'build_artifacts.mjs', 'compiled_shader.mjs', 'catalog_theme_witness.mjs'];
+const harnessHelperFiles = ['browser_release_smoke.mjs', 'browser_runtime.mjs', 'catalog_interactions.mjs', 'catalog_index_navigation.mjs', 'build_artifacts.mjs', 'compiled_shader.mjs', 'catalog_theme_witness.mjs'];
 const harnessHashes = Object.fromEntries(harnessHelperFiles.map(name => [name,
   createHash('sha256').update(readFileSync(join(here, name))).digest('hex')]));
 const harnessClosureSha256 = createHash('sha256').update(JSON.stringify(
@@ -856,6 +858,20 @@ async function runViewport(v) {
       throw new Error('Unexpected emulated mobile viewport/touch: ' + JSON.stringify(metrics));
     }
     report.labels[v.name] = { metrics, firstFrameUtc: new Date().toISOString() };
+    // The browser may advertise a GPU while the page falls back to CPU
+    // CanvasKit. Check this viewport's actual context and loaded entry.
+    const pageRenderer = hardware ? await evaluate(`(() => {
+      const gl = document.createElement('canvas').getContext('webgl2', {failIfMajorPerformanceCaveat:true});
+      if (!gl) return null;
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const name = ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return name;
+    })()`) : null;
+    report.labels[v.name].runtime = verifyFlutterRuntime({
+      viewport: v.name, requests: report.requests,
+      hardware, pageRenderer, requireWasm,
+    });
     if (scope === 'catalog' || scope === 'docs') {
       // Browser permission overrides are scoped to the attached DevTools
       // session. Keep that session alive through the actual clipboard copy.
@@ -2036,7 +2052,9 @@ try {
   origin = 'http://127.0.0.1:' + server.address().port;
   activeStep = 'Chrome DevToolsActivePort';
   child = spawn(chrome, [
-    '--headless', ...(hardware ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
+    '--headless', ...(hardware
+      ? ['--enable-gpu', ...(process.platform === 'darwin' ? ['--use-angle=metal', '--ignore-gpu-blocklist'] : [])]
+      : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
     '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
     '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
     '--window-size=1280,800', '--force-device-scale-factor=1',
@@ -2074,10 +2092,7 @@ try {
       : await readGpu();
     const renderer = report.gpu?.auxAttributes?.glRenderer ?? '';
     report.gpuRenderer = renderer;
-    if (hardware && (!renderer || /swiftshader|software|\bwarp\b|basic render/i.test(renderer))) {
-      throw new Error('Hardware mode requires a non-software renderer: ' + renderer);
-    }
-    if (hardware) report.browserMode = 'headless hardware verified; functional evidence only';
+    if (hardware) assertHardwareRenderer(renderer);
   }
   activeStep = 'Chrome page target';
   checkpoint();
@@ -2100,6 +2115,13 @@ try {
     source: "window.__liquidFirstFrame = false; window.addEventListener('flutter-first-frame', () => { window.__liquidFirstFrame = true; });",
   });
   for (const v of viewports) await runViewport(v);
+  if (hardware) {
+    if (report.browserEvents.some(event => event.args?.some?.(arg =>
+      typeof arg === 'string' && /falling back to CPU-only rendering/i.test(arg)))) {
+      throw new Error('Unexpected CPU-only Flutter fallback in hardware mode');
+    }
+    report.browserMode = 'headless hardware verified; functional evidence only';
+  }
   verifyBuildTree();
   if (report.errors.length || report.blockedExternal.length) {
     throw new Error('Browser runtime/network errors or external resource requests; see report');
