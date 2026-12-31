@@ -1243,5 +1243,24 @@
         }
       ]
     }
+  ],
+  "shaderSourceSha256": "9d9260f74e1be452ecc1d104613f6e29eef70f712aeef3ce01f04e1d1895aef5",
+  "variants": [
+    {
+      "name": "loop",
+      "validRuns": 2,
+      "sourceSha256": "9aea586d01b8d98c32b5fb40bc8ab852792a4f882531a8c8d81a210802ae2a02",
+      "compiledBytes": 25544,
+      "compiledSha256": "34c1f69c176e8f841e70dca7e52d46042df2622e88acfeea2650eb01bf9765fb",
+      "patch": "--- a/shaders/tabs_lens.frag\n+++ b/shaders/tabs_lens.frag\n@@ -41,9 +41,21 @@\n   return ink.rgb + (1.0 - ink.a) * base;\n }\n vec3 sampleTrack(vec2 p, float r) {\n+#ifdef IMPELLER_GRAPHICS_BACKEND\n+  // Keep a single copy of the composite in each sampling path. Preserve\n+  // both the single center fetch and the four diagonal taps in source order.\n+  int taps = r > 0.0 ? 4 : 1;\n+  vec3 sum = vec3(0.0);\n+  for (int i = 0; i < taps; ++i) {\n+    vec2 delta = vec2((i == 0 || i == 2) ? -r : r, i < 2 ? -r : r);\n+    sum += readTrack(p + delta);\n+  }\n+  return sum / float(taps);\n+#else\n   if (r <= 0.0) return readTrack(p);\n   return 0.25 * (readTrack(p + vec2(-r, -r)) + readTrack(p + vec2(r, -r))\n                + readTrack(p + vec2(-r, r)) + readTrack(p + vec2(r, r)));\n+#endif\n }\n \n void main() {\n"
+    },
+    {
+      "name": "fold",
+      "validRuns": 0,
+      "sourceSha256": "58fb210fee7a06d7318f95b28ea0fb36be3f20aa3ebabba4fb0234d59ce3b035",
+      "compiledBytes": 21864,
+      "compiledSha256": "2e165476066ebb01ae940230cab7850bd8353e37240e93ee69e593be56d241b5",
+      "patch": "--- a/shaders/tabs_lens.frag\n+++ b/shaders/tabs_lens.frag\n@@ -41,9 +41,21 @@\n   return ink.rgb + (1.0 - ink.a) * base;\n }\n vec3 sampleTrack(vec2 p, float r) {\n+#ifdef IMPELLER_GRAPHICS_BACKEND\n+  // Keep a single copy of the composite in each sampling path. Preserve\n+  // both the single center fetch and the four diagonal taps in source order.\n+  int taps = r > 0.0 ? 4 : 1;\n+  vec3 sum = vec3(0.0);\n+  for (int i = 0; i < taps; ++i) {\n+    vec2 delta = vec2((i == 0 || i == 2) ? -r : r, i < 2 ? -r : r);\n+    sum += readTrack(p + delta);\n+  }\n+  return sum / float(taps);\n+#else\n   if (r <= 0.0) return readTrack(p);\n   return 0.25 * (readTrack(p + vec2(-r, -r)) + readTrack(p + vec2(r, -r))\n                + readTrack(p + vec2(-r, r)) + readTrack(p + vec2(r, r)));\n+#endif\n }\n \n void main() {\n@@ -86,6 +98,21 @@\n     // LOD. The tab design unit is the unswollen height divided by 80.\n     float lod = mix(0.35, 2.2, pow(edge, 1.3)) * pc + log2(max(unit / px / 2.27, 0.001));\n     float r = lod > 0.01 ? 0.5 * px * (exp2(lod) - 1.0) : 0.0;\n+#ifdef IMPELLER_GRAPHICS_BACKEND\n+    // Share the label composite between the center and dispersed edge.\n+    vec2 split = bend * (0.12 * 0.35 * pc);\n+    int samples = edge > 0.0 && pc > 0.0 ? 3 : 1;\n+    vec3 glass = vec3(0.0);\n+    for (int i = 0; i < samples; ++i) {\n+      vec2 base = at + bend;\n+      if (i == 1) base += split;\n+      if (i == 2) base -= split;\n+      vec3 ink = sampleTrack(base, r);\n+      if (i == 0) glass = ink;\n+      if (i == 1) glass.r = ink.r;\n+      if (i == 2) glass.b = ink.b;\n+    }\n+#else\n     vec3 glass = sampleTrack(at + bend, r);\n     if (edge > 0.0 && pc > 0.0) {\n       vec2 split = bend * (0.12 * 0.35 * pc);\n@@ -93,6 +120,7 @@\n       glass.b = sampleTrack(at + bend - split, r).b;\n     }\n \n+#endif\n     float top = ((1.0 - smoothstep(-0.05, 0.75, ny)) * (1.0 - p.x / uHalf.x * 0.12) * 0.18 + 0.02) * pc;\n     float up = max(-dir.y, 0.0);\n     float down = max(dir.y, 0.0);\n"
+    }
   ]
 }

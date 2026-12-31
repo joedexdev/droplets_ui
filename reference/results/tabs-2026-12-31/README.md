@@ -31,3 +31,12 @@ For the component comparisons, use the all-demo JavaScript builds with the same 
 For macOS follow the [profile bundle procedure](../../../docs/measurements/macos-components-2026-12-30.md) with three rounds and the four Vertical Tabs entries only. Launch each dedicated profile bundle with `open -n -W --stdout OUTPUT --stderr ERRORS APP` and collect the component protocol from OUTPUT after the app closes. Retain lifecycle, trial and frame checks. The reported launch code belongs to the wrapper. The app itself must emit a successful results packet. Use the embedded Dart RSS value because the launcher's PID does not represent the app.
 
 For Gallery coverage, use the [catalog runner](../../../docs/reviews/catalog-2026-12-31.md) with `--hardware --require-wasm --catalog-selected-pages tabs,checkbox` on the staged Wasm artifact. Use the matching public source root and current-catalog manifest. A matching first frame and a browser identifying a GPU alone cannot establish which renderer drew the scene.
+
+### Native experiment sources
+
+The `variants[].patch` entries in [macos-loop.json](macos-loop.json) each apply independently to the public candidate shader from the package root. The `loop` variant shares the four diagonal fetches. The `fold` variant also shares the sampling code for the red and blue displacement. Only the first produced valid timings. Source and compiled hashes identify each trial. To reproduce in a disposable copy of the candidate, select one patch and apply it from the package directory.
+
+```sh
+jq -r '.variants[] | select(.name == "loop") | .patch' \
+  ../../reference/results/tabs-2026-12-31/macos-loop.json | patch -p1
+```

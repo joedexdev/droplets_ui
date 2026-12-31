@@ -1,5 +1,15 @@
 # Development preview status
 
+## Hybrid tab motion and Gallery update · 2026-12-31
+
+The [live Gallery](https://droplets.makerr.site/) serves **2d7ad2585423754a** from public source `bce7be7`. It replaces `0290521293716c75`. The development branch and Gallery include these changes. The runtime and CLI on pub.dev remain at **0.2.0-dev.4**.
+
+Basic and Vertical Tabs now draw the clear lens and shadow together and reuse the captured labels as the indicator moves. Checkbox demos use reference row spacing and support tapping the caption. Vertical Tabs motion error fell 71% in light mode and 77% in dark mode. Checkbox bounding-box error fell 76–86%. Resting Vertical Tabs error rose slightly.
+
+[Matched measurements](measurements/hybrid-tabs-2026-12-31.md) showed 12–24% less median browser CPU time over four selections. React also varied across runs and remained faster. CanvasKit recorded five intervals over 20 ms versus two before, while Skwasm recorded none in either build. On macOS, the median of total frame p95 increased 19% for selection and 22% for pointer motion. One selection frame reached 89.73 ms. No current Android device was visible in ADB. A 100× application speedup remains unproven.
+
+Both verification suites passed. The current Gallery run exercised Tabs and Checkbox in light and dark modes on desktop and emulated mobile. All 32 interactions, 24 source copies and 24 returns passed with Skwasm and Metal confirmed. The [full catalog walk](reviews/catalog-2026-12-31.md) below applies to the earlier dev.4 artifact. [Release checks](measurements/release-2026-12-31.md) cover hosting and public HTTPS verification.
+
 ## Fidelity, complete catalog and published dev.4 · 2026-12-31
 
 Runtime and source CLI **0.2.0-dev.4** are published. Downloaded archive SHA-256 checks pass and all 124 runtime / eight CLI Dart library files match the release checkout. Hosted Material/Cupertino and Widgets-only consumers pass eight tests; the published source installer generates the Carousel/Tabs/Slide compositions successfully.
