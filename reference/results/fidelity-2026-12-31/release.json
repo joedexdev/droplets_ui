@@ -1,0 +1,35 @@
+{
+  "schema": "droplets-dev4-release/1",
+  "version": "0.2.0-dev.4",
+  "runtimeSourceCommit": "a349de3ccecdde391539bca720d0effaf9199938",
+  "publishedCheckoutCommit": "27b05ca40480b32b58c9568d2c61879a52387f46",
+  "liveRelease": "0290521293716c75",
+  "previousRelease": "74b58e197ff47f8b",
+  "gallery": "https://droplets.makerr.site",
+  "archives": {
+    "droplets_ui": {
+      "version": "0.2.0-dev.4",
+      "sha256": "a7b5adf1d6e6847f4bb54c48f82678f4adc50a155a9320a81af28506cb740a30",
+      "archiveUrl": "https://pub.dev/api/archives/droplets_ui-0.2.0-dev.4.tar.gz"
+    },
+    "droplets_ui_cli": {
+      "version": "0.2.0-dev.4",
+      "sha256": "57946bf629fbbee46ecd5e6cdd57b567ea72758c05b7679ea40e3d3ab89c1de3",
+      "archiveUrl": "https://pub.dev/api/archives/droplets_ui_cli-0.2.0-dev.4.tar.gz"
+    }
+  },
+  "checks": {
+    "catalogCohorts": 4,
+    "placementsPerCohort": 92,
+    "codeCopiesReturnsPerCohort": 59,
+    "staticDemosPerTheme": 59,
+    "motionRecipesPerTheme": 6,
+    "mainPerformanceSamples": 288,
+    "focusedRepeatSamples": 48,
+    "hostedConsumerTests": 8,
+    "installedSourceConsumerTests": 1,
+    "liveHttpsVerification": "passed",
+    "coreLibraryFilesMatched": 124,
+    "cliLibraryFilesMatched": 8
+  }
+}

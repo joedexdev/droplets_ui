@@ -1,5 +1,18 @@
 # Development preview status
 
+## Fidelity, complete catalog and published dev.4 · 2026-12-31
+
+Runtime and source CLI **0.2.0-dev.4** are published. Downloaded archive SHA-256 checks pass and all 124 runtime / eight CLI Dart library files match the release checkout. Hosted Material/Cupertino and Widgets-only consumers pass eight tests; the published source installer generates the Carousel/Tabs/Slide compositions successfully.
+
+Source-derived Slide hybrid face/continuous shimmer, Basic Tabs geometry, floating-bar foreground and Carousel continuity/capture/semantics fixes are integrated. Helium independently rechecked all nine Carousel findings with no blockers. Both combined verification pipelines pass: 655 core tests, public 145 / private 140 Gallery tests, 25 CLI tests and eight consumers, plus generator, notice/font, API and 53 compiling snippet checks.
+
+The final Gallery catalog passes on **one immutable Wasm artifact** (source `a349de3`): desktop/mobile × light/dark, each 33 component pages, six guides, 92 placements/interactions, 59 source-copy/return checks and zero errors. All 59 static pairs pass readiness in both themes before/after. See [static and motion evidence](../reference/results/fidelity-2026-12-31/README.md) and [catalog audit](reviews/catalog-2026-12-31.md). Pixel identity, per-widget web shader activation and complete motion parity remain unclaimed.
+
+[Final web costs](measurements/browser-fidelity-2026-12-31.md) records 288 main-run plus 48 focused-repeat samples with actual Skwasm/CanvasKit on hardware Metal, serialized strict contention checks and matched interactions. All final Flutter main-run interaction samples have rAF p95 about 16.67ms and zero intervals above 50ms. CPU is mixed; Vertical Tabs/floating bars can remain costlier than React. The original large pooled Tabs regression is not reproduced consistently in focused repeats. No universal 50×/100× gain is achieved. Phone measurements retain their historical source identity; no final dev.4 phone result is claimed.
+
+Live Gallery release **0290521293716c75** replaces `74b58e197ff47f8b` with the exact catalog-tested build. Desktop/mobile Wasm docs smoke passes; the hosting activation verifies 431 packaged artifacts. Final public HTTPS verification results are recorded in the release log. The Pearl branding, self-hosted fonts, atomic release/rollback and security/cache rules are retained.
+
+
 ## Source motion, cache lifetime and complete catalog audit · 2026-12-30
 
 Runtime and CLI **0.2.0-dev.3** are published. Downloaded pub.dev archives and clean hosted consumers passed verification. The Gallery keeps the Pearl identity, adds self-hosted symbol fonts for code and shortcut labels, and documents Flutter-style callbacks and explicitly animated controls.

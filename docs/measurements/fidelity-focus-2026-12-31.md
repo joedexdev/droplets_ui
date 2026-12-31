@@ -159,3 +159,9 @@ Exclusive cost measurement starts 2026-12-31 09:15:49 UTC after functional captu
   not matched acceptance of Flutter motion or performance. Full 60 Hz frame
   parity, all gestures, physical touch hardware, and exclusive CPU performance
   remain root-owned/held.
+
+## Completed release checkpoint
+
+Runtime and source CLI 0.2.0-dev.4 are published and downloaded archive SHA-256 values verified; all runtime/CLI library files match the publishing checkout. Fresh hosted runtime consumers pass eight tests, and a fresh source-installed Carousel/Tabs/Slide project analyzes and passes a logical-controller/Gallery example test. The exact final catalog-tested Gallery is active as release `0290521293716c75`; desktop/mobile docs smoke and live HTTPS byte/header/font/asset/private-path verification pass.
+
+All four main strict browser runs (288 samples) and four focused Vertical Tabs repeats (48 samples) complete with no suspected host contention and actual Skwasm/CanvasKit verified. Costs are mixed. The original pooled Tabs increase is not consistently reproduced in focused repeats, and no blanket speedup is claimed. Public/private green source gates, complete catalog and before/after optical/motion evidence, published archive hashes and deployment identity are linked from [release report](release-2026-12-31.md) and [browser cost report](browser-fidelity-2026-12-31.md). Remaining nonlinear rim curl, full motion parity, finite-ring multi-wrap and unavailable final-phone/platform coverage stay explicit. This checkpoint completes this validated release pass, not every fidelity/performance research objective.

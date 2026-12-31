@@ -1,6 +1,6 @@
 # Public API
 
-The published runtime and source CLI are at **0.2.0-dev.3**. This guide describes the Droplet APIs on this branch. The older 0.1 releases use their matching historical documentation.
+The published runtime and source CLI are at **0.2.0-dev.4**. This guide describes the Droplet APIs on this branch. The older 0.1 releases use their matching historical documentation.
 
 ## Choosing a component
 
