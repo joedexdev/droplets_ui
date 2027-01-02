@@ -134,14 +134,14 @@ void main() {
       installation.sections
           .singleWhere((s) => s.title == 'Install the source CLI (optional)')
           .code,
-      r'dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"',
+      'dart install droplets_ui_cli@0.2.0-dev.5',
     );
     expect(
       installation.sections
           .singleWhere((s) => s.title == 'Get the GitHub checkout')
           .code,
       contains(
-        'git clone --branch feature/droplet-0.2 '
+        'git clone '
         'https://github.com/joedexdev/droplets_ui.git',
       ),
     );
@@ -166,7 +166,11 @@ void main() {
     expect(catalogReferencePackageNote, contains('development prerelease'));
     expect(
       catalogReferenceDependency,
-      contains('path: /absolute/path/to/droplets_ui/pkg/droplets_ui'),
+      'dependencies:\n  droplets_ui: ^0.2.0-dev.5',
+    );
+    expect(
+      catalogReferenceGuides['Source CLI']!.sections.first.code,
+      'dart install droplets_ui_cli@0.2.0-dev.5',
     );
 
     final introduction = catalogReferenceGuides['Introduction']!;

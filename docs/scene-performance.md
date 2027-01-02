@@ -1,29 +1,28 @@
 # Choosing a scene source
 
-These APIs are in the GitHub preview. The [live Gallery](https://droplets.makerr.site/)
+These APIs ship in droplets_ui 0.2.0-dev.5. The [live Gallery](https://droplets.makerr.site/)
 uses the portable renderer and ships WebAssembly with a JavaScript fallback.
-The pub.dev runtime at 0.1.0-dev.2 and source installer at 0.1.0-dev.3
-predate this preview. For the new APIs, use a local path dependency on
-`pkg/droplets_ui` in a checkout of this repository.
+Use `flutter pub add droplets_ui:^0.2.0-dev.5` for a hosted dependency.
+The [migration guide](migration-0.2.md) covers changes from 0.1.
 
 | Background and lenses | Choose | Why |
 | --- | --- | --- |
-| Immutable image you own | `LiquidImageSource` | Share the image handle so matching frost can reuse its blur. |
-| Decorative animation | `LiquidScene.painted` | Supply a `CustomPainter` with a repaint listenable. The wallpaper and lenses share the same frame. |
-| Static widget background | `LiquidScene` | Retain the full image as lenses move. Invalidate the controller when the source changes. |
-| Small glass controls over changing widgets | `LiquidScene(regionalCapture: true, …)` | Capture only the region the lenses can sample. |
-| Live lenses that stay separate throughout the animation | `LiquidGroup.disjoint` | Share backdrop input where the compositor supports it. Use a regular group when lenses can overlap. |
+| Immutable image you own | `DropletImageSource` | Share the image handle so matching frost can reuse its blur. |
+| Decorative animation | `DropletScene.painted` | Supply a `CustomPainter` with a repaint listenable. The wallpaper and lenses share the same frame. |
+| Static widget background | `DropletScene` | Retain the full image as lenses move. Invalidate the controller when the source changes. |
+| Small glass controls over changing widgets | `DropletScene(regionalCapture: true, …)` | Capture only the region the lenses can sample. |
+| Live lenses that stay separate throughout the animation | `DropletGroup.disjoint` | Share backdrop input where the compositor supports it. Use a regular group when lenses can overlap. |
 
 ## A localized overlay
 
 ```dart
-LiquidScene(
+DropletScene(
   controller: sceneController,
   background: animatedContent,
   regionalCapture: true,
   child: Align(
     alignment: Alignment.bottomCenter,
-    child: LiquidButton(onPressed: onPlay, child: const Text('Play')),
+    child: DropletButton(onPressed: onPlay, child: const Text('Play')),
   ),
 )
 ```
@@ -35,7 +34,7 @@ reduce recapture during small movements. If the bucket exceeds 75% of the
 source, the runtime tries a tighter aligned crop. Large regions, unsupported
 transforms and consumers requiring the full frame fall back to full capture.
 
-A separate control for adaptive rendering is `LiquidQualityController(shedEffectsFirst: true)`.
+A separate control for adaptive rendering is `DropletQualityController(shedEffectsFirst: true)`.
 It reduces reflection, press lighting and frost sampling under sustained
 pressure. Explicit quality choices stay fixed.
 

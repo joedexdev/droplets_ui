@@ -18,8 +18,7 @@ The examples on this branch target **0.2.0-dev.5**. The previous 0.1 releases us
 
 **New on main** · [Rendering guide and device measurements](docs/scene-performance.md)
 cover shared backdrops, painted scenes and regional capture. The
-[Gallery](https://droplets.makerr.site/) runs the source preview. The
-commands below use this checkout. See the [0.2 migration guide](docs/migration-0.2.md) for the breaking API changes.
+[Gallery](https://droplets.makerr.site/) shows the released controls and their editable examples. See the [0.2 migration guide](docs/migration-0.2.md) for the breaking API changes.
 
 ## Two ways to use it
 

@@ -85,8 +85,7 @@ class CatalogReferenceGuide {
 
 /// The ordinary import uses Flutter Widgets; interoperability tests
 /// may have a Material dependency, but consumers and gallery controls do not.
-const catalogReferenceDependency =
-    "dependencies:\n  droplets_ui:\n    path: /absolute/path/to/droplets_ui/pkg/droplets_ui";
+const catalogReferenceDependency = "dependencies:\n  droplets_ui: ^0.2.0-dev.5";
 const catalogReferenceInstall =
     "import 'package:flutter/widgets.dart';\nimport 'package:droplets_ui/droplets_ui.dart';";
 const catalogReferencePackageNote =
@@ -2461,18 +2460,18 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
   ),
   "Installation": CatalogReferenceGuide(
     upstreamSlug: "installation",
-    description: "Run the Gallery from the feature/droplet-0.2 checkout, add the package, or install editable Dart source.",
+    description: "Install the package from pub.dev, copy editable Dart source or run the Gallery locally.",
     sections: [
       CatalogReferenceSection("Requirements", catalogReferencePackageNote),
       CatalogReferenceSection(
         "Get the GitHub checkout",
-        "Clone the feature/droplet-0.2 branch and run the remaining checkout commands from its root. The runtime package is in pkg/droplets_ui, the source installer is in pkg/droplets_ui_cli and the Gallery example is in pkg/droplets_ui/example.",
+        "Only clone the repository if you want to run the Gallery locally. The package and CLI install directly from pub.dev.",
         language: CatalogCodeLanguage.shell,
-        code: "git clone --branch feature/droplet-0.2 https://github.com/joedexdev/droplets_ui.git droplets_ui\ncd droplets_ui",
+        code: "git clone https://github.com/joedexdev/droplets_ui.git droplets_ui\ncd droplets_ui",
       ),
       CatalogReferenceSection(
         "Add the package",
-        "Point a Flutter app at the package path in the checkout (or your copy) and run flutter pub get. The package declares its shader assets, so no separate renderer setup is needed.",
+        "Add this dependency to your Flutter app’s pubspec.yaml and run flutter pub get. The package declares its shader assets, so no separate renderer setup is needed.",
         language: CatalogCodeLanguage.yaml,
         code: catalogReferenceDependency,
       ),
@@ -2489,10 +2488,9 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "Install the source CLI (optional)",
-        "Prefer to edit a widget or workflow directly? Install the matching 0.2 source CLI once from the checkout root and follow Dart's PATH hint if needed. The CLI is an alternative to the package dependency, not a required step.",
+        "Prefer to edit a widget or workflow directly? Install the source CLI once from pub.dev and follow Dart's PATH hint if needed. The CLI is an alternative to the package dependency, not a required step.",
         language: CatalogCodeLanguage.shell,
-        code:
-            r'dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"',
+        code: 'dart install droplets_ui_cli@0.2.0-dev.5',
       ),
       CatalogReferenceSection(
         "Add editable widgets",
@@ -2529,10 +2527,9 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
     sections: [
       CatalogReferenceSection(
         "Install once",
-        "Run from the checkout root to install the compiled Dart executable for the matching 0.2 prerelease. It embeds the reviewed widget source and registry and requires no Node runtime. For a working-tree development build, use the local package descriptor instead of a hosted package.",
+        "Install the matching CLI from pub.dev. It includes the widget source and registry. Run droplet commands in your Flutter app.",
         language: CatalogCodeLanguage.shell,
-        code:
-            r'dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"',
+        code: 'dart install droplets_ui_cli@0.2.0-dev.5',
       ),
       CatalogReferenceSection(
         "Browse components, motion and blocks",

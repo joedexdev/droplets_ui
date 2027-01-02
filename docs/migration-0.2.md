@@ -4,10 +4,10 @@ This checkout targets 0.2.0-dev.5. The published 0.1 releases use the old spelli
 
 ## Before upgrading dependencies
 
-Start with a clean working tree and a resolved 0.1 project. From this repository root install the checkout's CLI.
+Start with a clean working tree and a resolved 0.1 project. Install the matching CLI from pub.dev.
 
 ```sh
-dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"
+dart install droplets_ui_cli@0.2.0-dev.5
 ```
 
 Run the migration in your app before replacing its old dependencies.
@@ -18,7 +18,7 @@ droplet migrate --dry-run
 droplet migrate
 ```
 
-For a preview build point the app's droplets_ui dependency at the local pkg/droplets_ui checkout. Run `flutter pub get`, `flutter analyze` and `flutter test`. Keep the local backup private and out of version control. Review the diff before committing. If a source-installed file was edited or deleted, migration stops with the conflicting paths. Save the changes separately, reconcile with the original version and reapply them after migrating. Unknown files must never be overwritten.
+For hosted dependencies, check that droplets_ui resolves to 0.2.0-dev.5. Run `flutter pub get`, `flutter analyze` and `flutter test`. Keep the local backup private and out of version control. Review the diff before committing. If a source-installed file was edited or deleted, migration stops with the conflicting paths. Save the changes separately, reconcile with the original version and reapply them after migrating. Unknown files must never be overwritten.
 
 ## Names and callbacks
 

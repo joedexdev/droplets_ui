@@ -7,7 +7,7 @@
 In an existing Flutter app (Flutter `>=3.50.4`, Dart `^3.14.4`):
 
 ```sh
-flutter pub add droplets_ui --path=/absolute/path/to/droplets_ui/pkg/droplets_ui
+flutter pub add droplets_ui:^0.2.0-dev.5
 ```
 
 The [WidgetsApp example](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/experiments/widgets_consumer/lib/main.dart) opens an account menu and shows a notification after selection.
@@ -49,10 +49,10 @@ The runtime is Widgets-only; it can also live inside an existing Material or Cup
 
 ## B. Install editable sources instead
 
-Install the separate CLI from the checkout root. Run the remaining commands from your existing Flutter application root.
+Install the separate CLI from pub.dev. Run the remaining commands from your existing Flutter application root.
 
 ```sh
-dart install "droplets_ui_cli@{path: $PWD/pkg/droplets_ui_cli}"
+dart install droplets_ui_cli@0.2.0-dev.5
 cd /path/to/your/flutter_app
 droplet list
 droplet add slider --dry-run
@@ -65,6 +65,6 @@ There are 38 installable IDs; a Gallery composition can use several. For example
 
 ## Verify and scope
 
-Run `flutter analyze` and your widget tests in the consuming app. This preview uses the matching runtime and CLI from the checkout. Refer to the [migration guide](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/docs/migration-0.2.md) and [acceptance status](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/docs/STATUS.md). Inspect the source links for the 0.2 preview branch; when locked to an older package, consult that release's files/API instead. Original code is [MIT](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/LICENSE); retain the applicable [third-party notices](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/NOTICE.md).
+Run `flutter analyze` and your widget tests in the consuming app. Use the same release for the runtime and CLI. Refer to the [migration guide](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/docs/migration-0.2.md) and [acceptance status](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/docs/STATUS.md). Inspect the source links for the 0.2 preview branch; when locked to an older package, consult that release's files/API instead. Original code is [MIT](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/LICENSE); retain the applicable [third-party notices](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/NOTICE.md).
 
 [Return to the component index](https://droplets.makerr.site/llms.txt).

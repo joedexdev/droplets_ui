@@ -165,7 +165,7 @@ def build():
 In an existing Flutter app (Flutter `{flutter}`, Dart `{dart}`):
 
 ```sh
-flutter pub add droplets_ui --path=/absolute/path/to/droplets_ui/pkg/droplets_ui
+flutter pub add droplets_ui:^{runtime}
 ```
 
 The [WidgetsApp example]({raw(example)}) opens an account menu and shows a notification after selection.
@@ -178,10 +178,10 @@ The runtime is Widgets-only; it can also live inside an existing Material or Cup
 
 ## B. Install editable sources instead
 
-Install the separate CLI from the checkout root. Run the remaining commands from your existing Flutter application root.
+Install the separate CLI from pub.dev. Run the remaining commands from your existing Flutter application root.
 
 ```sh
-dart install "droplets_ui_cli@{{path: $PWD/pkg/droplets_ui_cli}}"
+dart install droplets_ui_cli@{cli}
 cd /path/to/your/flutter_app
 droplet list
 droplet add slider --dry-run
@@ -194,7 +194,7 @@ There are {len(roots)} installable IDs; a Gallery composition can use several. F
 
 ## Verify and scope
 
-Run `flutter analyze` and your widget tests in the consuming app. This preview uses the matching runtime and CLI from the checkout. Refer to the [migration guide]({raw('docs/migration-0.2.md')}) and [acceptance status]({raw('docs/STATUS.md')}). Inspect the source links for the 0.2 preview branch; when locked to an older package, consult that release's files/API instead. Original code is [MIT]({raw('LICENSE')}); retain the applicable [third-party notices]({raw('NOTICE.md')}).
+Run `flutter analyze` and your widget tests in the consuming app. Use the same release for the runtime and CLI. Refer to the [migration guide]({raw('docs/migration-0.2.md')}) and [acceptance status]({raw('docs/STATUS.md')}). Inspect the source links for the 0.2 preview branch; when locked to an older package, consult that release's files/API instead. Original code is [MIT]({raw('LICENSE')}); retain the applicable [third-party notices]({raw('NOTICE.md')}).
 
 [Return to the component index]({SITE}/llms.txt).
 """
