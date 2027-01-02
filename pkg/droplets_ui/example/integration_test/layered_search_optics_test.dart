@@ -168,6 +168,8 @@ void main() {
       Widget host({DropletMaterial material = _material, double scale = 1}) =>
           MaterialApp(
             home: Scaffold(
+              // Keep the sampled scene fixed when the native keyboard appears.
+              resizeToAvoidBottomInset: false,
               body: Center(
                 child: RepaintBoundary(
                   key: stage,
@@ -378,6 +380,8 @@ void main() {
     final focus = FocusNode();
     Widget host(DropletMaterial material) => MaterialApp(
       home: Scaffold(
+        // Keep the sampled scene fixed when the native keyboard appears.
+        resizeToAvoidBottomInset: false,
         body: Center(
           child: RepaintBoundary(
             key: stage,
@@ -446,7 +450,7 @@ void main() {
       );
       expect(_surface(tester).source.image, same(atlas));
       final flat = await _pixels(tester, stage);
-      var changed = 0, exterior = 0;
+      var changed = 0, exterior = 0, rounded = 0;
       for (var y = 0; y < 48; y++) {
         for (var x = 296; x < 352; x++) {
           final p = Offset(x + .5, y + .5);
@@ -456,8 +460,12 @@ void main() {
               (bent[i + 1] - flat[i + 1]).abs() +
               (bent[i + 2] - flat[i + 2]).abs();
           if (fourth.distanceTo(p) < -2 && delta > 30) changed++;
-          if (settled.geometry.distanceTo(p) > 2 && delta > exterior) {
-            exterior = delta;
+          if (settled.geometry.distanceTo(p) > 2 && delta != 0) {
+            rounded++;
+            for (var channel = 0; channel < 3; channel++) {
+              final step = (bent[i + channel] - flat[i + channel]).abs();
+              if (step > exterior) exterior = step;
+            }
           }
         }
       }
@@ -466,8 +474,13 @@ void main() {
         greaterThan(30),
         reason: 'the fifth shape must really refract scene stripes',
       );
-      expect(exterior, 0);
-      debugPrint('SEARCH_FOURTH_DROPLET changed=$changed exterior=$exterior');
+      // Allow a single 8-bit rounding step on less than 1% of the crop.
+      // Both checks matter. A uniform shift or a stronger halo must fail.
+      expect(exterior, lessThanOrEqualTo(1));
+      expect(rounded, lessThan(48 * 56 * .01));
+      debugPrint(
+        'SEARCH_FOURTH_DROPLET changed=$changed exterior=$exterior rounded=$rounded',
+      );
       final button = find.byKey(
         const ValueKey(('liquid-search-droplet', 'actions')),
       );

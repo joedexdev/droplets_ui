@@ -127,13 +127,19 @@ bool _sceneReady(WidgetTester tester, Finder surface) =>
     _scenePaint(surface).evaluate().length == 1 &&
     _frame(tester, surface) != null;
 
-void _expectSceneRadial(
+void _expectSceneCard(
   WidgetTester tester,
   Finder surface, {
   Brightness brightness = Brightness.dark,
+  bool radial = false,
 }) {
   final w = tester.widget<DropletSurface>(surface);
-  expect(w.material, DropletCard.liquidMaterial(brightness));
+  expect(
+    w.material,
+    radial
+        ? DropletCard.liquidMaterial(brightness)
+        : DropletMaterial.frostedFor(brightness),
+  );
   expect(
     w.source,
     isNull,
@@ -141,7 +147,9 @@ void _expectSceneRadial(
   );
   expect(
     DropletShaderPrograms.assetFor(w.material!, explicit: true),
-    _radialAsset,
+    radial
+        ? _radialAsset
+        : 'packages/droplets_ui/shaders/surface_edge_frost.frag',
   );
   final scene = _scenePaint(surface);
   expect(scene, findsOneWidget);
@@ -217,6 +225,8 @@ Widget _app(
   Brightness brightness = Brightness.dark,
 }) => MaterialApp(
   theme: ThemeData(brightness: brightness),
+  builder: (_, child) =>
+      DropletBrightness(brightness: brightness, child: child!),
   home: Scaffold(
     body: Builder(
       builder: (context) => MediaQuery(
@@ -234,10 +244,10 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'default radial Card warps captured source; geometry reuses capture and real background refreshes it',
+    'explicit radial Card warps captured source; geometry reuses capture and real background refreshes it',
     (tester) async {
       await _prepare(tester);
-      // The stock material must not regress to generic button edge optics.
+      // The radial material must not regress to generic button edge optics.
       final light = DropletCard.liquidMaterial(Brightness.light);
       for (final material in [_reference, light]) {
         expect(material.optics.bendMode, DropletBendMode.radial);
@@ -284,7 +294,7 @@ void main() {
                           child: RepaintBoundary(
                             child: DropletCard(
                               key: cardKey,
-                              material: material,
+                              material: material ?? _reference,
                               source: source,
                               renderer: DropletRenderMode.explicit,
                               quality: DropletQuality.reference,
@@ -333,7 +343,7 @@ void main() {
           () => _sceneReady(tester, surface),
           'actual radial scene renderer must load',
         );
-        _expectSceneRadial(tester, surface);
+        _expectSceneCard(tester, surface, radial: true);
         expect(controller.captureCount, 1);
         final first = _frame(tester, surface)!;
         final retained = first.image.clone();
@@ -417,7 +427,7 @@ void main() {
           () => _sceneReady(tester, surface),
           'scene renderer restored',
         );
-        _expectSceneRadial(tester, surface);
+        _expectSceneCard(tester, surface, radial: true);
         final identity = tester.renderObject(_scenePaint(surface));
         // Move the retained card's ancestor without repainting its source.
         retainedOffset.value = const Offset(31, 9);
@@ -512,7 +522,7 @@ void main() {
   );
 
   testWidgets(
-    'actual wallpaper cards share a retained radial scene across themes',
+    'actual wallpaper cards share a retained frosted scene across themes',
     (tester) async {
       await _prepare(tester);
       final stage = GlobalKey();
@@ -542,7 +552,7 @@ void main() {
         final handles = witness.debugGetOpenHandleStackTraces()?.length;
         for (var i = 0; i < 3; i++) {
           final surface = _surfaces().at(i);
-          _expectSceneRadial(tester, surface);
+          _expectSceneCard(tester, surface);
           expect(_frame(tester, surface), same(first));
         }
         if (handles != null) expect(handles, greaterThanOrEqualTo(5));
@@ -568,7 +578,7 @@ void main() {
         await tester.pumpWidget(host(Brightness.light));
         await tester.pumpAndSettle();
         for (var i = 0; i < 3; i++) {
-          _expectSceneRadial(
+          _expectSceneCard(
             tester,
             _surfaces().at(i),
             brightness: Brightness.light,
@@ -621,14 +631,19 @@ void main() {
           ready,
           'both real live-card preview surfaces must load scene shaders',
         );
-        final scene = tester.widget<DropletScene>(find.byType(DropletScene));
-        final controller = scene.controller!;
+        final frames = DropletSceneFrame.maybeOf(
+          tester.element(_surfaces().first),
+        )!;
+        var published = 0;
+        void onFrame() => published++;
+        frames.addListener(onFrame);
+        addTearDown(() => frames.removeListener(onFrame));
         final first = _frame(tester, _surfaces().first)!;
         for (final surface in [_surfaces().first, _surfaces().last]) {
-          _expectSceneRadial(tester, surface);
+          _expectSceneCard(tester, surface);
           expect(_frame(tester, surface), same(first));
         }
-        final count = controller.captureCount;
+        final count = published;
         final before = await _capture(tester, stage);
         final source = await _readFrame(tester, first);
         final elements = [
@@ -640,14 +655,14 @@ void main() {
         await tester.pumpWidget(host(false));
         await _until(
           tester,
-          () => controller.captureCount >= count + 2,
+          () => published >= count + 2,
           'moving bands must publish fresh shared captures',
         );
         // Let the actual row travel exceed several logical pixels.
         await tester.pump(const Duration(milliseconds: 300));
         await _until(
           tester,
-          () => controller.captureCount >= count + 3,
+          () => published >= count + 3,
           'live wallpaper must continue refreshing',
         );
         // Stop motion and drain any already in-flight capture.
@@ -672,7 +687,7 @@ void main() {
         final root = tester.getTopLeft(find.byKey(stage));
         for (var i = 0; i < 2; i++) {
           final surface = _surfaces().at(i);
-          _expectSceneRadial(tester, surface);
+          _expectSceneCard(tester, surface);
           expect(tester.element(surface), same(elements[i]));
           expect(_frame(tester, surface), same(frozen));
           final card = tester.getRect(surface).shift(-root).deflate(8);
@@ -682,12 +697,12 @@ void main() {
             reason: 'motion changes real pixels inside each card, not only exterior rows',
           );
         }
-        final stableCount = controller.captureCount;
+        final stableCount = published;
         await tester.runAsync<void>(
           () => Future<void>.delayed(const Duration(milliseconds: 150)),
         );
         await tester.pump();
-        expect(controller.captureCount, stableCount);
+        expect(published, stableCount);
         expect(_frame(tester, _surfaces().first), same(frozen));
         final still = await _capture(tester, stage);
         expect(

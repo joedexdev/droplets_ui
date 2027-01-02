@@ -80,6 +80,8 @@ void main() {
       );
       return MaterialApp(
         theme: ThemeData(visualDensity: VisualDensity.standard),
+        builder: (_, child) =>
+            DropletBrightness(brightness: Brightness.light, child: child!),
         home: Scaffold(
           body: Center(
             child: RepaintBoundary(

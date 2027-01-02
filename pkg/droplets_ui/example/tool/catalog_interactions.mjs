@@ -103,7 +103,9 @@ export const catalogInteractionPlan = Object.freeze({
     wait(0,'auto-reset',exact('Add to cart'),{timeout:4000,allowExisting:true}),
     tap('Send (fails)',exact('Sending'),'sending',80,{timeout:800}),
     wait(0,'error',label('Not sent, retry Failed, retry available',{roles:['button']}),{timeout:3000,allowExisting:true}),
-    wait(0,'reported-error',exact('Reported errors: 1'),{allowExisting:true}),
+    // Let the live region announce the failure before checking the same
+    // transient "Sending" label a second time through the accessibility tree.
+    wait(1100,'reported-error',exact('Reported errors: 1'),{allowExisting:true}),
     tap(label('Not sent, retry Failed, retry available',{roles:['button']}),exact('Sending'),'retry-pending',80,{timeout:800}),
     wait(0,'retry-error',exact('Reported errors: 2'),{timeout:3000,allowExisting:true}),
   ]),

@@ -237,7 +237,20 @@ void main() {
         expect(source.nonNeutral(reset), greaterThan(30));
         expect(source.nonNeutral(control.deflate(8)), 0);
         final exclusion = control.inflate(8);
-        expect(source.changed(idle, excluding: exclusion), lessThan(30));
+        // The live action casts its resting shadow 11 px below the body.
+        // The captured page must exclude that shadow as well as the button.
+        final shadow = Rect.fromLTRB(
+          control.left,
+          control.bottom,
+          control.right,
+          control.bottom + 11,
+        );
+        expect(idle.nonNeutral(shadow), greaterThan(30));
+        expect(source.nonNeutral(shadow), 0);
+        expect(
+          source.changed(idle, excluding: exclusion.expandToInclude(shadow)),
+          lessThan(30),
+        );
         final moved = leaned.changed(
           source,
           excluding: exclusion,
@@ -363,7 +376,7 @@ void main() {
           'discarded pending result settled',
         );
 
-        await tester.tap(find.text('Deploy to production'));
+        await tester.tap(_action);
         await tester.pump();
         await _until(
           tester,

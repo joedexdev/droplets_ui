@@ -48,6 +48,7 @@ void main() {
           RepaintBoundary(
             key: boundaryKey,
             child: MaterialApp(
+              theme: ThemeData(splashFactory: InkRipple.splashFactory),
               home: Scaffold(
                 backgroundColor: Colors.black,
                 body: Center(
@@ -71,7 +72,7 @@ void main() {
                           height: 20,
                           child: ColoredBox(color: Color(0xff00ff00)),
                         ),
-                        MenuItemButton(
+                        DropletMenuItemButton(
                           onPressed: () => choices++,
                           child: const Text('Choose'),
                         ),

@@ -53,7 +53,7 @@ void main() {
         theme: ThemeData(visualDensity: VisualDensity.standard),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
-          child: child!,
+          child: DropletBrightness(brightness: Brightness.light, child: child!),
         ),
         home: Scaffold(
           body: Center(

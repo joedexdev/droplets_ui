@@ -105,16 +105,21 @@ Future<void> main() async {
       throw StateError('Results panel did not open');
     }
     final view = View.of(key.currentContext!);
-    stdout.writeln(
-      'SEARCH_RESULT ${jsonEncode({
-        'sdk': Platform.version,
-        'window': [view.physicalSize.width, view.physicalSize.height, view.devicePixelRatio, view.display.refreshRate],
-        'queries': _queries,
-        'syncUs': sync,
-        'frameworkFrameUs': frame,
-      })}',
-    );
-    await stdout.flush();
+    final result =
+        'SEARCH_RESULT ${jsonEncode({
+          'sdk': Platform.version,
+          'window': [view.physicalSize.width, view.physicalSize.height, view.devicePixelRatio, view.display.refreshRate],
+          'queries': _queries,
+          'syncUs': sync,
+          'frameworkFrameUs': frame,
+        })}';
+    if (Platform.isAndroid) {
+      // Android does not forward the process stdout stream to logcat.
+      debugPrintSynchronously(result);
+    } else {
+      stdout.writeln(result);
+      await stdout.flush();
+    }
     exit(0);
   } catch (error, stack) {
     stderr.writeln('$error\n$stack');

@@ -293,6 +293,9 @@ Future<void> _prepare(WidgetTester tester) async {
   await tester.runAsync<void>(DropletSweepSurface.precache);
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(500, 850);
+  // The simulated viewport cannot use physical keyboard insets in device pixels.
+  tester.view.viewInsets = FakeViewPadding.zero;
+  addTearDown(tester.view.resetViewInsets);
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 }

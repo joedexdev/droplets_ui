@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/catalog_demos/optical_page_demo.dart';
+import 'package:droplets_ui_example/catalog_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'native_test_helpers.dart';
@@ -198,7 +199,7 @@ Future<void> _start(WidgetTester tester, [String label = _startLabel]) async {
 }
 
 Finder _bookmark(IconData icon) =>
-    find.widgetWithIcon(IconButton, icon).hitTestable();
+    find.widgetWithIcon(DropletActionTarget, icon).hitTestable();
 
 void _expectIdle(WidgetTester tester, [String label = _startLabel]) {
   expect(_ready(tester, label), isTrue);
@@ -230,10 +231,10 @@ void main() {
         await tester.pumpWidget(host.tree(from: .center, ratio: 1.5));
         await tester.pumpAndSettle();
         _expectIdle(tester);
-        expect(_bookmark(Icons.bookmark_border), findsOneWidget);
-        await tester.tap(_bookmark(Icons.bookmark_border));
+        expect(_bookmark(CatalogIcons.bookmark_border), findsOneWidget);
+        await tester.tap(_bookmark(CatalogIcons.bookmark_border));
         await tester.pumpAndSettle();
-        expect(_bookmark(Icons.bookmark), findsOneWidget);
+        expect(_bookmark(CatalogIcons.bookmark), findsOneWidget);
         final coast = tester.element(find.text('Northern coast'));
         final desert = tester.element(find.text('Desert dusk'));
         final before = await host.capture(tester);
@@ -245,8 +246,8 @@ void main() {
               _status(_waiting) && (_gather(tester)?.frame?.gather ?? 0) > .35,
           'nonzero Gather while preparing the next page',
         );
-        expect(_bookmark(Icons.bookmark), findsNothing);
-        expect(_bookmark(Icons.bookmark_border), findsNothing);
+        expect(_bookmark(CatalogIcons.bookmark), findsNothing);
+        expect(_bookmark(CatalogIcons.bookmark_border), findsNothing);
         final gather = _gather(tester)!;
         expect(gather.source.image.width, 480);
         expect(gather.source.image.height, 270);
@@ -294,8 +295,8 @@ void main() {
         );
         expect(tester.element(find.text('Northern coast')), same(coast));
         expect(tester.element(find.text('Desert dusk')), same(desert));
-        expect(_bookmark(Icons.bookmark_border), findsOneWidget);
-        expect(_bookmark(Icons.bookmark), findsNothing);
+        expect(_bookmark(CatalogIcons.bookmark_border), findsOneWidget);
+        expect(_bookmark(CatalogIcons.bookmark), findsNothing);
 
         // Return without optical motion, then confirm independent per-page
         // bookmark state and the very same foreground elements.
@@ -307,7 +308,7 @@ void main() {
         await tester.pump();
         expect(_status('Motion reduced · page changed directly'), isTrue);
         _expectIdle(tester);
-        expect(_bookmark(Icons.bookmark), findsOneWidget);
+        expect(_bookmark(CatalogIcons.bookmark), findsOneWidget);
         expect(tester.element(find.text('Northern coast')), same(coast));
         expect(tester.element(find.text('Desert dusk')), same(desert));
         expect((await host.capture(tester)).pageChanged(before), lessThan(100));

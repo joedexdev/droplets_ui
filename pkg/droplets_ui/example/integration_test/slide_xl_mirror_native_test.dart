@@ -120,7 +120,11 @@ void main() {
         ),
       );
       Widget app(Widget child) => MaterialApp(
-        theme: ThemeData.light(),
+        builder: (_, child) =>
+            DropletBrightness(brightness: Brightness.light, child: child!),
+        theme: ThemeData.light().copyWith(
+          splashFactory: InkRipple.splashFactory,
+        ),
         home: Scaffold(
           body: Center(
             child: RepaintBoundary(
@@ -141,6 +145,7 @@ void main() {
               Positioned.fromRect(
                 rect: _track,
                 child: DropletSlideToConfirm(
+                  shimmer: false,
                   height: 96,
                   fill: false,
                   mirror: true,
@@ -178,7 +183,10 @@ void main() {
         // neighbor reflection must stay off until the actual drag.
         expect(lens, findsOneWidget);
         expect(surface().material!.optics.reflection, 0);
-        expect(surface().material!.tint, const Color(0xFFFFFFFF));
+        final rest = surface().material!;
+        expect(rest.tint, const Color(0x00FFFFFF));
+        expect(rest.optics.face!.share, closeTo(.9999, 1e-6));
+        expect(rest.blurSigma, 10);
         await tester.tap(find.text('Snooze'));
         await tester.pumpAndSettle();
         expect(

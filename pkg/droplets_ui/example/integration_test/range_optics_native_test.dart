@@ -14,7 +14,6 @@ const _width = 320.0;
 const _values = DropletRangeValues(.25, .75);
 const _active = Color(0xFF3291FF);
 const _inactive = Color(0xFFC6C5C9);
-const _matte = Color(0xFFDEDFE2);
 
 Future<Uint8List> _capture(WidgetTester tester, GlobalKey stage) =>
     captureRgba(tester, stage, expectedSize: _stageSize);
@@ -64,9 +63,18 @@ void _sample(
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  for (final brightness in Brightness.values) {
+    _testRange(brightness);
+  }
+}
+
+void _testRange(Brightness brightness) {
+  final matte = brightness == Brightness.dark
+      ? const Color(0xFF17181C)
+      : const Color(0xFFDEDFE2);
   for (final direction in TextDirection.values) {
     testWidgets(
-      'both native range thumbs refract the same retained interval ($direction)',
+      'both native range thumbs refract the same retained interval ($direction, $brightness)',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(640, 640);
@@ -79,13 +87,15 @@ void main() {
           DropletRangeValues values = _values,
           DropletMotion motion = DropletMotion.none,
         }) => MaterialApp(
-          theme: ThemeData.light(),
+          theme: ThemeData(brightness: brightness),
+          builder: (_, child) =>
+              DropletBrightness(brightness: brightness, child: child!),
           home: Scaffold(
             body: Center(
               child: RepaintBoundary(
                 key: stage,
                 child: ColoredBox(
-                  color: _matte,
+                  color: matte,
                   child: SizedBox.fromSize(
                     size: _stageSize,
                     child: Stack(
@@ -115,7 +125,7 @@ void main() {
           ),
         );
 
-        ui.Image? originalImage;
+        ui.Image? previousImage;
         Rect? firstRegion;
         TestGesture? gesture;
         try {
@@ -163,17 +173,12 @@ void main() {
               lessThanOrEqualTo(262144),
             );
             expect(surface.material!.optics.refraction, greaterThan(0));
-            if (originalImage == null) {
-              originalImage = source.image;
-              firstRegion = source.region;
-            } else {
-              expect(
-                source.image,
-                same(originalImage),
-                reason: 'Both independent lenses reuse one unchanged retained interval texture',
-              );
+            if (previousImage != null) {
+              expect(previousImage.debugDisposed, isTrue);
               expect(source.region, isNot(firstRegion));
             }
+            previousImage = source.image;
+            firstRegion = source.region;
 
             final raw = (await tester.runAsync(() => readRgba(source.image)))!;
             final rect = glass.track.rect, interval = glass.track.interval;
@@ -197,7 +202,7 @@ void main() {
               raw,
               active.rect,
               Offset(interval.center.dx, rect.top - 10),
-              _matte,
+              matte,
             );
 
             final bounds = tester
@@ -270,7 +275,7 @@ void main() {
               .source!;
           final endSource = tester.widget<DropletSurface>(_lens('end')).source!;
           expect(startSource.image, same(endSource.image));
-          expect(startSource.image, same(originalImage));
+          expect(previousImage!.debugDisposed, isTrue);
           expect(startSource.region, isNot(endSource.region));
           expect(_glass(tester).startOnTop, isFalse);
           expect(_glass(tester).track, initial.track);
@@ -281,43 +286,39 @@ void main() {
 
           // Accepted interval changes invalidate the actual texture; stale
           // sampling cannot continue just because a new thumb is selected.
-          final oldImage = originalImage!.clone();
-          try {
-            await tester.pumpWidget(
-              host(values: const DropletRangeValues(.35, .65)),
-            );
-            await tester.pumpAndSettle();
-            final accepted = _glass(tester);
-            expect(
-              accepted.track.interval.width,
-              lessThan(initial.track.interval.width),
-            );
-            gesture = await tester.startGesture(
-              tester.getTopLeft(find.byType(ReferenceRangeGlass)) +
-                  accepted.track.start,
-            );
-            await gesture.moveBy(
-              Offset(direction == TextDirection.ltr ? 25 : -25, 0),
-            );
-            await _until(
-              tester,
-              () => _painter('start').evaluate().length == 1,
-              'Updated interval shader',
-            );
-            final next = tester.widget<DropletSurface>(_lens('start')).source!;
-            expect(next.image, isNot(same(originalImage)));
-            final raw = (await tester.runAsync(() => readRgba(next.image)))!;
-            final updated = _glass(tester);
-            _sample(
-              next,
-              raw,
-              updated.start.rect,
-              updated.track.interval.center,
-              _active,
-            );
-          } finally {
-            oldImage.dispose();
-          }
+          expect(startSource.image.debugDisposed, isTrue);
+          await tester.pumpWidget(
+            host(values: const DropletRangeValues(.35, .65)),
+          );
+          await tester.pumpAndSettle();
+          final accepted = _glass(tester);
+          expect(
+            accepted.track.interval.width,
+            lessThan(initial.track.interval.width),
+          );
+          gesture = await tester.startGesture(
+            tester.getTopLeft(find.byType(ReferenceRangeGlass)) +
+                accepted.track.start,
+          );
+          await gesture.moveBy(
+            Offset(direction == TextDirection.ltr ? 25 : -25, 0),
+          );
+          await _until(
+            tester,
+            () => _painter('start').evaluate().length == 1,
+            'Updated interval shader',
+          );
+          final next = tester.widget<DropletSurface>(_lens('start')).source!;
+          expect(next.image.debugDisposed, isFalse);
+          final raw = (await tester.runAsync(() => readRgba(next.image)))!;
+          final updated = _glass(tester);
+          _sample(
+            next,
+            raw,
+            updated.start.rect,
+            updated.track.interval.center,
+            _active,
+          );
           expect(tester.takeException(), isNull);
         } finally {
           await gesture?.cancel();

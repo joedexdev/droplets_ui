@@ -82,6 +82,7 @@ void main() {
         var hits = 0;
         Widget host(bool shadow, {bool contrast = false}) => MaterialApp(
           home: Scaffold(
+            resizeToAvoidBottomInset: false,
             body: Builder(
               builder: (context) => MediaQuery(
                 data: MediaQuery.of(context)
@@ -170,7 +171,7 @@ void main() {
             same(frame),
           );
           var samples = 0, witnesses = 0, sum = 0.0, maxError = 0.0;
-          var interior = 0, distant = 0;
+          var interior = 0, distant = 0, visible = 0;
           final width = (stageSize.width * dpr).round(),
               height = (stageSize.height * dpr).round();
           for (var y = 0; y < height; y++) {
@@ -189,7 +190,12 @@ void main() {
                 samples++;
                 sum += error;
                 maxError = math.max(maxError, error);
-                if (actual > 2) witnesses++;
+                // The capture stores integers. A 2.1-level shadow should
+                // round to 2 and cannot be expected to cross the threshold.
+                if (expected.round() > 2) {
+                  visible++;
+                  if (actual > 2) witnesses++;
+                }
               }
             }
           }
@@ -197,7 +203,8 @@ void main() {
             'BUTTON_SHADOW DPR=$dpr samples=$samples witnesses=$witnesses mean=${sum / samples} max=$maxError interior=$interior distant=$distant',
           );
           expect(samples, greaterThan(100));
-          expect(witnesses, greaterThan(samples * .9));
+          expect(visible, greaterThan(100));
+          expect(witnesses, greaterThan(visible * .9));
           expect(sum / samples, lessThanOrEqualTo(1.5));
           expect(maxError, lessThanOrEqualTo(4));
           expect(interior, 0);

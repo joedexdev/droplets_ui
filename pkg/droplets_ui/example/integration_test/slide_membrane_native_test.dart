@@ -299,6 +299,7 @@ void main() {
                     child: SizedBox(
                       width: 320,
                       child: DropletSlideToConfirm(
+                        shimmer: false,
                         onConfirm: confirm,
                         child: const Text('Slide to confirm'),
                       ),

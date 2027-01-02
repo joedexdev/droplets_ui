@@ -109,7 +109,9 @@ void _viewport(WidgetTester tester) {
 }
 
 Widget _host(Widget child, {bool reduced = false}) => MaterialApp(
-  theme: ThemeData.light(),
+  theme: ThemeData.light().copyWith(splashFactory: InkRipple.splashFactory),
+  builder: (_, child) =>
+      DropletBrightness(brightness: Brightness.light, child: child!),
   home: Scaffold(
     body: MediaQuery(
       data: MediaQueryData(
@@ -491,6 +493,9 @@ void main() {
     'pinned Menu demo opens independent optical submenu and native selection',
     (tester) async {
       _viewport(tester);
+      // Constrain the overlay to the 576 x 416 scene. A submenu outside
+      // its source deliberately uses the fallback panel.
+      tester.view.physicalSize = const Size(576, 416);
       final policy = binding.framePolicy;
       binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
       try {
@@ -498,27 +503,36 @@ void main() {
           () => DropletSurface.precache(_material, explicitSource: true),
         );
         await tester.pumpWidget(_host(const MenuBasicDemo()));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 400));
         await tester.tap(
           find.byWidgetPredicate(
             (widget) => widget is DropletIconButton && widget.tooltip == 'More',
           ),
         );
         await _until(tester, _parentActual, 'pinned parent Menu shader');
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 400));
+        await _until(
+          tester,
+          () => find.text('Move to').hitTestable().evaluate().isNotEmpty,
+          'native Move to row ready',
+        );
         await tester.tap(find.text('Move to'));
         await _until(
           tester,
           _actual,
           'pinned independent submenu radial shader',
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 400));
         expect(_parentActual(), isTrue);
         expect(tester.widget<DropletSurface>(_surface).material, _material);
         expect(find.byType(DropletSubmenuButton), findsOneWidget);
         expect(find.text('Archive'), findsOneWidget);
         await tester.tap(find.text('Archive'));
-        await tester.pumpAndSettle();
+        await _until(
+          tester,
+          () => _card.evaluate().isEmpty && _parent.evaluate().isEmpty,
+          'menu overlays retired after selection',
+        );
         expect(find.text('Selected: Move to Archive'), findsOneWidget);
         expect(_card, findsNothing);
         expect(_parent, findsNothing);

@@ -36,6 +36,7 @@ void _viewport(WidgetTester tester) {
 }
 
 Widget _host(Widget child) => MaterialApp(
+  theme: ThemeData(splashFactory: InkRipple.splashFactory),
   home: Scaffold(body: Center(child: child)),
 );
 

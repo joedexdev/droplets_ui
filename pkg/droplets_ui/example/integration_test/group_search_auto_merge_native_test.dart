@@ -40,7 +40,11 @@ void main() {
       Clip clip = Clip.none,
     }) => MaterialApp(
       theme: ThemeData(visualDensity: VisualDensity.standard),
+      builder: (_, child) =>
+          DropletBrightness(brightness: Brightness.light, child: child!),
       home: Scaffold(
+        // Keep the sampled scene fixed when the native keyboard appears.
+        resizeToAvoidBottomInset: false,
         body: Center(
           child: RepaintBoundary(
             key: boundary,

@@ -193,7 +193,7 @@ Future<_Pixels> _capture(WidgetTester tester, GlobalKey key) async =>
     }))!;
 
 Widget _host(Widget child) => MaterialApp(
-  theme: ThemeData.light(),
+  theme: ThemeData.light().copyWith(splashFactory: InkRipple.splashFactory),
   home: Scaffold(body: Center(child: child)),
 );
 
@@ -209,6 +209,15 @@ Widget _pane({DropletImageSource? source, DropletMaterial? material}) =>
 
 void _viewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(800, 600);
+  // Synthetic viewport and route centre must use the same safe area.
+  tester.view.padding = FakeViewPadding.zero;
+  tester.view.viewPadding = FakeViewPadding.zero;
+  tester.view.viewInsets = FakeViewPadding.zero;
+  addTearDown(tester.view.resetPadding);
+  addTearDown(tester.view.resetViewPadding);
+  addTearDown(tester.view.resetViewInsets);
+  tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -609,7 +618,9 @@ void main() {
         // source above its overlay. Inline Share owns its own album scene.
         await tester.pumpWidget(
           MaterialApp(
-            theme: ThemeData.light(),
+            theme: ThemeData.light().copyWith(
+              splashFactory: InkRipple.splashFactory,
+            ),
             builder: (context, navigator) => DropletScene(
               pixelRatio: 1,
               background: const CustomPaint(
