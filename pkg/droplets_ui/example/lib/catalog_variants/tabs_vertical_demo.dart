@@ -1,10 +1,6 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:flutter/gestures.dart' show kPrimaryButton;
-import 'package:flutter/services.dart'
-    show KeyDownEvent, KeyEvent, KeyRepeatEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
 import 'tab_bar_support.dart';
@@ -283,532 +279,69 @@ class _VerticalTabTrack extends StatefulWidget {
   State<_VerticalTabTrack> createState() => _VerticalTabTrackState();
 }
 
-class _VerticalTabTrackState extends State<_VerticalTabTrack> {
-  static const double _pad = 4;
-  static const double _gap = 4;
-
-  late int _selectedIndex;
-  late List<FocusNode> _focusNodes;
-  // Drives only DropletTabsOpticalLens during pointer hold/drag/apart/settle
-  // so the track surface, focus scopes, and static option rows never rebuild.
-  final _lensRevision = ValueNotifier<int>(0);
-
-  int? _pointer;
-  int? _pressIndex;
-  double _downY = 0, _moveY = 0;
-  double? _lensY;
-  bool _active = false, _apart = false, _dragging = false, _moved = false;
-  bool _reduced = false, _snapNext = false, _suppressTap = false;
-  bool _settleNext = false;
-  Timer? _holdTimer;
-  Timer? _graceTimer;
-
-  double get _trackHeight =>
-      2 * _pad +
+class _VerticalTabTrackState extends TabDemoTrackState<_VerticalTabTrack> {
+  @override
+  Axis get trackAxis => Axis.vertical;
+  @override
+  double get trackWidth => widget.trackWidth;
+  @override
+  double get trackHeight =>
+      2 * trackPad +
       widget.values.length * widget.itemHeight +
-      (widget.values.length - 1) * _gap;
-
-  double _topOf(int index) => _pad + index * (widget.itemHeight + _gap);
-  double _centerOf(int index) => _topOf(index) + widget.itemHeight / 2;
+      (widget.values.length - 1) * trackGap;
+  @override
+  int get tabCount => widget.values.length;
+  @override
+  double get crossAxisCenter => widget.trackWidth / 2;
+  @override
+  int selectedIndexInWidget() => widget.values.indexOf(widget.selected);
+  @override
+  String valueAt(int index) => widget.values[index];
+  @override
+  String focusDebugLabel(int index) => 'Tool ${widget.labels[index]}';
+  @override
+  void notifyChanged(int index) => widget.onChanged(valueAt(index));
+  @override
+  double startOf(int index) =>
+      trackPad + index * (widget.itemHeight + trackGap);
+  @override
+  double itemMainExtent(int index) => widget.itemHeight;
+  @override
+  double itemCrossExtent(int index) => widget.itemWidth;
 
   @override
-  void initState() {
-    super.initState();
-    _selectedIndex = math.max(0, widget.values.indexOf(widget.selected));
-    _focusNodes = [
-      for (var i = 0; i < widget.values.length; i++)
-        FocusNode(
-          debugLabel: 'Tool ${widget.labels[i]}',
-          skipTraversal: i != _selectedIndex,
-        ),
-    ];
-  }
-
-  @override
-  void didUpdateWidget(_VerticalTabTrack oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final next = widget.values.indexOf(widget.selected);
-    if (next >= 0 && next != _selectedIndex) {
-      // An owner-driven change (not one of our taps or keys, which already
-      // updated the local index) takes upstream GlassLens' sync(true) path:
-      // the lens travels there instead of jumping.
-      _selectedIndex = next;
-      _cancelGrace();
-      _active = false;
-      _apart = false;
-      _dragging = false;
-      _moved = false;
-      _settleNext = false;
-      _lensY = null;
-    }
+  void onWidgetUpdated(_VerticalTabTrack oldWidget) {
     if (oldWidget.values.length != widget.values.length) {
-      for (final node in _focusNodes) {
-        node.dispose();
-      }
-      _focusNodes = [
-        for (var i = 0; i < widget.values.length; i++)
-          FocusNode(
-            debugLabel: 'Tool ${widget.labels[i]}',
-            skipTraversal: i != _selectedIndex,
-          ),
-      ];
+      rebuildFocusNodes();
     }
-    _syncTabStops();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final media = MediaQuery.maybeOf(context);
-    final reduced =
-        !DropletTheme.of(context).motion.enabled ||
-        (media?.disableAnimations ?? false) ||
-        (media?.accessibleNavigation ?? false);
-    if (reduced && !_reduced) {
-      _holdTimer?.cancel();
-      _holdTimer = null;
-      _cancelGrace();
-      _pointer = null;
-      _pressIndex = null;
-      _active = false;
-      _apart = false;
-      _dragging = false;
-      _moved = false;
-      _settleNext = false;
-      _lensY = null;
-    }
-    _reduced = reduced;
-  }
-
-  @override
-  void dispose() {
-    _holdTimer?.cancel();
-    _graceTimer?.cancel();
-    _lensRevision.dispose();
-    for (final node in _focusNodes) {
-      node.dispose();
-    }
-    super.dispose();
-  }
-
-  void _notifyLens() {
-    if (mounted) _lensRevision.value++;
-  }
-
-  void _afterFrame(VoidCallback callback) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        callback();
-        _notifyLens();
-      }
-    });
-  }
-
-  void _syncTabStops() {
-    for (var i = 0; i < _focusNodes.length; i++) {
-      _focusNodes[i].skipTraversal = i != _selectedIndex;
-    }
-  }
-
-  int _indexAtY(double y) {
-    for (var i = 0; i < widget.values.length; i++) {
-      final top = _topOf(i);
-      if (y >= top && y <= top + widget.itemHeight) return i;
-    }
-    return -1;
-  }
-
-  int _nearestIndex(double y) {
-    var best = 0;
-    var distance = double.infinity;
-    for (var i = 0; i < widget.values.length; i++) {
-      final d = (_centerOf(i) - y).abs();
-      if (d < distance) {
-        distance = d;
-        best = i;
-      }
-    }
-    return best;
-  }
-
-  Rect _lensRect() {
-    final count = widget.values.length;
-    if (_active && _lensY != null && count > 0) {
-      final y = _lensY!.clamp(_centerOf(0), _centerOf(count - 1)).toDouble();
-      return Rect.fromCenter(
-        center: Offset(widget.trackWidth / 2, y),
-        width: widget.itemWidth,
-        height: widget.itemHeight,
-      );
-    }
-    final index = _selectedIndex.clamp(0, count - 1);
-    return Rect.fromLTWH(
-      _pad,
-      _topOf(index),
-      widget.itemWidth,
-      widget.itemHeight,
-    );
-  }
-
-  Rect _restRect() {
-    final count = widget.values.length;
-    final index = _selectedIndex.clamp(0, count - 1);
-    return Rect.fromLTWH(
-      _pad,
-      _topOf(index),
-      widget.itemWidth,
-      widget.itemHeight,
-    );
-  }
-
-  void _cancelHold() {
-    _holdTimer?.cancel();
-    _holdTimer = null;
-  }
-
-  void _cancelGrace() {
-    _graceTimer?.cancel();
-    _graceTimer = null;
-  }
-
-  void _applyActionSelection(int index) {
-    if (index == _selectedIndex) {
-      // A click on the held option during the 80 ms grace confirms it; the
-      // apart glass settles into the controlled selection.
-      if (_apart) {
-        _cancelGrace();
-        _active = false;
-        _apart = false;
-        _dragging = false;
-        _moved = false;
-        _settleNext = false;
-        _lensY = null;
-        _notifyLens();
-      }
-      return;
-    }
-    _cancelHold();
-    _cancelGrace();
-    setState(() {
-      _selectedIndex = index;
-      // A quick click sends the lens travelling as upstream GlassLens does:
-      // DropletAnimatedLens opens on travel (> 6% of the target) and closes on
-      // arrival, driven by the same slide spring (omega 14, zeta 0.75).
-      _active = false;
-      _apart = false;
-      _dragging = false;
-      _moved = false;
-      _settleNext = false;
-      _lensY = null;
-      _pointer = null;
-      _pressIndex = null;
-    });
-    _syncTabStops();
-    widget.onChanged(widget.values[index]);
-  }
-
-  void _handleTap(int index) {
-    if (_suppressTap) return;
-    _applyActionSelection(index);
-  }
-
-  void _selectByKeyboard(int index) {
-    if (index == _selectedIndex) return;
-    _cancelHold();
-    _cancelGrace();
-    setState(() {
-      _selectedIndex = index;
-      _active = false;
-      _apart = false;
-      _dragging = false;
-      _moved = false;
-      _settleNext = false;
-      _lensY = null;
-      _snapNext = true;
-    });
-    _syncTabStops();
-    widget.onChanged(widget.values[index]);
-    _afterFrame(() => _snapNext = false);
-  }
-
-  void _onDown(PointerDownEvent event) {
-    if (event.buttons & kPrimaryButton == 0 || _reduced) return;
-    _cancelGrace();
-    _settleNext = false;
-    if (_pointer != null) return;
-    _suppressTap = false;
-    final local = event.localPosition;
-    final index = _indexAtY(local.dy);
-    if (index < 0) return;
-    _pointer = event.pointer;
-    _pressIndex = index;
-    _downY = local.dy;
-    _moveY = local.dy;
-    _moved = false;
-    _dragging = false;
-    _apart = false;
-    _lensY = null;
-    _cancelHold();
-    if (index == _selectedIndex || _active) {
-      _active = true;
-      _notifyLens();
-    } else {
-      _holdTimer = Timer(const Duration(milliseconds: 100), () {
-        _holdTimer = null;
-        if (!mounted ||
-            _pointer == null ||
-            _pressIndex == null ||
-            _moved ||
-            _pressIndex == _selectedIndex) {
-          return;
-        }
-        _active = true;
-        _apart = true;
-        _dragging = false;
-        _lensY = _downY
-            .clamp(_centerOf(0), _centerOf(widget.values.length - 1))
-            .toDouble();
-        _notifyLens();
-      });
-    }
-  }
-
-  void _onMove(PointerMoveEvent event) {
-    if (event.pointer != _pointer) return;
-    final y = event.localPosition.dy;
-    _moveY = y;
-    if (!_moved && (y - _downY).abs() < 4) return;
-    if (!_moved) {
-      _moved = true;
-      _holdTimer?.cancel();
-      _holdTimer = null;
-      if (!_active) {
-        _active = true;
-        _apart = _pressIndex != _selectedIndex;
-      }
-      _dragging = true;
-      _lensY = y;
-      _notifyLens();
-    } else if (_active) {
-      _dragging = true;
-      _lensY = y;
-      _notifyLens();
-    }
-  }
-
-  void _onUp(PointerEvent event) {
-    if (event.pointer != _pointer) return;
-    final cancelled = event is PointerCancelEvent;
-    final old = _selectedIndex;
-    final wasActive = _active;
-    final wasApart = _apart;
-    final wasMoved = _moved;
-    final wasDragging = _dragging;
-    final lensY = _lensY;
-    _pointer = null;
-    _pressIndex = null;
-    _cancelHold();
-
-    if (cancelled) {
-      // Pointer-cancel chooses nothing; the apart glass shrinks back into
-      // the press point on the press spring (GlassLens leave()).
-      _cancelGrace();
-      _active = false;
-      _apart = false;
-      _dragging = false;
-      _moved = false;
-      _settleNext = false;
-      _lensY = null;
-      _notifyLens();
-      return;
-    }
-    if (!wasActive) {
-      // A quick click on another option: the native action selects it and the
-      // travelling lens opens on the way (upstream quick-click path).
-      _moved = false;
-      _dragging = false;
-      _apart = false;
-      _settleNext = false;
-      _lensY = null;
-      return;
-    }
-
-    if (wasApart && !wasMoved) {
-      // Let go where it appeared: the click that follows chooses the option.
-      // pressed drops now (pointer released), while apart holds the glass up;
-      // if no click arrives inside GRACE (80 ms), it fades back out.
-      _cancelGrace();
-      _dragging = false;
-      _moved = false;
-      _settleNext = false;
-      _notifyLens();
-      _graceTimer = Timer(const Duration(milliseconds: 80), () {
-        _graceTimer = null;
-        if (!mounted || _pointer != null || !_apart) return;
-        _active = false;
-        _apart = false;
-        _dragging = false;
-        _moved = false;
-        _settleNext = false;
-        _lensY = null;
-        _notifyLens();
-      });
-      return;
-    }
-    final int? chosen = (wasMoved && wasDragging)
-        ? _nearestIndex(lensY ?? _moveY)
-        : null;
-    final settleBack = wasMoved && wasDragging && wasApart && chosen == old;
-    _cancelGrace();
-    _suppressTap = true;
-    scheduleMicrotask(() => _suppressTap = false);
-
-    if (chosen != null && chosen != old) {
-      setState(() {
-        _selectedIndex = chosen;
-        _active = false;
-        _apart = false;
-        _dragging = false;
-        _moved = false;
-        _settleNext = false;
-        _lensY = null;
-      });
-      _syncTabStops();
-      widget.onChanged(widget.values[chosen]);
-    } else {
-      _active = false;
-      _apart = false;
-      _dragging = false;
-      _moved = false;
-      _settleNext = settleBack;
-      _lensY = null;
-      _notifyLens();
-    }
-  }
-
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    final key = event.logicalKey;
-    int? next;
-    if (key == LogicalKeyboardKey.arrowUp) {
-      next = _selectedIndex - 1;
-    } else if (key == LogicalKeyboardKey.arrowDown) {
-      next = _selectedIndex + 1;
-    } else if (key == LogicalKeyboardKey.home) {
-      next = 0;
-    } else if (key == LogicalKeyboardKey.end) {
-      next = widget.values.length - 1;
-    }
-    if (next == null) return KeyEventResult.ignored;
-    next = next.clamp(0, widget.values.length - 1);
-    if (next != _selectedIndex) {
-      _selectByKeyboard(next);
-      _focusNodes[next].requestFocus();
-    }
-    return KeyEventResult.handled;
   }
 
   @override
   Widget build(BuildContext context) {
     final brightness = DropletTheme.brightnessOf(context);
-    final dark = brightness == Brightness.dark;
     final ink = tabBarInkColor(brightness);
-    final reduced =
-        _reduced ||
-        !DropletTheme.of(context).motion.enabled ||
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
-        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
-    final trackHeight = _trackHeight;
-    return SizedBox(
-      width: widget.trackWidth,
-      height: trackHeight,
-      child: Semantics(
-        container: true,
-        explicitChildNodes: true,
-        label: widget.semanticLabel,
-        child: FocusTraversalGroup(
-          child: Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            onKeyEvent: _onKey,
-            child: Listener(
-              behavior: HitTestBehavior.opaque,
-              onPointerDown: _onDown,
-              onPointerMove: _onMove,
-              onPointerUp: _onUp,
-              onPointerCancel: _onUp,
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onVerticalDragStart: (_) {},
-                onVerticalDragUpdate: (_) {},
-                onVerticalDragEnd: (_) {},
-                child: TabBarGlassSurface(
-                  material: tabBarSurfaceMaterial(brightness),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  shadows: tabBarShadow(brightness, floating: false),
-                  rim: tabBarRim(brightness),
-                  child: SizedBox(
-                    width: widget.trackWidth,
-                    height: trackHeight,
-                    child: AnimatedBuilder(
-                      animation: _lensRevision,
-                      builder: (context, items) => DropletTabsOpticalLens(
-                        target: _lensRect(),
-                        selectedTarget: _restRect(),
-                        axis: Axis.vertical,
-                        trackColor: dark
-                            ? const Color(0xFF25272B)
-                            : const Color(0xFFF3F3F5),
-                        surfaceColor: tabBarStageColor(brightness),
-                        material: DropletMaterial.clear,
-                        restingColor: dark
-                            ? const Color(0x57000000)
-                            : const Color(0x13000000),
-                        pressed: _active && _pointer != null,
-                        dragging: _dragging && _active,
-                        apart: _apart,
-                        settle: _settleNext,
-                        snap: reduced || _snapNext,
-                        paintTrack: false,
-                        trackInset: EdgeInsets.zero,
-                        trackRadius: 24,
-                        child: items!,
-                      ),
-                      child: SizedBox(
-                        width: widget.trackWidth,
-                        height: trackHeight,
-                        child: Padding(
-                          padding: const EdgeInsets.all(_pad),
-                          child: Column(
-                            spacing: _gap,
-                            children: [
-                              for (var i = 0; i < widget.values.length; i++)
-                                SizedBox(
-                                  width: widget.itemWidth,
-                                  height: widget.itemHeight,
-                                  child: _item(i, ink),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+    return buildTrack(
+      context: context,
+      semanticLabel: widget.semanticLabel,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shadows: tabBarShadow(brightness, floating: false),
+      trackRadius: 24,
+      items: Column(
+        spacing: trackGap,
+        children: [
+          for (var i = 0; i < widget.values.length; i++)
+            SizedBox(
+              width: widget.itemWidth,
+              height: widget.itemHeight,
+              child: _item(i, ink),
             ),
-          ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _item(int index, Color ink) {
-    final selected = index == _selectedIndex;
+    final selected = index == selectedIndex;
     final horizontal = math.min(
       16.0,
       math.max(0.0, (widget.itemWidth - 24) / 2),
@@ -820,12 +353,12 @@ class _VerticalTabTrackState extends State<_VerticalTabTrack> {
       selected: selected,
       inMutuallyExclusiveGroup: true,
       label: widget.labels[index],
-      onTap: () => _handleTap(index),
+      onTap: () => handleTap(index),
       excludeSemantics: true,
       child: DropletActionTarget.builder(
-        focusNode: _focusNodes[index],
+        focusNode: focusNodes[index],
         selected: selected,
-        onPressed: () => _handleTap(index),
+        onPressed: () => handleTap(index),
         builder: (context, states, child) {
           final focused = states.contains(WidgetState.focused);
           return Container(

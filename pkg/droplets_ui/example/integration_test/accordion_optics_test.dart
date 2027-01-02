@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
@@ -10,6 +8,8 @@ import 'package:droplets_ui/src/foundation/droplet_scene.dart'
     show DropletSceneFrame;
 import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'native_test_helpers.dart';
 
 const _stageSize = Size(440, 430);
 const _pixelBudget = 200000;
@@ -76,24 +76,14 @@ Finder _scenePaint(String id) => find.descendant(
 DropletSceneFrame? _frame(WidgetTester tester, String id) =>
     DropletSceneFrame.maybeOf(tester.element(_item(id)))?.value;
 
-Future<void> _untilReady(WidgetTester tester) async {
-  final watch = Stopwatch()..start();
-  for (var i = 0; i < 600; i++) {
-    expect(tester.takeException(), isNull);
-    if (_keys.every(
-      (id) =>
-          _scenePaint(id).evaluate().length == 1 && _frame(tester, id) != null,
-    )) {
-      return;
-    }
-    if (watch.elapsed > const Duration(seconds: 25)) break;
-    await tester.pump(const Duration(milliseconds: 16));
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-  }
-  fail('Every accordion body must use the actual inherited scene shader');
-}
+Future<void> _untilReady(WidgetTester tester) => pollUntil(
+  tester,
+  () => _keys.every(
+    (id) =>
+        _scenePaint(id).evaluate().length == 1 && _frame(tester, id) != null,
+  ),
+  'Every accordion body must use the actual inherited scene shader',
+);
 
 Rect _mapped(WidgetTester tester, String id) {
   final render = tester.renderObject<RenderBox>(_scenePaint(id));
@@ -137,24 +127,8 @@ void _expectOptical(
   }
 }
 
-Future<Uint8List> _capture(WidgetTester tester, GlobalKey key) async =>
-    (await tester.runAsync(() async {
-      final boundary =
-          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 1);
-      try {
-        expect(image.width, _stageSize.width);
-        expect(image.height, _stageSize.height);
-        final bytes = (await image.toByteData(
-          format: ui.ImageByteFormat.rawRgba,
-        ))!;
-        return Uint8List.fromList(
-          bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-        );
-      } finally {
-        image.dispose();
-      }
-    }))!;
+Future<Uint8List> _capture(WidgetTester tester, GlobalKey key) =>
+    captureRgba(tester, key, expectedSize: _stageSize);
 
 ({int changed, int maximum}) _difference(
   Uint8List a,

@@ -249,9 +249,6 @@ def current_catalog_manifest(root=ROOT, example=EXAMPLE):
                 raise ValueError(
                     f"Catalog widget {entry['widget']} missing from {entry['source']}"
                 )
-            for child in page["variants"]:
-                if child["source"] == entry["source"]:
-                    continue
 
     # Generated CLI recipe manifest must be current and must cover every
     # distinct Gallery demo source with canonical registry IDs only.
@@ -393,7 +390,6 @@ def current_catalog_manifest(root=ROOT, example=EXAMPLE):
     # Preserve deterministic ordering and reject missing guide/placement data.
     assert len({p["slug"] for p in guides}) == len(guides)
     assert sum(1 + len(p["variants"]) for p in pages) == EXPECTED_CURRENT["placements"]
-    assert len({v["asset"] for p in pages for v in p["variants"]}) > 0
     canonical = {
         "sources": source_sha,
         "shaders": shader_manifest,

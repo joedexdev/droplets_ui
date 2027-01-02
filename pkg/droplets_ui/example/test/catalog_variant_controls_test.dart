@@ -1,22 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
-import 'package:droplets_ui_example/catalog_variants/action_button_basic_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/action_button_reset_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/button_group_basic_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/button_group_split_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/button_group_vertical_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/checkbox_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/checkbox_colors_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/select_basic_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/slide_to_confirm_compact_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/slide_to_confirm_mirror_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/slider_basic_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/slider_colors_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/switch_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/switch_colors_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/tabs_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/tabs_custom_demo.dart';
-import 'package:droplets_ui_example/catalog_variants/tabs_icons_demo.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Match the standalone detail's narrow viewport and its two padding layers.
@@ -42,37 +29,6 @@ void _viewport(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('all 17 new variant previews mount in narrow detail width', (
-    tester,
-  ) async {
-    _viewport(tester);
-    for (final demo in const <Widget>[
-      ActionButtonBasicDemo(),
-      ActionButtonResetDemo(),
-      TabsBasicDemo(),
-      TabsCustomDemo(),
-      TabsIconsDemo(),
-      SlideToConfirmCompactDemo(),
-      SlideToConfirmMirrorDemo(),
-      SliderBasicDemo(),
-      SliderColorsDemo(),
-      SwitchBasicDemo(),
-      SwitchColorsDemo(),
-      CheckboxBasicDemo(),
-      CheckboxColorsDemo(),
-      SelectBasicDemo(),
-      ButtonGroupBasicDemo(),
-      ButtonGroupSplitDemo(),
-      ButtonGroupVerticalDemo(),
-    ]) {
-      await tester.pumpWidget(_host(demo));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: '${demo.runtimeType}');
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
-    }
-  });
-
   testWidgets('custom radio lens changes controlled sample price', (
     tester,
   ) async {

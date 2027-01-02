@@ -16,6 +16,8 @@ import 'package:droplets_ui_example/catalog_remaining_variants/dialog_inline_dem
 import 'package:droplets_ui_example/catalog_remaining_variants/dialog_stack_demo.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _size = Size(576, 416);
 const _bodySize = Size(320, 220);
 const _shape = RoundedRectangleBorder(
@@ -57,16 +59,8 @@ class _Pixels {
   final Uint8List bytes;
   final int width, height;
 
-  static Future<_Pixels> read(ui.Image image) async {
-    final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-    return _Pixels(
-      Uint8List.fromList(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-      ),
-      image.width,
-      image.height,
-    );
-  }
+  static Future<_Pixels> read(ui.Image image) async =>
+      _Pixels(await readRgba(image), image.width, image.height);
 
   int delta(_Pixels other, int x, int y) {
     final i = (y * width + x) * 4;

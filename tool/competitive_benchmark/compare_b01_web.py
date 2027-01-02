@@ -40,6 +40,14 @@ def image_record(directory, item, size):
     return read_image(p, size, item['sha256'])
 
 
+def fixture_id(entry):
+    fixture = entry.get('fixture') if isinstance(entry, dict) else None
+    if isinstance(fixture, dict):
+        fixture = fixture.get('id')
+    require(isinstance(fixture, str) and fixture, 'Invalid fixture identity')
+    return fixture
+
+
 def verify_pair_identity(launcher, f, o, base, identity, build_tree):
     c, oc, q = launcher['configuration'], o['configuration'], o['result']
     require(launcher['status'] == 'completedDescriptive' and
@@ -75,8 +83,10 @@ def verify_pair_identity(launcher, f, o, base, identity, build_tree):
             c['arm'] == f['crossArm'] == 'optical' and f['quality'] == 'reference' and
             c['hardware'] is oc['hardware'] is True and c['angle'] == oc['angle'] and
             oc['queries'] is False, 'Unsupported B01 web comparison')
-    for key in ('fixture', 'motion', 'freshness'):
+    for key in ('motion', 'freshness'):
         require(c[key] == f[key] == oc[key] == q[key], f'Trial identity mismatch: {key}')
+    require(fixture_id(c) == fixture_id(f) == fixture_id(oc) == fixture_id(q),
+            'Trial identity mismatch: fixture')
     require(c['seconds'] == oc['seconds'] == f['measurementSeconds'] >= 30 and
             c['warmup'] == oc['warmup'] == f['warmupSeconds'] >= 5 and
             f['elapsedUs'] >= c['seconds'] * 1000000 and

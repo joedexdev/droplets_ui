@@ -781,7 +781,7 @@ function pngStats(buffer) {
     sha256: createHash('sha256').update(buffer).digest('hex'),
   };
 }
-async function screenshot(name,sample=null) {
+async function screenshot(name, sample = null, previous = null) {
   // Each requested interaction sample gets its own AX/DOM observations.
   // A recipe phase name is not a measured optical phase. The bracket can
   // change or be incomplete (including during navigation); retain the PNG
@@ -797,7 +797,14 @@ async function screenshot(name,sample=null) {
   name = activeViewport.name + '-' + name;
   const before = await evaluate('({t:performance.now(),width:innerWidth,height:innerHeight,dpr:devicePixelRatio})');
   const captureStart=performance.now();
-  const result = await page.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false });
+  // AX updates can reach CDP before SwiftShader presents the new route.
+  // Retry only the old pixels. Capture failures and blank frames still fail.
+  let result;
+  do {
+    if (result) await pause(200);
+    result = await page.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false });
+  } while (previous && performance.now() - captureStart < 8000 && remaining() > 200 &&
+           pngStats(Buffer.from(result.data, 'base64')).sampledRgbSha256 === previous.sampledRgbSha256);
   const captureEnd=performance.now();
   const after = await evaluate('({t:performance.now(),width:innerWidth,height:innerHeight,dpr:devicePixelRatio})');
   const stageAfter=scope?await observe():null;
@@ -905,7 +912,7 @@ async function runViewport(v) {
     labels.lab = (await requireLabel('Droplets UI · optical lab')).labels;
     await requireLabel('Baseline');
     await requireLabel('Shader filter:', { contains: true });
-    different(gallery, await screenshot('optical-lab'), 'Gallery versus optical lab');
+    different(gallery, await screenshot('optical-lab', null, gallery), 'Gallery versus optical lab');
   });
   if (scope === 'gallery') return;
 

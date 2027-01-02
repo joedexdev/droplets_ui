@@ -2,11 +2,11 @@
 
 **Glass that bends, blends and reacts.** Native Flutter widgets for expressive optical interfaces, with calibrated refraction, editable source components, and a real documentation Gallery.
 
-> **Development prerelease** — [Flutter package · 0.2.0-dev.4](https://pub.dev/packages/droplets_ui) and [source CLI · 0.2.0-dev.4](https://pub.dev/packages/droplets_ui_cli). This is not a production/RC1 claim.
+> **Development prerelease** — [Flutter package · 0.2.0-dev.5](https://pub.dev/packages/droplets_ui) and [source CLI · 0.2.0-dev.5](https://pub.dev/packages/droplets_ui_cli). This is not a production/RC1 claim.
 
 ## Droplet API preview
 
-The examples on this branch target **0.2.0-dev.4**. The previous 0.1 releases use Liquid names. Try `droplet add settings-card --example` with the published CLI.
+The examples on this branch target **0.2.0-dev.5**. The previous 0.1 releases use Liquid names. Try `droplet add settings-card --example` with the published CLI.
 
 ## Visual demos
 
@@ -26,12 +26,12 @@ commands below use this checkout. See the [0.2 migration guide](docs/migration-0
 **Import the package.** In your Flutter app (Flutter **3.50.4 / Dart 3.14.4** tested baseline):
 
 ```sh
-flutter pub add droplets_ui:^0.2.0-dev.4
+flutter pub add droplets_ui:^0.2.0-dev.5
 ```
 
 ```yaml
 dependencies:
-  droplets_ui: ^0.2.0-dev.4
+  droplets_ui: ^0.2.0-dev.5
 ```
 
 Run `flutter pub get`. The runtime uses native Flutter Widgets, not Material or Cupertino.
@@ -52,7 +52,7 @@ See the [standalone hosted example](examples/hosted_demo) and [complete widget g
 **Own the source instead.** The separate CLI copies real component Dart and shader dependencies into your app. Install the published preview CLI once.
 
 ```sh
-dart pub global activate droplets_ui_cli 0.2.0-dev.4
+dart pub global activate droplets_ui_cli 0.2.0-dev.5
 ```
 
 Then from the existing Flutter app's root:

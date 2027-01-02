@@ -1,10 +1,10 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/foundation/droplet_scene.dart'
     show DropletSceneFrame;
+
+import '../../test/support/image_allocation_observer.dart';
 
 class _Bands extends CustomPainter {
   _Bands(this.color) : super(repaint: color);
@@ -33,13 +33,7 @@ void main() {
     await tester.runAsync(
       () => DropletSurface.precache(frost, explicitSource: true),
     );
-    final blurs = <ui.Image>[];
-    final previous = ui.Image.onCreate;
-    ui.Image.onCreate = (image) {
-      previous?.call(image);
-      if (image.width == 64 && image.height == 32) blurs.add(image);
-    };
-    addTearDown(() => ui.Image.onCreate = previous);
+    final blurs = observeImageAllocations(64, 32);
     final lens = SizedBox.square(
       dimension: 32,
       child: DropletSurface(material: frost, child: SizedBox.expand()),

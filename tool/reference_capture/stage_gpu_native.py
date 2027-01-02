@@ -27,7 +27,7 @@ def support_inputs(head):
     for relative in ROOT_SUPPORT:
         oid = git("rev-parse", head + ":" + relative).decode().strip()
         data = file_path(ROOT, relative).read_bytes()
-        need(checkout_matches(data, oid), f"Root shader input differs from reviewed Git object: {relative}")
+        need(checkout_matches(relative, data, oid), f"Root shader input differs from reviewed Git object: {relative}")
         result[relative] = hashlib.sha256(data).hexdigest()
         objects[relative] = oid
     return result, objects

@@ -8,6 +8,8 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/catalog_demos/optical_page_demo.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _startLabel = 'Sweep to next page';
 const _gatherLabel = 'Gather & release';
 const _waiting = 'Gathering · preparing the next page';
@@ -95,43 +97,23 @@ class _Harness {
   }
 }
 
-class _Pixels {
-  const _Pixels(this.width, this.height, this.rgba);
-  final int width, height;
-  final Uint8List rgba;
+typedef _Pixels = TestPixels;
 
+extension _PagePixels on TestPixels {
   /// Count interior pixels with a material RGB change. Ignore the rounded
   /// clip edge and bookmark button/header, where hover/focus can differ.
   /// A direct old/new page swap cannot satisfy [differentFromBoth].
-  int changed(_Pixels other, {_Pixels? differentFromBoth}) {
-    expect((width, height), (other.width, other.height));
-    if (differentFromBoth != null) {
-      expect(
-        (width, height),
-        (differentFromBoth.width, differentFromBoth.height),
-      );
-    }
-    var count = 0;
-    bool differs(int i, _Pixels b) {
-      var delta = 0;
-      for (var c = 0; c < 3; c++) {
-        delta += (rgba[i + c] - b.rgba[i + c]).abs();
-      }
-      return delta > 15;
-    }
-
+  int pageChanged(TestPixels other, {TestPixels? differentFromBoth}) {
     final scale = width / 320;
     final edge = (12 * scale).round();
-    for (var y = (54 * scale).round(); y < height - edge; y++) {
-      for (var x = edge; x < width - edge; x++) {
-        final i = (y * width + x) * 4;
-        if (differs(i, other) &&
-            (differentFromBoth == null || differs(i, differentFromBoth))) {
-          count++;
-        }
-      }
-    }
-    return count;
+    return changed(
+      other,
+      also: differentFromBoth,
+      left: edge,
+      top: (54 * scale).round(),
+      rightMargin: edge,
+      bottomMargin: edge,
+    );
   }
 }
 
@@ -198,22 +180,15 @@ Future<void> _until(
   WidgetTester tester,
   bool Function() predicate,
   String description,
-) async {
-  final watch = Stopwatch()..start();
-  for (var frame = 0; frame < 900; frame++) {
-    _noError(tester);
-    if (predicate()) return;
-    if (watch.elapsed > const Duration(seconds: 30)) break;
-    await tester.pump(const Duration(milliseconds: 16));
-    // Yield to native image decoding/raster completion without advancing
-    // the test clock by a long duration.
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-  }
-  _noError(tester);
-  fail('Timed out waiting for $description.');
-}
+) => pollUntil(
+  tester,
+  predicate,
+  'Timed out waiting for $description.',
+  maxIterations: 900,
+  timeout: const Duration(seconds: 30),
+  onTick: () => _noError(tester),
+  onTimeout: () => _noError(tester),
+);
 
 Future<void> _start(WidgetTester tester, [String label = _startLabel]) async {
   expect(_ready(tester, label), isTrue);
@@ -279,9 +254,9 @@ void main() {
         final gatheredSource = await _snapshot(tester, gather.source.image);
         // Allow edge resampling and font antialiasing differences at 1.5x;
         // a blank/stale/wrong-page capture changes most of the interior.
-        expect(gatheredSource.changed(before), lessThan(2500));
+        expect(gatheredSource.pageChanged(before), lessThan(2500));
         final leaned = await host.capture(tester);
-        expect(leaned.changed(before), greaterThan(100));
+        expect(leaned.pageChanged(before), greaterThan(100));
 
         await _waitWave(tester);
         final wave = _wave(tester);
@@ -306,11 +281,11 @@ void main() {
         _expectIdle(tester);
         expect(lease.disposed, isTrue);
         final after = await host.capture(tester);
-        expect(after.changed(before), greaterThan(1000));
-        expect(capturedOld.changed(before), lessThan(2500));
-        expect(capturedNew.changed(after), lessThan(2500));
-        expect(capturedOld.changed(capturedNew), greaterThan(1000));
-        final distinct = during.changed(before, differentFromBoth: after);
+        expect(after.pageChanged(before), greaterThan(1000));
+        expect(capturedOld.pageChanged(before), lessThan(2500));
+        expect(capturedNew.pageChanged(after), lessThan(2500));
+        expect(capturedOld.pageChanged(capturedNew), greaterThan(1000));
+        final distinct = during.pageChanged(before, differentFromBoth: after);
         debugPrint('OPTICAL_PAGE radial intermediate novel pixels=$distinct');
         expect(
           distinct,
@@ -335,7 +310,7 @@ void main() {
         expect(_bookmark(Icons.bookmark), findsOneWidget);
         expect(tester.element(find.text('Northern coast')), same(coast));
         expect(tester.element(find.text('Desert dusk')), same(desert));
-        expect((await host.capture(tester)).changed(before), lessThan(100));
+        expect((await host.capture(tester)).pageChanged(before), lessThan(100));
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
         semantics.dispose();
@@ -362,14 +337,14 @@ void main() {
         );
         expect(_wave(tester).textures, isNull);
         final ripple = await host.capture(tester);
-        expect(ripple.changed(before), greaterThan(100));
+        expect(ripple.pageChanged(before), greaterThan(100));
         await _until(
           tester,
           () => _status('Gather complete') && _ready(tester, _gatherLabel),
           'Gather-only completion',
         );
         _expectIdle(tester, _gatherLabel);
-        expect((await host.capture(tester)).changed(before), lessThan(100));
+        expect((await host.capture(tester)).pageChanged(before), lessThan(100));
 
         await _start(tester, _gatherLabel);
         await _until(tester, () => _gather(tester) != null, 'Gather source');
@@ -382,7 +357,7 @@ void main() {
         );
         expect(_status('Effect skipped'), isTrue);
         _expectIdle(tester, _gatherLabel);
-        expect((await host.capture(tester)).changed(before), lessThan(100));
+        expect((await host.capture(tester)).pageChanged(before), lessThan(100));
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
       }
@@ -413,10 +388,10 @@ void main() {
         expect(lease.disposed, isTrue);
         final after = await host.capture(tester);
         expect(
-          during.changed(before, differentFromBoth: after),
+          during.pageChanged(before, differentFromBoth: after),
           greaterThan(100),
         );
-        expect(after.changed(before), greaterThan(1000));
+        expect(after.pageChanged(before), greaterThan(1000));
 
         // Start a new explicit capture then turn on reduced motion before
         // preparation can publish a later wave. The next frame must commit
@@ -433,13 +408,13 @@ void main() {
         _expectIdle(tester);
         await tester.pump(const Duration(milliseconds: 800));
         _expectIdle(tester);
-        expect((await host.capture(tester)).changed(before), lessThan(100));
+        expect((await host.capture(tester)).pageChanged(before), lessThan(100));
         // Reduced-motion trigger never acquires a source lease or enters a
         // busy phase, and changes the page exactly once.
         await tester.tap(find.text(_startLabel));
         await tester.pump();
         _expectIdle(tester);
-        expect((await host.capture(tester)).changed(after), lessThan(100));
+        expect((await host.capture(tester)).pageChanged(after), lessThan(100));
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
       }

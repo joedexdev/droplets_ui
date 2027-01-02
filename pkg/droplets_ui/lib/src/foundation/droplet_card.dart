@@ -173,7 +173,9 @@ class _CardShadow extends CustomPainter {
 
   @override
   bool shouldRepaint(_CardShadow oldDelegate) =>
-      shape != oldDelegate.shape || direction != oldDelegate.direction;
+      shape != oldDelegate.shape ||
+      direction != oldDelegate.direction ||
+      liquid != oldDelegate.liquid;
 }
 
 class _CardRim extends CustomPainter {

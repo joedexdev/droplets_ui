@@ -15,6 +15,8 @@ import 'package:droplets_ui_example/catalog_remaining_variants/sweep_basic_demo.
 import 'package:droplets_ui_example/catalog_remaining_variants/sweep_options_demo.dart';
 import 'package:flutter/widgets.dart';
 
+import 'native_test_helpers.dart';
+
 final _waveFinder = find.byType(DropletSweepSurface);
 DropletSweepSurface _wave(WidgetTester tester) =>
     tester.widget<DropletSweepSurface>(_waveFinder);
@@ -55,68 +57,16 @@ Future<void> _until(
   WidgetTester tester,
   bool Function() predicate,
   String description,
-) async {
-  final watch = Stopwatch()..start();
-  for (var i = 0; i < 900; i++) {
-    _noError(tester);
-    if (predicate()) return;
-    if (watch.elapsed > const Duration(seconds: 30)) break;
-    await tester.pump(const Duration(milliseconds: 16));
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-  }
-  fail('Missing actual optical frame: $description');
-}
+) => pollUntil(
+  tester,
+  predicate,
+  'Missing actual optical frame: $description',
+  maxIterations: 900,
+  timeout: const Duration(seconds: 30),
+  onTick: () => _noError(tester),
+);
 
-class _Pixels {
-  const _Pixels(this.width, this.height, this.bytes);
-  final int width, height;
-  final Uint8List bytes;
-
-  static Future<_Pixels> read(ui.Image image) async {
-    final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-    return _Pixels(
-      image.width,
-      image.height,
-      Uint8List.fromList(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-      ),
-    );
-  }
-
-  double tap(PagePoint uv, int channel) {
-    final x = (uv.x * width - .5).clamp(0.0, width - 1.0);
-    final y = (uv.y * height - .5).clamp(0.0, height - 1.0);
-    final x0 = x.floor(), y0 = y.floor(), fx = x - x0, fy = y - y0;
-    final x1 = math.min(x0 + 1, width - 1), y1 = math.min(y0 + 1, height - 1);
-    double at(int a, int b) => bytes[(b * width + a) * 4 + channel].toDouble();
-    return (at(x0, y0) * (1 - fx) + at(x1, y0) * fx) * (1 - fy) +
-        (at(x0, y1) * (1 - fx) + at(x1, y1) * fx) * fy;
-  }
-
-  int changed(_Pixels other, {Rect? excluding, _Pixels? also}) {
-    expect((width, height), (other.width, other.height));
-    if (also != null) expect((width, height), (also.width, also.height));
-    bool differs(int i, _Pixels pixels) {
-      var delta = 0;
-      for (var c = 0; c < 3; c++) {
-        delta += (bytes[i + c] - pixels.bytes[i + c]).abs();
-      }
-      return delta > 15;
-    }
-
-    var count = 0;
-    for (var y = 8; y < height - 8; y++) {
-      for (var x = 8; x < width - 8; x++) {
-        if (excluding?.contains(Offset(x + .5, y + .5)) ?? false) continue;
-        final i = (y * width + x) * 4;
-        if (differs(i, other) && (also == null || differs(i, also))) count++;
-      }
-    }
-    return count;
-  }
-}
+typedef _Pixels = TestPixels;
 
 class _Host {
   final boundary = GlobalKey();
@@ -195,43 +145,23 @@ class _PaletteSide {
     await _snapshot(tester, set.far),
   );
 
-  List<double> lens(PageWaveField field, PageWaveSample s) {
-    final src = PageOpticalSource(
-      identity: this,
-      logicalWidth: field.width,
-      logicalHeight: field.height,
-      pixelWidth: sharp.width,
-      pixelHeight: sharp.height,
-    );
-    double tap(double t, int c) {
-      final uv = field.sampleUv(src, (
-        x: s.source.x + s.split.x * t,
-        y: s.source.y + s.split.y * t,
-      ));
-      final a = sharp.tap(uv, c), b = near.tap(uv, c), d = far.tap(uv, c);
-      return (a * (1 - s.nearMix) + b * s.nearMix) * (1 - s.farMix) +
-          d * s.farMix;
-    }
-
-    const spectrum = [
-      [.571, 0.0, 0.0],
-      [.343, .206, 0.0],
-      [.086, .588, .086],
-      [0.0, .206, .343],
-      [0.0, 0.0, .571],
-    ];
-    final splitSq =
-        (s.split.x * s.split.x + s.split.y * s.split.y) /
-        (field.scale * field.scale);
-    return [
-      for (var c = 0; c < 3; c++)
-        if (splitSq < .0625)
-          tap(0, c)
-        else
-          [for (var i = 0; i < 5; i++) tap(i / 2 - 1, c) * spectrum[i][c]]
-              .fold(0.0, (a, b) => a + b),
-    ];
-  }
+  List<double> lens(PageWaveField field, PageWaveSample s) =>
+      sampleSpectralLens(
+        field,
+        s,
+        PageOpticalSource(
+          identity: this,
+          logicalWidth: field.width,
+          logicalHeight: field.height,
+          pixelWidth: sharp.width,
+          pixelHeight: sharp.height,
+        ),
+        (uv, c, nearMix, farMix) {
+          final a = sharp.tap(uv, c), b = near.tap(uv, c), d = far.tap(uv, c);
+          return (a * (1 - nearMix) + b * nearMix) * (1 - farMix) + d * farMix;
+        },
+        clampToAlpha: false,
+      );
 }
 
 /// Compare actual rendered options-demo pixels to the spatial CPU oracle and

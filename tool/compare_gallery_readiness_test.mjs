@@ -249,6 +249,83 @@ test('waitForReactReadiness returns fallback after timeout without extra WebGL c
   assert.equal(record.rejectedMovingMarkerCount, 1);
 });
 
+test('waitForReactReadiness partitions attested control and carousel canvases without polling', async () => {
+  let clock = 0;
+  let webglProbes = 0;
+  let domReads = 0;
+  let sleeps = 0;
+  const page = {
+    evaluate: async fn => {
+      if (fn.name === 'probeReactWebglInPage') {
+        webglProbes++;
+        return { webgl2: true, renderer: 'ANGLE (Google, SwiftShader)' };
+      }
+      if (fn.name === 'collectReactReadinessHostsInPage') {
+        domReads++;
+        return {
+          dpr: 1, locale: 'en-US', timeZone: 'UTC', fallbackCount: 0,
+          canvasCount: 2, visibleCanvasCount: 2, hosts: [],
+          standaloneCanvases: [controlCanvas(), carouselCanvas()],
+        };
+      }
+      throw Error('Unexpected page.evaluate in test: ' + fn.name);
+    },
+    waitForTimeout: async () => {},
+  };
+  const record = await waitForReactReadiness(page, 250, {
+    now: () => clock,
+    sleep: async ms => { clock += ms; sleeps++; },
+  });
+  assert.equal(webglProbes, 1);
+  assert.equal(domReads, 1);
+  assert.equal(sleeps, 0);
+  assert.equal(record.status, 'ready');
+  assert.equal(record.controlCanvasAttestedCount, 1);
+  assert.equal(record.carouselGlassAttestedCount, 1);
+  assert.equal(record.standaloneCanvasAttestedCount, 2);
+});
+
+test('waitForReactReadiness polls until a carousel-glass canvas is attested', async () => {
+  let clock = 0;
+  let webglProbes = 0;
+  let domReads = 0;
+  let sleeps = 0;
+  const lost = carouselCanvas({
+    webgl: {
+      measured: true, webglPresent: true, webgl2: true, contextLost: true,
+      drawingBufferWidth: 0, drawingBufferHeight: 0, currentProgram: false,
+      viewport: null, viewportValid: false,
+    },
+  });
+  const page = {
+    evaluate: async fn => {
+      if (fn.name === 'probeReactWebglInPage') {
+        webglProbes++;
+        return { webgl2: true, renderer: 'ANGLE (Google, SwiftShader)' };
+      }
+      if (fn.name === 'collectReactReadinessHostsInPage') {
+        domReads++;
+        return {
+          dpr: 1, locale: 'en-US', timeZone: 'UTC', fallbackCount: 0,
+          canvasCount: 1, visibleCanvasCount: 1, hosts: [],
+          standaloneCanvases: [domReads >= 2 ? carouselCanvas() : lost],
+        };
+      }
+      throw Error('Unexpected page.evaluate in test: ' + fn.name);
+    },
+    waitForTimeout: async () => {},
+  };
+  const record = await waitForReactReadiness(page, 500, {
+    now: () => clock,
+    sleep: async ms => { clock += ms; sleeps++; },
+  });
+  assert.equal(webglProbes, 1);
+  assert.equal(domReads, 2);
+  assert.equal(sleeps, 1);
+  assert.equal(record.status, 'ready');
+  assert.equal(record.carouselGlassStatus, 'attested');
+});
+
 test('readiness policy names both markers and fail-closed canvas evidence', () => {
   assert.match(REACT_READINESS_POLICY, /data-glass-ready/);
   assert.match(REACT_READINESS_POLICY, /data-glass-moving/);

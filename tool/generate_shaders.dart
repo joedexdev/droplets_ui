@@ -771,20 +771,15 @@ String _attachEdgeFace(
   required bool isPress,
   required bool isReflection,
 }) {
-  final sample = isLive ? 'sampleAt(liveMap, ' : 'sampleAt(';
-  final sampleMip = isLive ? 'lensSample(liveMap, ' : 'lensSample(';
-  final blurOut = isPrefiltered
-      ? 'sampleBlurredAt(p + n * outer)'
-      : isLive
-      ? 'faceFrost(liveMap, p + n * outer, sigma, taps, devicePx, gamma)'
-      : 'faceFrost(p + n * outer, sigma, taps, devicePx, gamma)';
-  final blurBent = isPrefiltered
-      ? 'sampleBlurredAt(at)'
-      : isLive
-      ? 'faceFrost(liveMap, at, sigma, taps, devicePx, gamma)'
-      : 'faceFrost(at, sigma, taps, devicePx, gamma)';
   final mapParam = isLive ? 'vec4 liveMap, ' : '';
   final mapArg = isLive ? 'liveMap, ' : '';
+  final sample = 'sampleAt($mapArg';
+  final sampleMip = 'lensSample($mapArg';
+  String frost(String pos) => isPrefiltered
+      ? 'sampleBlurredAt($pos)'
+      : 'faceFrost($mapArg$pos, sigma, taps, devicePx, gamma)';
+  final blurOut = frost('p + n * outer');
+  final blurBent = frost('at');
   final aimExpr = isPress ? 'uPressAim.xy' : 'vec2(0.0, -1.0)';
   final mixExpr = isPress ? 'uPressAim.z' : '0.0';
   final kitLeanBlock = isPress
@@ -1082,65 +1077,31 @@ uniform vec4 uFaceTint;
 uniform sampler2D uInput;''',
   );
   output = _replaceUnique(output, 'void main() {', '$helpers\nvoid main() {');
-  final callOld = isLive
-      ? '''  fragColor = shadeLensProfile(liveMap, p, halfSize, halfSize, corners, bevel,
-      44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
-      uLook.y, uTint, uLook.z, unit, 1.0 / max(liveMap.z, liveMap.w),
-      uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);'''
-      : '''  fragColor = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
-      44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
-      uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
-      uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);''';
-  final callNew = isLive
-      ? '''  if (uFaceMeta.x > 0.5) {
+  final pixel = isLive
+      ? '1.0 / max(liveMap.z, liveMap.w)'
+      : '1.0 / max(uLook.w, 0.001)';
+  final face = '''shadeFace(${mapArg}p, halfSize, corners, bevel, uLook.x, unit,
+          $pixel, uOptions.x)''';
+  String lens(String indent) =>
+      '''shadeLensProfile(${mapArg}p, halfSize, halfSize, corners, bevel,
+${indent}44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
+${indent}uLook.y, uTint, uLook.z, unit, $pixel,
+${indent}uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment)''';
+  final callOld = '  fragColor = ${lens('      ')};';
+  final callNew =
+      '''  if (uFaceMeta.x > 0.5) {
     float faceShare = clamp(1.0 - uFaceMeta.w, 0.0, 1.0);
     if (faceShare >= 0.9999) {
-      fragColor = shadeFace(liveMap, p, halfSize, corners, bevel, uLook.x, unit,
-          1.0 / max(liveMap.z, liveMap.w), uOptions.x);
+      fragColor = $face;
     } else if (faceShare <= 0.0001) {
-      fragColor = shadeLensProfile(liveMap, p, halfSize, halfSize, corners, bevel,
-          44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
-          uLook.y, uTint, uLook.z, unit, 1.0 / max(liveMap.z, liveMap.w),
-          uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+      fragColor = ${lens('          ')};
     } else {
-      vec4 faceCol = shadeFace(liveMap, p, halfSize, corners, bevel, uLook.x, unit,
-          1.0 / max(liveMap.z, liveMap.w), uOptions.x);
-      vec4 lensCol = shadeLensProfile(liveMap, p, halfSize, halfSize, corners, bevel,
-          44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
-          uLook.y, uTint, uLook.z, unit, 1.0 / max(liveMap.z, liveMap.w),
-          uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+      vec4 faceCol = $face;
+      vec4 lensCol = ${lens('          ')};
       fragColor = mix(lensCol, faceCol, faceShare);
     }
   } else {
-    fragColor = shadeLensProfile(liveMap, p, halfSize, halfSize, corners, bevel,
-        44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
-        uLook.y, uTint, uLook.z, unit, 1.0 / max(liveMap.z, liveMap.w),
-        uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
-  }'''
-      : '''  if (uFaceMeta.x > 0.5) {
-    float faceShare = clamp(1.0 - uFaceMeta.w, 0.0, 1.0);
-    if (faceShare >= 0.9999) {
-      fragColor = shadeFace(p, halfSize, corners, bevel, uLook.x, unit,
-          1.0 / max(uLook.w, 0.001), uOptions.x);
-    } else if (faceShare <= 0.0001) {
-      fragColor = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
-          44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
-          uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
-          uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
-    } else {
-      vec4 faceCol = shadeFace(p, halfSize, corners, bevel, uLook.x, unit,
-          1.0 / max(uLook.w, 0.001), uOptions.x);
-      vec4 lensCol = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
-          44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
-          uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
-          uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
-      fragColor = mix(lensCol, faceCol, faceShare);
-    }
-  } else {
-    fragColor = shadeLensProfile(p, halfSize, halfSize, corners, bevel,
-        44.0 * unit * uOptics.x, uOptics.y, uOptics.z, uLook.x,
-        uLook.y, uTint, uLook.z, unit, 1.0 / max(uLook.w, 0.001),
-        uTuning.x, uTuning.y, uTuning.z, uOptions.x, profile, uDetail, environment);
+    fragColor = ${lens('        ')};
   }''';
   if (isPrefiltered) {
     output = _replaceUnique(

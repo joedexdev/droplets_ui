@@ -1,8 +1,9 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' show Rect;
+import 'dart:ui' show Rect, Size;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:droplets_ui/droplets_ui.dart' show DropletFaceProfile;
 import 'package:droplets_ui_gpu/src/gpu_blur_kernel.dart';
 
 double _sigmaForRadius(int radius) => radius / 1.73205080757 + 0.5;
@@ -61,6 +62,50 @@ double _sigmaForRadius(int radius) => radius / 1.73205080757 + 0.5;
 }
 
 void main() {
+  test('rim spill prevents full backing reuse across a viewport edge', () {
+    const region = Rect.fromLTWH(128, 119, 128, 40);
+    bool canReuse(DropletFaceProfile face) {
+      final reach = faceBlurOutset(face, region.size);
+      return canReuseFullBackingBlur(
+        backingWidth: 512,
+        backingHeight: 512,
+        viewportClamp: const Rect.fromLTWH(0, 64, 512, 384),
+        region: region,
+        sigmaX: 10,
+        sigmaY: 10,
+        outwardReachX: reach,
+        outwardReachY: reach,
+      );
+    }
+
+    expect(canReuse(DropletFaceProfile.frostedLight), isFalse);
+    expect(canReuse(DropletFaceProfile.hybridDark), isTrue);
+    expect(
+      faceBlurOutset(DropletFaceProfile.frostedLight, const Size(400, 320)),
+      80,
+    );
+  });
+
+  test('rim spill is independent of lift and requires a visible face', () {
+    double reach({double spill = 1, double share = 1}) => faceBlurOutset(
+      DropletFaceProfile(
+        gamma: 1,
+        lift: 0,
+        gain: 1,
+        curve: 0,
+        saturation: 1,
+        shine: 0,
+        sheen: 0,
+        spill: spill,
+        share: share,
+      ),
+      const Size(128, 40),
+    );
+    expect(reach(), 60);
+    expect(reach(spill: 0), 0);
+    expect(reach(share: 0), 0);
+  });
+
   test('impeller sigma scaling and blur radius match Impeller fit', () {
     expect(impellerScaleSigma(7.0), closeTo(6.8345662, 1e-5));
     expect(impellerBlurRadius(6.8345662), closeTo(10.9718, 1e-4));
@@ -538,5 +583,31 @@ void main() {
     expect(partial.vpOriginY, closeTo(100 / 800, 1e-12));
     expect(partial.invVpScaleX, 1.0);
     expect(partial.invVpScaleY, closeTo(800 / 300, 1e-12));
+  });
+
+  test('packBlurPassParams encodes pass-1 gamma in meta.y', () {
+    Float32List pack(double gamma) => packBlurPassParams(
+      sigmaDest: 3.0,
+      uvStepX: 0.02,
+      uvStepY: 0.0,
+      uvOriginX: 0.0,
+      uvOriginY: 0.0,
+      uvScaleX: 1.0,
+      uvScaleY: 1.0,
+      clampMinX: 0.0,
+      clampMinY: 0.0,
+      clampMaxX: 1.0,
+      clampMaxY: 1.0,
+      gamma: gamma,
+    );
+
+    expect(pack(1.0)[209], 0.0);
+    expect(pack(1.0005)[209], 0.0);
+    expect(pack(0.0)[209], 0.0);
+    expect(pack(-1.0)[209], 0.0);
+    expect(pack(double.nan)[209], 0.0);
+    expect(pack(double.infinity)[209], 0.0);
+    expect(pack(1.4)[209], closeTo(1.4, 1e-6));
+    expect(pack(0.8)[209], closeTo(0.8, 1e-6));
   });
 }

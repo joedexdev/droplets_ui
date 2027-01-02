@@ -192,16 +192,6 @@ class ReferenceIcon extends Icon {
         ..cubicTo(13, 18, 19, 13.5811, 19, 12)
         ..cubicTo(19, 10.4188, 13, 6, 13, 6),
     ],
-    // ArrowRight02Icon
-    CatalogIcons.chevron_right: [
-      Path()
-        ..moveTo(18.5, 12)
-        ..lineTo(4.99997, 12),
-      Path()
-        ..moveTo(13, 18)
-        ..cubicTo(13, 18, 19, 13.5811, 19, 12)
-        ..cubicTo(19, 10.4188, 13, 6, 13, 6),
-    ],
     // Clock01Icon
     CatalogIcons.schedule: [
       Path()

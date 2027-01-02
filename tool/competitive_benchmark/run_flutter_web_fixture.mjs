@@ -724,7 +724,7 @@ function requestPath(url) {
   return p;
 }
 function selfCheckDependencyManifest() {
-  const temp=mkdtempSync(join(tmpdir(),'liquid-b13-dependencies-'));
+  const temp=realpathSync(mkdtempSync(join(tmpdir(),'liquid-b13-dependencies-')));
   try {
     const staged=join(temp,'droplets_ui'),example=join(staged,'example');
     const packageConfig=join(example,'.dart_tool','package_config.json');

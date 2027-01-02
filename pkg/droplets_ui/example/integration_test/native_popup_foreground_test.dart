@@ -1,11 +1,14 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/cohesion_painter_probe.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'native_test_helpers.dart';
 
 const _material = DropletMaterial(tint: Color(0x00FFFFFF));
 const _red = Color(0xFFFF0020);
@@ -62,25 +65,19 @@ Future<void> _until(
   WidgetTester tester,
   bool Function() done,
   String label,
-) async {
-  final watch = Stopwatch()..start();
-  for (
-    var i = 0;
-    i < 1800 && watch.elapsed < const Duration(seconds: 45);
-    i++
-  ) {
-    if (done()) return;
-    await tester.pump(const Duration(milliseconds: 8));
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 2)),
-    );
-    expect(tester.takeException(), isNull);
-  }
-  fail(
-    '$label; shader=${_shader()} retained=${_retained.evaluate().length} '
-    'scheduled=${tester.binding.hasScheduledFrame} dilation=$timeDilation',
-  );
-}
+) => pollUntil(
+  tester,
+  done,
+  label,
+  maxIterations: 1800,
+  timeout: const Duration(seconds: 45),
+  step: const Duration(milliseconds: 8),
+  delay: const Duration(milliseconds: 2),
+  checkAfterStep: true,
+  onFail: () =>
+      '$label; shader=${_shader()} retained=${_retained.evaluate().length} '
+      'scheduled=${tester.binding.hasScheduledFrame} dilation=$timeDilation',
+);
 
 Future<ui.Image> _source(WidgetTester tester) async =>
     (await tester.runAsync(() async {
@@ -325,8 +322,11 @@ void main() {
             same(lease),
           );
           await tester.pump();
-          for (final witness in witnesses) {
-            expect(witness.debugGetOpenHandleStackTraces()?.length, 1);
+          // The engine only records open-handle traces in debug builds.
+          if (kDebugMode) {
+            for (final witness in witnesses) {
+              expect(witness.debugGetOpenHandleStackTraces(), hasLength(1));
+            }
           }
           final colors = await tester.runAsync(() async {
             final all = <int>{};

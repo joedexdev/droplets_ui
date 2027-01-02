@@ -133,20 +133,60 @@ final class _DropletGpuAtlasMemberEntry {
   final double dpr;
 }
 
+/// Internal renderer boundary for a scope batch; not exported by the package
+/// barrel.
+abstract interface class GpuAtlasBatchRenderer {
+  void setSource(ui.Image image);
+
+  Future<({ui.Image image, List<Rect> tiles})> renderBatch({
+    required List<DropletGpuLensRequest> lenses,
+    required double dpr,
+    bool retain = false,
+  });
+
+  void close();
+}
+
+final class _DropletGpuAtlasBatchRenderer implements GpuAtlasBatchRenderer {
+  _DropletGpuAtlasBatchRenderer(this._renderer);
+
+  final DropletGpuRenderer _renderer;
+
+  @override
+  void setSource(ui.Image image) => _renderer.setSource(image);
+
+  @override
+  Future<({ui.Image image, List<Rect> tiles})> renderBatch({
+    required List<DropletGpuLensRequest> lenses,
+    required double dpr,
+    bool retain = false,
+  }) => _renderer.renderBatch(lenses: lenses, dpr: dpr, retain: retain);
+
+  @override
+  void close() => _renderer.close();
+}
+
+Future<GpuAtlasBatchRenderer> _loadProductionAtlasRenderer() async =>
+    _DropletGpuAtlasBatchRenderer(await DropletGpuRenderer.load());
+
 final class DropletGpuAtlasScopeController {
   DropletGpuAtlasScopeController(
     DropletImageSource source, {
     required this._enabled,
     required this._onGpuError,
+    Future<GpuAtlasBatchRenderer> Function()? loadRenderer,
   }) : _source = source.image.clone(),
-       _region = source.region;
+       _region = source.region,
+       _loadRenderer = loadRenderer ?? _loadProductionAtlasRenderer;
 
-  static DropletGpuAtlasScopeController? maybeOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<_DropletGpuAtlasScopeInherited>()
-      ?.controller;
+  static DropletGpuAtlasScopeController? maybeOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_DropletGpuAtlasScopeInherited>()
+          ?.controller;
 
   final Map<DropletGpuAtlasMember, _DropletGpuAtlasMemberEntry> _members = {};
-  DropletGpuRenderer? _renderer;
+  final Future<GpuAtlasBatchRenderer> Function() _loadRenderer;
+  GpuAtlasBatchRenderer? _renderer;
   int? _importedRevision;
   final GpuRetryGate _retry = GpuRetryGate();
   ui.Image? _source;
@@ -266,13 +306,7 @@ final class DropletGpuAtlasScopeController {
     final renderer = _renderer;
     _renderer = null;
     _importedRevision = null;
-    if (renderer != null) {
-      try {
-        renderer.close();
-      } on StateError {
-        // A busy renderer is closed from its completion path instead.
-      }
-    }
+    renderer?.close();
   }
 
   void _scheduleFlush() {
@@ -334,7 +368,7 @@ final class DropletGpuAtlasScopeController {
     ui.Image? master;
     var phase = GpuAttemptPhase.loading;
     try {
-      final renderer = _renderer ??= await DropletGpuRenderer.load();
+      final renderer = _renderer ??= await _loadRenderer();
       if (_disposed || generation != _generation) return;
       phase = GpuAttemptPhase.importing;
       if (_importedRevision != revision) {
@@ -353,9 +387,13 @@ final class DropletGpuAtlasScopeController {
       if (atlas.tiles.length != entries.length) {
         throw StateError('GPU batch returned an unexpected tile count');
       }
+      var publishedAll = true;
       for (var i = 0; i < entries.length; i++) {
         final entry = entries[i];
-        if (!identical(_members[entry.member], entry)) continue;
+        if (!identical(_members[entry.member], entry)) {
+          publishedAll = false;
+          continue;
+        }
         entry.member.atlasPublish(
           image.clone(),
           atlas.tiles[i],
@@ -364,10 +402,16 @@ final class DropletGpuAtlasScopeController {
           generation,
         );
       }
-      _lastMembers = [for (final entry in entries) entry.member];
-      _lastRequests = [for (final entry in entries) entry.request];
-      _lastRevision = revision;
-      _lastDpr = dpr;
+      if (publishedAll) {
+        _lastMembers = [for (final entry in entries) entry.member];
+        _lastRequests = [for (final entry in entries) entry.request];
+        _lastRevision = revision;
+        _lastDpr = dpr;
+      } else {
+        // A member changed while the batch was in flight. Its replacement must
+        // not be suppressed by a snapshot that was never published to it.
+        _resetLastPublished();
+      }
     } catch (error, stack) {
       _closeRenderer();
       if (!_disposed) {

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -9,15 +8,12 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/controls/droplet_reference_track.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _enabled = bool.fromEnvironment('LIQUID_REFERENCE_TRACK_NATIVE');
 const _resultDir = String.fromEnvironment('LIQUID_RESULT_DIR');
 
-Future<Uint8List> _rgba(ui.Image image) async {
-  final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-  return Uint8List.fromList(
-    data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-  );
-}
+Future<Uint8List> _rgba(ui.Image image) => readRgba(image);
 
 Future<void> _checkSource(
   WidgetTester tester,
@@ -32,27 +28,16 @@ Future<void> _checkSource(
   expect(region.right, lessThanOrEqualTo(image.width));
   expect(region.bottom, lessThanOrEqualTo(image.height));
   expect(image.width * image.height, lessThanOrEqualTo(262144));
-  final data = (await tester.runAsync(() => _rgba(image)))!;
-  void sample(Offset p, Color expected) {
-    final x =
-        (region.left +
-                (p.dx - glass.lens.left) * region.width / glass.lens.width)
-            .floor();
-    final y =
-        (region.top +
-                (p.dy - glass.lens.top) * region.height / glass.lens.height)
-            .floor();
-    expect(x, inInclusiveRange(0, image.width - 1));
-    expect(y, inInclusiveRange(0, image.height - 1));
-    final i = (y * image.width + x) * 4;
-    final argb = expected.toARGB32();
-    expect(data.sublist(i, i + 4), [
-      (argb >> 16) & 255,
-      (argb >> 8) & 255,
-      argb & 255,
-      255,
-    ], reason: 'Exact local track/surface source texel at $p');
-  }
+  final data = (await tester.runAsync(() => readRgba(image)))!;
+  void sample(Offset p, Color expected) => assertSourceTexel(
+    image,
+    region,
+    data,
+    glass.lens,
+    p,
+    expected,
+    reason: 'Exact local track/surface source texel at $p',
+  );
 
   final track = glass.track.rect;
   sample(
@@ -76,13 +61,7 @@ Future<({Uint8List bytes, int width, int height})> _capture(
   final shot = (await tester.runAsync(() => boundary.toImage(pixelRatio: 2)))!;
   try {
     final bytes = (await tester.runAsync(() async {
-      if (_resultDir.isNotEmpty) {
-        await Directory(_resultDir).create(recursive: true);
-        final png = (await shot.toByteData(format: ui.ImageByteFormat.png))!;
-        await File('$_resultDir/$name.png').writeAsBytes(
-          png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes),
-        );
-      }
+      await savePngIfConfigured(shot, _resultDir, name);
       return _rgba(shot);
     }))!;
     return (bytes: bytes, width: shot.width, height: shot.height);
@@ -204,39 +183,23 @@ void main() {
         final b = await _capture(tester, boundary, '$name-zero-bend');
         expect(a.width, b.width);
         expect(a.height, b.height);
-        final inner = RRect.fromRectAndRadius(
-          lensRect.deflate(2),
-          Radius.circular(pressed.radius - 2),
+        final diff = compareLensRegion(
+          a.bytes,
+          b.bytes,
+          a.width,
+          a.height,
+          lensRect,
+          pressed.radius,
+          dpr: 2,
+          exteriorChannels: 4,
         );
-        var interiorSum = 0, interiorCount = 0, exteriorMax = 0;
-        var changedInterior = 0;
-        for (var y = 0; y < a.height; y++) {
-          for (var x = 0; x < a.width; x++) {
-            final p = Offset((x + .5) / 2, (y + .5) / 2);
-            final i = (y * a.width + x) * 4;
-            if (inner.contains(p)) {
-              for (var c = 0; c < 3; c++) {
-                final delta = (a.bytes[i + c] - b.bytes[i + c]).abs();
-                interiorSum += delta;
-                interiorCount++;
-                if (delta > 4) changedInterior++;
-              }
-            } else if (!lensRect.inflate(2).contains(p)) {
-              for (var c = 0; c < 4; c++) {
-                final delta = (a.bytes[i + c] - b.bytes[i + c]).abs();
-                if (delta > exteriorMax) exteriorMax = delta;
-              }
-            }
-          }
-        }
-        expect(interiorCount, greaterThan(100));
-        expect(changedInterior, greaterThan(30));
-        expect(interiorSum / interiorCount, greaterThan(.25));
-        expect(exteriorMax, 0);
+        expect(diff.changed, greaterThan(30));
+        expect(diff.mae, greaterThan(.25));
+        expect(diff.exterior, 0);
         debugPrint(
           'REFERENCE_TRACK $name interior MAE='
-          '${interiorSum / interiorCount} changed=$changedInterior '
-          'exteriorMax=$exteriorMax source=${nextSource.image.width}x'
+          '${diff.mae} changed=${diff.changed} '
+          'exteriorMax=${diff.exterior} source=${nextSource.image.width}x'
           '${nextSource.image.height}',
         );
       } finally {

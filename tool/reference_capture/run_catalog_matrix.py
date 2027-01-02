@@ -354,10 +354,8 @@ def main():
                 if retained_report.is_file():
                     row.update(report=str(retained_report),reportSha256=sha(retained_report))
                 checkpoint()
-            report_path = result_path/'report.json'
-            if report_path.is_file():
-                report = read(report_path)
-                row.update(report=str(report_path),reportSha256=sha(report_path))
+            if retained_report.is_file():
+                report = read(retained_report)
                 try:
                     row.update(verify_cohort(report,view,theme,identity,build,identity_path,tree_path,inventory))
                 except (KeyError,ValueError) as exc:

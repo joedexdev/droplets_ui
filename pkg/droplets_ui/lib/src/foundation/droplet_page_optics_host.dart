@@ -270,36 +270,40 @@ class DropletPageOpticsHostState extends State<DropletPageOpticsHost>
       image.dispose();
       return false;
     }
-    final field = PageGatherField(
-      viewportWidth: size.width,
-      viewportHeight: size.height,
-      origin: (x: clampedOrigin.dx, y: clampedOrigin.dy),
-      span: span ?? math.min(420.0, size.shortestSide),
-      haze: haze,
-      keep: localKeep == null
-          ? null
-          : (
-              left: localKeep.left,
-              top: localKeep.top,
-              width: localKeep.width,
-              height: localKeep.height,
-            ),
-      keepRadius: keepRadius,
-    );
-    if (field.bounds == null) {
+    final PageGatherField field;
+    final PageOpticalSource source;
+    try {
+      field = PageGatherField(
+        viewportWidth: size.width,
+        viewportHeight: size.height,
+        origin: (x: clampedOrigin.dx, y: clampedOrigin.dy),
+        span: span ?? math.min(420.0, size.shortestSide),
+        haze: haze,
+        keep: localKeep == null
+            ? null
+            : (
+                left: localKeep.left,
+                top: localKeep.top,
+                width: localKeep.width,
+                height: localKeep.height,
+              ),
+        keepRadius: keepRadius,
+      );
+      if (field.bounds == null) {
+        image.dispose();
+        return false;
+      }
+      source = PageOpticalSource(
+        identity: image,
+        logicalWidth: size.width,
+        logicalHeight: size.height,
+        pixelWidth: image.width,
+        pixelHeight: image.height,
+      );
+    } catch (_) {
       image.dispose();
-      return false;
+      rethrow;
     }
-    // Preserve previous gather depth for seamless handoff when consecutive
-    // ripples fire quickly (matches glass-gather.ts:520).
-    final prevGather = _gather.active ? _gather.frame.gather : 0.0;
-    final source = PageOpticalSource(
-      identity: image,
-      logicalWidth: size.width,
-      logicalHeight: size.height,
-      pixelWidth: image.width,
-      pixelHeight: image.height,
-    );
     _gatherTicker.stop();
     if (!_gather.active ||
         _gather.field?.viewportWidth != size.width ||
@@ -314,12 +318,6 @@ class DropletPageOpticsHostState extends State<DropletPageOpticsHost>
     if (!started) {
       image.dispose();
       return false;
-    }
-    if (prevGather > 0 && _gather.frame.gather == 0) {
-      // Restart with the previous image/field identity changed; seamlessly
-      // preserve starting depth by advancing slightly if needed.
-      // PageGatherController starts from 0 when field changes; starting fresh
-      // on a new origin is cleaner anyway.
     }
     _releaseGatherImage();
     _gatherImage = image;
@@ -491,28 +489,35 @@ class DropletPageOpticsHostState extends State<DropletPageOpticsHost>
       return false;
     }
 
-    final waveField = PageWaveField(
-      width: size.width,
-      height: size.height,
-      from: from,
-      origin: (x: origin.dx, y: origin.dy),
-    );
-    final gatherField = PageGatherField(
-      viewportWidth: size.width,
-      viewportHeight: size.height,
-      origin: (x: origin.dx, y: origin.dy),
-      span: size.shortestSide,
-      haze: 16,
-      keep: keepRect == null
-          ? null
-          : (
-              left: keepRect.left,
-              top: keepRect.top,
-              width: keepRect.width,
-              height: keepRect.height,
-            ),
-      keepRadius: math.min(pageMaxExtent, keepRadius + opticalOutset),
-    );
+    final PageWaveField waveField;
+    final PageGatherField gatherField;
+    try {
+      waveField = PageWaveField(
+        width: size.width,
+        height: size.height,
+        from: from,
+        origin: (x: origin.dx, y: origin.dy),
+      );
+      gatherField = PageGatherField(
+        viewportWidth: size.width,
+        viewportHeight: size.height,
+        origin: (x: origin.dx, y: origin.dy),
+        span: size.shortestSide,
+        haze: 16,
+        keep: keepRect == null
+            ? null
+            : (
+                left: keepRect.left,
+                top: keepRect.top,
+                width: keepRect.width,
+                height: keepRect.height,
+              ),
+        keepRadius: math.min(pageMaxExtent, keepRadius + opticalOutset),
+      );
+    } catch (_) {
+      oldImage.dispose();
+      rethrow;
+    }
     if (gatherField.bounds == null) {
       oldImage.dispose();
       await work();
@@ -520,13 +525,19 @@ class DropletPageOpticsHostState extends State<DropletPageOpticsHost>
       return false;
     }
 
-    final oldSource = PageOpticalSource(
-      identity: oldImage,
-      logicalWidth: size.width,
-      logicalHeight: size.height,
-      pixelWidth: oldImage.width,
-      pixelHeight: oldImage.height,
-    );
+    final PageOpticalSource oldSource;
+    try {
+      oldSource = PageOpticalSource(
+        identity: oldImage,
+        logicalWidth: size.width,
+        logicalHeight: size.height,
+        pixelWidth: oldImage.width,
+        pixelHeight: oldImage.height,
+      );
+    } catch (_) {
+      oldImage.dispose();
+      rethrow;
+    }
 
     final doneCompleter = Completer<bool>();
     // A resize or reset can cancel the visual turn before change runs.
@@ -584,13 +595,17 @@ class DropletPageOpticsHostState extends State<DropletPageOpticsHost>
           }
           final prep = PageSweepPreparation();
           _sweepPrep = prep;
-          final textures = await PageSweepTextures.prepare(
-            field: waveField,
-            oldPage: oldCap,
-            newPage: newImage,
-            cancellation: prep,
-          );
-          newImage.dispose();
+          final PageSweepTextures? textures;
+          try {
+            textures = await PageSweepTextures.prepare(
+              field: waveField,
+              oldPage: oldCap,
+              newPage: newImage,
+              cancellation: prep,
+            );
+          } finally {
+            newImage.dispose();
+          }
           if (!mounted || gen != _sweepGen || textures == null) {
             textures?.dispose();
             throw StateError('Sweep texture preparation cancelled.');

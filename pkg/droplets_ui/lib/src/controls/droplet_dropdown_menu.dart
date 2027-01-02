@@ -138,6 +138,7 @@ class _DropdownState<T> extends State<DropletDropdownMenu<T>>
   bool _changing = false;
   Object? _widthInputs;
   double _measuredWidth = 0;
+  int _measuredCount = 0;
   MenuController get _menu => widget.menuController ?? _localMenu;
   FocusNode get _focus => widget.focusNode ?? _localFocus;
   TextEditingController get _text => widget.controller ?? _localText.value;
@@ -608,11 +609,7 @@ class _DropdownState<T> extends State<DropletDropdownMenu<T>>
       padding: widget.expandedInsets ?? EdgeInsets.zero,
       child: LayoutBuilder(
         builder: (context, bounds) {
-          final width = widget.expandedInsets != null && bounds.hasBoundedWidth
-              ? bounds.maxWidth
-              : bounds.constrainWidth(
-                  widget.width ?? math.max(152, _preferredWidth(context)),
-                );
+          final width = _resolveWidth(context, bounds);
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -640,6 +637,7 @@ class _DropdownState<T> extends State<DropletDropdownMenu<T>>
                     offset: widget.alignmentOffset ?? const Offset(0, 12),
                     style: DropletMenuStyle(
                       alignment: widget.menuStyle?.alignment,
+                      panelAlignment: widget.menuStyle?.panelAlignment,
                       constraints:
                           (widget.menuStyle?.constraints ??
                                   const BoxConstraints())
@@ -659,7 +657,10 @@ class _DropdownState<T> extends State<DropletDropdownMenu<T>>
                     },
                     builder: (context, menu, child) =>
                         _field(context, width, h),
-                    panel: _panel(context, width, entries, h, optical),
+                    panel: Builder(
+                      builder: (panelContext) =>
+                          _panel(panelContext, width, entries, h, optical),
+                    ),
                   );
                 },
               ),
@@ -684,7 +685,23 @@ class _DropdownState<T> extends State<DropletDropdownMenu<T>>
     );
   }
 
-  double _preferredWidth(BuildContext context) {
+  double _resolveWidth(BuildContext context, BoxConstraints bounds) {
+    const minimum = 152.0;
+    if (bounds.hasBoundedWidth &&
+        (bounds.hasTightWidth || widget.expandedInsets != null)) {
+      return bounds.maxWidth;
+    }
+    if (widget.width case final width?) return bounds.constrainWidth(width);
+    if (bounds.maxWidth <= minimum) return bounds.maxWidth;
+    return bounds.constrainWidth(
+      math.max(minimum, _preferredWidth(context, bounds.maxWidth)),
+    );
+  }
+
+  double _preferredWidth(BuildContext context, double maxWidth) {
+    final entries = widget.dropdownMenuEntries;
+    final direction = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
     final style =
         widget.textStyle ??
         const TextStyle(
@@ -692,30 +709,37 @@ class _DropdownState<T> extends State<DropletDropdownMenu<T>>
           fontWeight: FontWeight.w500,
           letterSpacing: 0,
         );
-    final inputs = (
-      widget.dropdownMenuEntries,
-      style,
-      Directionality.of(context),
-      MediaQuery.textScalerOf(context),
-    );
-    if (_widthInputs == inputs) return _measuredWidth;
-    double max = 0;
+    final inputs = (entries, style, direction, textScaler);
+    if (_widthInputs != inputs) {
+      _widthInputs = inputs;
+      _measuredWidth = 68;
+      _measuredCount = 0;
+    }
+    // The widest label seen so far is enough until the parent allows more room.
+    if (_measuredWidth >= maxWidth || _measuredCount >= entries.length) {
+      return _measuredWidth;
+    }
     final painter = TextPainter(
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: direction,
+      textScaler: textScaler,
       maxLines: 1,
     );
     try {
-      for (final e in widget.dropdownMenuEntries) {
-        painter.text = TextSpan(text: e.label, style: style);
+      while (_measuredCount < entries.length) {
+        painter.text = TextSpan(
+          text: entries[_measuredCount].label,
+          style: style,
+        );
         painter.layout();
-        max = math.max(max, painter.width);
+        final width = painter.width + 68;
+        if (width > _measuredWidth) _measuredWidth = width;
+        _measuredCount++;
+        if (_measuredWidth >= maxWidth) return _measuredWidth;
       }
     } finally {
       painter.dispose();
     }
-    _widthInputs = inputs;
-    return _measuredWidth = max + 68;
+    return _measuredWidth;
   }
 
   @override

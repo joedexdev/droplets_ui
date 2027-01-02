@@ -2,7 +2,7 @@
 
 > Native Flutter glass controls. Choose a component by what it does, then use the package or install its editable Dart source.
 
-Development prereleases: droplets_ui 0.2.0-dev.4, droplets_ui_cli 0.2.0-dev.4. Runtime constraints: Flutter >=3.50.4, Dart ^3.14.4. Not a production/RC1 acceptance claim.
+Development prereleases: droplets_ui 0.2.0-dev.5, droplets_ui_cli 0.2.0-dev.5. Runtime constraints: Flutter >=3.50.4, Dart ^3.14.4. Not a production/RC1 acceptance claim.
 
 ## Start here
 - [Install and run a real Flutter example](https://droplets.makerr.site/agents/getting-started.md): package dependency versus editable sources; imports, scene setup, and verification.

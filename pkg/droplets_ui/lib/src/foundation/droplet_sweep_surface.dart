@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../physics/droplet_motion.dart';
 import '../physics/droplet_accessible_motion.dart';
 import '../theme/droplet_theme.dart';
+import 'droplet_gather_binding.dart';
 import 'droplet_gather_surface.dart';
 import 'droplet_page_optics.dart';
 import 'droplet_shader_programs.dart';
@@ -377,49 +378,7 @@ class _SweepPainter extends CustomPainter {
           gf.shownRadius(gfr) > 0) {
         final crop = gf.bounds;
         if (crop != null) {
-          final iw = old.sharp.width.toDouble();
-          final ih = old.sharp.height.toDouble();
-          final sx = iw / size.width;
-          final sy = ih / size.height;
-          final left = crop.left * sx;
-          final right = (crop.left + crop.width) * sx;
-          final top = crop.top * sy;
-          final bottom = (crop.top + crop.height) * sy;
-          final ix = math.min(.5, (right - left) / 2);
-          final iy = math.min(.5, (bottom - top) / 2);
-          final keep = gf.keep;
-          final floats = <double>[
-            size.width,
-            size.height,
-            0.0,
-            0.0,
-            1.0,
-            1.0,
-            (left + ix) / iw,
-            (top + iy) / ih,
-            (right - ix) / iw,
-            (bottom - iy) / ih,
-            gf.origin.x,
-            gf.origin.y,
-            gf.span,
-            gf.reach,
-            gf.scale,
-            gf.crestWidth,
-            gfr.gather,
-            gfr.haze,
-            gfr.front,
-            gfr.ring,
-            gf.haze,
-            keep == null ? 0 : keep.left + keep.width / 2,
-            keep == null ? 0 : keep.top + keep.height / 2,
-            keep == null ? 0 : keep.width / 2,
-            keep == null ? 0 : keep.height / 2,
-            gf.keepRadius,
-          ];
-          for (var i = 0; i < floats.length; i++) {
-            gs.setFloat(i, floats[i]);
-          }
-          gs.setImageSampler(0, old.sharp, filterQuality: FilterQuality.low);
+          bindGatherShader(gs, old.sharp, size, null, gf, gfr, crop);
           canvas.drawRect(bounds, Paint()..shader = gs);
         }
       }

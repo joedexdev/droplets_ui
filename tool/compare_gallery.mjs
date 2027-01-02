@@ -2,7 +2,7 @@
 // See docs/visual-audit.md for setup and the limits of wall-clock samples.
 import { compareMotion, traceMotion, freezeAnimations, detachCdpSession, prepareMotionClock,
   advanceMotionClock as advanceClock, NEW_SIX_RECIPES, NEW_SIX_VIEWPORT } from './gallery_motion.mjs';
-import { waitForReactReadiness, buildReadinessCaptureBinding, REACT_READINESS_POLICY } from './gallery_readiness.mjs';
+import { waitForReactReadiness, probeReactWebglInPage, buildReadinessCaptureBinding, REACT_READINESS_POLICY } from './gallery_readiness.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -248,7 +248,7 @@ if (!(Number.isFinite(READY_TIMEOUT_MS) && READY_TIMEOUT_MS >= 0)) {
   throw Error('READY_TIMEOUT_MS must be a nonnegative number');
 }
 
-async function probeFlutterReadiness(page) {
+async function probeFlutterDomReadiness(page) {
   return page.evaluate(() => {
     const pane = document.querySelector('flt-glass-pane');
     const sr = pane?.shadowRoot;
@@ -257,10 +257,6 @@ async function probeFlutterReadiness(page) {
     const canvasW = sceneCanvas?.width ?? 0;
     const canvasH = sceneCanvas?.height ?? 0;
     const canvasReady = Boolean(sceneCanvas && canvasW > 0 && canvasH > 0);
-    const glCanvas = document.createElement('canvas');
-    const gl = glCanvas.getContext('webgl2');
-    const dbg = gl?.getExtension('WEBGL_debug_renderer_info');
-    const renderer = gl && dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : null;
     const resources = performance.getEntriesByType('resource').map(e => e.name);
     const backend = resources.some(u => /skwasm/i.test(u))
       ? 'skwasm'
@@ -268,9 +264,6 @@ async function probeFlutterReadiness(page) {
         ? 'canvaskit-js'
         : 'unknown';
     return {
-      webgl2: !!gl,
-      renderer,
-      isSwiftShader: renderer ? /swiftshader/i.test(renderer) : null,
       dpr: window.devicePixelRatio,
       locale: Intl.DateTimeFormat().resolvedOptions().locale,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -287,11 +280,13 @@ async function probeFlutterReadiness(page) {
 
 async function waitForFlutterReadiness(page, timeoutMs) {
   const deadline = Date.now() + timeoutMs;
-  let state = await probeFlutterReadiness(page);
+  const capabilities = await page.evaluate(probeReactWebglInPage);
+  let state = await probeFlutterDomReadiness(page);
   while (!state.canvasReady && Date.now() < deadline) {
     await page.waitForTimeout(100);
-    state = await probeFlutterReadiness(page);
+    state = await probeFlutterDomReadiness(page);
   }
+  const renderer = capabilities.renderer;
   return {
     rendererKind: 'flutter',
     status: state.canvasReady ? 'canvas-ready-shader-unobserved' : 'canvas-not-ready',
@@ -299,6 +294,9 @@ async function waitForFlutterReadiness(page, timeoutMs) {
     shaderReadiness: 'unobserved-public-api',
     note: 'Standard Flutter web builds do not expose per-widget shader-vs-BackdropFilter fallback state to JS; DropletDiagnostics requires --dart-define=LIQUID_PROFILE_DIAGNOSTICS=true and explicit harness wiring.',
     ...state,
+    webgl2: capabilities.webgl2,
+    renderer,
+    isSwiftShader: renderer ? /swiftshader/i.test(renderer) : null,
   };
 }
 
@@ -498,13 +496,10 @@ try {
           timezoneId:TIMEZONE_ID,
         });
         page.on('pageerror', e => { console.error(e); process.exitCode = 1; });
-        const controlled = true;
         const startTime = Date.UTC(2026, 0, 1);
-        if (controlled) {
-          // Freeze before app startup. Advancing 60 s after startup gives
-          // Flutter's ticker an offset that compositor-frozen CSS never sees.
-          await prepareMotionClock(page,startTime);
-        }
+        // Freeze before app startup. Advancing 60 s after startup gives
+        // Flutter's ticker an offset that compositor-frozen CSS never sees.
+        await prepareMotionClock(page,startTime);
         try {
           await page.goto('http://127.0.0.1:' + server.address().port + '/?demo=' + name);
           await page.waitForSelector(key === 'r' ? '#root > *' : 'flt-glass-pane', {state:'attached'});
@@ -515,18 +510,16 @@ try {
             captured.add(name + suffix);
             return name + suffix;
           };
-          if (controlled) {
-            await freezeAnimations(page);
-            // Both renderers finish their entrance on the same clock before
-            // frame zero. CSS and JS run together, including animated scenes.
-            if (survey) {
-              for (let step = 0; step < 6; step++) {
-                await page.clock.fastForward(400);
-                await page.evaluate(() => window.syncMotion());
-              }
-            } else {
-              await advanceClock(page,2400);
+          await freezeAnimations(page);
+          // Both renderers finish their entrance on the same clock before
+          // frame zero. CSS and JS run together, including animated scenes.
+          if (survey) {
+            for (let step = 0; step < 6; step++) {
+              await page.clock.fastForward(400);
+              await page.evaluate(() => window.syncMotion());
             }
+          } else {
+            await advanceClock(page,2400);
           }
           if (extraWarmupMs) await advanceClock(page, extraWarmupMs);
           const readiness = key === 'r'

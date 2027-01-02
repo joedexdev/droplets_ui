@@ -59,6 +59,28 @@ Future<void> main() async {
     );
     await check('--source-only', pass: false);
     materialBinder.writeAsStringSync(binderText);
+    materialBinder.writeAsStringSync(
+      binderText.replaceFirst(
+        '..setFloat(slot++, face.gain)',
+        '..setFloat(50, face.gain)',
+      ),
+    );
+    await check('--source-only', pass: false);
+    materialBinder.writeAsStringSync(
+      binderText.replaceFirst(
+        '..setFloat(slot++, face.gain)',
+        '..setFloat(slot++, face.lift)',
+      ),
+    );
+    await check('--check', pass: false);
+    materialBinder.writeAsStringSync(
+      binderText.replaceFirst(
+        '    material.blurSigma > .01 &&',
+        '    material.blurSigma > .02 &&',
+      ),
+    );
+    await check('--check', pass: false);
+    materialBinder.writeAsStringSync(binderText);
     final pressShader = File(
       '${temp.path}/pkg/droplets_ui/shaders/surface_edge_frost_press.frag',
     );
@@ -66,6 +88,15 @@ Future<void> main() async {
     pressShader.writeAsStringSync('$pressText\n// Variant changed\n');
     await check('--check', pass: false);
     pressShader.writeAsStringSync(pressText);
+    final faceShader = File(
+      '${temp.path}/pkg/droplets_ui/shaders/surface_edge_frost.frag',
+    );
+    final faceText = faceShader.readAsStringSync();
+    faceShader.writeAsStringSync(
+      faceText.replaceFirst('uniform vec4 uFaceTone;', 'uniform vec4 uFaceOld;'),
+    );
+    await check('--source-only', pass: false);
+    faceShader.writeAsStringSync(faceText);
     final vertex = File('${copy.path}/shaders/surface.vert');
     final vertexSource = vertex.readAsStringSync();
     vertex.writeAsStringSync('$vertexSource\n// Changed vertex\n');

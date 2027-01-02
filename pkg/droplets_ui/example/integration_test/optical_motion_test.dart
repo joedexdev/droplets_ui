@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _stage = Size(320, 224);
 const _output = String.fromEnvironment('LIQUID_RESULT_DIR');
 const _start = Rect.fromLTRB(51, 64, 239, 160);
@@ -128,23 +130,11 @@ Future<ui.Image> _capture(
 Future<ByteData> _pixels(ui.Image image) async =>
     (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
 
-Future<void> _save(ui.Image image, String name) async {
-  if (_output.isEmpty) return;
-  await Directory(_output).create(recursive: true);
-  final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-  await File('$_output/$name.png').writeAsBytes(
-    bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-  );
-}
+Future<void> _save(ui.Image image, String name) =>
+    savePngIfConfigured(image, _output, name);
 
-double _sdf(Offset p, Rect rect, double radius) {
-  final q = p - rect.center;
-  final x = q.dx.abs() - rect.width / 2 + radius;
-  final y = q.dy.abs() - rect.height / 2 + radius;
-  return Offset(math.max(x, 0.0), math.max(y, 0.0)).distance +
-      math.min(math.max(x, y), 0.0) -
-      radius;
-}
+double _sdf(Offset p, Rect rect, double radius) =>
+    roundedRectSdf(p.dx, p.dy, rect, [radius, radius, radius, radius]);
 
 Map<String, Object> _mask(
   ByteData data,

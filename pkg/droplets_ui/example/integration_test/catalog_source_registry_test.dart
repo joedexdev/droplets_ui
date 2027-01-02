@@ -1,13 +1,13 @@
 import 'dart:io';
-import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui_example/component_catalog.dart';
 import 'package:droplets_ui_example/main.dart' as gallery;
+
+import 'native_test_helpers.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -34,24 +34,8 @@ void main() {
         () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
       );
 
-      Future<void> capture(String name, [Size viewport = size]) async {
-        if (output == null) return;
-        final layer =
-            tester.binding.renderViews.single.debugLayer! as OffsetLayer;
-        await tester.runAsync(() async {
-          final image = await layer.toImage(Offset.zero & viewport);
-          try {
-            final png = (await image.toByteData(
-              format: ui.ImageByteFormat.png,
-            ))!;
-            await File('${output.path}/$name.png').writeAsBytes(
-              png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes),
-            );
-          } finally {
-            image.dispose();
-          }
-        });
-      }
+      Future<void> capture(String name, [Size viewport = size]) =>
+          captureLayerPng(tester, output, name, viewport);
 
       Future<void> reveal(Finder target, String key) async {
         final scroll = find

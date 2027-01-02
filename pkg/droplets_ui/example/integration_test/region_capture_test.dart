@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -10,6 +9,8 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/foundation/droplet_scene_capture_plan.dart';
 import 'package:droplets_ui/src/foundation/droplet_scene_regional_capture.dart';
 import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
+
+import 'native_test_helpers.dart';
 
 // Native experiment only. The capture ratio and MediaQuery ratio are controlled;
 // the actual host View DPR is reported separately. No DropletScene integration.
@@ -125,77 +126,26 @@ Rect _fullRegion(Rect rect, double ratio) => Rect.fromLTRB(
   rect.bottom * ratio,
 );
 
-Future<Uint8List> _rgba(ui.Image image) async {
-  final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-  return Uint8List.fromList(
-    data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-  );
-}
+Future<Uint8List> _rgba(ui.Image image) => readRgba(image);
 
-Future<void> _save(ui.Image image, String name) async {
-  const dir = String.fromEnvironment('LIQUID_RESULT_DIR');
-  if (dir.isEmpty) return;
-  await Directory(dir).create(recursive: true);
-  final data = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-  await File('$dir/region-$name.png').writeAsBytes(
-    data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-  );
-}
+Future<void> _save(ui.Image image, String name) => savePngIfConfigured(
+  image,
+  const String.fromEnvironment('LIQUID_RESULT_DIR'),
+  name,
+  prefix: 'region-',
+);
 
-class _Difference {
-  final _histogram = List<int>.filled(256, 0);
-  int count = 0;
-  int total = 0;
-  int max = 0;
-  int changed = 0;
-
-  void add(int a, int b) {
-    final delta = (a - b).abs();
-    _histogram[delta]++;
-    count++;
-    total += delta;
-    if (delta > max) max = delta;
-    if (delta != 0) changed++;
-  }
-
-  double get mae => count == 0 ? 0 : total / count;
-  int get p95 {
-    var running = 0;
-    final target = (count * .95).ceil();
-    for (var i = 0; i < _histogram.length; i++) {
-      running += _histogram[i];
-      if (running >= target) return i;
-    }
-    throw StateError('Invalid difference histogram');
-  }
-
-  @override
-  String toString() =>
-      'count=$count changed=$changed mae=$mae p95=$p95 max=$max';
-}
+typedef _Difference = PixelDifference;
 
 _Difference _cropDifference(
   Uint8List full,
   Uint8List cropped,
   int fullWidth,
   Rect pixelCrop,
-) {
-  final result = _Difference();
-  final left = pixelCrop.left.toInt();
-  final top = pixelCrop.top.toInt();
-  final width = pixelCrop.width.toInt();
-  final height = pixelCrop.height.toInt();
-  for (var y = 0; y < height; y++) {
-    final fullRow = ((top + y) * fullWidth + left) * 4;
-    final cropRow = y * width * 4;
-    for (var x = 0; x < width * 4; x++) {
-      result.add(full[fullRow + x], cropped[cropRow + x]);
-    }
-  }
-  return result;
-}
+) => cropDifference(full, cropped, fullWidth, pixelCrop);
 
-({_Difference all, _Difference inside, _Difference outside}) _compare(
+({PixelDifference all, PixelDifference inside, PixelDifference outside})
+_compare(
   Uint8List a,
   Uint8List b,
   int width,
@@ -203,39 +153,15 @@ _Difference _cropDifference(
   Rect lens,
   double ratio, {
   bool blockAlignOutside = false,
-}) {
-  expect(a.length, width * height * 4);
-  expect(b.length, a.length);
-  final all = _Difference();
-  final inside = _Difference();
-  final outside = _Difference();
-  // Include a two-output-pixel fringe around the nominal body to tolerate
-  // the shape's antialias support. All other scene pixels must be identical.
-  var bounds = _fullRegion(lens, ratio).inflate(2);
-  if (blockAlignOutside) {
-    // Only for intentional negative controls whose interior pixels differ by
-    // tens of levels: Apple Silicon Metal 16-px MTLTextureCompressionTypeLossy
-    // macroblocks straddling the lens edge can shift up to 15 px outside.
-    bounds = Rect.fromLTRB(
-      (bounds.left / 16).floor() * 16.0,
-      (bounds.top / 16).floor() * 16.0,
-      (bounds.right / 16).ceil() * 16.0,
-      (bounds.bottom / 16).ceil() * 16.0,
-    );
-  }
-  for (var y = 0; y < height; y++) {
-    for (var x = 0; x < width; x++) {
-      final covered = bounds.contains(Offset(x + .5, y + .5));
-      final start = (y * width + x) * 4;
-      for (var c = 0; c < 4; c++) {
-        final av = a[start + c], bv = b[start + c];
-        all.add(av, bv);
-        (covered ? inside : outside).add(av, bv);
-      }
-    }
-  }
-  return (all: all, inside: inside, outside: outside);
-}
+}) => compareRegionPixels(
+  a,
+  b,
+  width,
+  height,
+  lens,
+  ratio,
+  blockAlignOutside: blockAlignOutside,
+);
 
 class _CapturePair {
   const _CapturePair(this.full, this.crop, this.ticket);
@@ -546,7 +472,6 @@ class _Harness {
   Future<void> underPaddedControl(
     _CapturePair pair,
     SceneCaptureDemand current,
-    Uint8List expected,
     String label,
   ) async {
     final pureFrost = SceneCaptureDemand(
@@ -687,7 +612,6 @@ void main() {
             await h.underPaddedControl(
               original,
               moved,
-              before!,
               '$prefix-retained-reference',
             );
           }

@@ -380,45 +380,13 @@ class _Run {
     }
 
     if (canCleanup) {
-      for (final path in files.keys.toList()..sort()) {
-        if (keepFiles.contains(path)) continue;
-        final current = readFile(targetFile(app.root, path));
-        if (current == null) {
-          files.remove(path);
-          continue;
-        }
-        if (digestOf(current) == files[path]) {
-          if (options.dryRun) say('delete $path');
-          staleDelete.add(path);
-          changes.add(FileChange(path, current, null));
-        } else {
-          say('leaving user edit: $path');
-          preserved++;
-        }
-        files.remove(path);
-      }
+      _pruneUnowned(files, keepFiles, staleDelete);
 
       final validExamples = <String>{
         for (final id in items)
           if (registry.items[id]?.example != null) examplePath(id),
       };
-      for (final path in examples.keys.toList()..sort()) {
-        if (validExamples.contains(path)) continue;
-        final current = readFile(targetFile(app.root, path));
-        if (current == null) {
-          examples.remove(path);
-          continue;
-        }
-        if (digestOf(current) == examples[path]) {
-          if (options.dryRun) say('delete $path');
-          staleDelete.add(path);
-          changes.add(FileChange(path, current, null));
-        } else {
-          say('leaving user edit: $path');
-          preserved++;
-        }
-        examples.remove(path);
-      }
+      _pruneUnowned(examples, validExamples, staleDelete);
     }
 
     final editor = YamlEditor(app.spec);
@@ -435,6 +403,30 @@ class _Run {
     final pubspec = editor.toString();
     if (pubspec != app.spec) {
       changes.add(FileChange('pubspec.yaml', app.spec, pubspec));
+    }
+  }
+
+  void _pruneUnowned(
+    Map<String, String> tracked,
+    Set<String> keep,
+    Set<String> staleDelete,
+  ) {
+    for (final path in tracked.keys.toList()..sort()) {
+      if (keep.contains(path)) continue;
+      final current = readFile(targetFile(app.root, path));
+      if (current == null) {
+        tracked.remove(path);
+        continue;
+      }
+      if (digestOf(current) == tracked[path]) {
+        if (options.dryRun) say('delete $path');
+        staleDelete.add(path);
+        changes.add(FileChange(path, current, null));
+      } else {
+        say('leaving user edit: $path');
+        preserved++;
+      }
+      tracked.remove(path);
     }
   }
 
@@ -492,8 +484,7 @@ class _Run {
       if (deps.containsKey(entry.key)) {
         final existing = deps[entry.key];
         if (existing is! String ||
-            !VersionConstraint.parse(existing)
-                .allowsAny(VersionConstraint.parse(entry.value))) {
+            !compatibleConstraint(existing, entry.value)) {
           conflicts.add(
             'inspect dependencies.${entry.key}: existing value is not a '
             'compatible hosted constraint (requires ${entry.value})',

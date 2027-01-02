@@ -11,36 +11,21 @@ import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 
+import 'native_test_helpers.dart';
+
 const referenceDirectory = String.fromEnvironment('LIQUID_REFERENCE_DIR');
 const resultDirectory = String.fromEnvironment('LIQUID_RESULT_DIR');
 
-Future<ui.Image> _load(String path) async {
-  final bytes = await File(path).readAsBytes();
-  final codec = await ui.instantiateImageCodec(bytes);
-  try {
-    return (await codec.getNextFrame()).image;
-  } finally {
-    codec.dispose();
-  }
-}
+Future<ui.Image> _load(String path) => loadPngImage(path);
 
 Future<ByteData> _rgba(ui.Image image) async =>
     (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
 
-Future<void> _writePng(ui.Image image, String filename) async {
-  final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-  await File(filename).writeAsBytes(
-    bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-  );
-}
+Future<void> _writePng(ui.Image image, String filename) =>
+    writePngFile(image, filename);
 
-double _distance(double x, double y, Rect bounds, double radius) {
-  final qx = (x - bounds.center.dx).abs() - bounds.width / 2 + radius;
-  final qy = (y - bounds.center.dy).abs() - bounds.height / 2 + radius;
-  final ox = math.max(qx, 0);
-  final oy = math.max(qy, 0);
-  return math.sqrt(ox * ox + oy * oy) + math.min(math.max(qx, qy), 0) - radius;
-}
+double _distance(double x, double y, Rect bounds, double radius) =>
+    roundedRectSdf(x, y, bounds, [radius, radius, radius, radius]);
 
 Map<String, Object> _compare(
   ByteData expected,
@@ -184,21 +169,8 @@ Future<ui.Image> _capture(
   return image!;
 }
 
-Future<ui.Image> _montage(List<ui.Image> images) async {
-  final w = images.first.width;
-  final h = images.first.height;
-  final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
-  for (var i = 0; i < images.length; i++) {
-    canvas.drawImage(images[i], Offset((i * w).toDouble(), 0), Paint());
-  }
-  final picture = recorder.endRecording();
-  try {
-    return await picture.toImage(w * images.length, h);
-  } finally {
-    picture.dispose();
-  }
-}
+Future<ui.Image> _montage(List<ui.Image> images) =>
+    buildHorizontalPanel(images);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

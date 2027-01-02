@@ -76,8 +76,6 @@ export 'src/controls/droplet_menu_anchor.dart';
 export 'src/controls/droplet_dropdown_menu.dart';
 export 'src/controls/droplet_popup_menu_button.dart';
 
-export 'src/controls/droplet_selection.dart' show DropletSelectionControls;
-
 export 'src/controls/droplet_async_action.dart'
     show DropletActionController, DropletActionState, DropletActionPhase;
 export 'src/controls/droplet_animated_counter.dart';

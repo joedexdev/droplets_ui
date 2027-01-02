@@ -8,6 +8,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _material = DropletMaterial(
   tint: Color(0x00000000),
   optics: DropletOptics(refraction: 2, magnify: .25, dispersion: 0, light: 0),
@@ -76,19 +78,7 @@ Future<void> _until(
   WidgetTester tester,
   bool Function() predicate,
   String description,
-) async {
-  final watch = Stopwatch()..start();
-  for (var i = 0; i < 600; i++) {
-    expect(tester.takeException(), isNull);
-    if (predicate()) return;
-    if (watch.elapsed > const Duration(seconds: 25)) break;
-    await tester.pump(const Duration(milliseconds: 16));
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-  }
-  fail('Timed out: $description');
-}
+) => pollUntil(tester, predicate, 'Timed out: $description');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

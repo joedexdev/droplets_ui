@@ -18,6 +18,7 @@ import '../physics/droplet_motion.dart';
 import '../physics/droplet_pull.dart';
 import '../physics/droplet_accessible_motion.dart';
 import '../theme/droplet_theme.dart';
+import 'droplet_action_contour.dart';
 import 'droplet_action_target.dart';
 import 'droplet_async_action.dart';
 import 'droplet_button_shadow.dart';
@@ -1171,7 +1172,7 @@ double _smoothStep(double a, double b, double x) {
 /// body and droplet when apart, one smooth-min body while melted, with the
 /// host scale and pull stretch carried in screen pixels.
 final class _ActionGeometry {
-  _ActionGeometry._(this.geometry, this.iconCenter);
+  _ActionGeometry._(this.geometry);
 
   factory _ActionGeometry.solve({
     required Size size,
@@ -1283,116 +1284,14 @@ final class _ActionGeometry {
         smoothness: hasDrop ? softness : 0,
         opticalFrame: Offset.zero & frame,
       ),
-      center + dropCenter,
     );
   }
 
   final DropletCohesionGeometry geometry;
-  final Offset iconCenter;
 
   /// Bounded non-optical fallback: traces the same smooth-min zero contour
   /// as DropletActionGeometry, in the current optical frame's coordinates.
-  Path contour(Size size) {
-    final shapes = geometry.shapes;
-    final centerY = size.height / 2;
-    final k = geometry.smoothness;
-    double distance(double x, double y) {
-      double capsule(Rect r) {
-        final radius = r.height / 2;
-        final dx = math.max(
-          0.0,
-          (x - r.center.dx).abs() - r.width / 2 + radius,
-        );
-        final dy = y - r.center.dy;
-        return math.sqrt(dx * dx + dy * dy) - radius;
-      }
-
-      final a = capsule(shapes.first.bounds);
-      if (shapes.length == 1) return a;
-      final b = capsule(shapes.last.bounds);
-      if (k <= 0) return math.min(a, b);
-      final t = (.5 + .5 * (b - a) / k).clamp(0.0, 1.0);
-      return b * (1 - t) + a * t - k * t * (1 - t);
-    }
-
-    final path = Path();
-    if (k == 0) {
-      for (final shape in shapes) {
-        path.addRRect(shape.corners.toRRect(shape.bounds));
-      }
-      return path;
-    }
-    final bounds = geometry.bounds;
-    final left = math.max(0.0, bounds.left);
-    final right = math.min(size.width, bounds.right);
-    final top = math.min(centerY, bounds.height / 2);
-    final samples = <double>{
-      left,
-      right,
-      for (var i = 1; i < 128; i++) left + (right - left) * i / 128,
-      for (final s in shapes) ...[
-        s.bounds.left,
-        s.bounds.center.dx,
-        s.bounds.right,
-      ],
-      (shapes.first.bounds.center.dx + shapes.last.bounds.center.dx) / 2,
-    }.where((x) => x >= left && x <= right).toList()..sort();
-    final upper = <Offset>[];
-    void flush() {
-      if (upper.length < 2) {
-        upper.clear();
-        return;
-      }
-      path.moveTo(upper.first.dx, upper.first.dy);
-      for (final p in upper.skip(1)) {
-        path.lineTo(p.dx, p.dy);
-      }
-      for (final p in upper.reversed) {
-        path.lineTo(p.dx, 2 * centerY - p.dy);
-      }
-      path.close();
-      upper.clear();
-    }
-
-    double edge(double a, double b) {
-      final insideA = distance(a, 0) <= 0;
-      for (var i = 0; i < 12; i++) {
-        final mid = (a + b) / 2;
-        if ((distance(mid, 0) <= 0) == insideA) {
-          a = mid;
-        } else {
-          b = mid;
-        }
-      }
-      return (a + b) / 2;
-    }
-
-    var prior = left;
-    var wasInside = false;
-    for (final x in samples) {
-      final inside = distance(x, 0) <= 0;
-      if (inside != wasInside) {
-        upper.add(Offset(edge(prior, x), centerY));
-        if (!inside) flush();
-      }
-      if (inside) {
-        var lo = 0.0, hi = top;
-        for (var i = 0; i < 12; i++) {
-          final mid = (lo + hi) / 2;
-          if (distance(x, mid) <= 0) {
-            lo = mid;
-          } else {
-            hi = mid;
-          }
-        }
-        upper.add(Offset(x, centerY - (lo + hi) / 2));
-      }
-      prior = x;
-      wasInside = inside;
-    }
-    flush();
-    return path;
-  }
+  Path contour(Size size) => dropletActionContourPath(geometry, size);
 }
 
 class _ActionContourPainter extends CustomPainter {

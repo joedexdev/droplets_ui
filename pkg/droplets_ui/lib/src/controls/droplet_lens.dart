@@ -12,6 +12,7 @@ import '../foundation/droplet_surface.dart';
 import '../physics/droplet_accessible_motion.dart';
 import '../physics/droplet_motion.dart';
 import '../theme/droplet_theme.dart';
+import 'droplet_layout_observer.dart';
 
 /// Optional programmatic controller for [DropletAnimatedLens]. Allows imperative
 /// updates to lens bounds, interaction state, and brief landing glow without
@@ -383,8 +384,6 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
   Rect? _lastEffectiveTarget;
   Rect? _followRect;
   bool _measureScheduled = false;
-  TextDirection? _direction;
-  TextScaler? _textScaler;
   late final Ticker _ticker;
   Duration _last = Duration.zero;
   DropletMotion _motion = DropletMotion.elastic;
@@ -532,12 +531,8 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final direction = Directionality.maybeOf(context);
-    final scaler = MediaQuery.maybeTextScalerOf(context);
-    if (_direction != direction || _textScaler != scaler) {
-      _direction = direction;
-      _textScaler = scaler;
-    }
+    Directionality.maybeOf(context);
+    MediaQuery.maybeTextScalerOf(context);
     if (_isFollow) _scheduleFollowMeasure();
     _sync();
   }
@@ -716,7 +711,7 @@ class _DropletLensState<T> extends State<DropletAnimatedLens<T>>
               _scheduleFollowMeasure();
               return false;
             },
-            child: _LensLayoutObserver(
+            child: DropletLayoutObserver(
               onLayout: _scheduleFollowMeasure,
               child: widget.child,
             ),
@@ -981,35 +976,5 @@ class _RenderDropletLensTargetBox extends RenderProxyBox {
       }
     }
     super.paint(context, offset);
-  }
-}
-
-class _LensLayoutObserver extends SingleChildRenderObjectWidget {
-  const _LensLayoutObserver({required this.onLayout, required super.child});
-
-  final VoidCallback onLayout;
-
-  @override
-  _RenderLensLayoutObserver createRenderObject(BuildContext context) =>
-      _RenderLensLayoutObserver(onLayout);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    covariant _RenderLensLayoutObserver renderObject,
-  ) {
-    renderObject.onLayout = onLayout;
-  }
-}
-
-class _RenderLensLayoutObserver extends RenderProxyBox {
-  _RenderLensLayoutObserver(this.onLayout);
-
-  VoidCallback onLayout;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    onLayout();
   }
 }

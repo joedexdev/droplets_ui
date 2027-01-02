@@ -69,7 +69,8 @@ class _FieldsState extends State<_Fields> with SingleTickerProviderStateMixin {
       stderr.writeln('Window too small for all eight fields');
       exit(1);
     }
-    final hz = view.display.refreshRate;
+    final refreshRate = view.display.refreshRate;
+    final hz = refreshRate.isFinite && refreshRate > 0 ? refreshRate : 60.0;
     final samples = <Map<String, Object>>[];
     // Reverse pair order to expose thermal or background load differences.
     for (final extended in [false, true, true, false, false, true]) {
@@ -82,12 +83,15 @@ class _FieldsState extends State<_Fields> with SingleTickerProviderStateMixin {
       final start =
           SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
       await Future<void>.delayed(const Duration(seconds: 6));
+      final end =
+          SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
       _clock.stop();
       await Future<void>.delayed(const Duration(milliseconds: 1200));
       SchedulerBinding.instance.removeTimingsCallback(record);
-      frames.removeWhere(
-        (t) => t.timestampInMicroseconds(ui.FramePhase.vsyncStart) <= start,
-      );
+      frames.removeWhere((t) {
+        final vsync = t.timestampInMicroseconds(ui.FramePhase.vsyncStart);
+        return vsync <= start || vsync > end;
+      });
       if (frames.length < 100) {
         stderr.writeln('Too few visible frames');
         exit(1);

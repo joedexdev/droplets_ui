@@ -198,7 +198,7 @@ try {
       !(Get-ChildItem -LiteralPath $assetShaders -File -Filter '*.frag')) {
     throw 'No compiled package shader assets found.'
   }
-  Write-Json $bundleHashes "$out/profile-bundle-hashes.json"
+  Write-Json @($bundleHashes) "$out/profile-bundle-hashes.json"
   # Optional frozen, previously verified baseline. Never rebuild it from a
   # dirty checkout or modify its executable, shaders or historical reports.
   $beforeBundle = $null

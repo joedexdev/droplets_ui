@@ -8,6 +8,9 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/foundation/droplet_cohesion_painter.dart';
 import 'package:droplets_ui/src/foundation/droplet_scene.dart';
 
+import 'support/frame_probe.dart';
+import 'support/image_allocation_observer.dart';
+
 const _stage = Size(400, 320);
 
 Future<ui.Image> _source(
@@ -80,54 +83,6 @@ DropletCohesionPainter? _cohesionPainter(WidgetTester tester) {
   return null;
 }
 
-class _FrameProbe extends StatefulWidget {
-  const _FrameProbe({required this.onFrame, this.legacy = false});
-  final void Function(DropletSceneFrame?) onFrame;
-  final bool legacy;
-
-  @override
-  State<_FrameProbe> createState() => _FrameProbeState();
-}
-
-class _FrameProbeState extends State<_FrameProbe> {
-  ValueListenable<DropletSceneFrame?>? _frames;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final next = widget.legacy
-        ? DropletSceneFrame.maybeOf(context)
-        : DropletSceneFrame.subscribeSurface(context)?.frames;
-    if (!identical(next, _frames)) {
-      _frames?.removeListener(_emit);
-      _frames = next;
-      _frames?.addListener(_emit);
-      _emit();
-    }
-  }
-
-  @override
-  void dispose() {
-    _frames?.removeListener(_emit);
-    super.dispose();
-  }
-
-  void _emit() => widget.onFrame(_frames?.value);
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-Future<void> _until(WidgetTester tester, bool Function() ready) async {
-  for (var i = 0; i < 80 && !ready(); i++) {
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 15));
-    });
-    await tester.pump();
-  }
-  expect(ready(), isTrue, reason: 'Timed out waiting for scene capture');
-}
-
 void main() {
   testWidgets(
     'cohesion prefilter lease survives clone updates and releases on high contrast',
@@ -177,13 +132,7 @@ void main() {
 
       // Install an image allocation observer after the first paint. The
       // prefilter extent is 100x60 (sigma 20x17.14 source texels / divisor 2).
-      final created = <ui.Image>[];
-      final previous = ui.Image.onCreate;
-      ui.Image.onCreate = (image) {
-        previous?.call(image);
-        if (image.width == 100 && image.height == 60) created.add(image);
-      };
-      addTearDown(() => ui.Image.onCreate = previous);
+      final created = observeImageAllocations(100, 60);
 
       // A clone of the same underlying image is not a new source.
       await tester.pumpWidget(surface(clone));
@@ -310,13 +259,7 @@ void main() {
       final initial = painters().map((p) => p.blurredImage!).toSet().single;
       expect(initial.debugDisposed, isFalse);
 
-      final created = <ui.Image>[];
-      final previous = ui.Image.onCreate;
-      ui.Image.onCreate = (image) {
-        previous?.call(image);
-        if (image.width == 100 && image.height == 60) created.add(image);
-      };
-      addTearDown(() => ui.Image.onCreate = previous);
+      final created = observeImageAllocations(100, 60);
 
       // A moves to a clone and shares B's existing blur entry.
       await tester.pumpWidget(pair(aImage: clone));
@@ -391,7 +334,7 @@ void main() {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _FrameProbe(onFrame: (f) => frame = f),
+                  FrameProbe(onFrame: (f) => frame = f),
                   Positioned.fill(
                     child: WidgetsApp(
                       color: const Color(0x00000000),
@@ -432,7 +375,7 @@ void main() {
       );
 
       await tester.pumpWidget(tree(false));
-      await _until(tester, () => frame != null);
+      await waitFrames(tester, () => frame != null);
       expect(frame!.isRegional, isFalse);
 
       await tester.tap(find.byKey(openKey));
@@ -441,7 +384,7 @@ void main() {
 
       final before = controller.captureCount;
       await tester.pumpWidget(tree(true));
-      await _until(tester, () => controller.captureCount > before);
+      await waitFrames(tester, () => controller.captureCount > before);
       await tester.pump();
       expect(frame!.isRegional, isFalse);
       expect(controller.capturePixelSize, _stage);
@@ -479,8 +422,8 @@ void main() {
               background: const ColoredBox(color: Color(0xFF1F4B7A)),
               child: Stack(
                 children: [
-                  _FrameProbe(onFrame: (f) => frame = f),
-                  if (legacyProbe) _FrameProbe(legacy: true, onFrame: (_) {}),
+                  FrameProbe(onFrame: (f) => frame = f),
+                  if (legacyProbe) FrameProbe(legacy: true, onFrame: (_) {}),
                   Positioned(
                     left: left,
                     top: 120,
@@ -499,7 +442,7 @@ void main() {
       );
 
       await tester.pumpWidget(buildScene(left: 100, regional: false));
-      await _until(tester, () => frame != null);
+      await waitFrames(tester, () => frame != null);
       expect(frame!.isRegional, isFalse);
       final before = controller.captureCount;
 
@@ -516,7 +459,7 @@ void main() {
       await tester.pumpWidget(
         buildScene(left: 148, regional: true, legacyProbe: true),
       );
-      await _until(tester, () => controller.captureCount > before);
+      await waitFrames(tester, () => controller.captureCount > before);
       await tester.pump();
       expect(frame!.isRegional, isFalse);
       expect(controller.capturePixelSize, _stage);

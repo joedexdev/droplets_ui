@@ -318,10 +318,10 @@ class _DropletSlideToConfirmState extends State<DropletSlideToConfirm>
     final changed = motion != _visualMotion || reduced != _reduced;
     _visualMotion = motion;
     _reduced = reduced;
-    if (_reduced) {
+    if (_reduced || _nudged || !_enabled || _locked || !widget.hint) {
       _hintTimer?.cancel();
       _hintTimer = null;
-    } else if (_hintTimer == null && !_nudged) {
+    } else if (_hintTimer == null) {
       _scheduleHint();
     }
     _syncShimmer();

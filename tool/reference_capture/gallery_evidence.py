@@ -8,14 +8,12 @@ import base64
 import csv
 import hashlib
 import json
-import math
 import re
 import shutil
 import zipfile
-from collections import Counter
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 PROFILES = {"light": (680, 520), "dark": (680, 520), "light-393-1x": (393, 520), "dark-393-1x": (393, 520)}
 PIN = "54339a38f2c8df4fd52243ece1e813cc4eeeaa86"
@@ -206,9 +204,9 @@ def main():
         mime={".zip":"application/zip",".png":"image/png",".json":"application/json",".csv":"text/csv",".txt":"text/plain",".pdf":"application/pdf"}
         assets={k:[mime[(dst/k).suffix],base64.b64encode((dst/k).read_bytes()).decode()] for k in sorted(allowed) if k!="index.html" and (dst/k).suffix!=".pdf"}
         insert='<script type="application/json" id="inlineAssets">'+json.dumps(assets,separators=(",",":"))+'</script>'
-        standalone=dst.with_suffix(".html")
+        standalone=dst.with_name(dst.name+".html")
         standalone.write_text(template.replace('<script type="application/json" id="facts">',insert+'<script type="application/json" id="facts">'))
-        output=dst.with_suffix(".zip")
+        output=dst.with_name(dst.name+".zip")
         with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED,compresslevel=5) as z:
             for k in sorted(allowed): z.write(dst/k,k)
         with zipfile.ZipFile(output) as z: assert z.testzip() is None

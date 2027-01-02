@@ -429,6 +429,218 @@ void main() {
     },
   );
 
+  const slot =
+      "LiquidActionButton(onPressed: press, pending: Text('Wait'), child: Text('Go'))";
+  for (final declaration in [
+    'const action = $slot;',
+    'const actions = [$slot];',
+    'class A { static const action = $slot; }',
+    'final parent = const Box($slot);',
+  ]) {
+    test('refuses closure in constant context: $declaration', () async {
+      _write(app.path, 'lib/main.dart', """
+import 'package:droplets_ui/droplets_ui.dart';
+Future<void> press() async {}
+class Box { const Box(this.action); final Widget action; }
+$declaration
+""");
+      await expectLater(migrateDart(app, _renames), throwsFormatException);
+    });
+  }
+
+  for (final prefix in ['state', 'child', 'context']) {
+    test(
+      'reserves the phase import prefix $prefix and preserves comments',
+      () async {
+        _write(app.path, 'lib/main.dart', """
+import 'package:droplets_ui/droplets_ui.dart' as $prefix // keep
+    hide DropletActionPhase;
+import 'package:droplets_ui/droplets_ui.dart' show Text;
+Future<void> press() async {}
+final action = $prefix.$slot;
+""");
+        final result = (await migrateDart(app, _renames))['lib/main.dart']!;
+        expect(result, contains('$prefix.DropletActionPhase.running'));
+        expect(result, contains('${prefix}_'));
+        expect(result, contains('// keep\n'));
+        expect(result, isNot(contains('hide DropletActionPhase')));
+      },
+    );
+  }
+
+  test('does not guess a phase prefix through a restricted barrel', () async {
+    _write(
+      app.path,
+      'lib/actions.dart',
+      "export 'package:droplets_ui/droplets_ui.dart' show LiquidActionButton, Text;",
+    );
+    _write(app.path, 'lib/main.dart', """
+import 'actions.dart';
+import 'package:droplets_ui/droplets_ui.dart' as theme show LiquidTheme;
+Future<void> press() async {}
+final action = $slot;
+""");
+    await expectLater(migrateDart(app, _renames), throwsFormatException);
+  });
+
+  test(
+    'removes const from action calls that gain a contentBuilder closure',
+    () async {
+      _write(app.path, 'lib/main.dart', r'''
+import 'package:droplets_ui/droplets_ui.dart';
+
+void main() {
+  final action = const LiquidActionButton(
+    onPressed: _onPressed,
+    pending: Text('Sending'),
+    child: Text('Send'),
+  );
+  final slider = const LiquidSlideToConfirm(
+    onConfirm: _onConfirm,
+    success: Text('Done'),
+    child: Text('Slide'),
+  );
+  print([action, slider]);
+}
+
+Future<void> _onPressed() async {}
+Future<void> _onConfirm() async {}
+''');
+      final changes = await migrateDart(app, _renames);
+      final result = changes['lib/main.dart']!;
+      expect(result, isNot(contains('const LiquidActionButton')));
+      expect(result, isNot(contains('const LiquidSlideToConfirm')));
+      expect(result, contains('final action = DropletActionButton('));
+      expect(result, contains('final slider = DropletSlideToConfirm('));
+      expect(result, contains('contentBuilder:'));
+      expect(result, contains("DropletActionPhase.running => Text('Sending')"));
+    },
+  );
+
+  test(
+    'migrates nested action slot calls inside outer slot arguments',
+    () async {
+      _write(app.path, 'lib/main.dart', r'''
+import 'package:droplets_ui/droplets_ui.dart';
+
+void main() {
+  final action = LiquidActionButton(
+    onPressed: _onPressed,
+    pending: LiquidActionButton(
+      onPressed: _onOther,
+      pending: const Text('Inner pending'),
+      errorBuilder: (context, error, stack) => LiquidSlideToConfirm(
+        onConfirm: _onConfirm,
+        success: const Text('Inner done'),
+        child: const Text('Inner slide'),
+      ),
+      child: const Text('Inner'),
+    ),
+    child: const Text('Outer'),
+  );
+  print(action);
+}
+
+Future<void> _onPressed() async {}
+Future<void> _onOther() async {}
+Future<void> _onConfirm() async {}
+''');
+      final changes = await migrateDart(app, _renames);
+      final result = changes['lib/main.dart']!;
+      expect(result, isNot(contains('pending:')));
+      expect(result, isNot(contains('success:')));
+      expect(result, isNot(contains('errorBuilder:')));
+      expect('contentBuilder:'.allMatches(result).length, 3);
+      expect(
+        result,
+        contains("DropletActionPhase.running => const Text('Inner pending')"),
+      );
+      expect(
+        result,
+        contains("DropletActionPhase.completed => const Text('Inner done')"),
+      );
+    },
+  );
+
+  test('rejects malformed output before returning a migration plan', () async {
+    _write(app.path, 'lib/main.dart', '''
+import 'package:droplets_ui/droplets_ui.dart';
+final button = LiquidButton();
+''');
+    await expectLater(
+      migrateDart(app, {..._renames, 'LiquidButton': 'Broken('}),
+      throwsFormatException,
+    );
+  });
+
+  for (final clause in [
+    'LiquidTheme /* keep, this note */, DropletActionPhase',
+    'LiquidTheme, /* keep, this note */ DropletActionPhase',
+    'DropletActionPhase /* keep, this note */, LiquidTheme',
+    '/* keep, this note */ DropletActionPhase',
+    'LiquidTheme, // keep, this note\n DropletActionPhase',
+  ]) {
+    test('preserves comments in hide $clause', () async {
+      _write(app.path, 'lib/main.dart', '''
+import 'package:droplets_ui/droplets_ui.dart' hide $clause;
+final action = LiquidActionButton(
+  onPressed: () async {}, pending: const Text('Sending'), child: const Text('Send'),
+);
+''');
+      final result = (await migrateDart(app, _renames))['lib/main.dart']!;
+      expect(result, contains('keep, this note'));
+      expect(result.split(';').first, isNot(contains('DropletActionPhase')));
+      expect(result, contains('DropletActionPhase.running'));
+      if (clause.contains('LiquidTheme')) {
+        expect(result, contains('DropletTheme'));
+      }
+    });
+  }
+
+  test('keeps the generated phase visible through hide combinators', () async {
+    _write(app.path, 'lib/main.dart', r'''
+import 'package:droplets_ui/droplets_ui.dart' hide DropletActionPhase;
+
+void main() {
+  final action = LiquidActionButton(
+    onPressed: () async {},
+    pending: const Text('Sending'),
+    child: const Text('Send'),
+  );
+  print(action);
+}
+''');
+    final changes = await migrateDart(app, _renames);
+    final result = changes['lib/main.dart']!;
+    expect(result, contains("import 'package:droplets_ui/droplets_ui.dart';"));
+    expect(result, isNot(contains('hide DropletActionPhase')));
+    expect(
+      result,
+      contains("DropletActionPhase.running => const Text('Sending')"),
+    );
+
+    _write(app.path, 'lib/main.dart', r'''
+import 'package:droplets_ui/droplets_ui.dart' as ui hide DropletActionPhase, LiquidTheme;
+
+void main() {
+  final action = ui.LiquidActionButton(
+    onPressed: () async {},
+    pending: const Text('Sending'),
+    child: const Text('Send'),
+  );
+  print(action);
+}
+''');
+    final prefixed = (await migrateDart(app, _renames))['lib/main.dart']!;
+    expect(prefixed, contains("as ui hide DropletTheme;"));
+    expect(prefixed, isNot(contains('DropletActionPhase,')));
+    expect(prefixed, isNot(contains(', DropletActionPhase')));
+    expect(
+      prefixed,
+      contains("ui.DropletActionPhase.running => const Text('Sending')"),
+    );
+  });
+
   test('keeps the generated phase visible through show combinators', () async {
     _write(app.path, 'lib/main.dart', r'''
 import 'package:droplets_ui/droplets_ui.dart' as ui show LiquidActionButton;

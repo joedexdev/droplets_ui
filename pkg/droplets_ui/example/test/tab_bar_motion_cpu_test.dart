@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:droplets_ui/droplets_ui.dart';
@@ -9,19 +10,82 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<Map<String, int>> _countRebuilds(Future<void> Function() action) async {
-  final counts = <String, int>{};
-  final previous = debugOnRebuildDirtyWidget;
-  debugOnRebuildDirtyWidget = (element, _) {
-    final name = element.widget.runtimeType.toString();
-    counts[name] = (counts[name] ?? 0) + 1;
-  };
+import '../../test/support/rebuild_counts.dart';
+
+const _accentItems = <DropletFloatingTabBarItem>[
+  DropletFloatingTabBarItem(
+    value: 'music',
+    label: 'Music',
+    glyph: TabBarGlyphIcon.musicNote03,
+  ),
+  DropletFloatingTabBarItem(
+    value: 'library',
+    label: 'Library',
+    glyph: TabBarGlyphIcon.library,
+  ),
+  DropletFloatingTabBarItem(
+    value: 'saved',
+    label: 'Saved',
+    glyph: TabBarGlyphIcon.favourite,
+  ),
+  DropletFloatingTabBarItem(
+    value: 'profile',
+    label: 'Profile',
+    glyph: TabBarGlyphIcon.user,
+  ),
+];
+
+Widget _accentTestHost(
+  GlobalKey probeKey, {
+  Brightness brightness = Brightness.light,
+  bool disableAnimations = false,
+  bool accessibleNavigation = false,
+  bool tickerEnabled = true,
+  String selected = 'music',
+  int rebuildTick = 0,
+}) => MaterialApp(
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(
+      platformBrightness: brightness,
+      disableAnimations: disableAnimations,
+      accessibleNavigation: accessibleNavigation,
+      devicePixelRatio: 1,
+    ),
+    child: child!,
+  ),
+  home: Scaffold(
+    body: Center(
+      child: TickerMode(
+        enabled: tickerEnabled,
+        child: RepaintBoundary(
+          key: probeKey,
+          child: MetaData(
+            metaData: rebuildTick,
+            child: DropletFloatingTabBar(
+              items: _accentItems,
+              selected: selected,
+              onChanged: (_) {},
+              semanticLabel: 'Navigation',
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+Future<ui.Image> _makeTestImage() async {
+  final recorder = ui.PictureRecorder();
+  Canvas(recorder).drawRect(
+    const Rect.fromLTWH(0, 0, 1, 1),
+    Paint()..color = const Color(0xFFFFFFFF),
+  );
+  final picture = recorder.endRecording();
   try {
-    await action();
+    return await picture.toImage(1, 1);
   } finally {
-    debugOnRebuildDirtyWidget = previous;
+    picture.dispose();
   }
-  return counts;
 }
 
 void main() {
@@ -41,7 +105,7 @@ void main() {
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
-    final counts = await _countRebuilds(() async {
+    final counts = await countRebuilds(() async {
       for (var i = 0; i < 14; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
@@ -73,7 +137,7 @@ void main() {
       Offset(rect.left + 50, rect.center.dy),
     );
     await tester.pump(const Duration(milliseconds: 16));
-    final counts = await _countRebuilds(() async {
+    final counts = await countRebuilds(() async {
       await gesture.moveBy(const Offset(30, 0));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 16));
@@ -150,7 +214,7 @@ void main() {
       var sawRenderedThin = false;
       var sawRenderedDriftBehind = false;
 
-      final dragCounts = await _countRebuilds(() async {
+      final dragCounts = await countRebuilds(() async {
         // Fast rightward sweep (6 × 45 px at 16 ms).
         for (var i = 0; i < 6; i++) {
           await gesture.moveBy(const Offset(45, 0));
@@ -186,7 +250,7 @@ void main() {
       var sawArrivingGate = false;
       var sawLoweringAfterArrival = false;
       // Sample the release deceleration / closing tail without rebuilding tabs.
-      final settleCounts = await _countRebuilds(() async {
+      final settleCounts = await countRebuilds(() async {
         for (var i = 0; i < 30; i++) {
           await tester.pump(const Duration(milliseconds: 16));
           expectRectMatchesState();
@@ -323,7 +387,7 @@ void main() {
       final gesture = await tester.startGesture(
         Offset(rect.center.dx, rect.top + 24),
       );
-      final counts = await _countRebuilds(() async {
+      final counts = await countRebuilds(() async {
         for (var i = 0; i < 10; i++) {
           await gesture.moveBy(const Offset(0, 14));
           await tester.pump(const Duration(milliseconds: 16));
@@ -361,7 +425,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final crop = tester.getCenter(find.text('Crop'));
-      final counts = await _countRebuilds(() async {
+      final counts = await countRebuilds(() async {
         final gesture = await tester.startGesture(crop);
         await tester.pump(const Duration(milliseconds: 60));
         expect(
@@ -580,65 +644,15 @@ void main() {
       final semantics = tester.ensureSemantics();
       final probeKey = GlobalKey();
       Widget app(Brightness brightness, {bool reduceMotion = false}) =>
-          MaterialApp(
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                platformBrightness: brightness,
-                disableAnimations: reduceMotion,
-                devicePixelRatio: 1,
-              ),
-              child: child!,
-            ),
-            home: Scaffold(
-              body: Center(
-                child: RepaintBoundary(
-                  key: probeKey,
-                  child: const TabBarBasicDemo(),
-                ),
-              ),
-            ),
+          _accentTestHost(
+            probeKey,
+            brightness: brightness,
+            disableAnimations: reduceMotion,
           );
-
-      Future<int> countBlueAccentPixels(Rect clip) async {
-        final boundary =
-            probeKey.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
-        final count = await tester.runAsync<int>(() async {
-          final image = await boundary.toImage(pixelRatio: 1);
-          try {
-            final data = (await image.toByteData(
-              format: ui.ImageByteFormat.rawRgba,
-            ))!;
-            final x0 = clip.left.floor().clamp(0, image.width - 1);
-            final x1 = clip.right.ceil().clamp(0, image.width);
-            final y0 = clip.top.floor().clamp(0, image.height - 1);
-            final y1 = clip.bottom.ceil().clamp(0, image.height);
-            var hits = 0;
-            for (var y = y0; y < y1; y++) {
-              for (var x = x0; x < x1; x++) {
-                final i = (y * image.width + x) * 4;
-                final r = data.getUint8(i);
-                final g = data.getUint8(i + 1);
-                final b = data.getUint8(i + 2);
-                if (b - r > 35 && b > g) hits++;
-              }
-            }
-            return hits;
-          } finally {
-            image.dispose();
-          }
-        });
-        return count!;
-      }
 
       try {
         await tester.pumpWidget(app(Brightness.light));
-        for (var i = 0; i < 8; i++) {
-          await tester.runAsync<void>(
-            () => Future<void>.delayed(const Duration(milliseconds: 5)),
-          );
-          await tester.pump(const Duration(milliseconds: 16));
-        }
+        await _pumpAsyncFrames(tester);
         final bar = find.byType(DropletFloatingTabBar);
         final dynamic state = tester.state(bar);
         expect(state.debugHasAccentSnapshot, isTrue);
@@ -678,12 +692,12 @@ void main() {
           localBar.height,
         );
         expect(
-          await countBlueAccentPixels(libraryClip),
+          await _countBlueAccentPixels(tester, probeKey, libraryClip),
           greaterThan(15),
           reason: 'lifted lens must render clipped/magnified accent ink over the covered tab',
         );
         expect(
-          await countBlueAccentPixels(profileClip),
+          await _countBlueAccentPixels(tester, probeKey, profileClip),
           0,
           reason: 'uncovered tab outside the lens must remain neutral base ink',
         );
@@ -694,12 +708,7 @@ void main() {
 
         // Switching brightness invalidates and re-captures once.
         await tester.pumpWidget(app(Brightness.dark));
-        for (var i = 0; i < 8; i++) {
-          await tester.runAsync<void>(
-            () => Future<void>.delayed(const Duration(milliseconds: 5)),
-          );
-          await tester.pump(const Duration(milliseconds: 16));
-        }
+        await _pumpAsyncFrames(tester);
         expect(state.debugAccentCaptureCount, 2);
 
         // Reduced motion clears and skips the accent overlay snapshot.
@@ -711,6 +720,257 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'floating bar stops retrying persistent accent capture failures, keeps live fallback, and recovers on key change',
+    (tester) async {
+      final probeKey = GlobalKey();
+      await tester.pumpWidget(
+        _accentTestHost(probeKey, disableAnimations: true),
+      );
+      await tester.pump();
+      final bar = find.byType(DropletFloatingTabBar);
+      final dynamic state = tester.state(bar);
+      state.debugCaptureAccentImage = (RenderRepaintBoundary _, double _) =>
+          Future<ui.Image>.error(StateError('capture unsupported'));
+
+      await tester.pumpWidget(_accentTestHost(probeKey));
+      await _pumpAsyncFrames(tester, 1);
+      final afterInitial = state.debugAccentCaptureAttempts as int;
+      final idleHasScheduledFrame = tester.binding.hasScheduledFrame;
+
+      await _pumpAsyncFrames(tester, 10);
+      final afterFrames = state.debugAccentCaptureAttempts as int;
+
+      final barRect = tester.getRect(bar);
+      final gesture = await tester.startGesture(
+        Offset(barRect.left + 50, barRect.center.dy),
+      );
+      await _pumpAsyncFrames(tester, 10);
+      expect(state.debugCovers, isTrue);
+      expect(
+        tester.widget<Text>(find.text('Music')).style!.color,
+        const Color(0xFF171717),
+        reason: 'live COVERS ink cut stays active during capture fallback',
+      );
+      await gesture.up();
+      await tester.pumpAndSettle();
+      final afterGesture = state.debugAccentCaptureAttempts as int;
+
+      for (var i = 1; i <= 5; i++) {
+        await tester.pumpWidget(_accentTestHost(probeKey, rebuildTick: i));
+        await _pumpAsyncFrames(tester, 1);
+      }
+      final afterRebuilds = state.debugAccentCaptureAttempts as int;
+      expect(idleHasScheduledFrame, isFalse);
+      expect(state.debugAccentCaptureCount, 0);
+      expect(state.debugHasAccentSnapshot, isFalse);
+      expect(afterInitial, 1);
+      expect(afterFrames, 1);
+      expect(afterGesture, 1);
+      expect(afterRebuilds, 1);
+
+      // Switching to a new key recovers when capture works again.
+      state.debugCaptureAccentImage = null;
+      await tester.pumpWidget(
+        _accentTestHost(probeKey, brightness: Brightness.dark),
+      );
+      await _pumpAsyncFrames(tester);
+      expect(state.debugAccentCaptureAttempts, 2);
+      expect(state.debugAccentCaptureCount, 1);
+      expect(state.debugHasAccentSnapshot, isTrue);
+
+      // A failing new key drops the stale snapshot from the prior key.
+      state.debugCaptureAccentImage = (RenderRepaintBoundary _, double _) =>
+          Future<ui.Image>.error(StateError('dark->light failed'));
+      await tester.pumpWidget(_accentTestHost(probeKey));
+      await _pumpAsyncFrames(tester, 5);
+      expect(state.debugAccentCaptureAttempts, 3);
+      expect(state.debugAccentCaptureCount, 1);
+      expect(state.debugHasAccentSnapshot, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'floating bar recovers from mid-capture failure on key change and disposes in-flight capture on unmount',
+    (tester) async {
+      final probeKey = GlobalKey();
+      await tester.pumpWidget(
+        _accentTestHost(probeKey, disableAnimations: true),
+      );
+      await tester.pump();
+      final bar = find.byType(DropletFloatingTabBar);
+      final dynamic state = tester.state(bar);
+
+      final pendingFail = Completer<ui.Image>();
+      state.debugCaptureAccentImage = (RenderRepaintBoundary _, double _) =>
+          pendingFail.future;
+      await tester.pumpWidget(_accentTestHost(probeKey));
+      await tester.pump();
+      expect(state.debugAccentCaptureAttempts, 1);
+
+      // Key changes while first capture is in flight, then first capture throws.
+      state.debugCaptureAccentImage = null;
+      await tester.pumpWidget(
+        _accentTestHost(probeKey, brightness: Brightness.dark),
+      );
+      await tester.pump();
+      pendingFail.completeError(StateError('stale capture failed'));
+      await _pumpAsyncFrames(tester);
+      expect(state.debugAccentCaptureAttempts, 2);
+      expect(state.debugAccentCaptureCount, 1);
+      expect(state.debugHasAccentSnapshot, isTrue);
+
+      // In-flight capture resolving after dispose releases the ui.Image.
+      final pendingImage = Completer<ui.Image>();
+      final leakedCheck = await tester.runAsync<ui.Image>(_makeTestImage);
+      state.debugCaptureAccentImage = (RenderRepaintBoundary _, double _) =>
+          pendingImage.future;
+      await tester.pumpWidget(_accentTestHost(probeKey));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+      pendingImage.complete(leakedCheck!);
+      await _pumpAsyncFrames(tester, 2);
+      expect(leakedCheck.debugDisposed, isTrue);
+      expect(tester.takeException(), isNull);
+
+      // In-flight capture failing after dispose does not reschedule or throw.
+      final probeKey2 = GlobalKey();
+      await tester.pumpWidget(
+        _accentTestHost(probeKey2, disableAnimations: true),
+      );
+      await tester.pump();
+      final dynamic state2 = tester.state(find.byType(DropletFloatingTabBar));
+      final pendingDisposeFail = Completer<ui.Image>();
+      state2.debugCaptureAccentImage = (RenderRepaintBoundary _, double _) =>
+          pendingDisposeFail.future;
+      await tester.pumpWidget(_accentTestHost(probeKey2));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+      pendingDisposeFail.completeError(StateError('late failure'));
+      await _pumpAsyncFrames(tester, 2);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final trigger in [
+    'disableAnimations',
+    'accessibleNavigation',
+    'tickerMode',
+    'selectedUpdate',
+  ]) {
+    testWidgets('floating bar clears stale accent overlay on $trigger snap', (
+      tester,
+    ) async {
+      final probeKey = GlobalKey();
+      final snap = ValueNotifier<bool>(false);
+      await tester.pumpWidget(
+        ValueListenableBuilder<bool>(
+          valueListenable: snap,
+          builder: (context, snapped, _) => _accentTestHost(
+            probeKey,
+            disableAnimations: snapped && trigger == 'disableAnimations',
+            accessibleNavigation: snapped && trigger == 'accessibleNavigation',
+            tickerEnabled: !(snapped && trigger == 'tickerMode'),
+            selected: snapped && trigger == 'selectedUpdate'
+                ? 'profile'
+                : 'music',
+          ),
+        ),
+      );
+      await _pumpAsyncFrames(tester);
+      final bar = find.byType(DropletFloatingTabBar);
+      final probeOrigin = tester.getTopLeft(find.byKey(probeKey));
+      final barRect = tester.getRect(bar);
+      final localBar = barRect.shift(-probeOrigin);
+      final libraryClip = Rect.fromLTWH(
+        localBar.left + 8 + 86,
+        localBar.top,
+        86,
+        localBar.height,
+      );
+
+      final gesture = await tester.startGesture(
+        Offset(barRect.left + 50, barRect.center.dy),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+      await gesture.moveBy(const Offset(86, 0));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final beforeBlue = await _countBlueAccentPixels(
+        tester,
+        probeKey,
+        libraryClip,
+      );
+      expect(beforeBlue, greaterThan(15));
+
+      final dynamic state = tester.state(bar);
+      final painterBefore = state.debugLensFrameCount;
+      // Rebuild/paint directly in-frame without advancing transient ticker
+      // callbacks so _lensFrame stays unchanged while _snapLens runs.
+      snap.value = true;
+      tester.binding.drawFrame();
+      final painterAfter = state.debugLensFrameCount;
+      final afterBlue = await _countBlueAccentPixels(
+        tester,
+        probeKey,
+        libraryClip,
+      );
+      expect(painterAfter, painterBefore);
+      expect(afterBlue, 0);
+
+      await gesture.cancel();
+      await tester.pumpAndSettle();
+      snap.dispose();
+      expect(tester.takeException(), isNull);
+    });
+  }
+}
+
+Future<void> _pumpAsyncFrames(WidgetTester tester, [int count = 8]) async {
+  for (var i = 0; i < count; i++) {
+    await tester.runAsync<void>(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+}
+
+Future<int> _countBlueAccentPixels(
+  WidgetTester tester,
+  GlobalKey probeKey,
+  Rect clip,
+) async {
+  final boundary =
+      probeKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final count = await tester.runAsync<int>(() async {
+    final image = await boundary.toImage(pixelRatio: 1);
+    try {
+      final data = (await image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      ))!;
+      final x0 = clip.left.floor().clamp(0, image.width - 1);
+      final x1 = clip.right.ceil().clamp(0, image.width);
+      final y0 = clip.top.floor().clamp(0, image.height - 1);
+      final y1 = clip.bottom.ceil().clamp(0, image.height);
+      var hits = 0;
+      for (var y = y0; y < y1; y++) {
+        for (var x = x0; x < x1; x++) {
+          final i = (y * image.width + x) * 4;
+          final r = data.getUint8(i);
+          final g = data.getUint8(i + 1);
+          final b = data.getUint8(i + 2);
+          if (b - r > 35 && b > g) hits++;
+        }
+      }
+      return hits;
+    } finally {
+      image.dispose();
+    }
+  });
+  return count!;
 }
 
 class _SolidStagePainter extends CustomPainter {

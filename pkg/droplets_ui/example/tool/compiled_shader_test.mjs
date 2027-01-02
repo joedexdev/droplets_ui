@@ -25,8 +25,6 @@ test('accepts a real Flutter compiled shader JSON fixture and hashes asset bytes
     result.sha256,
     createHash('sha256').update(realCompiled).digest('hex'),
   );
-  // Source GLSL is deliberately not equal to this compiled JSON fixture.
-  assert.notEqual(result.sha256, createHash('sha256').update('void main() {}').digest('hex'));
 });
 
 test('rejects empty, invalid, missing-version and missing-backend assets', () => {

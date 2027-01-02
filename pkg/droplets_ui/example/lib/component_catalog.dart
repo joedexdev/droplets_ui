@@ -1403,6 +1403,10 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
                       Navigator.pop(sheetContext);
                       _open(entry);
                     },
+                    onSelectGuide: (title) {
+                      Navigator.pop(sheetContext);
+                      _openGuide(context, title);
+                    },
                   ),
                 ),
               ),
@@ -1452,20 +1456,12 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
           if (leadEntry != null) {
             leadHeader = rows.removeAt(0) as String;
             rows.removeAt(0);
-            if (rows.isNotEmpty && rows.first == leadHeader) rows.removeAt(0);
           }
           Widget buildRow(Object row) {
             if (row is String) {
               return _CategoryHeading(
                 key: ValueKey('catalog-section-$row'),
                 category: row,
-              );
-            }
-            if (row is _Entry) {
-              return Padding(
-                key: ValueKey(row.file),
-                padding: const EdgeInsets.only(bottom: 16),
-                child: _Tile(key: ValueKey(row.file), entry: row, lead: true),
               );
             }
             final pair = row as List<_Entry>;
@@ -1660,10 +1656,12 @@ class _ComponentCatalogState extends State<ComponentCatalog> {
 class _CatalogIndex extends StatefulWidget {
   const _CatalogIndex({
     required this.onSelect,
+    this.onSelectGuide,
     this.current,
     this.compact = false,
   });
   final ValueChanged<_Entry> onSelect;
+  final ValueChanged<String>? onSelectGuide;
   final String? current;
   final bool compact;
 
@@ -1727,6 +1725,15 @@ class _CatalogIndexState extends State<_CatalogIndex> {
     );
   }
 
+  void _openGuide(BuildContext context, String title) {
+    final onSelectGuide = widget.onSelectGuide;
+    if (onSelectGuide != null) {
+      onSelectGuide(title);
+    } else {
+      Navigator.of(context).push<void>(catalogGuideRouteFor(title));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final list = ListView(
@@ -1760,21 +1767,13 @@ class _CatalogIndexState extends State<_CatalogIndex> {
           if (compact)
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
-              child: _row(
-                context,
-                title,
-                () =>
-                    Navigator.of(context)
-                        .push<void>(_articleRoute(_GuidePage(title: title))),
-              ),
+              child: _row(context, title, () => _openGuide(context, title)),
             )
           else
             CatalogIndexLink(
               title: Text(title),
               trailing: const Icon(CatalogIcons.chevron_right, size: 16),
-              onTap: () =>
-                  Navigator.of(context)
-                      .push<void>(_articleRoute(_GuidePage(title: title))),
+              onTap: () => _openGuide(context, title),
             ),
         SizedBox(height: compact ? 28 : 8),
         Padding(
@@ -2197,6 +2196,10 @@ CatalogChromeHeader _documentationHeader(
                 onSelect: (entry) {
                   Navigator.pop(sheetContext);
                   onSelect(entry);
+                },
+                onSelectGuide: (title) {
+                  Navigator.pop(sheetContext);
+                  _openGuide(context, title);
                 },
               ),
             ),

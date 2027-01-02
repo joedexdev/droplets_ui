@@ -4,43 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _thumb = ValueKey('slide-confirm-thumb');
+import 'support/slide_test_host.dart';
 
-Widget _host(
-  Future<void> Function()? confirm, {
-  bool flick = true,
-  bool endpoint = false,
-  double threshold = .9,
-  TextDirection direction = TextDirection.ltr,
-  Object? resetKey,
-  void Function(Object, StackTrace)? onError,
-}) => MaterialApp(
-  home: Scaffold(
-    body: Center(
-      child: Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: true),
-          child: Directionality(
-            textDirection: direction,
-            child: SizedBox(
-              width: 320,
-              child: DropletSlideToConfirm(
-                material: const DropletMaterial.solid(Colors.blueGrey),
-                confirmOnFastFlick: flick,
-                confirmOnReachEnd: endpoint,
-                threshold: threshold,
-                resetKey: resetKey,
-                onError: onError,
-                onConfirm: confirm,
-                child: const Text('Slide'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  ),
-);
+const _thumb = ValueKey('slide-confirm-thumb');
 
 Duration _ms(int value) => Duration(milliseconds: value);
 
@@ -77,10 +43,14 @@ void main() {
       final completion = Completer<void>();
       var calls = 0;
       await tester.pumpWidget(
-        _host(() {
-          calls++;
-          return completion.future;
-        }, direction: direction),
+        slideHost(
+          () {
+            calls++;
+            return completion.future;
+          },
+          flick: true,
+          direction: direction,
+        ),
       );
       final gesture = await _moves(tester, _boundary, direction: direction);
       expect(calls, 0, reason: 'Fast flick still requires release.');
@@ -105,7 +75,7 @@ void main() {
     ) async {
       var calls = 0;
       await tester.pumpWidget(
-        _host(() async => calls++, flick: false, endpoint: endpoint),
+        slideHost(() async => calls++, flick: false, endpoint: endpoint),
       );
       final gesture = await _moves(tester, _boundary);
       await gesture.up(timeStamp: _ms(260));
@@ -128,7 +98,7 @@ void main() {
   ]) {
     testWidgets('flick rejects $name', (tester) async {
       var calls = 0;
-      await tester.pumpWidget(_host(() async => calls++));
+      await tester.pumpWidget(slideHost(() async => calls++, flick: true));
       final gesture = await _moves(tester, points);
       await gesture.up(timeStamp: _ms(release));
       await tester.pumpAndSettle();
@@ -138,7 +108,7 @@ void main() {
 
   testWidgets('two samples survive the 80ms trail window', (tester) async {
     var calls = 0;
-    await tester.pumpWidget(_host(() async => calls++));
+    await tester.pumpWidget(slideHost(() async => calls++, flick: true));
     final gesture = await _moves(tester, [(132, 100)]);
     expect(calls, 0);
     await gesture.up(timeStamp: _ms(160));
@@ -150,7 +120,9 @@ void main() {
     tester,
   ) async {
     var calls = 0;
-    await tester.pumpWidget(_host(() async => calls++, threshold: .8));
+    await tester.pumpWidget(
+      slideHost(() async => calls++, flick: true, threshold: .8),
+    );
     final gesture = await _moves(tester, [(36, 100), (220, 800)]);
     await gesture.up(timeStamp: _ms(1600));
     await tester.pumpAndSettle();
@@ -161,7 +133,7 @@ void main() {
     tester,
   ) async {
     var calls = 0;
-    await tester.pumpWidget(_host(() async => calls++));
+    await tester.pumpWidget(slideHost(() async => calls++, flick: true));
     final track = await _moves(
       tester,
       _boundary,
@@ -198,10 +170,10 @@ void main() {
         calls++;
       }
 
-      await tester.pumpWidget(_host(confirm, resetKey: 1));
+      await tester.pumpWidget(slideHost(confirm, flick: true, resetKey: 1));
       final gesture = await _moves(tester, _boundary);
       await tester.pumpWidget(
-        _host(
+        slideHost(
           change == 'disabled' ? null : confirm,
           resetKey: change == 'resetKey' ? 2 : 1,
           flick: change != 'flick',
@@ -213,7 +185,7 @@ void main() {
       await gesture.up(timeStamp: _ms(260));
       await tester.pumpAndSettle();
       expect(calls, 0);
-      await tester.pumpWidget(_host(confirm, resetKey: 3));
+      await tester.pumpWidget(slideHost(confirm, flick: true, resetKey: 3));
       final retry = await _moves(tester, _boundary);
       await retry.up(timeStamp: _ms(260));
       await tester.pumpAndSettle();
@@ -227,10 +199,14 @@ void main() {
     final completion = Completer<void>();
     var calls = 0;
     await tester.pumpWidget(
-      _host(() {
-        calls++;
-        return completion.future;
-      }, endpoint: true),
+      slideHost(
+        () {
+          calls++;
+          return completion.future;
+        },
+        flick: true,
+        endpoint: true,
+      ),
     );
     final gesture = await _moves(tester, [(36, 100), (264, 180)]);
     expect(calls, 1, reason: 'Endpoint mode is independent.');
@@ -249,8 +225,12 @@ void main() {
     final second = Completer<void>();
     var calls = 0, errors = 0;
     Future<void> confirm() => ++calls == 1 ? first.future : second.future;
-    Widget control(int key) =>
-        _host(confirm, resetKey: key, onError: (_, _) => errors++);
+    Widget control(int key) => slideHost(
+      confirm,
+      flick: true,
+      resetKey: key,
+      onError: (_, _) => errors++,
+    );
 
     await tester.pumpWidget(control(1));
     final gesture = await _moves(tester, _boundary);

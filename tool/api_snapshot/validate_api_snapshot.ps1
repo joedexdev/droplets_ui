@@ -140,7 +140,7 @@ function CheckSdkVersion([string]$Phase) {
         throw 'Actual Flutter SDK, engine, Dart or root differs from pin'
     }
     RunStep $dartStep $dart @('--version') $stage
-    if ((Get-Content -LiteralPath (Join-Path $out "$dartStep.log") -Raw) -notmatch 'Dart SDK version:\s+3\.14\.0\s+\(') {
+    if ((Get-Content -LiteralPath (Join-Path $out "$dartStep.log") -Raw) -notmatch 'Dart SDK version:\s+3\.14\.4\s+\(') {
         throw 'Actual Dart executable version differs'
     }
     AssertSdk "$Phase-post"
@@ -171,7 +171,7 @@ assert re.fullmatch("[0-9a-f]{40}",source["mainHead"])
 assert len(files)==source["sourceCount"]==len({p.casefold() for p in files})
 assert hashlib.sha256(json.dumps(files,sort_keys=True,separators=(",",":")).encode()).hexdigest()==source["sourceDigest"]
 assert source["originalExampleLock"]==files["example/pubspec.lock"]
-assert all("lib/"+p in files for p in ("advanced.dart","diagnostics.dart","droplets_ui.dart"))
+assert all("lib/"+p in files for p in ("advanced.dart","diagnostics.dart","droplets_ui.dart","widgets.dart"))
 assert all(p in files for p in ("pubspec.yaml","pubspec.lock"))
 for name,digest in files.items():
     p=PurePosixPath(name)
@@ -300,11 +300,11 @@ try {
         throw 'Generated snapshot identity mismatch'
     }
     $names=@($snapshot.libraries.PSObject.Properties.Name)
-    foreach ($name in @('advanced.dart','diagnostics.dart','droplets_ui.dart')) {
+    foreach ($name in @('advanced.dart','diagnostics.dart','droplets_ui.dart','widgets.dart')) {
         $entry=$snapshot.libraries.PSObject.Properties["package:droplets_ui/$name"]
         if (!$entry -or @($entry.Value.PSObject.Properties).Count -eq 0) { throw "Missing API declarations: $name" }
     }
-    if ($names.Count -ne 3) { throw 'Unexpected API entrypoint inventory' }
+    if ($names.Count -ne 4) { throw 'Unexpected API entrypoint inventory' }
     RunStep 'snapshot-check' $dart @($packageArg,(Join-Path $tool 'snapshot.dart'),'--check','--package-root',$target) $stage
     if ((Get-Content -LiteralPath (Join-Path $out 'snapshot-check.log') -Raw) -notmatch 'Public API snapshot matches\.') {
         throw 'Snapshot check success witness missing'

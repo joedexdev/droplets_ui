@@ -78,7 +78,6 @@ def main():
         if report.get('status') != 'completed':
             raise SystemExit('Native benchmark failed, see saved report')
         print(json.dumps({'trial': trial, 'summary': report['summary']}), flush=True)
-    (args.out / 'environment.json').write_text(json.dumps(metadata, indent=2))
 
 
 if __name__ == '__main__':

@@ -10,29 +10,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _reference = String.fromEnvironment('LIQUID_REFERENCE_DIR');
 const _output = String.fromEnvironment('LIQUID_RESULT_DIR');
 
 double _num(Object? value) => (value as num).toDouble();
 List<double> _vec(Object? value) => (value as List).map(_num).toList();
 
-Future<ui.Image> _load(String name) async {
-  final codec = await ui.instantiateImageCodec(
-    await File('$_reference/$name').readAsBytes(),
-  );
-  try {
-    return (await codec.getNextFrame()).image;
-  } finally {
-    codec.dispose();
-  }
-}
-
-Future<void> _save(ui.Image image, String name) async {
-  final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-  await File('$_output/$name').writeAsBytes(
-    bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-  );
-}
+Future<ui.Image> _load(String name) => loadPngImage('$_reference/$name');
+Future<void> _save(ui.Image image, String name) =>
+    writePngFile(image, '$_output/$name');
 
 Future<ByteData> _pixels(ui.Image image) async =>
     (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
@@ -171,16 +159,13 @@ Future<ui.Image> _capture(
   return result;
 }
 
-double _bodyDistance(DropletMergedGeometry g, Offset point) {
-  final p = point - g.body.center;
-  final r = p.dx < 0
-      ? (p.dy < 0 ? g.corners.topLeft.x : g.corners.bottomLeft.x)
-      : (p.dy < 0 ? g.corners.topRight.x : g.corners.bottomRight.x);
-  final qx = p.dx.abs() - g.body.width / 2 + r;
-  final qy = p.dy.abs() - g.body.height / 2 + r;
-  final ox = math.max(qx, 0.0), oy = math.max(qy, 0.0);
-  return math.sqrt(ox * ox + oy * oy) + math.min(math.max(qx, qy), 0.0) - r;
-}
+double _bodyDistance(DropletMergedGeometry g, Offset point) =>
+    roundedRectSdf(point.dx, point.dy, g.body, [
+      g.corners.topLeft.x,
+      g.corners.topRight.x,
+      g.corners.bottomRight.x,
+      g.corners.bottomLeft.x,
+    ]);
 
 double _unionDistance(DropletMergedGeometry g, Offset p) {
   final a = _bodyDistance(g, p);
@@ -319,24 +304,13 @@ Map<String, Object?> _measure(
   };
 }
 
-Future<void> _panel(_Fixture f, List<ui.Image> images, String name) async {
-  final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
-  for (var i = 0; i < images.length; i++) {
-    canvas.drawImage(images[i], Offset((i * f.width).toDouble(), 0), Paint());
-  }
-  final picture = recorder.endRecording();
-  try {
-    final panel = await picture.toImage(f.width * images.length, f.height);
-    try {
-      await _save(panel, name);
-    } finally {
-      panel.dispose();
-    }
-  } finally {
-    picture.dispose();
-  }
-}
+Future<void> _panel(_Fixture f, List<ui.Image> images, String name) =>
+    saveHorizontalPanel(
+      images,
+      (panel) => _save(panel, name),
+      width: f.width,
+      height: f.height,
+    );
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

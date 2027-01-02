@@ -1,10 +1,11 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../physics/droplet_motion.dart';
 import '../theme/droplet_theme.dart';
+import 'droplet_glyph_swap.dart';
+
+final _asciiSwapText = RegExp(r'^[\x20-\x7e]{1,24}$');
 
 /// A bounded paint-only content transition for ordinary text and icons.
 /// Pinned glass-layer.tsx:297–312, 353–380; engine.ts:675–680.
@@ -52,7 +53,7 @@ class _DropletContentSwapState extends State<DropletContentSwap>
     final child = widget.child;
     if (child is! Text) return 0;
     final text = child.data;
-    if (text == null || !RegExp(r'^[\x20-\x7e]{1,24}$').hasMatch(text)) {
+    if (text == null || !_asciiSwapText.hasMatch(text)) {
       return 0;
     }
     return text.length;
@@ -167,20 +168,12 @@ class _SwapPaint extends SingleChildRenderObjectWidget {
   }
 }
 
-class _Glyph {
-  const _Glyph(this.index, this.painter, this.offset);
-  final int index;
-  final TextPainter painter;
-  final Offset offset;
-}
-
-class _RenderSwap extends RenderProxyBox {
+class _RenderSwap extends RenderProxyBox with DropletGlyphSwap {
   _RenderSwap(this.animation);
+  @override
   final Animation<double> animation;
   int _baseMs = 400, _letters = 0;
   bool _text = true, _quick = false, _reduced = false;
-  List<_Glyph>? _glyphs;
-  InlineSpan? _glyphText;
 
   void configure(int baseMs, int letters, bool text, bool quick, bool reduced) {
     if (_baseMs == baseMs &&
@@ -195,46 +188,24 @@ class _RenderSwap extends RenderProxyBox {
     _text = text;
     _quick = quick;
     _reduced = reduced;
-    _clear();
+    clearGlyphs();
     markNeedsPaint();
   }
 
   @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    animation.addListener(markNeedsPaint);
-  }
+  int get glyphCount => _letters;
 
   @override
-  void detach() {
-    animation.removeListener(markNeedsPaint);
-    _clear();
-    super.detach();
-  }
-
-  void _clear() {
-    for (final glyph in _glyphs ?? const <_Glyph>[]) {
-      glyph.painter.dispose();
-    }
-    _glyphs = null;
-    _glyphText = null;
-  }
+  double get swapBoundsInflation => 32;
 
   @override
-  void performLayout() {
-    super.performLayout();
-    _clear();
-  }
+  double get blurThreshold => .001;
 
   @override
-  void dispose() {
-    _clear();
-    super.dispose();
-  }
+  double get darkenThreshold => 1;
 
   @override
-  Rect get paintBounds =>
-      (Offset.zero & size).inflate(animation.value < 1 ? 32 : 0);
+  bool isValidGlyphText(String text) => _asciiSwapText.hasMatch(text);
 
   double _ease(double t) =>
       (_quick && !_reduced
@@ -249,89 +220,10 @@ class _RenderSwap extends RenderProxyBox {
     return _ease((animation.value * total - index * 10) / _baseMs);
   }
 
-  Paint _filter(double phase, double sigma, {required bool darken}) => Paint()
-    ..color = Color.fromARGB((phase * 255).round(), 255, 255, 255)
-    ..imageFilter = sigma > .001
-        ? ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)
-        : null
-    ..colorFilter = darken && phase < 1
-        ? ui.ColorFilter.matrix([
-            phase,
-            0,
-            0,
-            0,
-            0,
-            0,
-            phase,
-            0,
-            0,
-            0,
-            0,
-            0,
-            phase,
-            0,
-            0,
-            0,
-            0,
-            0,
-            1,
-            0,
-          ])
-        : null;
-
-  List<_Glyph>? _plan(RenderParagraph paragraph) {
-    final span = paragraph.text;
-    if (_glyphText == span) return _glyphs;
-    _clear();
-    if (span is! TextSpan ||
-        span.children?.isNotEmpty == true ||
-        span.text == null ||
-        span.text!.length != _letters) {
-      return null;
-    }
-    final text = span.text!;
-    if (!RegExp(r'^[\x20-\x7e]{1,24}$').hasMatch(text)) return null;
-    final baseline = paragraph.getDistanceToBaseline(TextBaseline.alphabetic);
-    if (baseline == null) return null;
-    final glyphs = <_Glyph>[];
-    double? lineTop;
-    for (var i = 0; i < text.length; i++) {
-      if (text[i] == ' ') continue;
-      final boxes = paragraph.getBoxesForSelection(
-        TextSelection(baseOffset: i, extentOffset: i + 1),
-      );
-      if (boxes.length != 1 ||
-          boxes.first.left < -.5 ||
-          boxes.first.right > paragraph.size.width + .5 ||
-          (lineTop != null && (lineTop - boxes.first.top).abs() > 1)) {
-        for (final glyph in glyphs) {
-          glyph.painter.dispose();
-        }
-        return null;
-      }
-      final box = boxes.first;
-      lineTop ??= box.top;
-      final painter = TextPainter(
-        text: TextSpan(text: text[i], style: span.style),
-        textDirection: paragraph.textDirection,
-        textScaler: paragraph.textScaler,
-        locale: paragraph.locale,
-      )..layout();
-      final glyphBaseline = painter.computeDistanceToActualBaseline(
-        TextBaseline.alphabetic,
-      );
-      glyphs.add(
-        _Glyph(i, painter, Offset(box.left, baseline - glyphBaseline)),
-      );
-    }
-    _glyphText = span;
-    return _glyphs = glyphs;
-  }
-
   @override
   void paint(PaintingContext context, Offset offset) {
     if (animation.value >= 1 || child == null) {
-      _clear();
+      clearGlyphs();
       super.paint(context, offset);
       return;
     }
@@ -343,7 +235,7 @@ class _RenderSwap extends RenderProxyBox {
     }
     final canvas = context.canvas;
     if (_letters > 0 && target is RenderParagraph && !_reduced) {
-      final glyphs = _plan(target);
+      final glyphs = planGlyphs(target);
       if (glyphs != null) {
         for (final glyph in glyphs) {
           final phase = _phase(glyph.index);
@@ -353,7 +245,7 @@ class _RenderSwap extends RenderProxyBox {
             final sigma = 10 * (1 - phase);
             canvas.saveLayer(
               (position & glyph.painter.size).inflate(sigma * 3 + 2),
-              _filter(phase, sigma, darken: true),
+              swapFilter(phase, sigma, darken: true),
             );
             glyph.painter.paint(canvas, position);
             canvas.restore();
@@ -370,7 +262,7 @@ class _RenderSwap extends RenderProxyBox {
     final shift = _text || _reduced ? Offset.zero : Offset(0, 4 * (1 - phase));
     canvas.saveLayer(
       (offset & size).inflate(sigma * 3 + 6),
-      _filter(phase, sigma, darken: _text && !_reduced),
+      swapFilter(phase, sigma, darken: _text && !_reduced),
     );
     context.paintChild(target, offset + shift);
     canvas.restore();

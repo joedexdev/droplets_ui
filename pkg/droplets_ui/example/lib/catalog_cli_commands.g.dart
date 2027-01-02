@@ -67,7 +67,11 @@ const catalogCliItemsBySource = <String, List<String>>{
     'button',
     'dropdown-menu',
   ],
-  'lib/catalog_remaining_variants/menu_options_demo.dart': ['menu', 'button'],
+  'lib/catalog_remaining_variants/menu_options_demo.dart': [
+    'menu',
+    'button',
+    'dropdown-menu',
+  ],
   'lib/catalog_remaining_variants/menu_sides_demo.dart': ['menu', 'button'],
   'lib/catalog_remaining_variants/popover_basic_demo.dart': [
     'popover',

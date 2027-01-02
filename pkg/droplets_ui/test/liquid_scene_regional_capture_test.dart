@@ -1,12 +1,13 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/foundation/droplet_scene.dart';
 import 'package:droplets_ui/src/foundation/droplet_scene_capture_plan.dart';
 import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
+
+import 'support/frame_probe.dart';
 
 const _stage = Size(400, 320);
 const _clear = DropletMaterial(
@@ -24,53 +25,47 @@ const _prefilterFrost = DropletMaterial(
   ),
 );
 
-Future<void> _until(WidgetTester tester, bool Function() ready) async {
-  for (var i = 0; i < 80 && !ready(); i++) {
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 15));
-    });
-    await tester.pump();
-  }
-  expect(ready(), isTrue, reason: 'Timed out waiting for scene capture');
-}
-
-class _FrameProbe extends StatefulWidget {
-  const _FrameProbe({required this.onFrame, this.legacy = false});
-  final void Function(DropletSceneFrame? frame) onFrame;
-  final bool legacy;
-
-  @override
-  State<_FrameProbe> createState() => _FrameProbeState();
-}
-
-class _FrameProbeState extends State<_FrameProbe> {
-  ValueListenable<DropletSceneFrame?>? _frames;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final next = widget.legacy
-        ? DropletSceneFrame.maybeOf(context)
-        : DropletSceneFrame.subscribeSurface(context)?.frames;
-    if (!identical(next, _frames)) {
-      _frames?.removeListener(_emit);
-      _frames = next;
-      _frames?.addListener(_emit);
-      _emit();
-    }
-  }
-
-  void _emit() => widget.onFrame(_frames?.value);
-
-  @override
-  void dispose() {
-    _frames?.removeListener(_emit);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
-}
+Widget _regionalScene({
+  required DropletSceneController controller,
+  required void Function(DropletSceneFrame?) onFrame,
+  required Offset origin,
+  required int bucketPixels,
+  required Widget background,
+}) => Directionality(
+  textDirection: TextDirection.ltr,
+  child: MediaQuery(
+    data: const MediaQueryData(devicePixelRatio: 1),
+    child: Center(
+      child: SizedBox.fromSize(
+        size: _stage,
+        child: DropletSceneRegionalConfig(
+          enabled: true,
+          bucketPixels: bucketPixels,
+          child: DropletScene(
+            controller: controller,
+            pixelRatio: 1,
+            background: background,
+            child: Stack(
+              children: [
+                FrameProbe(onFrame: onFrame),
+                Positioned(
+                  left: origin.dx,
+                  top: origin.dy,
+                  width: 64,
+                  height: 48,
+                  child: const DropletSurface(
+                    material: _clear,
+                    child: SizedBox.expand(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
 
 class _NeighborReporter extends StatefulWidget {
   const _NeighborReporter();
@@ -150,7 +145,7 @@ void main() {
                     background: const ColoredBox(color: Color(0xFF1F4B7A)),
                     child: Stack(
                       children: [
-                        _FrameProbe(onFrame: (f) => frame = f),
+                        FrameProbe(onFrame: (f) => frame = f),
                         const Positioned(
                           left: 160,
                           top: 120,
@@ -171,7 +166,7 @@ void main() {
         ),
       );
 
-      await _until(tester, () => frame != null && frame!.isRegional);
+      await waitFrames(tester, () => frame != null && frame!.isRegional);
       final regional = frame!;
       expect(regional.isRegional, isTrue);
       final crop = controller.capturePixelSize!;
@@ -209,44 +204,16 @@ void main() {
     addTearDown(controller.dispose);
     DropletSceneFrame? frame;
 
-    Widget buildAt(Offset origin) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: MediaQuery(
-        data: const MediaQueryData(devicePixelRatio: 1),
-        child: Center(
-          child: SizedBox.fromSize(
-            size: _stage,
-            child: DropletSceneRegionalConfig(
-              enabled: true,
-              bucketPixels: 64,
-              child: DropletScene(
-                controller: controller,
-                pixelRatio: 1,
-                background: const ColoredBox(color: Color(0xFF285544)),
-                child: Stack(
-                  children: [
-                    _FrameProbe(onFrame: (f) => frame = f),
-                    Positioned(
-                      left: origin.dx,
-                      top: origin.dy,
-                      width: 64,
-                      height: 48,
-                      child: const DropletSurface(
-                        material: _clear,
-                        child: SizedBox.expand(),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    Widget buildAt(Offset origin) => _regionalScene(
+      controller: controller,
+      onFrame: (f) => frame = f,
+      origin: origin,
+      bucketPixels: 64,
+      background: const ColoredBox(color: Color(0xFF285544)),
     );
 
     await tester.pumpWidget(buildAt(const Offset(100, 100)));
-    await _until(tester, () => frame != null && frame!.isRegional);
+    await waitFrames(tester, () => frame != null && frame!.isRegional);
     final initialCount = controller.captureCount;
     final initialCrop = frame!.regionalPixelCrop!;
 
@@ -263,7 +230,7 @@ void main() {
 
     // Jump outside the bucket: must recapture and update the crop.
     await tester.pumpWidget(buildAt(const Offset(260, 200)));
-    await _until(
+    await waitFrames(
       tester,
       () =>
           controller.captureCount > initialCount &&
@@ -396,7 +363,7 @@ void main() {
         'legacyMaybeOf',
         () => Stack(
           children: [
-            _FrameProbe(legacy: true, onFrame: (_) {}),
+            FrameProbe(legacy: true, onFrame: (_) {}),
             const Positioned(
               left: 140,
               top: 120,
@@ -442,7 +409,7 @@ void main() {
                     background: const ColoredBox(color: Color(0xFF334455)),
                     child: Stack(
                       children: [
-                        _FrameProbe(onFrame: (f) => frame = f),
+                        FrameProbe(onFrame: (f) => frame = f),
                         buildChild(),
                       ],
                     ),
@@ -453,7 +420,7 @@ void main() {
           ),
         ),
       );
-      await _until(tester, () => frame != null);
+      await waitFrames(tester, () => frame != null);
       // Allow post-frame upgrade opportunity to run if it mistakenly tried.
       for (var i = 0; i < 6; i++) {
         await tester.runAsync(() async {
@@ -482,44 +449,16 @@ void main() {
     addTearDown(controller.dispose);
     DropletSceneFrame? frame;
 
-    Widget buildAt(Offset origin) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: MediaQuery(
-        data: const MediaQueryData(devicePixelRatio: 1),
-        child: Center(
-          child: SizedBox.fromSize(
-            size: _stage,
-            child: DropletSceneRegionalConfig(
-              enabled: true,
-              bucketPixels: 32,
-              child: DropletScene(
-                controller: controller,
-                pixelRatio: 1,
-                background: const ColoredBox(color: Color(0xFF223344)),
-                child: Stack(
-                  children: [
-                    _FrameProbe(onFrame: (f) => frame = f),
-                    Positioned(
-                      left: origin.dx,
-                      top: origin.dy,
-                      width: 64,
-                      height: 48,
-                      child: const DropletSurface(
-                        material: _clear,
-                        child: SizedBox.expand(),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    Widget buildAt(Offset origin) => _regionalScene(
+      controller: controller,
+      onFrame: (f) => frame = f,
+      origin: origin,
+      bucketPixels: 32,
+      background: const ColoredBox(color: Color(0xFF223344)),
     );
 
     await tester.pumpWidget(buildAt(const Offset(16, 16)));
-    await _until(tester, () => frame != null && frame!.isRegional);
+    await waitFrames(tester, () => frame != null && frame!.isRegional);
     final before = controller.captureCount;
 
     for (final offset in [
@@ -531,7 +470,7 @@ void main() {
       await tester.pumpWidget(buildAt(offset));
       await tester.pump(const Duration(milliseconds: 16));
     }
-    await _until(
+    await waitFrames(
       tester,
       () =>
           controller.captureCount > before &&
@@ -601,7 +540,7 @@ void main() {
                       background: const ColoredBox(color: Color(0xFF1F4B7A)),
                       child: Stack(
                         children: [
-                          _FrameProbe(onFrame: (f) => frame = f),
+                          FrameProbe(onFrame: (f) => frame = f),
                           Positioned(
                             left: origin.dx,
                             top: origin.dy,
@@ -621,7 +560,7 @@ void main() {
             ),
           ),
         );
-        await _until(tester, () => frame != null && frame!.isRegional);
+        await waitFrames(tester, () => frame != null && frame!.isRegional);
         final crop = frame!.regionalPixelCrop!;
         final witness = frame!.diagnosticSourceWitness;
         final witnessBucket = witness == null
@@ -688,7 +627,7 @@ void main() {
                   background: const ColoredBox(color: Color(0xFF1F4B7A)),
                   child: Stack(
                     children: [
-                      _FrameProbe(onFrame: (f) => frame = f),
+                      FrameProbe(onFrame: (f) => frame = f),
                       const Positioned(
                         left: 160,
                         top: 120,
@@ -708,7 +647,7 @@ void main() {
         ),
       );
 
-      await _until(tester, () => frame != null && frame!.isRegional);
+      await waitFrames(tester, () => frame != null && frame!.isRegional);
       expect(frame!.regionalPixelCrop, expected.pixelCrop);
       expect(controller.capturePixelSize, expected.pixelCrop.size);
       ui.Image? blurred;
@@ -741,8 +680,8 @@ void main() {
                   background: const ColoredBox(color: Color(0xFF1F4B7A)),
                   child: Stack(
                     children: [
-                      _FrameProbe(onFrame: (f) => frame = f),
-                      _FrameProbe(legacy: true, onFrame: (_) {}),
+                      FrameProbe(onFrame: (f) => frame = f),
+                      FrameProbe(legacy: true, onFrame: (_) {}),
                       const Positioned(
                         left: 160,
                         top: 120,
@@ -761,7 +700,7 @@ void main() {
           ),
         ),
       );
-      await _until(tester, () => frame != null && !frame!.isRegional);
+      await waitFrames(tester, () => frame != null && !frame!.isRegional);
       expect(controller.capturePixelSize, _stage);
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -791,7 +730,7 @@ void main() {
               background: const ColoredBox(color: Color(0xFF285544)),
               child: Stack(
                 children: [
-                  _FrameProbe(onFrame: (f) => frame = f),
+                  FrameProbe(onFrame: (f) => frame = f),
                   const Positioned(
                     left: 160,
                     top: 120,
@@ -811,18 +750,18 @@ void main() {
     );
 
     await tester.pumpWidget(buildScene(false));
-    await _until(tester, () => frame != null && !frame!.isRegional);
+    await waitFrames(tester, () => frame != null && !frame!.isRegional);
     expect(controller.capturePixelSize, _stage);
 
     await tester.pumpWidget(buildScene(true));
-    await _until(tester, () => frame != null && frame!.isRegional);
+    await waitFrames(tester, () => frame != null && frame!.isRegional);
     expect(
       controller.capturePixelSize!.width * controller.capturePixelSize!.height,
       lessThan(_stage.width * _stage.height),
     );
 
     await tester.pumpWidget(buildScene(false));
-    await _until(tester, () => frame != null && !frame!.isRegional);
+    await waitFrames(tester, () => frame != null && !frame!.isRegional);
     expect(controller.capturePixelSize, _stage);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -852,7 +791,7 @@ void main() {
                 pixelRatio: 1,
                 child: Stack(
                   children: [
-                    _FrameProbe(onFrame: (f) => frame = f),
+                    FrameProbe(onFrame: (f) => frame = f),
                     const Positioned(
                       left: 160,
                       top: 120,
@@ -871,7 +810,7 @@ void main() {
         ),
       ),
     );
-    await _until(tester, () => frame != null);
+    await waitFrames(tester, () => frame != null);
     expect(frame!.isRegional, isFalse);
     expect(frame!.image.width, _stage.width.toInt());
     expect(frame!.image.height, _stage.height.toInt());

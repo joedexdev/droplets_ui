@@ -87,7 +87,8 @@ function Assert-StageInputs {
   if ((Get-Sha $markerPath) -cne $markerSha) { throw 'Native stage marker changed.' }
   foreach ($item in $marker.files.PSObject.Properties) {
     $relative = $item.Name
-    if ($relative -notmatch '^[A-Za-z0-9_. /-]+$' -or
+    # The baseline includes iOS icons with @2x and @3x scale suffixes.
+    if ($relative -notmatch '^[A-Za-z0-9_. @/-]+$' -or
         $relative.StartsWith('/') -or ($relative.Split('/') -contains '..')) {
       throw "Unsafe stage manifest path: $relative"
     }
@@ -132,11 +133,14 @@ function Assert-Resolution {
     flutter = 'packages/flutter'
     flutter_driver = 'packages/flutter_driver'
     flutter_gpu = 'bin/cache/pkg/flutter_gpu'
-    flutter_localizations = 'packages/flutter_localizations'
     flutter_test = 'packages/flutter_test'
     fuchsia_remote_debug_protocol = 'packages/fuchsia_remote_debug_protocol'
     integration_test = 'packages/integration_test'
     sky_engine = 'bin/cache/pkg/sky_engine'
+  }
+  # Older snapshots pulled in flutter_localizations through droplets_ui.
+  if (Select-String -LiteralPath (Join-Path $example 'pubspec.lock') -CaseSensitive -Quiet -Pattern '^  flutter_localizations:$') {
+    $roots['flutter_localizations'] = 'packages/flutter_localizations'
   }
   $expected = [ordered]@{}
   foreach ($name in $roots.Keys) { $expected[$name] = Join-Path $sdk $roots[$name] }

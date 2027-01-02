@@ -445,7 +445,6 @@ def validate(snapshot: Path, expected_digest: str, out: Path, flutter_root: Path
         write_json(evidence / "source-staged.json", source_observations())
 
         report["flutterExecutable"] = flutter
-        report["flutterExecutableSha256"] = sha256_file(Path(flutter))
         temp = out / "temp"
         temp.mkdir()
         env = dict(os.environ, TEMP=str(temp), TMP=str(temp),

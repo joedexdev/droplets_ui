@@ -98,13 +98,7 @@ class _DropletSwitchState extends State<DropletSwitch>
     final motion = widget.motion ?? DropletTheme.of(context).motion;
     final motionChanged = motion != _motion;
     _motion = motion;
-    if (!_enabled) {
-      _pressed = false;
-      _dragPosition = null;
-      _pointer = null;
-      _trail.clear();
-    }
-    if (oldWidget.trackHeight != widget.trackHeight) {
+    if (!_enabled || oldWidget.trackHeight != widget.trackHeight) {
       _pressed = false;
       _dragPosition = null;
       _pointer = null;
@@ -301,9 +295,6 @@ class _DropletSwitchState extends State<DropletSwitch>
             // Claim horizontal drags away from ancestors without adding a
             // second tap recognizer; raw pointer events own the press.
             onHorizontalDragStart: _enabled ? (_) {} : null,
-            onHorizontalDragUpdate: _enabled ? (_) {} : null,
-            onHorizontalDragEnd: _enabled ? (_) {} : null,
-            onHorizontalDragCancel: _enabled ? () {} : null,
             child: SizedBox(
               width: _trackWidth,
               height: 48,

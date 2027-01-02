@@ -65,6 +65,58 @@ class _Case {
   final double? mediaDpr;
 }
 
+const _cases = [
+  _Case('integer', Offset(50, 52)),
+  _Case('positive-low', Offset(50.125, 52.375)),
+  _Case('phase17-like', Offset(62.43433538331152, 52)),
+  _Case('positive-high', Offset(50.625, 52.875)),
+  _Case('negative-low', Offset(-.125, -.375)),
+  _Case('negative-high', Offset(-.625, -.875)),
+  _Case('negative-x-positive-y', Offset(-.875, 52.625)),
+  _Case('positive-x-negative-y', Offset(50.625, -.875)),
+  _Case('ancestor-translation', Offset(50, 52), translate: Offset(.625, -.375)),
+  _Case(
+    'ancestor-scale',
+    Offset(50.625, 52.375),
+    scale: .75,
+    translate: Offset(.125, .25),
+  ),
+  _Case(
+    'outer-translation',
+    Offset(50.625, 52.375),
+    outer: Offset(13.375, 9.625),
+  ),
+  _Case('retained-a', Offset(50.125, 52.375), inner: Offset(3.125, 4.375)),
+  _Case('retained-b', Offset(50.125, 52.375), inner: Offset(7.625, 6.875)),
+  _Case(
+    'retained-b-inner',
+    Offset(50.125, 52.375),
+    inner: Offset(7.625, 6.875),
+    captureInner: true,
+  ),
+  _Case('optical-integer', Offset(50, 52), optical: true),
+  _Case('optical-phase17-like', Offset(62.43433538331152, 52), optical: true),
+  _Case('optical-fractional', Offset(62.43433538331152, 52.625), optical: true),
+];
+
+({double iou, double mae, int max}) _compareAlpha(
+  Uint8List alpha,
+  Uint8List reference,
+) {
+  expect(alpha.length, reference.length);
+  var intersection = 0, union = 0, error = 0, maxError = 0;
+  for (var i = 0; i < alpha.length; i++) {
+    final a = alpha[i], b = reference[i];
+    if (a >= 128 && b >= 128) intersection++;
+    if (a >= 128 || b >= 128) union++;
+    final e = (a - b).abs();
+    error += e;
+    maxError = math.max(maxError, e);
+  }
+  expect(union, greaterThan(0));
+  return (iou: intersection / union, mae: error / alpha.length, max: maxError);
+}
+
 class _Source {
   _Source() {
     for (var y = 0; y < height; y++) {
@@ -1340,51 +1392,6 @@ void main() {
     final image = (await tester.runAsync(source.image))!;
     final h = _Harness(tester, source, image);
     final rows = <Map<String, Object?>>[];
-    const cases = [
-      _Case('integer', Offset(50, 52)),
-      _Case('positive-low', Offset(50.125, 52.375)),
-      _Case('phase17-like', Offset(62.43433538331152, 52)),
-      _Case('positive-high', Offset(50.625, 52.875)),
-      _Case('negative-low', Offset(-.125, -.375)),
-      _Case('negative-high', Offset(-.625, -.875)),
-      _Case('negative-x-positive-y', Offset(-.875, 52.625)),
-      _Case('positive-x-negative-y', Offset(50.625, -.875)),
-      _Case(
-        'ancestor-translation',
-        Offset(50, 52),
-        translate: Offset(.625, -.375),
-      ),
-      _Case(
-        'ancestor-scale',
-        Offset(50.625, 52.375),
-        scale: .75,
-        translate: Offset(.125, .25),
-      ),
-      _Case(
-        'outer-translation',
-        Offset(50.625, 52.375),
-        outer: Offset(13.375, 9.625),
-      ),
-      _Case('retained-a', Offset(50.125, 52.375), inner: Offset(3.125, 4.375)),
-      _Case('retained-b', Offset(50.125, 52.375), inner: Offset(7.625, 6.875)),
-      _Case(
-        'retained-b-inner',
-        Offset(50.125, 52.375),
-        inner: Offset(7.625, 6.875),
-        captureInner: true,
-      ),
-      _Case('optical-integer', Offset(50, 52), optical: true),
-      _Case(
-        'optical-phase17-like',
-        Offset(62.43433538331152, 52),
-        optical: true,
-      ),
-      _Case(
-        'optical-fractional',
-        Offset(62.43433538331152, 52.625),
-        optical: true,
-      ),
-    ];
     try {
       await tester.runAsync(() async {
         await source.verify(image);
@@ -1392,7 +1399,7 @@ void main() {
         await DropletSurface.precache(_edge, explicitSource: true);
       });
       for (final ratio in [1.0, 1.25, 2.0]) {
-        for (final scenario in cases) {
+        for (final scenario in _cases) {
           await h.mount(scenario, ratio);
           rows.add(await h.capture(scenario, ratio));
         }
@@ -1541,20 +1548,10 @@ void main() {
           baselineMasks[key] = alpha;
           baselineMetrics[key] = nominal;
         } else {
-          final baseline = baselineMasks[key]!;
-          expect(alpha.length, baseline.length);
-          var intersection = 0, union = 0, alphaError = 0, alphaMax = 0;
-          for (var i = 0; i < alpha.length; i++) {
-            if (alpha[i] >= 128 && baseline[i] >= 128) intersection++;
-            if (alpha[i] >= 128 || baseline[i] >= 128) union++;
-            final e = (alpha[i] - baseline[i]).abs();
-            alphaError += e;
-            alphaMax = math.max(alphaMax, e);
-          }
-          expect(union, greaterThan(0));
-          row['baselineAlphaIou'] = intersection / union;
-          row['baselineAlphaMae'] = alphaError / alpha.length;
-          row['baselineAlphaMax'] = alphaMax;
+          final diff = _compareAlpha(alpha, baselineMasks[key]!);
+          row['baselineAlphaIou'] = diff.iou;
+          row['baselineAlphaMae'] = diff.mae;
+          row['baselineAlphaMax'] = diff.max;
           row['baselineNominal'] = baselineMetrics[key];
           if (h.mode == _PaintMode.localControl) {
             controlMetrics[key] = nominal;
@@ -1739,21 +1736,10 @@ void main() {
                 baselineAlpha = alpha;
               }
               if (draw.clipped) {
-                final reference = baselineAlpha!;
-                expect(alpha.length, reference.length);
-                var intersection = 0, union = 0, error = 0, maxError = 0;
-                for (var i = 0; i < alpha.length; i++) {
-                  final a = alpha[i], b = reference[i];
-                  if (a >= 128 && b >= 128) intersection++;
-                  if (a >= 128 || b >= 128) union++;
-                  final e = (a - b).abs();
-                  error += e;
-                  maxError = math.max(maxError, e);
-                }
-                expect(union, greaterThan(0));
-                row['baselineAlphaIou'] = intersection / union;
-                row['baselineAlphaMae'] = error / alpha.length;
-                row['baselineAlphaMax'] = maxError;
+                final diff = _compareAlpha(alpha, baselineAlpha!);
+                row['baselineAlphaIou'] = diff.iou;
+                row['baselineAlphaMae'] = diff.mae;
+                row['baselineAlphaMax'] = diff.max;
               }
               row['candidateGate'] =
                   row['candidateEligible'] == true &&
@@ -1836,51 +1822,6 @@ void main() {
     var completed = false;
     // EXACT original 54-case coordinate characterization matrix, including
     // the same optical materials, source region and unchanged probe grid.
-    const cases = [
-      _Case('integer', Offset(50, 52)),
-      _Case('positive-low', Offset(50.125, 52.375)),
-      _Case('phase17-like', Offset(62.43433538331152, 52)),
-      _Case('positive-high', Offset(50.625, 52.875)),
-      _Case('negative-low', Offset(-.125, -.375)),
-      _Case('negative-high', Offset(-.625, -.875)),
-      _Case('negative-x-positive-y', Offset(-.875, 52.625)),
-      _Case('positive-x-negative-y', Offset(50.625, -.875)),
-      _Case(
-        'ancestor-translation',
-        Offset(50, 52),
-        translate: Offset(.625, -.375),
-      ),
-      _Case(
-        'ancestor-scale',
-        Offset(50.625, 52.375),
-        scale: .75,
-        translate: Offset(.125, .25),
-      ),
-      _Case(
-        'outer-translation',
-        Offset(50.625, 52.375),
-        outer: Offset(13.375, 9.625),
-      ),
-      _Case('retained-a', Offset(50.125, 52.375), inner: Offset(3.125, 4.375)),
-      _Case('retained-b', Offset(50.125, 52.375), inner: Offset(7.625, 6.875)),
-      _Case(
-        'retained-b-inner',
-        Offset(50.125, 52.375),
-        inner: Offset(7.625, 6.875),
-        captureInner: true,
-      ),
-      _Case('optical-integer', Offset(50, 52), optical: true),
-      _Case(
-        'optical-phase17-like',
-        Offset(62.43433538331152, 52),
-        optical: true,
-      ),
-      _Case(
-        'optical-fractional',
-        Offset(62.43433538331152, 52.625),
-        optical: true,
-      ),
-    ];
     const fixed = _Case('fixed-media-dpr', Offset(50.625, 52.375), mediaDpr: 1);
     // Supplemental, not replacement, controls with an actual composited
     // foreground. The child has an opaque center marker and outside-corner
@@ -1955,20 +1896,10 @@ void main() {
           baseline[key] = alpha;
           baselineNominal[key] = nominal;
         } else {
-          final reference = baseline[key]!;
-          expect(alpha.length, reference.length);
-          var intersection = 0, union = 0, error = 0;
-          for (var i = 0; i < alpha.length; i++) {
-            final a = alpha[i], b = reference[i];
-            if (a >= 128 && b >= 128) intersection++;
-            if (a >= 128 || b >= 128) union++;
-            final e = (a - b).abs();
-            error += e;
-            alphaMax = math.max(alphaMax, e);
-          }
-          expect(union, greaterThan(0));
-          iou = intersection / union;
-          alphaMae = error / alpha.length;
+          final diff = _compareAlpha(alpha, baseline[key]!);
+          iou = diff.iou;
+          alphaMae = diff.mae;
+          alphaMax = diff.max;
         }
         row['baselineNominal'] = baselineNominal[key];
         row['baselineAlphaIou'] = iou;
@@ -2001,7 +1932,7 @@ void main() {
         h.foreground = false;
         h.outputPrefix = '${mode.name}-';
         for (final ratio in [1.0, 1.25, 2.0]) {
-          for (final c in cases) {
+          for (final c in _cases) {
             await h.mount(c, ratio);
             await collect(c, ratio);
           }

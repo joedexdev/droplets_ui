@@ -1,6 +1,6 @@
 # Upgrade to the Droplet API
 
-This checkout targets 0.2.0-dev.1. The published 0.1 releases use the old spelling. Use a matching runtime or editable source tree throughout a widget hierarchy. The Flutter SDK baseline is 3.50.4 and Dart 3.14.4.
+This checkout targets 0.2.0-dev.5. The published 0.1 releases use the old spelling. Use a matching runtime or editable source tree throughout a widget hierarchy. The Flutter SDK baseline is 3.50.4 and Dart 3.14.4.
 
 ## Before upgrading dependencies
 

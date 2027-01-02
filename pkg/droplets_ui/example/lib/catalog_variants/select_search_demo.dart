@@ -260,7 +260,7 @@ class _ResultsState extends State<_Results>
   bool get forcePressEnabled => false;
   @override
   bool get selectionEnabled => true;
-  late final _gestures = _SearchGestures(this);
+  late final _gestures = TextSelectionGestureDetectorBuilder(delegate: this);
 
   String _query = '';
   late List<_VisibleGroup> _visible;
@@ -717,11 +717,6 @@ class _CityRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SearchGestures extends TextSelectionGestureDetectorBuilder {
-  _SearchGestures(TextSelectionGestureDetectorBuilderDelegate delegate)
-    : super(delegate: delegate);
 }
 
 enum _GlyphKind { chevron, search, check }

@@ -1231,8 +1231,18 @@ class _DropletCarouselState extends State<DropletCarousel>
         duration: duration,
         curve: curve,
       );
-    } catch (_) {
-      // Superseded/disposed animations complete their pending future below.
+    } catch (error, stackTrace) {
+      // Superseded or disposed animations may report cancellation after their
+      // pending future was completed by _completePendingAnimation.
+      if (!mounted || _disposed || serial != _animationSerial) {
+        if (!completer.isCompleted) completer.complete();
+        return;
+      }
+      if (identical(_pendingAnimation, completer)) _pendingAnimation = null;
+      _navigating = false;
+      if (!completer.isCompleted) completer.completeError(error, stackTrace);
+      _syncAutoplay();
+      return;
     }
     if (!completer.isCompleted) {
       _finishProgrammatic(serial, targetLogical, completer);
@@ -1664,19 +1674,22 @@ class _CarouselStepButton extends StatefulWidget {
   State<_CarouselStepButton> createState() => _CarouselStepButtonState();
 }
 
-class _CarouselStepButtonState extends State<_CarouselStepButton> {
+mixin _CarouselControllerIndexSync<T extends StatefulWidget> on State<T> {
+  DropletCarouselController? get _observedController;
+  DropletCarouselController? _controller;
   int? _controllerIndexSnapshot;
 
   @override
   void initState() {
     super.initState();
-    _controllerIndexSnapshot = widget.controller?.index;
-    widget.controller?.addListener(_changed);
+    _controller = _observedController;
+    _controllerIndexSnapshot = _controller?.index;
+    _controller?.addListener(_changed);
     _refreshAfterFrame();
   }
 
   void _changed() {
-    final index = widget.controller?.index;
+    final index = _controller?.index;
     if (index == _controllerIndexSnapshot) return;
     _controllerIndexSnapshot = index;
     if (mounted) setState(() {});
@@ -1685,27 +1698,35 @@ class _CarouselStepButtonState extends State<_CarouselStepButton> {
   void _refreshAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _controllerIndexSnapshot = widget.controller?.index;
+      _controllerIndexSnapshot = _controller?.index;
       setState(() {});
     });
   }
 
   @override
-  void didUpdateWidget(_CarouselStepButton oldWidget) {
+  void didUpdateWidget(T oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller) {
-      oldWidget.controller?.removeListener(_changed);
-      widget.controller?.addListener(_changed);
-      _controllerIndexSnapshot = widget.controller?.index;
+    final current = _observedController;
+    if (current != _controller) {
+      _controller?.removeListener(_changed);
+      current?.addListener(_changed);
+      _controller = current;
+      _controllerIndexSnapshot = current?.index;
       _refreshAfterFrame();
     }
   }
 
   @override
   void dispose() {
-    widget.controller?.removeListener(_changed);
+    _controller?.removeListener(_changed);
     super.dispose();
   }
+}
+
+class _CarouselStepButtonState extends State<_CarouselStepButton>
+    with _CarouselControllerIndexSync<_CarouselStepButton> {
+  @override
+  DropletCarouselController? get _observedController => widget.controller;
 
   @override
   Widget build(BuildContext context) {
@@ -1903,48 +1924,10 @@ class DropletCarouselIndicators extends StatefulWidget {
 /// Singular alias for [DropletCarouselIndicators].
 typedef DropletCarouselIndicator = DropletCarouselIndicators;
 
-class _DropletCarouselIndicatorsState extends State<DropletCarouselIndicators> {
-  int? _controllerIndexSnapshot;
-
+class _DropletCarouselIndicatorsState extends State<DropletCarouselIndicators>
+    with _CarouselControllerIndexSync<DropletCarouselIndicators> {
   @override
-  void initState() {
-    super.initState();
-    _controllerIndexSnapshot = widget.controller?.index;
-    widget.controller?.addListener(_changed);
-    _refreshAfterFrame();
-  }
-
-  void _changed() {
-    final index = widget.controller?.index;
-    if (index == _controllerIndexSnapshot) return;
-    _controllerIndexSnapshot = index;
-    if (mounted) setState(() {});
-  }
-
-  void _refreshAfterFrame() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _controllerIndexSnapshot = widget.controller?.index;
-      setState(() {});
-    });
-  }
-
-  @override
-  void didUpdateWidget(DropletCarouselIndicators oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller) {
-      oldWidget.controller?.removeListener(_changed);
-      widget.controller?.addListener(_changed);
-      _controllerIndexSnapshot = widget.controller?.index;
-      _refreshAfterFrame();
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.controller?.removeListener(_changed);
-    super.dispose();
-  }
+  DropletCarouselController? get _observedController => widget.controller;
 
   @override
   Widget build(BuildContext context) {

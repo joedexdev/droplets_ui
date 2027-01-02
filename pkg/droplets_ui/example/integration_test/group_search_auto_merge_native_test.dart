@@ -1,7 +1,4 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -9,47 +6,15 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/foundation/droplet_auto_merge.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'auto_merge_probe.dart';
+
 const _background = Color(0xFF203040);
 
 // ignore: invalid_use_of_internal_member
-DropletAutoMergeRenderBox _paint(WidgetTester tester) =>
-    tester
-    // ignore: invalid_use_of_internal_member
-    .renderObject<DropletAutoMergeRenderBox>(find.byType(DropletAutoMergeHost));
-
-Future<void> _waitForMerge(WidgetTester tester) async {
-  for (var i = 0; i < 80 && _paint(tester).lastDrawGeometry == null; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)),
-    );
-    await tester.pump();
-  }
-  expect(_paint(tester).lastDrawGeometry, isNotNull);
-  expect(_paint(tester).lastSuppressedMembers, 2);
-}
-
-Future<Color> _pixel(WidgetTester tester, GlobalKey key, Offset global) async {
-  final boundary =
-      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-  final local = boundary.globalToLocal(global);
-  return (await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 1);
-    try {
-      final bytes = (await image.toByteData(
-        format: ui.ImageByteFormat.rawRgba,
-      ))!;
-      final index = (local.dy.floor() * image.width + local.dx.floor()) * 4;
-      return Color.fromARGB(
-        bytes.getUint8(index + 3),
-        bytes.getUint8(index),
-        bytes.getUint8(index + 1),
-        bytes.getUint8(index + 2),
-      );
-    } finally {
-      image.dispose();
-    }
-  }))!;
-}
+DropletAutoMergeRenderBox _paint(WidgetTester tester) => autoMergePaint(tester);
+Future<void> _waitForMerge(WidgetTester tester) => waitForAutoMerge(tester);
+Future<Color> _pixel(WidgetTester tester, GlobalKey key, Offset global) =>
+    sampleGlobalPixel(tester, key, global);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

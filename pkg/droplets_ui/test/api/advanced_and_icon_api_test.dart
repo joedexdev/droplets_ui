@@ -143,14 +143,18 @@ void main() {
     }
   });
 
-  testWidgets('explicit style overrides iconSize; null retains theme size', (
+  testWidgets('iconSize precedence is style, parameter, theme, then default', (
     tester,
   ) async {
-    Widget host(double? iconSize, DropletButtonStyle? style) => MaterialApp(
+    Widget host(
+      double? iconSize,
+      DropletButtonStyle? style, {
+      DropletButtonStyle themeIconSize = const DropletButtonStyle(
+        iconSize: WidgetStatePropertyAll(26),
+      ),
+    }) => MaterialApp(
       home: DropletTheme(
-        data: const DropletThemeData(
-          buttonStyle: DropletButtonStyle(iconSize: WidgetStatePropertyAll(26)),
-        ),
+        data: DropletThemeData(buttonStyle: themeIconSize),
         child: Center(
           child: DropletIconButton(
             icon: const Icon(Icons.add),
@@ -187,6 +191,15 @@ void main() {
     checkTarget(36);
     await tester.pumpAndSettle();
     expect(IconTheme.of(tester.element(find.byIcon(Icons.add))).size, 36);
+    await tester.pumpWidget(
+      host(null, null, themeIconSize: const DropletButtonStyle()),
+    );
+    final fallback = tester.widget<DropletActionTarget>(
+      find.byType(DropletActionTarget),
+    );
+    expect(fallback.style.iconSize, isNull);
+    expect(IconTheme.of(tester.element(find.byIcon(Icons.add))).size, 24);
+    expect(tester.getSize(find.byIcon(Icons.add)), const Size.square(24));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

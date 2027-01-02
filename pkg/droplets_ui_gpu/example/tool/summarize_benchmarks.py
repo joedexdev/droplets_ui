@@ -92,16 +92,6 @@ def _positive_number(value: Any, name: str) -> float:
     return number
 
 
-def _percentile(sorted_values: list[int], fraction: float) -> int:
-    # Match the benchmark and analyze_cycles nearest-rank percentile.
-    return sorted_values[math.ceil(len(sorted_values) * fraction) - 1]
-
-
-def _stats(samples: list[int]) -> dict[str, int]:
-    ordered = sorted(samples)
-    return {"p50Us": _percentile(ordered, 0.5), "p95Us": _percentile(ordered, 0.95)}
-
-
 def _median(values: list[float]) -> float:
     return round(float(statistics.median(values)), 3)
 
@@ -139,16 +129,13 @@ def _rss_stats(report: dict[str, Any], source: str) -> dict[str, int]:
             _fail(f"{source}: rss[{index}].phase must be ordered")
         previous_phase = phase
         samples.append(_int(entry.get("bytes"), f"{source}: rss[{index}].bytes", 1))
-    return _stats(samples)
+    return analyzer.stats(samples)
 
 
 def _measure_report(report: Any, source: str) -> dict[str, Any]:
     if not isinstance(report, dict):
         _fail(f"{source}: report must be a JSON object")
-    try:
-        analysis = analyzer.analyze_report(report, source=source)
-    except ValueError as error:
-        raise ValueError(str(error)) from error
+    analysis = analyzer.analyze_report(report, source=source)
     rss = _rss_stats(report, source)
     p50: dict[str, int] = {}
     p95: dict[str, int] = {}
@@ -306,8 +293,8 @@ def _load_source_gate(path: Path, report: dict[str, Any]) -> dict[str, Any]:
     if (
         not isinstance(cases, list)
         or len(cases) != 2
-        or not all(isinstance(item, str) and item for item in cases)
-        or cases[0] == cases[1]
+        or cases[0] != "multi"
+        or cases[1] not in ("direct", "pipelined", "zeroCopy")
         or report["case"] not in cases
     ):
         _fail(f"{source}: source gate cases do not match report case")
@@ -324,19 +311,22 @@ def _load_source_gate(path: Path, report: dict[str, Any]) -> dict[str, Any]:
             "outputIdentical",
             "sourceFresh",
         ):
-            if flag in phase:
-                if not isinstance(phase[flag], bool):
-                    _fail(
-                        f"{source}: source gate phases[{index}].{flag} must be a boolean"
-                    )
-                if (
-                    phase_passed
-                    and phase[flag] is not True
-                    and not (is_zero_copy and flag == "outputIdentical")
-                ):
-                    _fail(
-                        f"{source}: source gate phases[{index}] passed with {flag} false"
-                    )
+            if flag not in phase:
+                _fail(
+                    f"{source}: source gate phases[{index}].{flag} is required"
+                )
+            if not isinstance(phase[flag], bool):
+                _fail(
+                    f"{source}: source gate phases[{index}].{flag} must be a boolean"
+                )
+            if (
+                phase_passed
+                and phase[flag] is not True
+                and not (is_zero_copy and flag == "outputIdentical")
+            ):
+                _fail(
+                    f"{source}: source gate phases[{index}] passed with {flag} false"
+                )
         if is_zero_copy and phase_passed:
             mae = _nonneg_number(
                 phase.get("outputRgbMae"),
@@ -407,7 +397,7 @@ def _aggregate_gates(records: list[dict[str, Any]]) -> dict[str, Any]:
     source = [record for record in records if record["kind"] == "source"]
 
     def worst(key: str) -> Any:
-        values = [record[key] for record in production if record[key] is not None]
+        values = [record[key] for record in records if record[key] is not None]
         return max(values) if values else None
 
     passed = all(record["passed"] for record in records)

@@ -9,7 +9,9 @@ import 'package:flutter/widgets.dart';
 /// Pinned alarm composition. The orange neighbor is the real interactive
 /// button in the retained scene background, not a painted rim or image asset.
 class SlideToConfirmMirrorDemo extends StatelessWidget {
-  const SlideToConfirmMirrorDemo({super.key});
+  const SlideToConfirmMirrorDemo({super.key, this.now = DateTime.now});
+
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -27,7 +29,7 @@ class SlideToConfirmMirrorDemo extends StatelessWidget {
             children: [
               SizedBox(
                 width: wide ? width - 320 : width,
-                child: _AlarmClock(wide: wide),
+                child: _AlarmClock(wide: wide, now: now),
               ),
               SizedBox(width: wide ? 32 : 0, height: wide ? 0 : 32),
               SizedBox(
@@ -43,36 +45,68 @@ class SlideToConfirmMirrorDemo extends StatelessWidget {
 }
 
 class _AlarmClock extends StatefulWidget {
-  const _AlarmClock({required this.wide});
+  const _AlarmClock({required this.wide, required this.now});
+  final DateTime Function() now;
   final bool wide;
 
   @override
   State<_AlarmClock> createState() => _AlarmClockState();
 }
 
-class _AlarmClockState extends State<_AlarmClock> {
+class _AlarmClockState extends State<_AlarmClock> with WidgetsBindingObserver {
   Timer? _timer;
-  String _time = _clock();
+  late String _time;
+  bool _tickerEnabled = false;
 
-  static String _clock() {
-    final now = DateTime.now();
-    return '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+  void _syncClock({bool rebuilding = false}) {
+    _timer?.cancel();
+    final now = widget.now();
+    final next =
+        "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
+    if (rebuilding) {
+      _time = next;
+    } else if (_time != next) {
+      setState(() => _time = next);
+    }
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (!_tickerEnabled ||
+        (state != null && state != AppLifecycleState.resumed)) {
+      return;
+    }
+
+    // Timers have millisecond precision. Round up to the next minute and
+    // re-read local time after each wakeup so late callbacks cannot drift.
+    final delay =
+        const Duration(minutes: 1) -
+        Duration(seconds: now.second, milliseconds: now.millisecond);
+    _timer = Timer(delay, _syncClock);
   }
 
-  void _refresh() {
-    final next = _clock();
-    if (mounted && next != _time) setState(() => _time = next);
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // CatalogStageActivity disables decorative work outside the viewport.
-    _timer?.cancel();
-    _timer = null;
-    if (TickerMode.valuesOf(context).enabled) {
-      _time = _clock();
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
+    _tickerEnabled = TickerMode.valuesOf(context).enabled;
+    _syncClock(rebuilding: true);
+  }
+
+  @override
+  void didUpdateWidget(_AlarmClock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.now != oldWidget.now) _syncClock(rebuilding: true);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _syncClock();
+    } else {
+      _timer?.cancel();
     }
   }
 
@@ -132,6 +166,7 @@ class _AlarmClockState extends State<_AlarmClock> {
   @override
   void dispose() {
     _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 }

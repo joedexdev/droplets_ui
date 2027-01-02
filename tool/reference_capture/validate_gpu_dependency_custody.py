@@ -19,6 +19,9 @@ from validate_clean_consumer import (
 
 sys.path.insert(0, str(ROOT / "tool"))
 import audit_dependency_notices as notices  # noqa: E402
+from audit_release_inputs import (  # noqa: E402
+    checkout_matches_blob as checkout_matches, git_blob,
+)
 
 GPU = "pkg/droplets_ui_gpu"
 PROBE = "experiments/flutter_gpu_probe"
@@ -41,22 +44,6 @@ def git(*args):
                           capture_output=True).stdout
 
 
-def git_blob(data):
-    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
-
-
-def checkout_matches(data, oid):
-    if git_blob(data) == oid:
-        return True
-    if b"\0" in data:
-        return False
-    try:
-        data.decode("utf-8")
-    except UnicodeDecodeError:
-        return False
-    return git_blob(data.replace(b"\r\n", b"\n")) == oid
-
-
 def committed_inputs(head, relative):
     """Read tracked source from the actual checkout, bound to chosen Git blobs."""
     need(re.fullmatch(r"[0-9a-f]{40}", head), "Expected explicit 40-digit GPU source commit")
@@ -76,7 +63,7 @@ def committed_inputs(head, relative):
         data = file_path(ROOT / relative, local).read_bytes()
         # Windows text checkout may differ from committed LF; only that
         # transformation is accepted, never a changed source expression.
-        need(checkout_matches(data, oid),
+        need(checkout_matches(local, data, oid),
              f"Checkout bytes differ from chosen Git source: {path}")
         entries[local] = hashlib.sha256(data).hexdigest()
         objects[local] = oid

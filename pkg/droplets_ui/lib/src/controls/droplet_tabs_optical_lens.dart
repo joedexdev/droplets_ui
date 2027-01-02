@@ -236,10 +236,7 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
             oldWidget.axis != widget.axis ||
             oldWidget.cornerRadius != widget.cornerRadius)) {
       _leaving = false;
-      _fade = 1;
-      _fadeFrom = 1;
-      _fadeTarget = 1;
-      _fadeAnimating = false;
+      _resetFade();
       if (widget.pressed && widget.selectedTarget != null) {
         _place(widget.selectedTarget!);
         _open.snap(0);
@@ -261,10 +258,7 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         // Drag-back release onto the selected option: keep the lens and let
         // it settle on the target rather than shrinking it out of existence.
         _leaving = false;
-        _fade = 1;
-        _fadeFrom = 1;
-        _fadeTarget = 1;
-        _fadeAnimating = false;
+        _resetFade();
       } else {
         // Cancelled or grace expired with no selection: fade.reverse() the
         // highlight back toward visible while bud shrinks on the press spring.
@@ -272,10 +266,7 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
       }
     } else if (oldWidget.apart && !widget.apart && !_leaving) {
       // A committed selection cancels the fade and restores the highlight.
-      _fade = 1;
-      _fadeFrom = 1;
-      _fadeTarget = 1;
-      _fadeAnimating = false;
+      _resetFade();
     }
     if (widget.apart &&
         !oldWidget.apart &&
@@ -315,10 +306,7 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
       if (target != null) _place(target);
       _open.snap(0);
       _bud.snap(1);
-      _fade = 1;
-      _fadeFrom = 1;
-      _fadeTarget = 1;
-      _fadeAnimating = false;
+      _resetFade();
       _active = false;
       _leaving = false;
       if (target == null) _initialized = false;
@@ -358,6 +346,13 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         }
       }
     }
+  }
+
+  void _resetFade() {
+    _fade = 1;
+    _fadeFrom = 1;
+    _fadeTarget = 1;
+    _fadeAnimating = false;
   }
 
   void _startFade(double target) {
@@ -414,10 +409,7 @@ class _DropletTabsOpticalLensState extends State<DropletTabsOpticalLens>
         _place(target);
         _open.snap(0);
         _bud.snap(1);
-        _fade = 1;
-        _fadeFrom = 1;
-        _fadeTarget = 1;
-        _fadeAnimating = false;
+        _resetFade();
         _active = _leaving = false;
         _ticker.stop();
       }

@@ -183,7 +183,6 @@ void main() {
     expect(first.hasFocus, isFalse);
     expect(second.hasFocus, isFalse);
 
-    // The labels are still readable and never focusable.
     expect(first.canRequestFocus, isTrue);
     expect(second.canRequestFocus, isTrue);
     expect(tester.takeException(), isNull);

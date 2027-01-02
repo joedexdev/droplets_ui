@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
@@ -9,6 +8,8 @@ import 'package:droplets_ui_example/cohesion_painter_probe.dart';
 import 'package:droplets_ui_example/catalog_variants/button_group_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/button_group_vertical_demo.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'native_test_helpers.dart';
 
 const _stageSize = Size(400, 320);
 const _material = DropletMaterial(
@@ -49,44 +50,15 @@ class _Grid extends CustomPainter {
   bool shouldRepaint(_Grid oldDelegate) => false;
 }
 
-Future<Uint8List> _capture(WidgetTester tester, GlobalKey key) async =>
-    (await tester.runAsync<Uint8List>(() async {
-      final boundary =
-          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 1);
-      try {
-        expect(image.width, _stageSize.width);
-        expect(image.height, _stageSize.height);
-        final raw = (await image.toByteData(
-          format: ui.ImageByteFormat.rawRgba,
-        ))!;
-        return Uint8List.fromList(
-          raw.buffer.asUint8List(raw.offsetInBytes, raw.lengthInBytes),
-        );
-      } finally {
-        image.dispose();
-      }
-    }))!;
+Future<Uint8List> _capture(WidgetTester tester, GlobalKey key) =>
+    captureRgba(tester, key, expectedSize: _stageSize);
 
 final _lens = find.byType(DropletCohesionSurface);
 
 DropletCohesionSurface _surface(WidgetTester tester) =>
     tester.widget<DropletCohesionSurface>(_lens);
 
-bool _actualShader() =>
-    _lens.evaluate().length == 1 &&
-    find
-            .descendant(
-              of: _lens,
-              matching: find.byWidgetPredicate(
-                (widget) =>
-                    widget is CustomPaint &&
-                    isActualCohesionPainter(widget.painter),
-              ),
-            )
-            .evaluate()
-            .length ==
-        1;
+bool _actualShader() => _demoShader(_lens);
 
 Finder _demoLens(String label) => find.descendant(
   of: find.byWidgetPredicate(
@@ -122,19 +94,7 @@ Future<void> _until(
   WidgetTester tester,
   bool Function() predicate,
   String reason,
-) async {
-  final watch = Stopwatch()..start();
-  for (var i = 0; i < 700; i++) {
-    expect(tester.takeException(), isNull);
-    if (predicate()) return;
-    if (watch.elapsed > const Duration(seconds: 25)) break;
-    await tester.pump(const Duration(milliseconds: 16));
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-  }
-  fail(reason);
-}
+) => pollUntil(tester, predicate, reason, maxIterations: 700);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

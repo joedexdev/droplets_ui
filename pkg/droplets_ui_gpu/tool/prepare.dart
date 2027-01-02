@@ -27,6 +27,9 @@ String adaptSurfaceShader(Directory shaderDir, String name) {
       .replaceAll('\r\n', '\n');
   // Validate the ordered float slots and transport them in std140 vec4 words.
   final press = name.contains('_press');
+  final face = RegExp(
+    r'^surface_edge_frost(_press)?(_reflection|_prefiltered)?$',
+  ).hasMatch(name);
   final expected = [
     'vec2 uInputSize',
     'vec2 uLogicalSize',
@@ -41,11 +44,18 @@ String adaptSurfaceShader(Directory shaderDir, String name) {
     'vec4 uDetail',
     'vec4 uEnvironment',
     if (press) ...['vec3 uPressAim', 'vec4 uPressGlow', 'vec4 uPressWhite'],
+    if (face) ...[
+      'vec4 uFaceTone',
+      'vec4 uFaceLook',
+      'vec4 uFaceMeta',
+      'vec4 uFaceTint',
+    ],
   ];
   final declarations = RegExp(r'^uniform (vec[234] \w+);$', multiLine: true);
   final actual = declarations.allMatches(shader).map((m) => m[1]!).toList();
   if (jsonEncode(actual) != jsonEncode(expected) ||
       !shader.contains('shadeLensProfile(') ||
+      (face && !shader.contains('shadeFace(')) ||
       !shader.contains('uniform sampler2D uInput;') ||
       !shader.contains('out vec4 fragColor;')) {
     throw StateError('Production shader ABI changed; review adapter');
@@ -56,9 +66,11 @@ String adaptSurfaceShader(Directory shaderDir, String name) {
       position.allMatches(shader).length != 1) {
     throw StateError('Production shader entry changed');
   }
+  final expectedFloats = 42 + (press ? 11 : 0) + (face ? 16 : 0);
+  final paramWords = (expectedFloats + 3) ~/ 4;
   final block = StringBuffer()
     ..writeln('uniform Params {')
-    ..writeAll(List.generate(press ? 14 : 11, (i) => '  vec4 p$i;\n'))
+    ..writeAll(List.generate(paramWords, (i) => '  vec4 p$i;\n'))
     ..writeln('  vec4 pClamp;')
     ..writeln('  vec4 pViewport;')
     ..writeln('} params;');
@@ -76,7 +88,7 @@ String adaptSurfaceShader(Directory shaderDir, String name) {
     );
     offset += count;
   }
-  if (offset != (press ? 53 : 42)) {
+  if (offset != expectedFloats) {
     throw StateError('Unexpected uniform float count');
   }
   // Match FilterQuality.low even when a decoded source carries mipmaps.
@@ -116,23 +128,40 @@ String adaptSurfaceShader(Directory shaderDir, String name) {
 String generateSurfaceBinding(String binder) {
   // Extract the same binder body, not an independently maintained optical
   // mapping. Only the native transport differs: floats are packed in std140.
+  final edgeFrostFn = RegExp(
+    r'bool _isEdgeFrost\(DropletMaterial material\) =>\s*([^;]+);',
+  ).firstMatch(binder);
+  final bindFaceFn = RegExp(
+    r'void _bindFace\(\s*ui\.FragmentShader shader,\s*int slot,\s*DropletFaceProfile\? face,\s*\{\s*double\? gammaOverride,\s*\}\) \{\s*if \(face == null\) \{\s*shader\s*((?:\.\.setFloat\(slot\+\+, [^\n]+\)\s*)+);\s*return;\s*\}\s*([^{}]*?)\s*shader\s*((?:\.\.setFloat\(slot\+\+, [^\n]+\)\s*)+);\s*\}',
+  ).firstMatch(binder);
+  final faceNullWrites = RegExp(r'\.\.setFloat\(slot\+\+, ([^\n]+)\)')
+      .allMatches(bindFaceFn?.group(1) ?? '')
+      .toList();
+  final faceWrites = RegExp(r'\.\.setFloat\(slot\+\+, ([^\n]+)\)')
+      .allMatches(bindFaceFn?.group(3) ?? '')
+      .toList();
   final base = RegExp(
-    r'void _bind\([^}]*\}\) \{\s*(final o = material\.optics;[^{}]*?)\s+shader\s+((?:\.\.setFloat\(\d+, [^\n]+\)\s*)+);\s*if \(o\.pressLight',
+    r'void _bind\([^}]*\}\) \{\s*(final o = material\.optics;[^{}]*?)\s+shader\s+((?:\.\.setFloat\(\d+, [^\n]+\)\s*)+);\s*var nextSlot = 42;\s*if \(o\.pressLight',
   ).firstMatch(binder);
   final writes = RegExp(r'\.\.setFloat\((\d+), ([^\n]+)\)')
       .allMatches(base?.group(2) ?? '')
       .toList();
   final extension = RegExp(
-    r'if \(o\.pressLight case final press\? when o\.bendMode == \.edge\) \{\s*(final direction = press\.normalizedDirection;)\s*shader\s*((?:\.\.setFloat\(\d+, [^\n]+\)\s*)+);\s*\}',
+    r'if \(o\.pressLight case final press\? when o\.bendMode == \.edge\) \{\s*(final direction = press\.normalizedDirection;)\s*shader\s*((?:\.\.setFloat\(\d+, [^\n]+\)\s*)+);\s*nextSlot = 53;\s*\}',
   ).firstMatch(binder);
   final pressWrites = RegExp(r'\.\.setFloat\((\d+), ([^\n]+)\)')
       .allMatches(extension?.group(2) ?? '')
       .toList();
   final samplerTail = RegExp(
-    r'^\s*if \(image != null\) \{\s*shader\.setImageSampler\(0, image, filterQuality: FilterQuality\.low\);\s*\}\s*'
+    r'^\s*if \(!live && _isEdgeFrost\(material\)\) \{\s*_bindFace\(shader, nextSlot, o\.face, gammaOverride: faceGammaOverride\);\s*\}\s*'
+    r'if \(image != null\) \{\s*shader\.setImageSampler\(0, image, filterQuality: FilterQuality\.low\);\s*\}\s*'
     r'if \(blurredImage != null\) \{\s*shader\.setImageSampler\(1, blurredImage, filterQuality: FilterQuality\.low\);\s*\}\s*\}',
   );
-  if (base == null ||
+  if (edgeFrostFn == null ||
+      bindFaceFn == null ||
+      faceNullWrites.length != 16 ||
+      faceWrites.length != 16 ||
+      base == null ||
       extension == null ||
       pressWrites.length != 11 ||
       pressWrites.indexed.any((e) => int.parse(e.$2[1]!) != 42 + e.$1) ||
@@ -150,6 +179,25 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
+bool isSurfaceEdgeFrost(DropletMaterial material) =>
+    ${edgeFrostFn[1]};
+
+void _packFace(
+  Float32List values,
+  int slot,
+  DropletFaceProfile? face, {
+  double? gammaOverride,
+}) {
+  if (face == null) {
+    values
+${faceNullWrites.map((m) => '      ..[slot++] = ${m[1]}').join('\n')};
+    return;
+  }
+  ${bindFaceFn[2]}
+  values
+${faceWrites.map((m) => '    ..[slot++] = ${m[1]}').join('\n')};
+}
+
 Float32List packSurface(
   DropletMaterial material,
   BorderRadius radii,
@@ -159,17 +207,27 @@ Float32List packSurface(
   Rect? region,
   Size? size,
   Rect? viewportClamp,
+  double? faceGammaOverride,
 }) {
   ${base[1]}
   final press = o.pressLight;
-  final values = Float32List(press == null ? 52 : 64)
+  final edgeFrost = isSurfaceEdgeFrost(material);
+  final valueCount = press == null
+      ? (edgeFrost ? 68 : 52)
+      : (edgeFrost ? 80 : 64);
+  final values = Float32List(valueCount)
 ${writes.map((m) => '    ..[${m[1]}] = ${m[2]}').join('\n')};
+  var nextSlot = 42;
   if (press != null) {
     ${extension[1]}
     values
 ${pressWrites.map((m) => '      ..[${m[1]}] = ${m[2]}').join('\n')};
+    nextSlot = 53;
   }
-  final vpBase = press == null ? 44 : 56;
+  if (edgeFrost) {
+    _packFace(values, nextSlot, o.face, gammaOverride: faceGammaOverride);
+  }
+  final vpBase = values.length - 8;
   if (viewportClamp == null || image == null) {
     values
       ..[vpBase] = 0

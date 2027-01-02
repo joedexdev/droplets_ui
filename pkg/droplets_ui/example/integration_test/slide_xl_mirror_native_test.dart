@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
@@ -12,32 +11,18 @@ import 'package:droplets_ui/src/foundation/droplet_scene.dart'
 import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _stageSize = Size(360, 280);
 const _matte = Color(0xFFECECEE);
 const _orange = Color(0xFFFF6900);
 const _track = Rect.fromLTWH(36.25, 140.5, 288, 96);
 const _thumb = ValueKey('slide-confirm-thumb');
 
-Future<Uint8List> _rgba(ui.Image image) async {
-  final raw = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-  return Uint8List.fromList(
-    raw.buffer.asUint8List(raw.offsetInBytes, raw.lengthInBytes),
-  );
-}
+Future<Uint8List> _rgba(ui.Image image) => readRgba(image);
 
-Future<Uint8List> _capture(WidgetTester tester, GlobalKey key) async =>
-    (await tester.runAsync(() async {
-      final boundary =
-          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 1);
-      try {
-        expect(image.width, _stageSize.width);
-        expect(image.height, _stageSize.height);
-        return await _rgba(image);
-      } finally {
-        image.dispose();
-      }
-    }))!;
+Future<Uint8List> _capture(WidgetTester tester, GlobalKey key) =>
+    captureRgba(tester, key, expectedSize: _stageSize);
 
 Finder _shader(Finder lens) => find.descendant(
   of: lens,
@@ -52,19 +37,7 @@ Future<void> _until(
   WidgetTester tester,
   bool Function() ready,
   String reason,
-) async {
-  final timer = Stopwatch()..start();
-  for (var i = 0; i < 600; i++) {
-    expect(tester.takeException(), isNull);
-    if (ready()) return;
-    if (timer.elapsed > const Duration(seconds: 25)) break;
-    await tester.pump(const Duration(milliseconds: 16));
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-  }
-  fail(reason);
-}
+) => pollUntil(tester, ready, reason);
 
 (int, int, int) _sourcePixel(
   DropletImageSource source,

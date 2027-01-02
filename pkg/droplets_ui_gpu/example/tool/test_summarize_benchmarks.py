@@ -865,6 +865,83 @@ class SummarizeBenchmarksTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 summary.main(["--json", "--markdown", str(directory)])
 
+    def test_source_gate_requires_complete_flags_and_multi_anchor(self):
+        flags = (
+            "sourceIdentical",
+            "noEffectIdentical",
+            "outputIdentical",
+            "sourceFresh",
+        )
+        for flag in flags:
+            with self.subTest(missing_flag=flag):
+                directory = self.new_dir()
+                self.write_report(
+                    directory, "multi-atlas.json", make_report()
+                )
+                gate = source_gate("direct", "atlas")
+                del gate["phases"][0][flag]
+                self.write_json(
+                    directory / "multi-atlas-source-gate.json", gate
+                )
+                with self.assertRaises(ValueError):
+                    summary.build_summary([directory])
+        for flag in flags:
+            with self.subTest(zero_copy_missing_flag=flag):
+                directory = self.new_dir()
+                self.write_report(
+                    directory, "multi-atlas.json", make_report()
+                )
+                gate = zero_copy_source_gate()
+                del gate["phases"][0][flag]
+                self.write_json(
+                    directory / "multi-atlas-source-gate.json", gate
+                )
+                with self.assertRaises(ValueError):
+                    summary.build_summary([directory])
+        for flag in ("sourceIdentical", "noEffectIdentical", "sourceFresh"):
+            with self.subTest(zero_copy_false_flag=flag):
+                directory = self.new_dir()
+                self.write_report(
+                    directory, "multi-atlas.json", make_report()
+                )
+                gate = zero_copy_source_gate()
+                gate["phases"][0][flag] = False
+                self.write_json(
+                    directory / "multi-atlas-source-gate.json", gate
+                )
+                with self.assertRaises(ValueError):
+                    summary.build_summary([directory])
+        directory = self.new_dir()
+        self.write_report(directory, "multi-atlas.json", make_report())
+        gate = source_gate("direct", "atlas")
+        gate["phases"][0]["sourceFresh"] = 1
+        self.write_json(directory / "multi-atlas-source-gate.json", gate)
+        with self.assertRaises(ValueError):
+            summary.build_summary([directory])
+
+        for cases in (
+            ["direct", "pipelined"],
+            ["direct", "multi"],
+            ["multi", "multi"],
+            ["multi", "unknown"],
+            ["multi"],
+            ["multi", "direct", "pipelined"],
+        ):
+            with self.subTest(cases=cases):
+                directory = self.new_dir()
+                self.write_report(
+                    directory,
+                    "direct-atlas.json",
+                    make_report(case="direct"),
+                )
+                gate = source_gate("direct", "atlas")
+                gate["cases"] = cases
+                self.write_json(
+                    directory / "direct-atlas-source-gate.json", gate
+                )
+                with self.assertRaises(ValueError):
+                    summary.build_summary([directory])
+
     def test_zero_copy_source_gate_tolerance_passes(self):
         directory = self.new_dir()
         self.write_report(directory, "multi-atlas.json", make_report())
@@ -878,6 +955,9 @@ class SummarizeBenchmarksTest(unittest.TestCase):
         gate = self.group(result, "multi", "atlas")["gate"]
         self.assertEqual(gate["status"], "pass")
         self.assertTrue(gate["passed"])
+        self.assertEqual(gate["rgbMae"], 0.05)
+        self.assertEqual(gate["rgbP95"], 0)
+        self.assertEqual(gate["alphaMax"], 0)
         self.assertEqual(gate["sourceGates"], 1)
         self.assertEqual(gate["productionGates"], 0)
         self.assertEqual(gate["failedGates"], [])
@@ -885,6 +965,10 @@ class SummarizeBenchmarksTest(unittest.TestCase):
         self.assertEqual(record["rgbMae"], 0.05)
         self.assertEqual(record["rgbP95"], 0)
         self.assertEqual(record["alphaMax"], 0)
+        self.assertIn(
+            "| multi | atlas | 0 | 1 | 0.05 | 0 | 0 | PASS |",
+            summary.render_markdown(result),
+        )
 
     def test_zero_copy_source_gate_fails_closed_out_of_tolerance(self):
         mutations = {

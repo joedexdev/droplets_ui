@@ -204,6 +204,50 @@ void main() {
   );
 
   testWidgets(
+    'snack bar resolves directional shapes with ambient text direction',
+    (tester) async {
+      late BuildContext page;
+      await tester.pumpWidget(
+        _host(
+          Builder(
+            builder: (context) {
+              page = context;
+              return const SizedBox.expand();
+            },
+          ),
+          direction: TextDirection.rtl,
+        ),
+      );
+      try {
+        final handle = showDropletSnackBar(
+          page,
+          const DropletSnackBar(
+            content: Text('Directional snack'),
+            material: _solid,
+            elevation: 1,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadiusDirectional.only(
+                topStart: Radius.circular(12),
+                bottomEnd: Radius.circular(16),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final shape = tester.widget<PhysicalShape>(find.byType(PhysicalShape));
+        final clipper = shape.clipper as ShapeBorderClipper;
+        expect(clipper.textDirection, TextDirection.rtl);
+        expect(find.text('Directional snack'), findsOneWidget);
+        handle.close();
+        await tester.pumpAndSettle();
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
+  testWidgets(
     'snack bar and toast use one Widgets queue and distinct close reasons',
     (tester) async {
       tester.view.physicalSize = const Size(320, 640);

@@ -8,6 +8,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _width = 64.0, _height = 22.0, _ratio = 2.0;
 const _background = Color(0xFF121212);
 const _anchor = ValueKey('badge-marquee-anchor');
@@ -16,16 +18,8 @@ class _Pixels {
   const _Pixels(this.width, this.height, this.bytes);
   final int width, height;
   final Uint8List bytes;
-  static Future<_Pixels> read(ui.Image image) async {
-    final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-    return _Pixels(
-      image.width,
-      image.height,
-      Uint8List.fromList(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-      ),
-    );
-  }
+  static Future<_Pixels> read(ui.Image image) async =>
+      _Pixels(image.width, image.height, await readRgba(image));
 
   bool red(int x, int y) {
     final i = (y * width + x) * 4;
@@ -79,19 +73,12 @@ DropletImageSource _source(WidgetTester tester) {
   return source;
 }
 
-Future<void> _untilShader(WidgetTester tester) async {
-  final timer = Stopwatch()..start();
-  for (var i = 0; i < 600; i++) {
-    expect(tester.takeException(), isNull);
-    if (_hasShader()) return;
-    if (timer.elapsed > const Duration(seconds: 25)) break;
-    await tester.pump(const Duration(milliseconds: 17));
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-  }
-  fail('Actual explicit shader required; a flat/blurred fallback cannot pass');
-}
+Future<void> _untilShader(WidgetTester tester) => pollUntil(
+  tester,
+  _hasShader,
+  'Actual explicit shader required; a flat/blurred fallback cannot pass',
+  step: const Duration(milliseconds: 17),
+);
 
 Future<_Pixels> _capture(WidgetTester tester, GlobalKey key) async =>
     (await tester.runAsync(() async {

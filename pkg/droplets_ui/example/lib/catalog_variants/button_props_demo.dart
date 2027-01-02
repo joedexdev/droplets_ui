@@ -511,7 +511,7 @@ class _ButtonPropsDemoState extends State<ButtonPropsDemo> {
                 context,
                 'Next',
                 108.140625,
-                icon: CatalogIcons.chevron_right,
+                icon: CatalogIcons.arrow_forward,
                 material: const DropletMaterial.tinted(Color(0xFF7F22FE)),
                 ink: white,
               ),

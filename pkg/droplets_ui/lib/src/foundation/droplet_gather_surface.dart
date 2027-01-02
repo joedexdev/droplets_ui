@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
@@ -6,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../physics/droplet_motion.dart';
 import '../physics/droplet_accessible_motion.dart';
 import '../theme/droplet_theme.dart';
+import 'droplet_gather_binding.dart';
 import 'droplet_page_optics.dart';
 import 'droplet_shader_programs.dart';
 import 'droplet_source.dart';
@@ -201,56 +201,7 @@ class _GatherPainter extends CustomPainter {
       Rect.fromCircle(center: origin, radius: far + 1),
     );
     if (draw.isEmpty) return;
-    final iw = image.width.toDouble(), ih = image.height.toDouble();
-    final sx = region.width / size.width, sy = region.height / size.height;
-    final left = region.left + cropRect.left * sx;
-    final right = region.left + cropRect.right * sx;
-    final top = region.top + cropRect.top * sy;
-    final bottom = region.top + cropRect.bottom * sy;
-    // Clamp to crop texel centers, not the entire source image's edges.
-    // Degenerate subpixel crops collapse to their own midpoint.
-    final ix = math.min(.5, (right - left) / 2);
-    final iy = math.min(.5, (bottom - top) / 2);
-    final keep = field.keep;
-    final floats = <double>[
-      size.width,
-      size.height,
-      region.left / iw,
-      region.top / ih,
-      region.width / iw,
-      region.height / ih,
-      (left + ix) / iw,
-      (top + iy) / ih,
-      (right - ix) / iw,
-      (bottom - iy) / ih,
-      origin.dx,
-      origin.dy,
-      field.span,
-      field.reach,
-      field.scale,
-      field.crestWidth,
-      frame.gather,
-      frame.haze,
-      frame.front,
-      frame.ring,
-      field.haze,
-      if (keep == null) ...[
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-      ] else ...[
-        keep.left + keep.width / 2,
-        keep.top + keep.height / 2,
-        keep.width / 2,
-        keep.height / 2,
-      ],
-      field.keepRadius,
-    ];
-    for (var i = 0; i < floats.length; i++) {
-      shader.setFloat(i, floats[i]);
-    }
-    shader.setImageSampler(0, image, filterQuality: FilterQuality.low);
+    bindGatherShader(shader, image, size, region, field, frame, crop);
     canvas.drawRect(draw, Paint()..shader = shader);
   }
 

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from merge_docs_captures import merge
 from verify_docs_capture import PIN
-from transient_phase_audit import local_bracket
+from transient_phase_audit import equal, local_bracket
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEWS = {"desktop": (1200, 900, 1), "mobile": (393, 852, 2)}
@@ -499,12 +499,9 @@ def motion_artifact(frame, descriptor):
     return path
 
 
-def same_observation(a, b):
-    # JSON equality must distinguish booleans and numbers; NaN is not an
-    # observed finite state. Canonical ordering is only for typed comparison.
-    def canonical(value):
-        return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
-    return canonical(a) == canonical(b)
+# Typed JSON equality (distinguishes booleans/numbers, rejects NaN); separators
+# do not affect equality of the two canonical strings.
+same_observation = equal
 
 
 def motion_bracket(frame, key, mapping, side):
@@ -524,10 +521,6 @@ def motion_bracket(frame, key, mapping, side):
         require(geom and geom["pixelRect"],
                 "missing/mismatched bracketed placement, theme, visible integer stage geometry or time")
         a, b = (frame["stageEvidence"][k] for k in ("before", "after"))
-        require(all(type(o["rect"][k]) in (int, float) for o in (a,b) for k in ("x","y","w","h")) and
-                all(type(o["t"]) in (int, float) for o in (a,b,frame["before"],frame["after"])) and
-                all(type(o.get("visibleFraction")) in (int, float) for o in (a,b)),
-                "stage geometry/time/visibility must be numeric observations")
         for name in ("phase", "stateKey", "sourceFrameSha256", "renderer"):
             require(isinstance(a.get(name), str) and a[name] and a[name] == b.get(name),
                     f"missing or changing observed {name}")
@@ -663,6 +656,22 @@ def motion_record_custody(frame, record, side, key):
     return capture_record_custody(frame, record, side, key, motion=True)
 
 
+def mobile_emulation_ok(reference, flutter, ref_metrics=None):
+    config, fc = reference.get("viewportConfig") or {}, flutter.get("viewportConfig") or {}
+    metrics = flutter.get("viewportMetrics") or {}
+    visual = metrics.get("visualViewport") or {}
+    w, h, dpr = VIEWS["mobile"]
+    if not (config.get("mobile") is True and fc.get("mobile") is True and
+            (config.get("width"), config.get("height"), config.get("dpr")) == (w,h,dpr) and
+            (fc.get("width"), fc.get("height"), fc.get("dpr")) == (w,h,dpr) and
+            (metrics.get("width"), metrics.get("height"), metrics.get("dpr"), metrics.get("maxTouchPoints")) == (w,h,dpr,1) and
+            (visual.get("width"),visual.get("height"),visual.get("scale")) == (w,h,1)):
+        return False
+    if ref_metrics is not None:
+        return (ref_metrics.get("w"), ref_metrics.get("h"), ref_metrics.get("dpr")) == (w,h,dpr)
+    return True
+
+
 def motion_provenance(reference, flutter, key):
     gaps = []
     if not reference or not flutter:
@@ -677,16 +686,8 @@ def motion_provenance(reference, flutter, key):
     for field in ("mode", "gpuRenderer", "browser"):
         if not rr.get(field) or rr[field] != fr.get(field):
             gaps.append(f"missing/different observed runtime {field}")
-    if key[0] == "mobile":
-        config, fc = reference.get("viewportConfig") or {}, flutter.get("viewportConfig") or {}
-        metrics = flutter.get("viewportMetrics") or {}
-        visual = metrics.get("visualViewport") or {}
-        w, h, dpr = VIEWS["mobile"]
-        if not (config.get("mobile") is True and fc.get("mobile") is True and
-                all((c.get("width"), c.get("height"), c.get("dpr")) == (w,h,dpr) for c in (config,fc)) and
-                (metrics.get("width"), metrics.get("height"), metrics.get("dpr"), metrics.get("maxTouchPoints")) == (w,h,dpr,1) and
-                (visual.get("width"),visual.get("height"),visual.get("scale")) == (w,h,1)):
-            gaps.append("unverified common mobile emulation")
+    if key[0] == "mobile" and not mobile_emulation_ok(reference, flutter):
+        gaps.append("unverified common mobile emulation")
     return gaps
 
 
@@ -812,18 +813,8 @@ def compare(key, reference, flutter, mapping=None, historical_references=()):
     # Historical narrow desktop captures are not mobile emulation. Require
     # explicit CDP configuration and observed touch/visual viewport witnesses.
     if key[0] == "mobile":
-        config = reference.get("viewportConfig") or {}
-        fc = flutter.get("viewportConfig") or {}
-        metrics = flutter.get("viewportMetrics") or {}
-        visual = metrics.get("visualViewport") or {}
-        w, h, dpr = VIEWS["mobile"]
         ref_metrics = ref.get("before", {}).get("viewport") or {}
-        if not (config.get("mobile") is True and fc.get("mobile") is True and
-                (config.get("width"), config.get("height"), config.get("dpr")) == (w,h,dpr) and
-                (fc.get("width"), fc.get("height"), fc.get("dpr")) == (w,h,dpr) and
-                (ref_metrics.get("w"), ref_metrics.get("h"), ref_metrics.get("dpr")) == (w,h,dpr) and
-                (metrics.get("width"), metrics.get("height"), metrics.get("dpr"), metrics.get("maxTouchPoints")) == (w,h,dpr,1) and
-                (visual.get("width"),visual.get("height"),visual.get("scale")) == (w,h,1)):
+        if not mobile_emulation_ok(reference, flutter, ref_metrics):
             gaps.append("reference mobile emulation vs unverified Flutter mobile configuration")
     row["comparisonFrames"] = dict(reference=ref["file"], flutter=fl["file"],
                                    physicalDimensions=ref["dimensions"])

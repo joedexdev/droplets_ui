@@ -61,6 +61,53 @@ void main() {
     },
   );
 
+  testWidgets('closing the suggestion route uses the latest viewOnClose', (
+    tester,
+  ) async {
+    final controller = DropletSearchController();
+    var oldCalls = 0;
+    var newCalls = 0;
+    Widget app(VoidCallback onClose) => WidgetsApp(
+      color: const Color(0xff111111),
+      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, _, _) => builder(context),
+      ),
+      home: Center(
+        child: DropletSearchAnchor(
+          searchController: controller,
+          isFullScreen: false,
+          viewConstraints: const BoxConstraints.tightFor(
+            width: 360,
+            height: 200,
+          ),
+          viewOnClose: onClose,
+          builder: (_, _) =>
+              const SizedBox(height: 48, child: Text('Open search')),
+          suggestionsBuilder: (_, _) => [const Text('Suggestion')],
+        ),
+      ),
+    );
+    try {
+      await tester.pumpWidget(app(() => oldCalls++));
+      await tester.tap(find.text('Open search'));
+      await tester.pumpAndSettle();
+      expect(find.text('Suggestion'), findsOneWidget);
+
+      await tester.pumpWidget(app(() => newCalls++));
+      await tester.pump();
+      expect(controller.isOpen, isTrue);
+      controller.closeView();
+      await tester.pumpAndSettle();
+      expect(newCalls, 1);
+      expect(oldCalls, 0);
+    } finally {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      controller.dispose();
+    }
+  });
+
   testWidgets(
     'owned controller outlives a closing overlay when anchor is removed',
     (tester) async {

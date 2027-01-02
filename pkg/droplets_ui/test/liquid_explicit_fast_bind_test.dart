@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
+import 'support/image_allocation_observer.dart';
+
 const _clear = DropletMaterial(tint: Color(0x66E6F2FF));
 const _frost = DropletMaterial(tint: Color(0x55FFFFFF), blurSigma: 8);
 
@@ -58,7 +60,6 @@ Widget _host({
   required GlobalKey liveBoundary,
   required GlobalKey freshBoundary,
   required int freshGeneration,
-  bool withFresh = true,
 }) {
   Widget surface(Key key) => SizedBox.fromSize(
     size: size,
@@ -87,11 +88,10 @@ Widget _host({
               key: liveBoundary,
               child: surface(const ValueKey('surface-live')),
             ),
-            if (withFresh)
-              RepaintBoundary(
-                key: freshBoundary,
-                child: surface(ValueKey('surface-fresh-$freshGeneration')),
-              ),
+            RepaintBoundary(
+              key: freshBoundary,
+              child: surface(ValueKey('surface-fresh-$freshGeneration')),
+            ),
           ],
         ),
       ),
@@ -451,13 +451,7 @@ void main() {
     var region = const Rect.fromLTWH(0, 0, 64, 64);
     const size = Size(32, 32);
     final boundary = GlobalKey();
-    final created = <ui.Image>[];
-    final previous = ui.Image.onCreate;
-    ui.Image.onCreate = (image) {
-      previous?.call(image);
-      if (image.width == 48 && image.height == 48) created.add(image);
-    };
-    addTearDown(() => ui.Image.onCreate = previous);
+    final created = observeImageAllocations(48, 48);
 
     Widget tree() => Directionality(
       textDirection: TextDirection.ltr,

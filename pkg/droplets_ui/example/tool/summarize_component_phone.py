@@ -4,14 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-STATES = {
-    'carousel-basic': ['idle', 'rebuild', 'autoplay', 'selection', 'pointer'],
-    'carousel-vertical': ['idle', 'rebuild', 'autoplay', 'selection', 'pointer'],
-    'tab-bar-basic': ['idle', 'rebuild', 'selection', 'pointer'],
-    'tab-bar-lens': ['idle', 'rebuild', 'selection', 'pointer'],
-    'tabs-vertical': ['idle', 'rebuild', 'selection', 'pointer'],
-    'select-search': ['idle', 'rebuild', 'open', 'query', 'selection'],
-}
+from component_macos_profile import STATES
 
 
 def ms(us):

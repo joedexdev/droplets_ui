@@ -251,15 +251,17 @@ class _ColorDialogState extends State<_ColorDialog> {
         .toRadixString(16)
         .padLeft(6, '0'),
   );
+  static final _hexColor = RegExp(r'^#?[0-9a-fA-F]{6}$');
   String? _error;
 
   void _apply() {
-    final hex = _controller.text.trim().replaceFirst('#', '');
-    final value = int.tryParse(hex, radix: 16);
-    if (hex.length != 6 || value == null || value < 0) {
+    final text = _controller.text.trim();
+    if (!_hexColor.hasMatch(text)) {
       setState(() => _error = 'Enter six hexadecimal digits.');
       return;
     }
+    final hex = text.startsWith('#') ? text.substring(1) : text;
+    final value = int.parse(hex, radix: 16);
     Navigator.pop(context, Color(0xFF000000 | value));
   }
 
@@ -275,6 +277,9 @@ class _ColorDialogState extends State<_ColorDialog> {
     content: DropletTextField(
       controller: _controller,
       autofocus: true,
+      onChanged: (_) {
+        if (_error != null) setState(() => _error = null);
+      },
       onSubmitted: (_) => _apply(),
       decoration: DropletInputDecoration(
         labelText: 'Hex color',

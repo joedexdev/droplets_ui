@@ -1,13 +1,14 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/cohesion_painter_probe.dart';
 import 'package:droplets_ui/src/controls/droplet_input_geometry.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'native_test_helpers.dart';
 
 const _size = Size(240, 48);
 const _material = DropletMaterial(tint: Color(0x00FFFFFF));
@@ -30,22 +31,8 @@ Future<ui.Image> _image(Color color) async {
   }
 }
 
-Future<Uint8List> _capture(WidgetTester tester, GlobalKey key) async =>
-    (await tester.runAsync(() async {
-      final boundary =
-          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 1);
-      try {
-        final data = (await image.toByteData(
-          format: ui.ImageByteFormat.rawRgba,
-        ))!;
-        return Uint8List.fromList(
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-        );
-      } finally {
-        image.dispose();
-      }
-    }))!;
+Future<Uint8List> _capture(WidgetTester tester, GlobalKey key) =>
+    captureRgba(tester, key);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
   THEME_LABEL,
+  THEME_LIGHT_LUMINANCE_FLOOR,
   THEME_LUMINANCE_DELTA,
   THEME_WITNESS_VERSION,
   THEME_WITNESS_TIMEOUT_MS,
@@ -80,6 +81,13 @@ test('pure decision accepts first fresh dark frame only after click and preserve
     expectedTheme: 'light', axTheme: 'light', frame: light,
     baselineLuminance: null, clicked: true,
   }).accepted, true);
+  const staleLight = decideThemeWitness({
+    expectedTheme: 'light', axTheme: 'light', frame: dark,
+    baselineLuminance: null, clicked: true,
+  });
+  assert.equal(staleLight.accepted, false);
+  assert.equal(staleLight.reason, 'stale-light-frame');
+  assert.ok(staleLight.luminance < THEME_LIGHT_LUMINANCE_FLOOR);
   assert.equal(themeStateFromAxNodes(ax('light')), 'light');
   assert.equal(themeStateFromAxNodes(ax('dark')), 'dark');
   assert.equal(themeStateFromAxNodes([]), null);
@@ -99,7 +107,6 @@ test('wait helper retries stale frames then accepts the first fresh frame withou
   ];
   let captures = 0;
   let observeCalls = 0;
-  let clicks = 1; // caller's single real click; helper has no action/click hook
   const attempts = [];
   const result = await waitForThemeWitness({
     expectedTheme: 'dark',
@@ -113,7 +120,6 @@ test('wait helper retries stale frames then accepts the first fresh frame withou
     captureFrame: async () => frames[captures++],
     onAttempt: observation => attempts.push(observation),
   });
-  assert.equal(clicks, 1);
   assert.equal(observeCalls, 3);
   assert.equal(captures, 3);
   assert.equal(result.attempts, 3);
@@ -215,6 +221,33 @@ test('light witness accepts expected light AX + valid frame without requiring a 
   assert.equal(result.attempts, 1);
   assert.equal(result.decision.accepted, true);
   assert.equal(result.decision.delta, null);
+});
+
+test('light witness rejects a stale dark frame until a bright frame arrives', async () => {
+  const clock = fakeClock();
+  const frames = [
+    frame([13, 14, 16], 'dark-stale'),
+    frame([251, 251, 252], 'light-fresh'),
+  ];
+  let captures = 0;
+  const attempts = [];
+  const result = await waitForThemeWitness({
+    expectedTheme: 'light',
+    baselineLuminance: null,
+    clicked: true,
+    timeoutMs: 100,
+    intervalMs: 10,
+    now: clock.now,
+    sleep: clock.sleep,
+    observeAx: async () => ax('light'),
+    captureFrame: async () => frames[captures++],
+    onAttempt: observation => attempts.push(observation),
+  });
+  assert.equal(captures, 2);
+  assert.equal(result.attempts, 2);
+  assert.equal(attempts[0].decision.reason, 'stale-light-frame');
+  assert.equal(attempts[1].decision.reason, 'fresh');
+  assert.equal(result.decision.accepted, true);
 });
 
 test('harness integration keeps one real click per transition, removes fixed pause, and records witness', () => {

@@ -41,6 +41,21 @@ class EvidenceTest(unittest.TestCase):
                 self.assertNotIn("local-only.txt", z.read("SHA256SUMS.txt").decode())
                 self.assertEqual(len([k for k in z.namelist() if k.startswith("captures/")]), 6)
 
+    def test_final_keeps_dotted_bundle_directory_name(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            src = root / "input"
+            src.mkdir()
+            (src / "names.json").write_text('["glass-toast-basic"]')
+            bundle = root / "bundle.v2"
+            subprocess.run([sys.executable, str(Path(__file__).with_name("gallery_evidence.py")),
+                            str(src), str(bundle), "--final"], check=True)
+            self.assertTrue((root / "bundle.v2.html").is_file())
+            with zipfile.ZipFile(root / "bundle.v2.zip") as z:
+                self.assertIsNone(z.testzip())
+            self.assertFalse((root / "bundle.html").exists())
+            self.assertFalse((root / "bundle.zip").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

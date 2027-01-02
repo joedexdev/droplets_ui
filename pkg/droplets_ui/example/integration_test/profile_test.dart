@@ -11,6 +11,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 
+import 'native_test_helpers.dart';
+
 const _reference = String.fromEnvironment('LIQUID_REFERENCE_DIR');
 const _output = String.fromEnvironment('LIQUID_RESULT_DIR');
 
@@ -18,26 +20,13 @@ double _number(Object? value) => (value as num).toDouble();
 List<double> _vector(Object? value) =>
     (value as List<dynamic>).map(_number).toList();
 
-Future<ui.Image> _load(String file) async {
-  final codec = await ui.instantiateImageCodec(
-    await File('$_reference/$file').readAsBytes(),
-  );
-  try {
-    return (await codec.getNextFrame()).image;
-  } finally {
-    codec.dispose();
-  }
-}
+Future<ui.Image> _load(String file) => loadPngImage('$_reference/$file');
 
 Future<ByteData> _pixels(ui.Image image) async =>
     (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
 
-Future<void> _save(ui.Image image, String name) async {
-  final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-  await File('$_output/$name').writeAsBytes(
-    bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-  );
-}
+Future<void> _save(ui.Image image, String name) =>
+    writePngFile(image, '$_output/$name');
 
 final class _Fixture {
   _Fixture(this.entry)
@@ -195,18 +184,8 @@ Future<ui.Image> _capture(
   return result;
 }
 
-double _distance(double x, double y, Rect bounds, List<double> radii) {
-  final px = x - bounds.center.dx;
-  final py = y - bounds.center.dy;
-  final r = px < 0
-      ? (py < 0 ? radii[0] : radii[3])
-      : (py < 0 ? radii[1] : radii[2]);
-  final qx = px.abs() - bounds.width / 2 + r;
-  final qy = py.abs() - bounds.height / 2 + r;
-  final ox = math.max(qx, 0.0);
-  final oy = math.max(qy, 0.0);
-  return math.sqrt(ox * ox + oy * oy) + math.min(math.max(qx, qy), 0.0) - r;
-}
+double _distance(double x, double y, Rect bounds, List<double> radii) =>
+    roundedRectSdf(x, y, bounds, radii);
 
 Map<String, Object> _metrics(
   _Fixture f,
@@ -326,30 +305,12 @@ void main() {
                 );
                 final name = '$id-${quality.name}';
                 await _save(actual, '$name-profile.png');
-                final recorder = ui.PictureRecorder();
-                final canvas = Canvas(recorder);
-                final images = [source, expected, actual];
-                for (var i = 0; i < images.length; i++) {
-                  canvas.drawImage(
-                    images[i],
-                    Offset((i * fixture.width).toDouble(), 0),
-                    Paint(),
-                  );
-                }
-                final picture = recorder.endRecording();
-                try {
-                  final panel = await picture.toImage(
-                    fixture.width * 3,
-                    fixture.height,
-                  );
-                  try {
-                    await _save(panel, '$name-profile-comparison.png');
-                  } finally {
-                    panel.dispose();
-                  }
-                } finally {
-                  picture.dispose();
-                }
+                await saveHorizontalPanel(
+                  [source, expected, actual],
+                  (panel) => _save(panel, '$name-profile-comparison.png'),
+                  width: fixture.width,
+                  height: fixture.height,
+                );
                 return <String, Object>{
                   'fixture': id,
                   'quality': quality.name,

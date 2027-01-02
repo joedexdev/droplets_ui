@@ -131,7 +131,7 @@ class _ToastScopeAccess extends InheritedWidget {
 }
 
 class _ScopedToast {
-  _ScopedToast(this.owner, this.toast, this.style) : remaining = toast.duration;
+  _ScopedToast(this.owner, this.toast, this.style);
 
   _DropletToastScopeState? owner;
   DropletToast toast;
@@ -139,7 +139,8 @@ class _ScopedToast {
   final completion = Completer<DropletSnackBarClosedReason>();
   final focus = FocusNode(debugLabel: 'Liquid toast');
   final layoutKey = GlobalKey();
-  Duration remaining;
+  final activeTime = WidgetsBinding.instance.samplingClock.stopwatch();
+  Duration get remaining => toast.duration - activeTime.elapsed;
   bool arrived = false, leaving = false;
   bool waitForGather = false;
   bool actionTaken = false;
@@ -215,6 +216,7 @@ class _DropletToastScopeState extends State<DropletToastScope>
   bool _collapsedByUser = false, _tickerEnabled = true;
   bool _foreground = true, _reduced = false, _ready = false;
   bool _preparing = false, _captureAllowed = true, _disposing = false;
+  bool _inDeadline = false;
   int _generation = 0;
   _ScopedToast? _candidate;
 
@@ -308,6 +310,7 @@ class _DropletToastScopeState extends State<DropletToastScope>
     if (widget.maxVisible < oldWidget.maxVisible) {
       final keep = _active;
       for (final entry in keep.skip(widget.maxVisible).toList().reversed) {
+        entry.activeTime.stop();
         _visible.remove(entry);
         _placements.remove(entry);
         _dragging.remove(entry);
@@ -361,7 +364,7 @@ class _DropletToastScopeState extends State<DropletToastScope>
     if (entry.owner != this || entry.leaving) return;
     setState(() {
       entry.toast = toast;
-      entry.remaining = toast.duration;
+      entry.activeTime.reset();
       entry.actionTaken = false;
     });
     _syncTimer();
@@ -384,6 +387,7 @@ class _DropletToastScopeState extends State<DropletToastScope>
   }
 
   void _markLeaving(_ScopedToast entry, DropletSnackBarClosedReason reason) {
+    entry.activeTime.stop();
     final placement = _placements[entry];
     final card = entry.layoutKey.currentContext?.findRenderObject();
     final stack = _stackKey.currentContext?.findRenderObject();
@@ -465,42 +469,64 @@ class _DropletToastScopeState extends State<DropletToastScope>
   }
 
   void _arrived(_ScopedToast entry) {
-    if (!mounted || _disposing || entry.leaving || entry.owner != this) return;
+    if (!mounted ||
+        _disposing ||
+        entry.leaving ||
+        entry.owner != this ||
+        entry.arrived) {
+      return;
+    }
     entry.arrived = true;
     _syncTimer();
   }
 
-  // No per-frame work to track the queue clock. The 50ms quantum bounds
-  // expiration error while allowing timers to pause without wall-clock jumps.
-  static const _quantum = Duration(milliseconds: 50);
-
-  void _syncTimer() {
-    final needs =
-        !_disposing &&
-        !_paused &&
-        _active.any((e) => e.arrived && !e.persistent);
-    if (!needs) {
-      _timer?.cancel();
-      _timer = null;
-    } else {
-      if (_timer != null) return;
-      var lastTick = 0;
-      _timer = Timer.periodic(_quantum, (timer) {
-        if (_paused || _disposing) {
-          _syncTimer();
-          return;
+  void _onDeadline() {
+    _timer = null;
+    if (_disposing) return;
+    _inDeadline = true;
+    try {
+      final expired = _active
+          .where(
+            (entry) =>
+                entry.arrived &&
+                !entry.persistent &&
+                entry.remaining <= Duration.zero,
+          )
+          .toList(growable: false);
+      for (final entry in expired) {
+        if (entry.owner == this && !entry.leaving) {
+          _dismiss(entry, DropletSnackBarClosedReason.timeout);
         }
-        final elapsed = _quantum * (timer.tick - lastTick);
-        lastTick = timer.tick;
-        for (final entry in _active) {
-          if (!entry.arrived || entry.persistent) continue;
-          entry.remaining -= elapsed;
-          if (entry.remaining <= Duration.zero) {
-            _dismiss(entry, DropletSnackBarClosedReason.timeout);
-          }
-        }
-      });
+      }
+    } finally {
+      _inDeadline = false;
     }
+    _syncTimer();
+  }
+
+  // Each arrival has its own active time, but only the earliest expiry
+  // needs a timer. Recompute once after a batch of simultaneous dismissals.
+  void _syncTimer() {
+    if (_inDeadline) return;
+    _timer?.cancel();
+    _timer = null;
+    if (_disposing) return;
+    final paused = _paused;
+    Duration? earliest;
+    for (final entry in _visible) {
+      if (paused || entry.leaving || !entry.arrived || entry.persistent) {
+        entry.activeTime.stop();
+        continue;
+      }
+      entry.activeTime.start();
+      final left = entry.remaining;
+      if (earliest == null || left < earliest) earliest = left;
+    }
+    if (earliest == null) return;
+    // Timer truncates sub-millisecond durations. Round up to avoid waking
+    // just before a deadline and rearming with a zero delay.
+    final ms = (earliest.inMicroseconds + 999) ~/ 1000;
+    _timer = Timer(Duration(milliseconds: ms), _onDeadline);
   }
 
   void _setHovered(bool value) {
@@ -732,6 +758,9 @@ class _DropletToastScopeState extends State<DropletToastScope>
       widget.gather &&
       size == _viewport;
 
+  // Do NOT cancel active gathers when child controls (such as DropletButton)
+  // repaint their press-release springs; upstream glass-gather.ts only
+  // cancels on scroll/resize.
   Future<void> _capture(_ScopedToast entry, int epoch) async {
     final size = _viewport;
     if (!_captureValid(entry, epoch, size)) return;
@@ -791,12 +820,6 @@ class _DropletToastScopeState extends State<DropletToastScope>
     }
   }
 
-  void _pagePainted() {
-    // Do NOT cancel active gathers when child controls (such as DropletButton)
-    // repaint their press-release springs; upstream glass-gather.ts only
-    // cancels on scroll/resize.
-  }
-
   double _cardWidth(Size size) =>
       math.min(widget.width, math.max(0.0, size.width - 2 * widget.offset));
 
@@ -830,7 +853,7 @@ class _DropletToastScopeState extends State<DropletToastScope>
         return p == null ? height : math.max(height, p.top + p.height);
       });
     }
-    final head = _open && _visible.length > 1 ? 54.0 : 0.0;
+    final head = _open && active.length > 1 ? 54.0 : 0.0;
     final frontHeight = active.first.height.clamp(1.0, cardCap);
     double total = head;
     if (_open) {
@@ -876,36 +899,49 @@ class _DropletToastScopeState extends State<DropletToastScope>
       required Widget child,
       String? tooltip,
     }) {
-      final btn = GestureDetector(
-        onTap: onPressed,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Container(
-            height: 32,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: ShapeDecoration(
-              color: pillBg,
-              shape: StadiumBorder(
-                side: BorderSide(color: pillBorder, width: 0.5),
-              ),
-              shadows: const [
-                BoxShadow(
-                  color: Color(0x14000000),
-                  blurRadius: 12,
-                  offset: Offset(0, 4),
-                ),
-              ],
+      final btn = Semantics(
+        button: true,
+        child: FocusableActionDetector(
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                onPressed();
+                return null;
+              },
             ),
-            alignment: Alignment.center,
-            child: DefaultTextStyle.merge(
-              style: TextStyle(
-                color: pillFg,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
-              child: IconTheme.merge(
-                data: IconThemeData(color: pillFg, size: 16),
-                child: child,
+          },
+          child: GestureDetector(
+            onTap: onPressed,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Container(
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: ShapeDecoration(
+                  color: pillBg,
+                  shape: StadiumBorder(
+                    side: BorderSide(color: pillBorder, width: 0.5),
+                  ),
+                  shadows: const [
+                    BoxShadow(
+                      color: Color(0x14000000),
+                      blurRadius: 12,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(
+                    color: pillFg,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: pillFg, size: 16),
+                    child: child,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1049,11 +1085,7 @@ class _DropletToastScopeState extends State<DropletToastScope>
       fit: StackFit.passthrough,
       clipBehavior: Clip.hardEdge,
       children: [
-        _ToastPageBoundary(
-          key: _page,
-          onPaint: _pagePainted,
-          child: widget.child,
-        ),
+        _ToastPageBoundary(key: _page, child: widget.child),
         Positioned.fill(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -1136,9 +1168,11 @@ class _DropletToastScopeState extends State<DropletToastScope>
     WidgetsBinding.instance.removeObserver(this);
     _controller._state = null;
     _timer?.cancel();
+    _timer = null;
     _cancelGather();
     _gatherClock.dispose();
     for (final entry in [..._visible, ..._waiting]) {
+      entry.activeTime.stop();
       entry.complete(entry.reason ?? DropletSnackBarClosedReason.remove);
       entry.focus.dispose();
     }
@@ -1152,29 +1186,14 @@ class _DropletToastScopeState extends State<DropletToastScope>
 /// left over a changing child. Separately composited descendants can still
 /// repaint without repainting this boundary; no live recapture is implied.
 class _ToastPageBoundary extends SingleChildRenderObjectWidget {
-  const _ToastPageBoundary({
-    super.key,
-    required this.onPaint,
-    required super.child,
-  });
-  final VoidCallback onPaint;
+  const _ToastPageBoundary({super.key, required super.child});
 
   @override
   RenderRepaintBoundary createRenderObject(BuildContext context) =>
-      _RenderToastPageBoundary(onPaint);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    covariant _RenderToastPageBoundary renderObject,
-  ) {
-    renderObject.onPaint = onPaint;
-  }
+      _RenderToastPageBoundary();
 }
 
 class _RenderToastPageBoundary extends RenderRepaintBoundary {
-  _RenderToastPageBoundary(this.onPaint);
-  VoidCallback onPaint;
   bool _painted = false;
   bool get canCapture => _painted && layer != null;
 
@@ -1188,7 +1207,6 @@ class _RenderToastPageBoundary extends RenderRepaintBoundary {
   void paint(PaintingContext context, Offset offset) {
     super.paint(context, offset);
     _painted = true;
-    onPaint();
   }
 }
 
@@ -1243,9 +1261,14 @@ class _ToastTileState extends State<_ToastTile> with TickerProviderStateMixin {
   bool get _instant =>
       widget.reduced || widget.entry.style?.duration == Duration.zero;
 
+  void _focusChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
+    widget.entry.focus.addListener(_focusChanged);
     _phase = AnimationController(vsync: this)..addStatusListener(_phaseStatus);
     _return =
         AnimationController(
@@ -1289,6 +1312,10 @@ class _ToastTileState extends State<_ToastTile> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(_ToastTile oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.entry.focus, widget.entry.focus)) {
+      oldWidget.entry.focus.removeListener(_focusChanged);
+      widget.entry.focus.addListener(_focusChanged);
+    }
     if (widget.entry.leaving && !_leaving) {
       _beginExit();
     } else if (widget.reduced && !oldWidget.reduced) {
@@ -1568,6 +1595,7 @@ class _ToastTileState extends State<_ToastTile> with TickerProviderStateMixin {
 
   Widget _card(Color ink, DropletMaterial material) {
     final interactive = widget.contentVisible && !_leaving;
+    final closeVisible = _tileHovered || widget.entry.focus.hasFocus;
     final toast = widget.entry.toast;
     return Semantics(
       container: true,
@@ -1689,54 +1717,57 @@ class _ToastTileState extends State<_ToastTile> with TickerProviderStateMixin {
                       PositionedDirectional(
                         start: -6,
                         top: -6,
-                        child: AnimatedOpacity(
-                          opacity: _tileHovered || widget.entry.focus.hasFocus
-                              ? 1.0
-                              : 0.0,
-                          duration: widget.reduced
-                              ? Duration.zero
-                              : const Duration(milliseconds: 140),
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: GestureDetector(
-                              onTap: () => widget.onDismiss(
-                                DropletSnackBarClosedReason.dismiss,
-                                Offset.zero,
-                              ),
-                              child: Semantics(
-                                button: true,
-                                label: DropletOverlayLabels.of(context).close,
-                                child: Container(
-                                  width: 22,
-                                  height: 22,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color:
-                                        DropletTheme.brightnessOf(context) ==
-                                            Brightness.dark
-                                        ? const Color(0xE626272B)
-                                        : const Color(0xF2FFFFFF),
-                                    border: Border.all(
+                        child: IgnorePointer(
+                          ignoring: !closeVisible,
+                          child: AnimatedOpacity(
+                            opacity: closeVisible ? 1.0 : 0.0,
+                            duration: widget.reduced
+                                ? Duration.zero
+                                : const Duration(milliseconds: 140),
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () => widget.onDismiss(
+                                  DropletSnackBarClosedReason.dismiss,
+                                  Offset.zero,
+                                ),
+                                child: Semantics(
+                                  button: true,
+                                  label: DropletOverlayLabels.of(context).close,
+                                  child: Container(
+                                    width: 22,
+                                    height: 22,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
                                       color:
                                           DropletTheme.brightnessOf(context) ==
                                               Brightness.dark
-                                          ? const Color(0x33FFFFFF)
-                                          : const Color(0x1A000000),
-                                      width: 0.5,
-                                    ),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0x1F000000),
-                                        blurRadius: 8,
-                                        offset: Offset(0, 2),
+                                          ? const Color(0xE626272B)
+                                          : const Color(0xF2FFFFFF),
+                                      border: Border.all(
+                                        color:
+                                            DropletTheme.brightnessOf(
+                                                  context,
+                                                ) ==
+                                                Brightness.dark
+                                            ? const Color(0x33FFFFFF)
+                                            : const Color(0x1A000000),
+                                        width: 0.5,
                                       ),
-                                    ],
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: DropletSymbol(
-                                    DropletGlyph.close,
-                                    size: 12,
-                                    color: ink,
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x1F000000),
+                                          blurRadius: 8,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: DropletSymbol(
+                                      DropletGlyph.close,
+                                      size: 12,
+                                      color: ink,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1816,6 +1847,7 @@ class _ToastTileState extends State<_ToastTile> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    widget.entry.focus.removeListener(_focusChanged);
     _phase.dispose();
     _return.dispose();
     super.dispose();

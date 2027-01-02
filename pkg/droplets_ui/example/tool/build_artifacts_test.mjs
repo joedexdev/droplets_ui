@@ -50,7 +50,6 @@ test('release hash map changes when any required artifact is mutated', () => {
       writeFileSync(join(dir, name), original);
       assert.equal(hashBuildArtifacts(dir).hashes[name], initial, name);
     }
-    assert.deepEqual(hashBuildArtifacts(dir).hashes, hashBuildArtifacts(dir).hashes);
     assert.equal(Object.keys(before).length, RELEASE_BUILD_ARTIFACTS.length);
   } finally {
     rmSync(dir, { recursive: true, force: true });

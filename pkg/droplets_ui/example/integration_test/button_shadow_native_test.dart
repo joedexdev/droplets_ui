@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
@@ -10,6 +8,8 @@ import 'package:droplets_ui/src/foundation/droplet_scene.dart'
     show DropletSceneFrame;
 import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'native_test_helpers.dart';
 
 // Independent evaluation of the pinned single-body exterior formula in
 // physical pixels. The body interior and its source are compared separately.
@@ -63,23 +63,8 @@ double restAlpha(Offset p, double dpr) {
       smooth(-1 / dpr, 1 / dpr, d);
 }
 
-Future<Uint8List> pixels(WidgetTester tester, GlobalKey key, double dpr) async {
-  return (await tester.runAsync(() async {
-    final boundary =
-        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await boundary.toImage(pixelRatio: dpr);
-    try {
-      final bytes = (await image.toByteData(
-        format: ui.ImageByteFormat.rawRgba,
-      ))!;
-      return Uint8List.fromList(
-        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-      );
-    } finally {
-      image.dispose();
-    }
-  }))!;
-}
+Future<Uint8List> pixels(WidgetTester tester, GlobalKey key, double dpr) =>
+    captureRgba(tester, key, pixelRatio: dpr);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

@@ -5,6 +5,8 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/rebuild_counts.dart';
+
 Widget _host(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
   child: MediaQuery(
@@ -72,21 +74,6 @@ Future<Size> _waitLabels(WidgetTester tester) async {
   fail('the hybrid lens did not bind a live label image');
 }
 
-Future<Map<String, int>> _countRebuilds(Future<void> Function() action) async {
-  final counts = <String, int>{};
-  final previous = debugOnRebuildDirtyWidget;
-  debugOnRebuildDirtyWidget = (element, _) {
-    final name = element.widget.runtimeType.toString();
-    counts[name] = (counts[name] ?? 0) + 1;
-  };
-  try {
-    await action();
-  } finally {
-    debugOnRebuildDirtyWidget = previous;
-  }
-  return counts;
-}
-
 void main() {
   setUp(DropletTabsOpticalLens.resetDebugCounters);
 
@@ -120,7 +107,7 @@ void main() {
       DropletTabsOpticalLens.resetDebugCounters();
       // Move the target: the lens slides with the source already cached.
       await tester.pumpWidget(build(moved));
-      final counts = await _countRebuilds(() async {
+      final counts = await countRebuilds(() async {
         for (var i = 0; i < 12; i++) {
           await tester.pump(const Duration(milliseconds: 16));
         }
@@ -584,7 +571,7 @@ void main() {
       double glow() => _lensProperty(tester, 'landingGlow')! as double;
       expect(y(), greaterThan(start.center.dy));
       expect(glow(), 0);
-      final counts = await _countRebuilds(() async {
+      final counts = await countRebuilds(() async {
         for (var i = 0; i < 18; i++) {
           await tester.pump(const Duration(milliseconds: 16));
         }

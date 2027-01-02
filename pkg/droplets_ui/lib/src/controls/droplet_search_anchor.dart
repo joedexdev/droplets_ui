@@ -254,7 +254,7 @@ class _AnchorState extends State<DropletSearchAnchor> {
     navigator.push(route).whenComplete(() {
       if (!mounted || _route != route) return;
       _route = null;
-      config.viewOnClose?.call();
+      widget.viewOnClose?.call();
     });
     config.viewOnOpen?.call();
   }

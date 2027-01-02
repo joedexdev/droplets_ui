@@ -26,11 +26,6 @@ abstract final class CatalogIcons {
     fontFamily: 'MaterialIcons',
     matchTextDirection: true,
   );
-  static const arrow_forward_ios = IconData(
-    0xe09c,
-    fontFamily: 'MaterialIcons',
-    matchTextDirection: true,
-  );
   static const arrow_upward = IconData(0xe0a0, fontFamily: 'MaterialIcons');
   static const bolt = IconData(0xe0ee, fontFamily: 'MaterialIcons');
   static const bookmark = IconData(0xe0f1, fontFamily: 'MaterialIcons');
@@ -58,10 +53,6 @@ abstract final class CatalogIcons {
   static const circle = IconData(0xe163, fontFamily: 'MaterialIcons');
   static const close = IconData(0xe16a, fontFamily: 'MaterialIcons');
   static const cloud = IconData(0xe16f, fontFamily: 'MaterialIcons');
-  static const cloud_upload_outlined = IconData(
-    0xef64,
-    fontFamily: 'MaterialIcons',
-  );
   static const code = IconData(0xe176, fontFamily: 'MaterialIcons');
   static const copy = IconData(0xe190, fontFamily: 'MaterialIcons');
   static const copy_outlined = IconData(0xef7f, fontFamily: 'MaterialIcons');
@@ -94,24 +85,8 @@ abstract final class CatalogIcons {
   static const headphones = IconData(0xe2ff, fontFamily: 'MaterialIcons');
   static const home_outlined = IconData(0xf107, fontFamily: 'MaterialIcons');
   static const info_outline = IconData(0xe33d, fontFamily: 'MaterialIcons');
-  static const inventory_2_outlined = IconData(
-    0xf134,
-    fontFamily: 'MaterialIcons',
-  );
   static const keyboard_arrow_down = IconData(
     0xe353,
-    fontFamily: 'MaterialIcons',
-  );
-  static const keyboard_arrow_left = IconData(
-    0xe354,
-    fontFamily: 'MaterialIcons',
-  );
-  static const keyboard_arrow_right = IconData(
-    0xe355,
-    fontFamily: 'MaterialIcons',
-  );
-  static const keyboard_arrow_up = IconData(
-    0xe356,
     fontFamily: 'MaterialIcons',
   );
   static const label_outline = IconData(
@@ -167,11 +142,6 @@ abstract final class CatalogIcons {
   static const play_arrow = IconData(0xe4cb, fontFamily: 'MaterialIcons');
   static const refresh = IconData(0xe514, fontFamily: 'MaterialIcons');
   static const remove = IconData(0xe516, fontFamily: 'MaterialIcons');
-  static const reply = IconData(
-    0xe528,
-    fontFamily: 'MaterialIcons',
-    matchTextDirection: true,
-  );
   static const schedule = IconData(0xe556, fontFamily: 'MaterialIcons');
   static const science_outlined = IconData(0xf33d, fontFamily: 'MaterialIcons');
   static const search = IconData(0xe567, fontFamily: 'MaterialIcons');

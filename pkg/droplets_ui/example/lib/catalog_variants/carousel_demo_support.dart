@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:droplets_ui/droplets_ui.dart';
+import 'package:flutter/services.dart'
+    show KeyDownEvent, KeyEvent, KeyRepeatEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
 /// The seven watermelon backdrops from the pinned glass-carousel demos.
@@ -54,7 +58,6 @@ const List<CarouselDemoBackdrop> carouselDemoBackdrops = [
 
 const double carouselDemoSlideGap = 16;
 const double carouselDemoSlideRadius = 20;
-const double carouselDemoIntervalMs = 3000;
 
 const String _title = 'Watermelon';
 const String _subtitle = 'Not just a fruit';
@@ -321,6 +324,205 @@ class CarouselDemoVerticalSlide extends StatelessWidget {
       const CarouselDemoCaption(),
     ],
   );
+}
+
+/// Base widget shared by the horizontal and vertical pinned carousel bodies.
+abstract class CarouselDemoBody extends StatefulWidget {
+  const CarouselDemoBody({super.key});
+
+  double get viewportFraction;
+  Axis get axis;
+}
+
+/// Controller, autoplay countdown, lifecycle, keyboard and slide composition
+/// shared by the two pinned carousel demos.
+abstract class CarouselDemoBodyState<W extends CarouselDemoBody>
+    extends State<W>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  static const int _count = 7;
+  // Upstream defaultPage is one-based. Flutter pages start at zero.
+  static const int _initialPage = 1;
+  static const Duration _interval = Duration(milliseconds: 3000);
+
+  late DropletCarouselController _controller;
+  late final AnimationController _progress;
+  int _index = _initialPage;
+  bool _playing = false;
+  bool _hovering = false;
+  bool _visible = true;
+  final FocusNode _focusNode = FocusNode(debugLabel: 'Carousel');
+  bool _reduced = false;
+  bool _wasAutoplay = false;
+
+  int get count => _count;
+  int get index => _index;
+  bool get playing => _playing;
+  bool get reduced => _reduced;
+  bool get countdown => _playing && !_reduced;
+  bool get autoplayActive => _playing && !_hovering && !_reduced && _visible;
+  Duration get interval => _interval;
+  Animation<double> get progress => _progress;
+  DropletCarouselController get controller => _controller;
+  FocusNode get focusNode => _focusNode;
+  Axis get axis => widget.axis;
+
+  Widget buildSlideContent(int i);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _controller = DropletCarouselController(
+      initialPage: _initialPage,
+      viewportFraction: widget.viewportFraction,
+    );
+    _progress = AnimationController(vsync: this, duration: _interval);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final visible = state == AppLifecycleState.resumed;
+    if (_visible == visible) return;
+    _visible = visible;
+    _syncAnimation();
+  }
+
+  KeyEventResult onKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    int? delta;
+    if (axis == Axis.vertical) {
+      if (key == LogicalKeyboardKey.arrowUp) delta = -1;
+      if (key == LogicalKeyboardKey.arrowDown) delta = 1;
+    } else {
+      if (key == LogicalKeyboardKey.arrowLeft) delta = -1;
+      if (key == LogicalKeyboardKey.arrowRight) delta = 1;
+    }
+    if (delta == null) return KeyEventResult.ignored;
+    selectPage((_index + delta + _count) % _count);
+    return KeyEventResult.handled;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduced = MediaQuery.disableAnimationsOf(context);
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant W oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.viewportFraction != widget.viewportFraction) {
+      final old = _controller;
+      _controller = DropletCarouselController(
+        initialPage: _index,
+        viewportFraction: widget.viewportFraction,
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _progress.dispose();
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _syncAnimation() {
+    final active = autoplayActive;
+    if (active == _wasAutoplay) return;
+    _wasAutoplay = active;
+    if (active) {
+      _progress.forward();
+    } else {
+      _progress.stop();
+    }
+  }
+
+  void togglePlay() {
+    if (_reduced) return;
+    setState(() => _playing = !_playing);
+    if (_playing) {
+      _progress.stop();
+      _progress.value = 0;
+    }
+    _syncAnimation();
+  }
+
+  void setHover(bool hovering) {
+    if (_hovering == hovering) return;
+    setState(() => _hovering = hovering);
+    _syncAnimation();
+  }
+
+  void onPageChanged(int index) {
+    if (index == _index) return;
+    setState(() => _index = index);
+    _progress.stop();
+    _progress.value = 0;
+    if (autoplayActive) _progress.forward(from: 0);
+  }
+
+  void selectPage(int target) {
+    if (target == _index || target < 0 || target >= _count) return;
+    final controller = _controller;
+    if (!controller.hasClients) return;
+    if (_reduced) {
+      controller.jumpToPage(target);
+    } else {
+      controller.animateToPage(
+        target,
+        duration: DropletCarouselGlide.duration,
+        curve: DropletCarouselGlide.curve,
+      );
+    }
+  }
+
+  double get currentPage {
+    final controller = _controller;
+    if (controller.hasClients) {
+      final page = controller.page;
+      if (page != null && page.isFinite) return page;
+    }
+    return _index.toDouble();
+  }
+
+  Widget buildSlide(BuildContext context, int i) {
+    final slide = buildSlideContent(i);
+    final padding = axis == Axis.vertical
+        ? const EdgeInsets.symmetric(vertical: carouselDemoSlideGap / 2)
+        : const EdgeInsets.symmetric(horizontal: carouselDemoSlideGap / 2);
+    return Padding(
+      padding: padding,
+      child: AnimatedBuilder(
+        animation: _controller,
+        child: slide,
+        builder: (context, child) {
+          final raw = (currentPage - i).abs();
+          final delta = math.min(raw, _count - raw).clamp(0.0, 1.0);
+          final scale = 1.0 - 0.1 * delta;
+          final opacity = 1.0 - 0.5 * delta;
+          return Opacity(
+            opacity: opacity,
+            child: Transform.scale(
+              scale: scale,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: delta > 0.001 ? () => selectPage(i) : null,
+                child: child,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 // ── Controls ────────────────────────────────────────────────────────────────

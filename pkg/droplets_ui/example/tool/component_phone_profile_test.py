@@ -1,6 +1,16 @@
+import json
+import subprocess
+import tempfile
+import threading
+import time
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import component_phone_profile as profile
+
+_real_timer = threading.Timer
 
 
 class ComponentPhoneProfileTest(unittest.TestCase):
@@ -113,6 +123,171 @@ class ComponentPhoneProfileTest(unittest.TestCase):
         self.assertEqual(profile.percentile([], .95), None)
         self.assertEqual(profile.percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], .95), 10)
         self.assertEqual(profile.percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], .5), 5)
+
+    def test_ged_sampler_waits_between_polls_instead_of_spinning(self):
+        calls = []
+
+        def simulated_adb(*args, **kwargs):
+            calls.append(time.monotonic())
+            time.sleep(0.01)
+            return "500000\n35 36 29\n"
+
+        with patch.object(profile, "adb", simulated_adb):
+            sampler = profile.GedSampler("stub")
+            start = time.monotonic()
+            sampler.start()
+            time.sleep(1.0)
+            sampler.stop()
+            elapsed = time.monotonic() - start
+        self.assertGreaterEqual(len(sampler.samples), 2)
+        self.assertLessEqual(len(sampler.samples), 4)
+        self.assertLessEqual(len(calls), 4)
+        self.assertEqual(sampler.errors, 0)
+        self.assertLess(elapsed, 1.4)
+        gaps = [calls[i + 1] - calls[i] for i in range(len(calls) - 1)]
+        self.assertTrue(gaps)
+        self.assertTrue(all(gap >= 0.35 for gap in gaps), gaps)
+
+    def test_ged_sampler_stop_wakes_pending_interval(self):
+        with patch.object(
+            profile, "adb", lambda *args, **kwargs: "500000\n35 36 29\n"
+        ):
+            sampler = profile.GedSampler("stub")
+            sampler.start()
+            time.sleep(0.08)
+            start = time.monotonic()
+            sampler.stop()
+            stop_elapsed = time.monotonic() - start
+        self.assertLess(stop_elapsed, 0.3)
+        self.assertFalse(sampler.is_alive())
+
+    def _run_main_with_simulated_adb(self, stdout_lines, timer_factory, timeout=1):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        output = Path(self.tmp.name) / "report.json"
+
+        def fake_adb(serial, *args, timeout=12, check=True):
+            if args[:3] == ("shell", "getprop", "service.adb.root"):
+                return "1"
+            if args[:1] == ("shell",) and args[1:2] == ("getprop",):
+                return "stub"
+            if args[:3] == ("shell", "dumpsys", "display"):
+                return "renderFrameRate 60.0"
+            if args[:3] == ("shell", "dumpsys", "power"):
+                return "mWakefulness=Awake"
+            if args[:3] == ("shell", "dumpsys", "battery"):
+                return "  level: 50\n"
+            if args[:3] == ("shell", "dumpsys", "thermalservice"):
+                return "Thermal Status: 0\n"
+            if args[:3] == ("shell", "pidof", "-s"):
+                return "4242"
+            return ""
+
+        class FakeLogcat:
+            def __init__(self, *args, **kwargs):
+                self.stdout = self._lines()
+                self.terminated = False
+                self.killed = False
+
+            def _lines(self):
+                for line in stdout_lines:
+                    yield line
+                while not (self.terminated or self.killed):
+                    time.sleep(0.005)
+
+            def terminate(self):
+                self.terminated = True
+
+            def kill(self):
+                self.killed = True
+
+            def wait(self, timeout=None):
+                return -15
+
+        class FakeSampler:
+            errors = 0
+            samples = []
+
+            def __init__(self, serial):
+                pass
+
+            def start(self):
+                pass
+
+            def stop(self):
+                pass
+
+        fake_time = SimpleNamespace(monotonic=time.monotonic, sleep=lambda _: None)
+        with patch.object(profile, "adb", fake_adb), patch.object(
+            profile.subprocess, "Popen", FakeLogcat
+        ), patch.object(
+            profile, "GedSampler", FakeSampler
+        ), patch.object(
+            profile, "time", fake_time
+        ), patch.object(
+            profile.threading, "Timer", timer_factory
+        ), patch.object(
+            profile.subprocess,
+            "run",
+            lambda *a, **k: subprocess.CompletedProcess(a[0], 0, "", ""),
+        ):
+            argv = [
+                "component_phone_profile.py",
+                str(output),
+                "--serial",
+                "stub",
+                "--timeout",
+                str(timeout),
+            ]
+            with patch("sys.argv", argv):
+                try:
+                    profile.main()
+                except RuntimeError as error:
+                    return output, error
+        return output, None
+
+    def test_timeout_reports_timeout_instead_of_stream_end(self):
+        class DelayedTimer:
+            def __init__(self, interval, callback):
+                self.callback = callback
+                self.timer = None
+
+            def start(self):
+                self.timer = _real_timer(0.05, self.callback)
+                self.timer.daemon = True
+                self.timer.start()
+
+            def cancel(self):
+                if self.timer:
+                    self.timer.cancel()
+
+        output, error = self._run_main_with_simulated_adb([], DelayedTimer)
+        self.assertIsInstance(error, RuntimeError)
+        self.assertIn("Benchmark timed out", str(error))
+        self.assertNotIn("Log stream stopped", str(error))
+        self.assertFalse(output.exists())
+
+    def test_timeout_after_results_does_not_discard_completed_run(self):
+        class ImmediateTimer:
+            def __init__(self, interval, callback):
+                self.callback = callback
+
+            def start(self):
+                self.callback()
+
+            def cancel(self):
+                pass
+
+        lines = [
+            'COMPONENT_PHONE_START {"trialCount": 0, "metric": "stub", "order": []}\n',
+            'COMPONENT_PHONE_RESULTS {"ok": true, "trials": 0}\n',
+        ]
+        output, error = self._run_main_with_simulated_adb(lines, ImmediateTimer)
+        self.assertIsNone(error)
+        self.assertTrue(output.exists())
+        report = json.loads(output.read_text())
+        self.assertEqual(report["results"], {"ok": True, "trials": 0})
+        self.assertTrue(report["validity"]["allRoundsPresent"])
 
 
 if __name__ == "__main__":

@@ -8,6 +8,8 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/catalog_variants/action_button_basic_demo.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'native_test_helpers.dart';
+
 final _action = find.byType(DropletActionButton);
 final _stage = find.byType(DropletPageOpticsHost);
 final _waveSurface = find.byType(DropletSweepSurface);
@@ -49,36 +51,21 @@ Future<void> _until(
   WidgetTester tester,
   bool Function() predicate,
   String reason,
-) async {
-  final watch = Stopwatch()..start();
-  for (var i = 0; i < 1200; i++) {
-    expect(tester.takeException(), isNull);
-    if (predicate()) return;
-    if (watch.elapsed > const Duration(seconds: 30)) break;
-    await tester.pump(const Duration(milliseconds: 16));
-    // Real capture and preblur work completes on the engine's clock.
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-  }
-  fail('Missing actual Action page state: $reason');
-}
+) => pollUntil(
+  tester,
+  predicate,
+  'Missing actual Action page state: $reason',
+  maxIterations: 1200,
+  timeout: const Duration(seconds: 30),
+);
 
 class _Pixels {
   const _Pixels(this.width, this.height, this.data);
   final int width, height;
   final Uint8List data;
 
-  static Future<_Pixels> read(ui.Image image) async {
-    final raw = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-    return _Pixels(
-      image.width,
-      image.height,
-      Uint8List.fromList(
-        raw.buffer.asUint8List(raw.offsetInBytes, raw.lengthInBytes),
-      ),
-    );
-  }
+  static Future<_Pixels> read(ui.Image image) async =>
+      _Pixels(image.width, image.height, await readRgba(image));
 
   int delta(_Pixels other, int x, int y) {
     final i = (y * width + x) * 4;

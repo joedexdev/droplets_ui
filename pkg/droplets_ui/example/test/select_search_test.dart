@@ -182,7 +182,6 @@ void main() {
     expect(_headingsVisible(tester), ['Türkiye', 'Germany', 'Spain', 'Japan']);
 
     final listBefore = tester.element(_list);
-    final ankaraBefore = tester.element(_row('Ankara'));
 
     await _type(tester, 'turkiye');
     expect(_citiesVisible(tester), ['Ankara', 'Antalya', 'İstanbul', 'İzmir']);
@@ -245,7 +244,6 @@ void main() {
     final ankaraAfter = tester.element(_row('Ankara'));
     expect(identical(listBefore, listAfter), isTrue);
     expect(identical(ankaraKept, ankaraAfter), isTrue);
-    expect(ankaraBefore, isNotNull);
 
     // Empty state copy, padding and panel shrink to source 127px height.
     await _type(tester, 'zzz');

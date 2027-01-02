@@ -1,3 +1,9 @@
+## 0.2.0-dev.5
+
+- Refresh editable components and their shaders to match droplets_ui 0.2.0-dev.5.
+- Preserve comments, import prefixes and nested action slots during migration. Parse changed Dart files before returning a migration plan.
+- Report unsupported overrides, ambiguous imports and enclosing constant contexts before writing changes. Reject malformed installation records.
+
 ## 0.2.0-dev.4
 
 - Match Slide-to-confirm hybrid resting optics and continuous face-to-lens transition.

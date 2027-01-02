@@ -33,3 +33,17 @@ The runner rotates build order and launches a fresh browser for each cold visit.
 Resource rows contain pathname, start and response-end milliseconds, transfer size and encoded body size. The transfer total covers completed resource and navigation entries at the observation point. Chromium includes estimated header bytes. Later network work is outside this window. An unexpected JavaScript fallback, software renderer, failed request or missing cross-origin isolation invalidates the run.
 
 Use a new output prefix for every run. A navigation or frame timeout exits with a failure and writes `PREFIX.failure.json`. It records the build index, round, visit type, outstanding requests with elapsed times and completed paths. A partial results file may exist from previous rounds. Retain the failure record alongside it and disclose incomplete runs separately.
+
+## Interrupted startup fonts
+
+The optimizer puts a temporary fetch wrapper before Flutter's loader. It handles only the first GET for each exact, versioned font URL in the manifest. Normal requests can consume the preload or HTTP cache. A network failure, six seconds without headers, or four seconds without body progress triggers a retry that bypasses the cached response. The two possible retries wait 150 and 300 ms respectively. Each retry doubles both idle limits. The final attempt allows 24 seconds for headers and 16 seconds between chunks. HTTP error statuses pass through unchanged. A caller cancellation stops retries.
+
+The wrapper restores the original fetch function when all listed fonts have been requested, Flutter delivers its first frame, or 60 seconds elapse. Requests already in progress can finish. Each font is buffered until the whole response arrives. This adds transient memory use and lets the loader retry a truncated body before Flutter receives it. Throttling that leaves a request completely idle beyond the thresholds can cause extra traffic. Persistent failures can still prevent startup.
+
+With Playwright and its Chromium shell installed, run the fault tests from the example directory. Set CHROMIUM to use a different Chromium executable.
+
+```sh
+node --test tool/test_gallery_font_retry.mjs
+```
+
+The tests use shorter timers against a local HTTP fixture. For release timing, keep the production thresholds. Record intentional faults separately from healthy startup trials because the standard benchmark rejects failed requests.

@@ -1,9 +1,15 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_gpu/droplets_ui_gpu.dart';
+import 'package:droplets_ui_gpu/src/gpu_atlas_scope.dart'
+    show
+        DropletGpuAtlasMember,
+        DropletGpuAtlasScopeController,
+        GpuAtlasBatchRenderer;
 
 Future<ui.Image> _solidImage(WidgetTester tester, Color color) async {
   final recorder = ui.PictureRecorder();
@@ -160,6 +166,114 @@ void main() {
     },
   );
 
+  testWidgets('null-rect member source uses full image inside cropped scope', (
+    tester,
+  ) async {
+    final source = await _solidImage(tester, const Color(0xFF224466));
+    const crop = Rect.fromLTWH(8, 8, 32, 32);
+    try {
+      await tester.pumpWidget(
+        _frame(
+          DropletGpuAtlasScope(
+            source: DropletImageSource(source, rect: crop),
+            onGpuError: (error, stack) {},
+            child: DropletGpuSurface(
+              size: const Size(64, 64),
+              source: DropletImageSource(source),
+              shape: const StadiumBorder(),
+              material: DropletMaterial.clear,
+              onGpuError: (error, stack) {},
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+      final surface = tester.widget<DropletSurface>(
+        find.byType(DropletSurface),
+      );
+      expect(surface.renderer, DropletRenderMode.explicit);
+      expect(surface.source!.image.isCloneOf(source), isTrue);
+      expect(surface.source!.region, const Rect.fromLTWH(0, 0, 64, 64));
+      expect(tester.takeException(), isNull);
+    } finally {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 20));
+      source.dispose();
+    }
+  });
+
+  testWidgets(
+    're-added member is rendered again after an in-flight batch skips it',
+    (tester) async {
+      final source = await _solidImage(tester, const Color(0xFF224466));
+      final renderer = _FakeAtlasRenderer();
+      final controller = DropletGpuAtlasScopeController(
+        DropletImageSource(source),
+        enabled: true,
+        onGpuError: null,
+        loadRenderer: () async => renderer,
+      );
+      final member = _RecordingAtlasMember();
+      final request = (
+        region: const Rect.fromLTWH(0, 0, 64, 64),
+        size: const Size(64, 64),
+        shape: const StadiumBorder(),
+        material: DropletMaterial.clear,
+        quality: DropletQuality.reference,
+        direction: TextDirection.ltr,
+        viewportClamp: null,
+      );
+      Future<void> pumpFrame() async {
+        tester.binding.scheduleFrame();
+        await tester.pump();
+      }
+
+      try {
+        controller.updateDpr(1);
+        controller.syncMember(member, request, 1);
+        await pumpFrame();
+        await pumpFrame();
+        expect(renderer.batchCalls, 1);
+        expect(renderer.pending, hasLength(1));
+
+        controller.removeMember(member);
+        controller.syncMember(member, request, 1);
+        renderer.pending.single.complete((
+          image: source.clone(),
+          tiles: const [Rect.fromLTWH(0, 0, 64, 64)],
+        ));
+        await tester.pump();
+        await pumpFrame();
+        await pumpFrame();
+
+        expect(renderer.batchCalls, 2);
+        expect(renderer.pending, hasLength(2));
+        expect(member.publishes, 0);
+
+        renderer.pending.last.complete((
+          image: source.clone(),
+          tiles: const [Rect.fromLTWH(0, 0, 64, 64)],
+        ));
+        await tester.pump();
+        await pumpFrame();
+        await pumpFrame();
+        expect(member.publishes, 1);
+      } finally {
+        for (final batch in renderer.pending) {
+          if (!batch.isCompleted) {
+            batch.complete((
+              image: source.clone(),
+              tiles: const [Rect.fromLTWH(0, 0, 64, 64)],
+            ));
+          }
+        }
+        controller.dispose();
+        await pumpFrame();
+        source.dispose();
+      }
+    },
+  );
+
   testWidgets('distinct-source member bypasses scope safely', (tester) async {
     final scopeSource = await _solidImage(tester, const Color(0xFF224466));
     final memberSource = await _solidImage(tester, const Color(0xFF662244));
@@ -181,7 +295,9 @@ void main() {
           ),
         ),
       );
-      final surface = tester.widget<DropletSurface>(find.byType(DropletSurface));
+      final surface = tester.widget<DropletSurface>(
+        find.byType(DropletSurface),
+      );
       expect(surface.renderer, DropletRenderMode.explicit);
       expect(surface.source!.image.isCloneOf(memberSource), isTrue);
       expect(surface.source!.image.isCloneOf(scopeSource), isFalse);
@@ -265,3 +381,47 @@ void main() {
 }
 
 void _recordNothing(Object error, StackTrace stack) {}
+
+typedef _PendingAtlasBatch = Completer<({ui.Image image, List<Rect> tiles})>;
+
+final class _FakeAtlasRenderer implements GpuAtlasBatchRenderer {
+  final pending = <_PendingAtlasBatch>[];
+  int batchCalls = 0;
+
+  @override
+  void setSource(ui.Image image) {}
+
+  @override
+  Future<({ui.Image image, List<Rect> tiles})> renderBatch({
+    required List<DropletGpuLensRequest> lenses,
+    required double dpr,
+    bool retain = false,
+  }) {
+    batchCalls++;
+    final completer = _PendingAtlasBatch();
+    pending.add(completer);
+    return completer.future;
+  }
+
+  @override
+  void close() {}
+}
+
+final class _RecordingAtlasMember implements DropletGpuAtlasMember {
+  int publishes = 0;
+
+  @override
+  void atlasPublish(
+    ui.Image image,
+    Rect tile,
+    DropletGpuLensRequest request,
+    int sourceRevision,
+    int generation,
+  ) {
+    publishes++;
+    image.dispose();
+  }
+
+  @override
+  void atlasClear() {}
+}

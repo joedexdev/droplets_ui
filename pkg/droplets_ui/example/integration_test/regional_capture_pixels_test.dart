@@ -13,6 +13,8 @@ import 'package:droplets_ui/src/foundation/droplet_scene_capture_plan.dart';
 // ignore: implementation_imports
 import 'package:droplets_ui/src/foundation/droplet_scene_regional_capture.dart';
 
+import 'native_test_helpers.dart';
+
 // Independent native pixel gate. From pkg/droplets_ui/example:
 // flutter test integration_test/regional_capture_pixels_test.dart -d windows
 //   --dart-define=LIQUID_REGION_CAPTURE_EXPERIMENT=true --reporter expanded
@@ -91,13 +93,8 @@ class _AsymmetricSource extends CustomPainter {
 Size _size(ui.Image image) =>
     Size(image.width.toDouble(), image.height.toDouble());
 
-Future<Uint8List> _rgba(ui.Image image) async {
-  // Compare native premultiplied RGBA, including alpha; no PNG round trip.
-  final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-  return Uint8List.fromList(
-    bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-  );
-}
+// Compare native premultiplied RGBA, including alpha; no PNG round trip.
+Future<Uint8List> _rgba(ui.Image image) => readRgba(image);
 
 Rect _pixels(Rect logical, double ratio) => Rect.fromLTRB(
   logical.left * ratio,
@@ -118,58 +115,23 @@ double _effectiveRatio(double requested, int budget) {
   return math.min(candidate, math.min(w / _stage.width, h / _stage.height));
 }
 
+typedef _Diff = PixelDifference;
+
 _Diff _sourceDiff(
   String kind,
   Uint8List full,
   Uint8List crop,
   int fullWidth,
   Rect r,
-) {
-  final width = r.width.toInt();
-  final height = r.height.toInt();
-  expect(crop.length, width * height * 4);
-  final diff = _Diff();
-  String? first;
-  for (var y = 0; y < height; y++) {
-    final offset = ((r.top.toInt() + y) * fullWidth + r.left.toInt()) * 4;
-    for (var i = 0; i < width * 4; i++) {
-      final a = full[offset + i];
-      final b = crop[y * width * 4 + i];
-      diff.add(a, b);
-      if (a != b && first == null) {
-        first = 'crop pixel (${i ~/ 4}, $y) channel ${i % 4}: $a != $b';
-      }
-    }
-  }
-  debugPrint('REGIONAL_PIXELS source[$kind] $diff first=$first');
-  return diff;
-}
-
-class _Diff {
-  final histogram = List<int>.filled(256, 0);
-  int count = 0, changed = 0, sum = 0, max = 0;
-  void add(int a, int b) {
-    final d = (a - b).abs();
-    histogram[d]++;
-    count++;
-    if (d != 0) changed++;
-    sum += d;
-    max = math.max(max, d);
-  }
-
-  double get mae => sum / count;
-  int get p95 {
-    var n = 0;
-    for (var i = 0; i < histogram.length; i++) {
-      n += histogram[i];
-      if (n >= (count * .95).ceil()) return i;
-    }
-    throw StateError('Empty difference histogram');
-  }
-
-  @override
-  String toString() => 'n=$count changed=$changed mae=$mae p95=$p95 max=$max';
-}
+) => cropDifference(
+  full,
+  crop,
+  fullWidth,
+  r,
+  countLabel: 'n',
+  checkCropLength: true,
+  logLabel: 'REGIONAL_PIXELS source[$kind]',
+);
 
 ({_Diff body, _Diff outside}) _compare(
   Uint8List a,
@@ -179,34 +141,18 @@ class _Diff {
   double dpr, {
   bool blockAlignOutside = false,
 }) {
-  final w = pixels.width.toInt(), h = pixels.height.toInt();
-  expect(a.length, w * h * 4);
-  expect(b.length, a.length);
-  final body = _Diff(), outside = _Diff();
-  var bounds = _pixels(rect, dpr).inflate(2);
-  if (blockAlignOutside) {
-    // On Apple Silicon Metal, 16-px MTLTextureCompressionTypeLossy macroblocks
-    // straddling the lens edge can shift pixels outside when the negative
-    // control intentionally alters lens pixels by ~179 levels.
-    bounds = Rect.fromLTRB(
-      (bounds.left / 16).floor() * 16.0,
-      (bounds.top / 16).floor() * 16.0,
-      (bounds.right / 16).ceil() * 16.0,
-      (bounds.bottom / 16).ceil() * 16.0,
-    );
-  }
-  for (var y = 0; y < h; y++) {
-    for (var x = 0; x < w; x++) {
-      final diff = bounds.contains(Offset(x + .5, y + .5)) ? body : outside;
-      final i = (y * w + x) * 4;
-      for (var c = 0; c < 4; c++) {
-        diff.add(a[i + c], b[i + c]);
-      }
-    }
-  }
-  expect(body.count, greaterThan(0));
-  expect(outside.count, greaterThan(0));
-  return (body: body, outside: outside);
+  final d = compareRegionPixels(
+    a,
+    b,
+    pixels.width.toInt(),
+    pixels.height.toInt(),
+    rect,
+    dpr,
+    blockAlignOutside: blockAlignOutside,
+    requireNonEmpty: true,
+    countLabel: 'n',
+  );
+  return (body: d.inside, outside: d.outside);
 }
 
 void main() {

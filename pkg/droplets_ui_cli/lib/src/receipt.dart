@@ -113,6 +113,12 @@ Receipt readReceipt(Directory root) {
       'Unrecognized .droplet/registry.lock.json shape. No files changed.',
     );
   }
+  final rawItems = decoded['items'] as List;
+  if (rawItems.any((item) => item is! String)) {
+    throw const FormatException(
+      'Unrecognized .droplet/registry.lock.json shape. No files changed.',
+    );
+  }
   final origins = decoded['origins'] is Map
       ? decoded['origins'] as Map
       : const {};
@@ -125,7 +131,7 @@ Receipt readReceipt(Directory root) {
         ? decoded['reference'] as String
         : '',
     origins: origins.map((k, v) => MapEntry(k.toString(), v.toString())),
-    items: (decoded['items'] as List).whereType<String>().toList(),
+    items: rawItems.cast<String>().toList(),
     files: (decoded['files'] as Map).map(
       (k, v) => MapEntry(k.toString(), v.toString()),
     ),

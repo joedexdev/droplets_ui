@@ -90,7 +90,7 @@ const catalogReferenceDependency =
 const catalogReferenceInstall =
     "import 'package:flutter/widgets.dart';\nimport 'package:droplets_ui/droplets_ui.dart';";
 const catalogReferencePackageNote =
-    'The droplets_ui 0.2.0-dev.4 development prerelease requires '
+    'The droplets_ui 0.2.0-dev.5 development prerelease requires '
     'Dart ^3.14.4 and Flutter >=3.50.4; its runtime dependencies are Flutter '
     'and intl. No Material UI package is required.';
 
@@ -2455,7 +2455,7 @@ const Map<String, CatalogReferenceGuide> catalogReferenceGuides = {
       ),
       CatalogReferenceSection(
         "Development preview",
-        "This Gallery documents droplets_ui 0.2.0-dev.4, a development prerelease. Use the live previews and Source tabs to inspect real usage, test on your target platforms and keep a readable interactive fallback; reduced motion and high contrast intentionally change presentation.",
+        "This Gallery documents droplets_ui 0.2.0-dev.5, a development prerelease. Use the live previews and Source tabs to inspect real usage, test on your target platforms and keep a readable interactive fallback; reduced motion and high contrast intentionally change presentation.",
       ),
     ],
   ),

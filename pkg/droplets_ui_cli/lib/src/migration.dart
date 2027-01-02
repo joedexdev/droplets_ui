@@ -13,7 +13,7 @@ import 'support.dart';
 const _legacy = '.liquid/registry.lock.json';
 const _current = '.droplet/registry.lock.json';
 const _backup = '.droplet/migration-v1.backup.json';
-const _version = '0.2.0-dev.1';
+const _version = '0.2.0-dev.5';
 
 /// Resolve consumers against the old dependencies before replacing any source.
 /// Stage the new registry in a scratch app and commit all changes together.
@@ -38,8 +38,18 @@ Future<int> migrate(List<String> args, void Function(String) say) async {
   if (spec == null) {
     throw const FormatException('Expected an app pubspec.yaml.');
   }
-  final yaml = loadYaml(spec) as YamlMap;
-  final dependency = yaml['dependencies']?['droplets_ui'];
+  final loaded = loadYaml(spec);
+  if (loaded is! YamlMap) {
+    throw const FormatException('Expected a pubspec.yaml mapping.');
+  }
+  final yaml = loaded;
+  final dependencies = yaml['dependencies'];
+  if (dependencies != null && dependencies is! YamlMap) {
+    throw const FormatException(
+      'Expected pubspec dependencies to be a YAML mapping.',
+    );
+  }
+  final dependency = dependencies is YamlMap ? dependencies['droplets_ui'] : null;
   if (old == null && (read(_current) != null || dependency == null)) {
     say('No legacy installation found.');
     return 0;
@@ -130,8 +140,30 @@ Future<int> migrate(List<String> args, void Function(String) say) async {
     } finally {
       temp.deleteSync(recursive: true);
     }
-  } else if (dependency is String) {
-    final constraint = VersionConstraint.parse(dependency);
+  } else if (dependency != null) {
+    final overrides = yaml['dependency_overrides'];
+    if (overrides != null &&
+        (overrides is! YamlMap || overrides.containsKey('droplets_ui'))) {
+      throw const FormatException(
+        'This migration requires a hosted droplets_ui dependency without an override. '
+        'Resolve dependency_overrides first. No files changed.',
+      );
+    }
+    if (dependency is! String) {
+      throw const FormatException(
+        'This migration only supports a hosted droplets_ui dependency. '
+        'Update the path or git dependency to 0.2 manually. No files changed.',
+      );
+    }
+    final VersionConstraint constraint;
+    try {
+      constraint = VersionConstraint.parse(dependency);
+    } on FormatException {
+      throw FormatException(
+        'Invalid dependencies.droplets_ui constraint: $dependency. '
+        'No files changed.',
+      );
+    }
     if (!constraint.allows(Version.parse(_version))) {
       if (!constraint.allowsAny(
         VersionConstraint.parse('>=0.1.0-dev.1 <0.2.0-dev.1'),

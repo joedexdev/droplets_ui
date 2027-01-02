@@ -129,10 +129,12 @@ class _CounterDemoState extends State<AnimatedCounterDemo> {
                 alignment: WrapAlignment.center,
                 children: [
                   for (final range in _ranges)
-                    _RangeChip(
+                    _Chip(
                       label: range.$2,
                       selected: range.$1 == _range,
                       onPressed: () => setState(() => _range = range.$1),
+                      minimumSize: const Size(48, 48),
+                      fontSize: 13,
                     ),
                 ],
               );
@@ -145,17 +147,21 @@ class _CounterDemoState extends State<AnimatedCounterDemo> {
           runSpacing: 6,
           alignment: WrapAlignment.center,
           children: [
-            _DemoToggle(
+            _Chip(
               label: 'Slow',
               semanticsLabel: 'Slow roll',
-              value: _slow,
-              onChanged: (value) => setState(() => _slow = value),
+              selected: _slow,
+              onPressed: () => setState(() => _slow = !_slow),
+              minimumSize: const Size(0, 32),
+              fontSize: 12,
             ),
-            _DemoToggle(
+            _Chip(
               label: 'Reduce',
               semanticsLabel: 'Reduce motion',
-              value: _reduce,
-              onChanged: (value) => setState(() => _reduce = value),
+              selected: _reduce,
+              onPressed: () => setState(() => _reduce = !_reduce),
+              minimumSize: const Size(0, 32),
+              fontSize: 12,
             ),
           ],
         ),
@@ -164,26 +170,33 @@ class _CounterDemoState extends State<AnimatedCounterDemo> {
   }
 }
 
-class _RangeChip extends StatelessWidget {
-  const _RangeChip({
+class _Chip extends StatelessWidget {
+  const _Chip({
     required this.label,
     required this.selected,
     required this.onPressed,
+    required this.minimumSize,
+    required this.fontSize,
+    this.semanticsLabel,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onPressed;
+  final Size minimumSize;
+  final double fontSize;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
     final colors = DropletPalette.of(context);
+    final text = Text(label, softWrap: false);
     return DropletActionTarget(
       selected: selected,
       onPressed: onPressed,
       style: DropletButtonStyle(
         shape: const WidgetStatePropertyAll(StadiumBorder()),
-        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+        minimumSize: WidgetStatePropertyAll(minimumSize),
         padding: const WidgetStatePropertyAll(
           EdgeInsets.symmetric(horizontal: 12),
         ),
@@ -198,59 +211,17 @@ class _RangeChip extends StatelessWidget {
               ? colors.onSecondaryContainer
               : colors.onSurface,
         ),
-        textStyle: const WidgetStatePropertyAll(
-          TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        textStyle: WidgetStatePropertyAll(
+          TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600),
         ),
       ),
-      child: Text(label, softWrap: false),
-    );
-  }
-}
-
-class _DemoToggle extends StatelessWidget {
-  const _DemoToggle({
-    required this.label,
-    required this.semanticsLabel,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label, semanticsLabel;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = DropletPalette.of(context);
-    return DropletActionTarget(
-      selected: value,
-      onPressed: () => onChanged(!value),
-      style: DropletButtonStyle(
-        shape: const WidgetStatePropertyAll(StadiumBorder()),
-        minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
-        padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 12),
-        ),
-        side: WidgetStatePropertyAll(BorderSide(color: colors.outlineVariant)),
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? colors.secondaryContainer
-              : colors.surface,
-        ),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? colors.onSecondaryContainer
-              : colors.onSurface,
-        ),
-        textStyle: const WidgetStatePropertyAll(
-          TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-        ),
-      ),
-      child: Semantics(
-        label: semanticsLabel,
-        excludeSemantics: true,
-        child: Text(label, softWrap: false),
-      ),
+      child: semanticsLabel == null
+          ? text
+          : Semantics(
+              label: semanticsLabel,
+              excludeSemantics: true,
+              child: text,
+            ),
     );
   }
 }

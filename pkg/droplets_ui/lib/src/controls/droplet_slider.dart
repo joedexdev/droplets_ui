@@ -105,16 +105,17 @@ class _DropletSliderState extends State<DropletSlider>
   /// drags relative to the value it found.
   void _pointerDown(PointerDownEvent event) {
     if (!_enabled ||
-        _pointer != null ||
+        _drag != null ||
         (event.buttons & kPrimaryButton) == 0 ||
         _width <= 0 ||
         !_width.isFinite) {
       return;
     }
-    _pointer = event.pointer;
-    _before = widget.value;
-    _downX = event.localPosition.dx;
-    _moved = false;
+    final drag = _drag = _SliderDrag(
+      event.pointer,
+      event.localPosition.dx,
+      widget.value,
+    );
     _start();
     _setPressed(true);
     final unit = widget.trackHeight / 32;
@@ -127,47 +128,39 @@ class _DropletSliderState extends State<DropletSlider>
     final center = _rtl ? _width - logical : logical;
     final x = event.localPosition.dx;
     final rawFraction = ((_rtl ? _width - x : x) / _width).clamp(0.0, 1.0);
-    if ((x - center).abs() > lensWidth / 2 + 8 * unit) {
-      _startFraction = rawFraction;
-      _requestValue(_valueForFraction(rawFraction));
-    } else {
-      _startFraction = _fraction;
-    }
+    final far = (x - center).abs() > lensWidth / 2 + 8 * unit;
+    drag.startFraction = far ? rawFraction : _fraction;
+    if (far) _requestValue(_valueForFraction(rawFraction));
   }
 
   void _dragTo(double localX) {
-    if (_pointer == null || !_enabled || _downX == null) return;
-    final dx = localX - _downX!;
-    if (!_moved && dx.abs() > 3) _moved = true;
-    final fraction = ((_startFraction ?? _fraction) + dx / _width).clamp(
+    final drag = _drag;
+    if (drag == null || !_enabled) return;
+    final dx = localX - drag.downX;
+    if (!drag.moved && dx.abs() > 3) drag.moved = true;
+    final fraction = (drag.startFraction + (_rtl ? -dx : dx) / _width).clamp(
       0.0,
       1.0,
     );
     _requestValue(_valueForFraction(fraction));
   }
 
-  // Pointer capture in RangeSlider.tsx tracks every move immediately, before
-  // any platform drag threshold; the horizontal recognizer below only keeps
-  // ancestor scrollables from claiming the gesture.
+  // Pointer capture tracks every owned move immediately, before any drag
+  // threshold; the recognizer only claims the arena and cancels on scroll.
   void _pointerMove(PointerMoveEvent event) {
-    if (event.pointer != _pointer) return;
+    if (event.pointer != _drag?.pointer) return;
     _dragTo(event.localPosition.dx);
   }
 
   void _finishPointer({required bool cancelled}) {
-    if (_pointer == null) return;
-    final before = _before;
-    final moved = _moved;
-    _pointer = null;
-    _downX = null;
-    _startFraction = null;
-    _before = null;
-    _moved = false;
+    final drag = _drag;
+    if (drag == null) return;
+    _drag = null;
     _setPressed(false);
-    if (cancelled && !moved && before != null) {
-      final changed = widget.value != before;
-      _request = before;
-      if (changed) widget.onChanged?.call(before);
+    if (cancelled && !drag.moved) {
+      final changed = _request != drag.before || widget.value != drag.before;
+      _request = drag.before;
+      if (changed) widget.onChanged?.call(drag.before);
     }
     _end();
   }
@@ -180,9 +173,7 @@ class _DropletSliderState extends State<DropletSlider>
   DropletMotion _motion = DropletMotion.elastic;
   bool _reduced = false, _pressed = false, _focused = false;
   double _stretch = 0, _width = 0;
-  int? _pointer;
-  double? _downX, _startFraction, _before;
-  bool _moved = false;
+  _SliderDrag? _drag;
   bool get _enabled => widget.onChanged != null && widget.max > widget.min;
   bool get _rtl => Directionality.of(context) == TextDirection.rtl;
   double get _fraction => widget.max > widget.min
@@ -213,12 +204,8 @@ class _DropletSliderState extends State<DropletSlider>
     _motion = widget.motion ?? DropletTheme.of(context).motion;
     if (!_enabled) {
       _pressed = false;
-      _pointer = null;
+      _drag = null;
       _request = null;
-      _downX = null;
-      _startFraction = null;
-      _before = null;
-      _moved = false;
     }
     if (oldWidget.value != widget.value ||
         oldWidget.min != widget.min ||
@@ -402,23 +389,16 @@ class _DropletSliderState extends State<DropletSlider>
                     onPointerDown: _enabled ? _pointerDown : null,
                     onPointerMove: _pointerMove,
                     onPointerUp: (event) {
-                      if (_pointer != event.pointer) return;
+                      if (_drag?.pointer != event.pointer) return;
                       _finishPointer(cancelled: false);
                     },
                     onPointerCancel: (event) {
-                      if (_pointer != event.pointer) return;
+                      if (_drag?.pointer != event.pointer) return;
                       _finishPointer(cancelled: true);
                     },
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       excludeFromSemantics: true,
-                      dragStartBehavior: DragStartBehavior.down,
-                      onHorizontalDragStart: _enabled
-                          ? (details) => _dragTo(details.localPosition.dx)
-                          : null,
-                      onHorizontalDragUpdate: _enabled
-                          ? (details) => _dragTo(details.localPosition.dx)
-                          : null,
                       onHorizontalDragCancel: _enabled
                           ? () => _finishPointer(cancelled: true)
                           : null,
@@ -493,4 +473,12 @@ class _DropletSliderState extends State<DropletSlider>
     _frame.dispose();
     super.dispose();
   }
+}
+
+class _SliderDrag {
+  _SliderDrag(this.pointer, this.downX, this.before);
+  final int pointer;
+  final double downX, before;
+  double startFraction = 0;
+  bool moved = false;
 }

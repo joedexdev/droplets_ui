@@ -203,10 +203,9 @@ void main() {
         expect(source().region, unmarkedSource.region);
         final opticalNoMark = await _shot(tester, stage, '$name-bend-no-mark');
 
-        expect(optical.width, flat.width);
-        expect(optical.height, flat.height);
-        expect(opticalNoMark.width, optical.width);
-        expect(flatNoMark.height, optical.height);
+        for (final frame in [flat, opticalNoMark, flatNoMark]) {
+          expect((frame.width, frame.height), (optical.width, optical.height));
+        }
         var changedMarkPixels = 0, changedInterior = 0, exteriorMax = 0;
         var sum = 0, count = 0;
         for (var y = 0; y < optical.height; y++) {

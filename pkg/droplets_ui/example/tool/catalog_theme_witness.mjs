@@ -6,6 +6,7 @@
 export const THEME_WITNESS_VERSION = 'catalog-theme-witness/1';
 export const THEME_LABEL = 'Cycle light, dark and system theme';
 export const THEME_LUMINANCE_DELTA = 64;
+export const THEME_LIGHT_LUMINANCE_FLOOR = 128;
 export const THEME_WITNESS_TIMEOUT_MS = 8000;
 export const THEME_WITNESS_INTERVAL_MS = 100;
 
@@ -61,6 +62,13 @@ export function decideThemeWitness({
         delta,
       };
     }
+  } else if (frameLuminance < THEME_LIGHT_LUMINANCE_FLOOR) {
+    return {
+      accepted: false,
+      reason: 'stale-light-frame',
+      luminance: frameLuminance,
+      delta,
+    };
   }
   return {
     accepted: true,

@@ -133,22 +133,7 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
                     ),
                     _check('Sidebar', _sidebar),
                     _check('Preview', _preview),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: SizedBox(
-                        height: 9,
-                        child: Center(
-                          child: ColoredBox(
-                            color: DropletPalette.of(context).onSurface
-                                .withValues(alpha: .15),
-                            child: const SizedBox(
-                              width: double.infinity,
-                              height: 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    const DropletPopupMenuDivider(height: 9),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
                       child: Text(
@@ -163,22 +148,7 @@ class _MenuOptionsDemoState extends State<MenuOptionsDemo> {
                     ),
                     for (final value in ['Name', 'Date modified', 'Size'])
                       _radio(value),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: SizedBox(
-                        height: 9,
-                        child: Center(
-                          child: ColoredBox(
-                            color: DropletPalette.of(context).onSurface
-                                .withValues(alpha: .15),
-                            child: const SizedBox(
-                              width: double.infinity,
-                              height: 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    const DropletPopupMenuDivider(height: 9),
                     DropletMenuItemButton(
                       shortcut: shortcut,
                       onPressed: _refresh,

@@ -9,16 +9,13 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/controls/droplet_slide_membrane.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _enabled = bool.fromEnvironment('LIQUID_SLIDE_MEMBRANE_NATIVE');
 const _out = String.fromEnvironment('LIQUID_RESULT_DIR');
 const _thumb = ValueKey('slide-confirm-thumb');
 
-Future<Uint8List> _rgba(ui.Image image) async {
-  final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-  return Uint8List.fromList(
-    data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-  );
-}
+Future<Uint8List> _rgba(ui.Image image) => readRgba(image);
 
 Future<({Uint8List pixels, int width, int height})> _capture(
   WidgetTester tester,

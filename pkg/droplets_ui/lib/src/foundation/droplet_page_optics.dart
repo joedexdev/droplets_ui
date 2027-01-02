@@ -1,7 +1,6 @@
 // Isolated CPU reference for page optics. No Flutter or image ownership.
 // Upstream MIT: bilalgursen/liquid-glass, pinned
 // 54339a38f2c8df4fd52243ece1e813cc4eeeaa86.
-// Not wired to a shader, surface, or capture path.
 import 'dart:math' as math;
 
 typedef PagePoint = ({double x, double y});
@@ -17,6 +16,22 @@ double _square(double x) => x * x;
 double _length(double x, double y) => math.sqrt(x * x + y * y);
 double _mix(double a, double b, double t) => a + (b - a) * t;
 double _pow(double x, double y) => math.pow(x, y).toDouble();
+
+double pageWaveReach(PageWaveField field, PagePoint origin, double tilt) {
+  final squash = field.ring ? 1.0 : 1.4;
+  final cs = math.cos(tilt), sn = math.sin(tilt);
+  final w = field.width / field.scale, h = field.height / field.scale;
+  var reach = 0.0;
+  for (var i = 0; i < 4; i++) {
+    final dx = ((i & 1) == 0 ? 0.0 : w) - origin.x;
+    final dy = ((i & 2) == 0 ? 0.0 : h) - origin.y;
+    reach = math.max(
+      reach,
+      _length((cs * dx + sn * dy) * squash, -sn * dx + cs * dy),
+    );
+  }
+  return reach;
+}
 
 // Explicit finite bounds keep the CPU oracle out of overflow/degenerate
 // domains. These are implementation safety limits, not upstream constants.
@@ -416,18 +431,7 @@ final class PageWaveField {
     final length = sideways ? src.height : src.width;
     final tilt = sideways ? math.pi / 2 : 0.0;
     final squash = ring ? 1.0 : 1.4;
-    var reach = 0.0;
-    for (var i = 0; i < 4; i++) {
-      final dx = ((i & 1) != 0 ? width / scale : 0) - ox;
-      final dy = ((i & 2) != 0 ? height / scale : 0) - oy;
-      reach = math.max(
-        reach,
-        _length(
-          (math.cos(tilt) * dx + math.sin(tilt) * dy) * squash,
-          -math.sin(tilt) * dx + math.cos(tilt) * dy,
-        ),
-      );
-    }
+    final reach = pageWaveReach(this, (x: ox, y: oy), tilt);
     final crossed = reach + (swell + 60) * squash;
     final radius = _mix(start, crossed + 100, moved);
     final settling = 1 - pageSmooth(.2, .55, x);

@@ -3,13 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
+import '../physics/droplet_accessible_motion.dart';
 import '../theme/droplet_theme.dart';
 import 'droplet_validation_motion.dart';
-
-bool dropletInputReduced(BuildContext context) =>
-    (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
-    (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
-    !DropletTheme.of(context).motion.enabled;
 
 /// The native error slot retains its text and semantics even after the
 /// decorative pill has faded. Independent native motion rests at an identical
@@ -66,7 +62,7 @@ class _DropletInputErrorPillState extends State<DropletInputErrorPill>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduced = dropletInputReduced(context);
+    final reduced = dropletReducedMotion(context);
     if (reduced && !_reduced) {
       _clock.stop();
       _clock.value = 1;

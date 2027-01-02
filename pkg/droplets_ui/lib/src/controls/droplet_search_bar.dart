@@ -72,6 +72,10 @@ class DropletSearchBar extends StatelessWidget {
   ///
   /// Up to four layers bud out at idle when enough room remains for the
   /// editor. All layers remain searchable and appear as result chips.
+  ///
+  /// Treat the layer, item and keyword lists as immutable. While providers
+  /// answer, the panel reuses local results for the current query. To refresh
+  /// those results, rebuild with a new list containing the changed layer.
   const DropletSearchBar.layered({
     super.key,
     required List<DropletSearchLayer> layers,
@@ -198,9 +202,6 @@ class DropletSearchBar extends StatelessWidget {
       );
     }
     final native = _PlainSearch(owner: this);
-    final registration = glassId == null
-        ? null
-        : DropletAutoMergeScope.registrationOf(context, this);
     final focus = focusNode;
     if (glassId == null || focus == null) {
       return DropletControlSurface(
@@ -209,6 +210,7 @@ class DropletSearchBar extends StatelessWidget {
         child: native,
       );
     }
+    final registration = DropletAutoMergeScope.registrationOf(context, this);
     // Keep the caller-owned native editor and its focus node in their
     // original element slot. Focused editing restores independent optics.
     final compatible =

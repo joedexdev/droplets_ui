@@ -1,12 +1,12 @@
 import 'dart:io';
-import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui_example/main.dart' as gallery;
+
+import 'native_test_helpers.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -22,27 +22,8 @@ void main() {
       tester.view.physicalSize = size;
       addTearDown(tester.view.reset);
 
-      Future<void> capture(String name) async {
-        if (output == null) return;
-        final layer =
-            tester.binding.renderViews.single.debugLayer! as OffsetLayer;
-        await tester.runAsync(() async {
-          final frame = await layer.toImage(Offset.zero & size);
-          try {
-            final bytes = (await frame.toByteData(
-              format: ui.ImageByteFormat.png,
-            ))!;
-            await File('${output.path}/$name.png').writeAsBytes(
-              bytes.buffer.asUint8List(
-                bytes.offsetInBytes,
-                bytes.lengthInBytes,
-              ),
-            );
-          } finally {
-            frame.dispose();
-          }
-        });
-      }
+      Future<void> capture(String name) =>
+          captureLayerPng(tester, output, name, size);
 
       void recordColors(InlineSpan span, Set<Color> colors) {
         if (span.style?.color case final color?) colors.add(color);

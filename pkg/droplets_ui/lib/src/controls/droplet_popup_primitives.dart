@@ -35,28 +35,6 @@ abstract final class DropletPopupGlass {
         ),
       );
 
-  /// Upstream CARD glass material for radial-bend panels (`DropletSurface` /
-  /// `DropletCard` fallback & submenus).
-  static DropletMaterial cardRadialMaterial(Brightness brightness) =>
-      DropletMaterial(
-        tint: brightness == Brightness.dark
-            ? const Color(0x99000000)
-            : const Color(0x99FFFFFF),
-        blurSigma: 10.25,
-        optics: const DropletOptics(
-          bendMode: DropletBendMode.radial,
-          frostMix: 0.89,
-          frostEdge: 1.15,
-          saturation: 1.5,
-          refraction: 1.0,
-          bendDepth: 0.7,
-          bendCurve: 12,
-          dispersion: 0,
-          magnify: 0,
-          light: 0,
-        ),
-      );
-
   /// Upstream 0.3px glass hairline border (`black/8%` light, `white/79%` dark).
   static BorderSide hairlineSide(Brightness brightness) => BorderSide(
     color: brightness == Brightness.dark
@@ -101,12 +79,6 @@ abstract final class DropletPopupGlass {
             offset: Offset(0, 3),
           ),
         ];
-
-  /// Upstream Tailwind red-600 (light) / red-400 (dark) for destructive rows.
-  static Color destructiveColor(Brightness brightness) =>
-      brightness == Brightness.dark
-      ? const Color(0xFFFF6467)
-      : const Color(0xFFE7000B);
 }
 
 /// Interactive liquid-glass trigger backing for anchored popups (Select,

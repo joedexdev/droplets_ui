@@ -438,15 +438,23 @@ def required_shader_assets(project, prepared):
     if project=='baseline':
         return []
     package = SPEC[project][0]
-    pubspec = (prepared/'dependency/pubspec.yaml').read_text(encoding='utf8')
-    match = re.search(r'(?m)^  shaders:\s*\n((?:    - [^\n]+\n?)+)',pubspec)
-    require(match, f'Missing pinned shader declarations: {project}')
+    lines = (prepared/'dependency/pubspec.yaml').read_text(encoding='utf8').splitlines()
+    header = next((i for i,line in enumerate(lines)
+                   if re.match(r'^  shaders:\s*(?:#.*)?$',line)),None)
+    require(header is not None, f'Missing pinned shader declarations: {project}')
     shaders = []
-    for line in match[1].splitlines():
-        name = line.strip()[2:].strip()
+    for line in lines[header+1:]:
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        if not line.startswith('    '):
+            break
+        match = re.match(r'^    - ([^#\s][^#]*?)\s*(?:#.*)?$',line)
+        require(match,'Unexpected shader declaration')
+        name = match[1].strip()
         require(name.endswith('.frag'),'Unexpected shader declaration')
         key = name if name.startswith('packages/') else f'packages/{package}/{name}'
         shaders.append(f'data/flutter_assets/{key}')
+    require(shaders, f'Missing pinned shader declarations: {project}')
     return shaders
 
 

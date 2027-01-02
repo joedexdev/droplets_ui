@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
+import '../../test/support/image_allocation_observer.dart';
+
 void main() {
   testWidgets(
     'explicit siblings filter once and release after the last paint',
@@ -23,13 +25,7 @@ void main() {
 
       // A 64px source mapped to 32 logical pixels has sigma 16 in texels.
       // The prefilter halves each axis, distinct from the 64px source handles.
-      final created = <ui.Image>[];
-      final previous = ui.Image.onCreate;
-      ui.Image.onCreate = (image) {
-        previous?.call(image);
-        if (image.width == 32 && image.height == 32) created.add(image);
-      };
-      addTearDown(() => ui.Image.onCreate = previous);
+      final created = observeImageAllocations(32, 32);
 
       Future<void> show(List<int> ids, ui.Image input) => tester.pumpWidget(
         Directionality(
@@ -95,13 +91,7 @@ void main() {
       upWindows: 1,
     );
     addTearDown(controller.dispose);
-    final blurs = <ui.Image>[];
-    final previous = ui.Image.onCreate;
-    ui.Image.onCreate = (image) {
-      previous?.call(image);
-      if (image.width == 32 && image.height == 32) blurs.add(image);
-    };
-    addTearDown(() => ui.Image.onCreate = previous);
+    final blurs = observeImageAllocations(32, 32);
     Future<void> show(DropletQuality quality) => tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,

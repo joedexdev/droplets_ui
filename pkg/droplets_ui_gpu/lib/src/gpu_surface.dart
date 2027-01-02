@@ -241,13 +241,18 @@ class _DropletGpuSurfaceState extends State<DropletGpuSurface>
     });
   }
 
-  void _clearAtlasState() {
+  ui.Image? _resetAtlasState() {
     final old = _atlasImage;
     _atlasImage = null;
     _atlasTile = null;
     _atlasPublishedRequest = null;
     _atlasPublishedRevision = null;
     _atlasPublishedGeneration = null;
+    return old;
+  }
+
+  void _clearAtlasState() {
+    final old = _resetAtlasState();
     if (old != null) _retireImage(old);
   }
 
@@ -283,12 +288,7 @@ class _DropletGpuSurfaceState extends State<DropletGpuSurface>
 
   @override
   void atlasClear() {
-    final old = _atlasImage;
-    _atlasImage = null;
-    _atlasTile = null;
-    _atlasPublishedRequest = null;
-    _atlasPublishedRevision = null;
-    _atlasPublishedGeneration = null;
+    final old = _resetAtlasState();
     if (mounted) setState(() {});
     old?.dispose();
   }
@@ -322,7 +322,7 @@ class _DropletGpuSurfaceState extends State<DropletGpuSurface>
             final compatible =
                 memberSource == null ||
                 atlasScope.sourceMatches(memberSource.image);
-            final candidateRegion = memberSource?.rect ?? atlasScope.region;
+            final candidateRegion = memberSource?.region ?? atlasScope.region;
             if (atlasScope.enabled &&
                 atlasScope.hasValidSource &&
                 scopeSource != null &&
@@ -517,12 +517,7 @@ class _DropletGpuSurfaceState extends State<DropletGpuSurface>
     _atlasController?.removeMember(this);
     _atlasController = null;
     _atlasRequest = null;
-    _atlasImage?.dispose();
-    _atlasImage = null;
-    _atlasTile = null;
-    _atlasPublishedRequest = null;
-    _atlasPublishedRevision = null;
-    _atlasPublishedGeneration = null;
+    _resetAtlasState()?.dispose();
     _generation++;
     _source?.dispose();
     _published?.dispose();

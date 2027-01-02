@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
@@ -84,6 +85,44 @@ class DropletButton extends StatefulWidget {
     this.shadows = true,
   });
 
+  DropletButton._icon(
+    this._kind, {
+    super.key,
+    required this.onPressed,
+    required Widget icon,
+    required Widget label,
+    this.onLongPress,
+    this.onHover,
+    this.onFocusChange,
+    this.style,
+    this.size,
+    this.variant,
+    this.focusNode,
+    this.autofocus = false,
+    this.material,
+    this.motion,
+    this.statesController,
+    this.semanticLabel,
+    this.pull = true,
+    this.shadows = true,
+    double iconGap = 8,
+  }) : tooltip = null,
+       glassId = null,
+       child = Row(
+         mainAxisSize: MainAxisSize.min,
+         children: [
+           DropletContentSwap(motion: motion, child: icon),
+           iconGap == 8 ? const SizedBox(width: 8) : SizedBox(width: iconGap),
+           Flexible(
+             child: DropletContentSwap(
+               motion: motion,
+               animateLabelSize: true,
+               child: label,
+             ),
+           ),
+         ],
+       );
+
   DropletButton.icon({
     Key? key,
     required VoidCallback? onPressed,
@@ -104,9 +143,12 @@ class DropletButton extends StatefulWidget {
     bool pull = true,
     bool shadows = true,
     double iconGap = 8,
-  }) : this(
+  }) : this._icon(
+         _ButtonVariant.standard,
          key: key,
          onPressed: onPressed,
+         icon: icon,
+         label: label,
          onLongPress: onLongPress,
          onHover: onHover,
          onFocusChange: onFocusChange,
@@ -121,20 +163,7 @@ class DropletButton extends StatefulWidget {
          semanticLabel: semanticLabel,
          pull: pull,
          shadows: shadows,
-         child: Row(
-           mainAxisSize: MainAxisSize.min,
-           children: [
-             DropletContentSwap(motion: motion, child: icon),
-             SizedBox(width: iconGap),
-             Flexible(
-               child: DropletContentSwap(
-                 motion: motion,
-                 animateLabelSize: true,
-                 child: label,
-               ),
-             ),
-           ],
-         ),
+         iconGap: iconGap,
        );
 
   final VoidCallback? onPressed;
@@ -266,54 +295,24 @@ class DropletFilledButton extends DropletButton {
   }) : super._variant(_ButtonVariant.filled);
 
   DropletFilledButton.icon({
-    Key? key,
-    required VoidCallback? onPressed,
-    required Widget icon,
-    required Widget label,
-    VoidCallback? onLongPress,
-    ValueChanged<bool>? onHover,
-    ValueChanged<bool>? onFocusChange,
-    DropletButtonStyle? style,
-    DropletSize? size,
-    DropletButtonVariant? variant,
-    FocusNode? focusNode,
-    bool autofocus = false,
-    DropletMaterial? material,
-    DropletMotion? motion,
-    WidgetStatesController? statesController,
-    String? semanticLabel,
-    bool shadows = true,
-  }) : this(
-         key: key,
-         onPressed: onPressed,
-         onLongPress: onLongPress,
-         onHover: onHover,
-         onFocusChange: onFocusChange,
-         style: style,
-         size: size,
-         variant: variant,
-         focusNode: focusNode,
-         autofocus: autofocus,
-         material: material,
-         motion: motion,
-         statesController: statesController,
-         semanticLabel: semanticLabel,
-         shadows: shadows,
-         child: Row(
-           mainAxisSize: MainAxisSize.min,
-           children: [
-             DropletContentSwap(motion: motion, child: icon),
-             const SizedBox(width: 8),
-             Flexible(
-               child: DropletContentSwap(
-                 motion: motion,
-                 animateLabelSize: true,
-                 child: label,
-               ),
-             ),
-           ],
-         ),
-       );
+    super.key,
+    required super.onPressed,
+    required super.icon,
+    required super.label,
+    super.onLongPress,
+    super.onHover,
+    super.onFocusChange,
+    super.style,
+    super.size,
+    super.variant,
+    super.focusNode,
+    super.autofocus,
+    super.material,
+    super.motion,
+    super.statesController,
+    super.semanticLabel,
+    super.shadows,
+  }) : super._icon(_ButtonVariant.filled);
 
   /// Tonal filled liquid button matching Material 3 [FilledButton.tonal].
   const DropletFilledButton.tonal({
@@ -338,56 +337,25 @@ class DropletFilledButton extends DropletButton {
 
   /// Tonal filled liquid button with a leading icon, matching [FilledButton.tonalIcon].
   DropletFilledButton.tonalIcon({
-    Key? key,
-    required VoidCallback? onPressed,
-    required Widget icon,
-    required Widget label,
-    VoidCallback? onLongPress,
-    ValueChanged<bool>? onHover,
-    ValueChanged<bool>? onFocusChange,
-    DropletButtonStyle? style,
-    DropletSize? size,
-    DropletButtonVariant? variant,
-    FocusNode? focusNode,
-    bool autofocus = false,
-    DropletMaterial? material,
-    DropletMotion? motion,
-    WidgetStatesController? statesController,
-    String? semanticLabel,
-    bool pull = true,
-    bool shadows = true,
-  }) : this.tonal(
-         key: key,
-         onPressed: onPressed,
-         onLongPress: onLongPress,
-         onHover: onHover,
-         onFocusChange: onFocusChange,
-         style: style,
-         size: size,
-         variant: variant,
-         focusNode: focusNode,
-         autofocus: autofocus,
-         material: material,
-         motion: motion,
-         statesController: statesController,
-         semanticLabel: semanticLabel,
-         pull: pull,
-         shadows: shadows,
-         child: Row(
-           mainAxisSize: MainAxisSize.min,
-           children: [
-             DropletContentSwap(motion: motion, child: icon),
-             const SizedBox(width: 8),
-             Flexible(
-               child: DropletContentSwap(
-                 motion: motion,
-                 animateLabelSize: true,
-                 child: label,
-               ),
-             ),
-           ],
-         ),
-       );
+    super.key,
+    required super.onPressed,
+    required super.icon,
+    required super.label,
+    super.onLongPress,
+    super.onHover,
+    super.onFocusChange,
+    super.style,
+    super.size,
+    super.variant,
+    super.focusNode,
+    super.autofocus,
+    super.material,
+    super.motion,
+    super.statesController,
+    super.semanticLabel,
+    super.pull,
+    super.shadows,
+  }) : super._icon(_ButtonVariant.tonal);
 
   /// A [DropletButtonStyle] of constant overrides, matching
   /// [DropletButton.styleFrom].
@@ -445,54 +413,24 @@ class DropletOutlinedButton extends DropletButton {
   }) : super._variant(_ButtonVariant.outlined);
 
   DropletOutlinedButton.icon({
-    Key? key,
-    required VoidCallback? onPressed,
-    required Widget icon,
-    required Widget label,
-    VoidCallback? onLongPress,
-    ValueChanged<bool>? onHover,
-    ValueChanged<bool>? onFocusChange,
-    DropletButtonStyle? style,
-    DropletSize? size,
-    DropletButtonVariant? variant,
-    FocusNode? focusNode,
-    bool autofocus = false,
-    DropletMaterial? material,
-    DropletMotion? motion,
-    WidgetStatesController? statesController,
-    String? semanticLabel,
-    bool shadows = true,
-  }) : this(
-         key: key,
-         onPressed: onPressed,
-         onLongPress: onLongPress,
-         onHover: onHover,
-         onFocusChange: onFocusChange,
-         style: style,
-         size: size,
-         variant: variant,
-         focusNode: focusNode,
-         autofocus: autofocus,
-         material: material,
-         motion: motion,
-         statesController: statesController,
-         semanticLabel: semanticLabel,
-         shadows: shadows,
-         child: Row(
-           mainAxisSize: MainAxisSize.min,
-           children: [
-             DropletContentSwap(motion: motion, child: icon),
-             const SizedBox(width: 8),
-             Flexible(
-               child: DropletContentSwap(
-                 motion: motion,
-                 animateLabelSize: true,
-                 child: label,
-               ),
-             ),
-           ],
-         ),
-       );
+    super.key,
+    required super.onPressed,
+    required super.icon,
+    required super.label,
+    super.onLongPress,
+    super.onHover,
+    super.onFocusChange,
+    super.style,
+    super.size,
+    super.variant,
+    super.focusNode,
+    super.autofocus,
+    super.material,
+    super.motion,
+    super.statesController,
+    super.semanticLabel,
+    super.shadows,
+  }) : super._icon(_ButtonVariant.outlined);
 
   /// A [DropletButtonStyle] of constant overrides, matching
   /// [DropletButton.styleFrom].
@@ -550,54 +488,24 @@ class DropletTextButton extends DropletButton {
   }) : super._variant(_ButtonVariant.text);
 
   DropletTextButton.icon({
-    Key? key,
-    required VoidCallback? onPressed,
-    required Widget icon,
-    required Widget label,
-    VoidCallback? onLongPress,
-    ValueChanged<bool>? onHover,
-    ValueChanged<bool>? onFocusChange,
-    DropletButtonStyle? style,
-    DropletSize? size,
-    DropletButtonVariant? variant,
-    FocusNode? focusNode,
-    bool autofocus = false,
-    DropletMaterial? material,
-    DropletMotion? motion,
-    WidgetStatesController? statesController,
-    String? semanticLabel,
-    bool shadows = true,
-  }) : this(
-         key: key,
-         onPressed: onPressed,
-         onLongPress: onLongPress,
-         onHover: onHover,
-         onFocusChange: onFocusChange,
-         style: style,
-         size: size,
-         variant: variant,
-         focusNode: focusNode,
-         autofocus: autofocus,
-         material: material,
-         motion: motion,
-         statesController: statesController,
-         semanticLabel: semanticLabel,
-         shadows: shadows,
-         child: Row(
-           mainAxisSize: MainAxisSize.min,
-           children: [
-             DropletContentSwap(motion: motion, child: icon),
-             const SizedBox(width: 8),
-             Flexible(
-               child: DropletContentSwap(
-                 motion: motion,
-                 animateLabelSize: true,
-                 child: label,
-               ),
-             ),
-           ],
-         ),
-       );
+    super.key,
+    required super.onPressed,
+    required super.icon,
+    required super.label,
+    super.onLongPress,
+    super.onHover,
+    super.onFocusChange,
+    super.style,
+    super.size,
+    super.variant,
+    super.focusNode,
+    super.autofocus,
+    super.material,
+    super.motion,
+    super.statesController,
+    super.semanticLabel,
+    super.shadows,
+  }) : super._icon(_ButtonVariant.text);
 
   /// A [DropletButtonStyle] of constant overrides, matching
   /// [DropletButton.styleFrom].
@@ -750,11 +658,116 @@ class _DropletButtonState extends State<DropletButton>
   bool _tickerEnabled = true;
   bool _staticFrameScheduled = false;
   bool _animateLight = true;
+  ValueListenable<DropletSceneFrame?>? _sceneFrames;
+  Listenable? _sceneGeometry;
+  bool _sceneListening = false;
+  bool _sceneHasNeighbors = false;
   // A content replacement may paint animated glyphs outside the native
   // foreground bounds. Leave that element independent thereafter.
   bool _autoMergeContentChanged = false;
 
   bool get _enabled => widget.onPressed != null || widget.onLongPress != null;
+
+  _ButtonVariant _resolveKind() => switch (widget.variant) {
+    DropletButtonVariant.standard => _ButtonVariant.standard,
+    DropletButtonVariant.prominent => _ButtonVariant.filled,
+    DropletButtonVariant.subtle => _ButtonVariant.tonal,
+    null => widget._kind,
+  };
+
+  DropletMaterial _resolveMaterial(BuildContext context, _ButtonVariant kind) {
+    final theme = DropletTheme.of(context);
+    final colors = DropletPalette.of(context);
+    return widget.material ??
+        theme.buttonMaterial ??
+        (kind == _ButtonVariant.filled
+            ? theme.material.copyWith(
+                tint: colors.primary.withValues(alpha: 0.9),
+              )
+            : kind == _ButtonVariant.tonal
+            ? theme.material.copyWith(
+                tint: colors.secondaryContainer.withValues(alpha: 0.9),
+              )
+            : theme.material);
+  }
+
+  DropletMaterial _paintMaterial(
+    _ButtonVariant kind,
+    DropletMaterial material,
+  ) {
+    if (!_enabled &&
+        (kind == _ButtonVariant.filled || kind == _ButtonVariant.tonal) &&
+        widget.material == null &&
+        DropletTheme.of(context).buttonMaterial == null) {
+      return DropletTheme.of(context).material.copyWith(
+        tint: DropletPalette.of(context).onSurface.withValues(alpha: 0.12),
+      );
+    }
+    return material;
+  }
+
+  static bool _canClearReflect(DropletMaterial material) =>
+      !material.isSolid &&
+      material.blurSigma <= 0.01 &&
+      material.tint.a < 0.35 &&
+      material.optics.bendMode == DropletBendMode.edge &&
+      material.optics.reflection == 0;
+
+  void _bindScene() {
+    final frames = DropletSceneFrame.maybeOf(context);
+    if (!identical(frames, _sceneFrames)) {
+      if (_sceneListening) {
+        _sceneFrames?.removeListener(_onSceneChanged);
+        _sceneGeometry?.removeListener(_onSceneChanged);
+        _sceneGeometry = null;
+        _sceneListening = false;
+      }
+      _sceneFrames = frames;
+    }
+    _syncSceneSubscription();
+  }
+
+  void _syncSceneSubscription() {
+    final kind = _resolveKind();
+    final shouldListen = _canClearReflect(
+      _paintMaterial(kind, _resolveMaterial(context, kind)),
+    );
+    if (!shouldListen) {
+      if (_sceneListening) {
+        _sceneListening = false;
+        _sceneFrames?.removeListener(_onSceneChanged);
+        _sceneGeometry?.removeListener(_onSceneChanged);
+        _sceneGeometry = null;
+      }
+      _sceneHasNeighbors = false;
+      return;
+    }
+    if (!_sceneListening) {
+      _sceneListening = true;
+      _sceneFrames?.addListener(_onSceneChanged);
+    }
+    final frame = _sceneFrames?.value;
+    _sceneHasNeighbors = frame?.hasNeighbors ?? false;
+    _attachSceneGeometry(frame);
+  }
+
+  void _attachSceneGeometry(DropletSceneFrame? frame) {
+    final geometry = frame?.geometryChanges;
+    if (identical(geometry, _sceneGeometry)) return;
+    _sceneGeometry?.removeListener(_onSceneChanged);
+    _sceneGeometry = geometry;
+    _sceneGeometry?.addListener(_onSceneChanged);
+  }
+
+  void _onSceneChanged() {
+    if (!mounted || !_sceneListening) return;
+    final frame = _sceneFrames?.value;
+    _attachSceneGeometry(frame);
+    final hasNeighbors = frame?.hasNeighbors ?? false;
+    if (hasNeighbors == _sceneHasNeighbors) return;
+    _sceneHasNeighbors = hasNeighbors;
+    _bumpFrame();
+  }
 
   @override
   void initState() {
@@ -801,6 +814,13 @@ class _DropletButtonState extends State<DropletButton>
   void didUpdateWidget(DropletButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.child != widget.child) _autoMergeContentChanged = true;
+    if (oldWidget.material != widget.material ||
+        oldWidget.variant != widget.variant ||
+        oldWidget._kind != widget._kind ||
+        (oldWidget.onPressed != null || oldWidget.onLongPress != null) !=
+            _enabled) {
+      _syncSceneSubscription();
+    }
     final motion = widget.motion ?? DropletTheme.of(context).motion;
     final motionChanged = motion != _motion;
     _motion = motion;
@@ -833,6 +853,7 @@ class _DropletButtonState extends State<DropletButton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _bindScene();
     final theme = DropletTheme.of(context);
     final motion = widget.motion ?? theme.motion;
     final reduction = DropletAdaptiveQuality.effectReduction(
@@ -1058,6 +1079,10 @@ class _DropletButtonState extends State<DropletButton>
   @override
   void dispose() {
     _pullTracking.dispose();
+    _sceneListening = false;
+    _sceneFrames?.removeListener(_onSceneChanged);
+    _sceneGeometry?.removeListener(_onSceneChanged);
+    _sceneGeometry = null;
     if (_reportedNeighbor) {
       _removeNeighborFn?.call(_neighborKey);
       _removeNeighborFn = null;
@@ -1072,24 +1097,8 @@ class _DropletButtonState extends State<DropletButton>
   Widget build(BuildContext context) {
     final theme = DropletTheme.of(context);
     final colors = DropletPalette.of(context);
-    final kind = switch (widget.variant) {
-      DropletButtonVariant.standard => _ButtonVariant.standard,
-      DropletButtonVariant.prominent => _ButtonVariant.filled,
-      DropletButtonVariant.subtle => _ButtonVariant.tonal,
-      null => widget._kind,
-    };
-    final material =
-        widget.material ??
-        theme.buttonMaterial ??
-        (kind == _ButtonVariant.filled
-            ? theme.material.copyWith(
-                tint: colors.primary.withValues(alpha: 0.9),
-              )
-            : kind == _ButtonVariant.tonal
-            ? theme.material.copyWith(
-                tint: colors.secondaryContainer.withValues(alpha: 0.9),
-              )
-            : theme.material);
+    final kind = _resolveKind();
+    final material = _resolveMaterial(context, kind);
     final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     // Caller paint choices remain authoritative. Only promise a contrast
     // pair when both the foreground and its paint environment are ours.
@@ -1294,29 +1303,14 @@ class _DropletButtonState extends State<DropletButton>
                               !state.contains(WidgetState.pressed) &&
                               !state.contains(WidgetState.focused)
                         ? const DropletMaterial.solid(Color(0x00000000))
-                        : (kind == _ButtonVariant.filled ||
-                                  kind == _ButtonVariant.tonal) &&
-                              !_enabled &&
-                              widget.material == null &&
-                              theme.buttonMaterial == null
-                        ? theme.material.copyWith(
-                            tint: colors.onSurface.withValues(alpha: 0.12),
-                          )
-                        : material;
+                        : _paintMaterial(kind, material);
                     final press = _press.x.clamp(-0.12, 1.15);
                     final w = constraints.maxWidth;
                     final h = constraints.maxHeight;
                     _syncNeighbor(baseMaterial, Size(w, h));
                     final point = (_lightPoint ?? Offset.zero) - _pull.offset;
-                    final sceneFrame = DropletSceneFrame.maybeOf(context)
-                        ?.value;
                     final autoReflect =
-                        !baseMaterial.isSolid &&
-                        baseMaterial.blurSigma <= 0.01 &&
-                        baseMaterial.tint.a < 0.35 &&
-                        baseMaterial.optics.bendMode == DropletBendMode.edge &&
-                        baseMaterial.optics.reflection == 0 &&
-                        (sceneFrame?.hasNeighbors ?? false);
+                        _canClearReflect(baseMaterial) && _sceneHasNeighbors;
                     final eligible =
                         !baseMaterial.isSolid &&
                         baseMaterial.optics.bendMode == DropletBendMode.edge &&

@@ -15,7 +15,6 @@ final class DropletSearchGeometry {
   static const outSpring = DropletSpringSpec(omega: 10.8, zeta: .75);
   static const inSpring = DropletSpringSpec(omega: 31.46, zeta: 1);
   static const meltDuration = Duration(milliseconds: 91);
-  static const meltSeconds = .091;
 
   static int fit(double width, int layers) {
     final count = math.min(
@@ -190,11 +189,11 @@ final class DropletSearchGeometry {
       lower.clear();
     }
 
-    double edge(double x, double a, double b) {
-      final insideA = distance(x, a) <= 0;
+    double bisect(bool Function(double) inside, double a, double b) {
+      final insideA = inside(a);
       for (var i = 0; i < 10; i++) {
         final m = (a + b) / 2;
-        if ((distance(x, m) <= 0) == insideA) {
+        if (inside(m) == insideA) {
           a = m;
         } else {
           b = m;
@@ -202,6 +201,9 @@ final class DropletSearchGeometry {
       }
       return (a + b) / 2;
     }
+
+    double edge(double x, double a, double b) =>
+        bisect((m) => distance(x, m) <= 0, a, b);
 
     final xs = <double>{
       for (var i = 0; i <= 128; i++) size.width * i / 128,
@@ -216,16 +218,7 @@ final class DropletSearchGeometry {
     for (final x in xs) {
       final hit = distance(x, mid) <= 0;
       if (hit != inside) {
-        var a = prev, b = x;
-        for (var i = 0; i < 10; i++) {
-          final m = (a + b) / 2;
-          if ((distance(m, mid) <= 0) == inside) {
-            a = m;
-          } else {
-            b = m;
-          }
-        }
-        final p = Offset((a + b) / 2, mid);
+        final p = Offset(bisect((m) => distance(m, mid) <= 0, prev, x), mid);
         upper.add(p);
         lower.add(p);
         if (!hit) flush();

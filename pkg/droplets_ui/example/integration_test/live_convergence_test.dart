@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _output = String.fromEnvironment('LIQUID_RESULT_DIR');
 const _stage = Size(320, 224);
 const _shape = RoundedRectangleBorder(
@@ -39,28 +41,11 @@ Future<ui.Image> _capture(
 Future<ByteData> _pixels(ui.Image image) async =>
     (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
 
-Future<void> _save(ui.Image image, String name) async {
-  if (_output.isEmpty) return;
-  await Directory(_output).create(recursive: true);
-  final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-  await File(
-    '$_output/$name.png',
-  ).writeAsBytes(png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes));
-}
+Future<void> _save(ui.Image image, String name) =>
+    savePngIfConfigured(image, _output, name);
 
-double _distance(Offset p, Rect rect) {
-  final local = p - rect.center;
-  final radius = local.dx < 0
-      ? (local.dy < 0 ? 18.0 : 12.0)
-      : (local.dy < 0 ? 35.0 : 26.0);
-  final qx = local.dx.abs() - rect.width / 2 + radius;
-  final qy = local.dy.abs() - rect.height / 2 + radius;
-  return math.sqrt(
-        math.pow(math.max(qx, 0), 2) + math.pow(math.max(qy, 0), 2),
-      ) +
-      math.min(math.max(qx, qy), 0) -
-      radius;
-}
+double _distance(Offset p, Rect rect) =>
+    roundedRectSdf(p.dx, p.dy, rect, const [18, 35, 26, 12]);
 
 Future<Map<String, Object>> _compare(
   ui.Image baseline,
@@ -180,9 +165,7 @@ void main() {
         tester.view.physicalSize = Size(640 * dpr, 480 * dpr);
         final scroll = ScrollController();
         final motion = ValueNotifier<Offset>(Offset.zero);
-        final stageKey = GlobalKey(),
-            backgroundKey = GlobalKey(),
-            retainedKey = GlobalKey();
+        final stageKey = GlobalKey(), backgroundKey = GlobalKey();
         final pending =
             <
               ({
@@ -196,7 +179,6 @@ void main() {
             >[];
         const body = Rect.fromLTWH(42, 48, 160, 100);
         final retained = RepaintBoundary(
-          key: retainedKey,
           child: DropletSurface(
             renderer: .backdrop,
             shape: _shape,
@@ -289,30 +271,12 @@ void main() {
                 final name = 'live-scroll-${dpr}x-${entry.phase}';
                 await _save(entry.live, '$name-live');
                 await _save(explicit, '$name-explicit');
-                final recorder = ui.PictureRecorder();
-                final canvas = Canvas(recorder);
-                for (final (index, image) in [
-                  entry.source,
-                  explicit,
-                  entry.live,
-                ].indexed) {
-                  canvas.drawImage(
-                    image,
-                    Offset(index * image.width.toDouble(), 0),
-                    Paint(),
-                  );
-                }
-                final picture = recorder.endRecording();
-                final panel = await picture.toImage(
-                  explicit.width * 3,
-                  explicit.height,
+                await saveHorizontalPanel(
+                  [entry.source, explicit, entry.live],
+                  (panel) => _save(panel, '$name-panel'),
+                  width: explicit.width,
+                  height: explicit.height,
                 );
-                try {
-                  await _save(panel, '$name-panel');
-                } finally {
-                  panel.dispose();
-                  picture.dispose();
-                }
                 return {
                   'dpr': dpr,
                   'quality': quality.name,

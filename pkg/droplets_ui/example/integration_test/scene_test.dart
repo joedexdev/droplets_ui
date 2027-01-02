@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -11,6 +10,8 @@ import 'package:droplets_ui/src/foundation/droplet_scene.dart';
 import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
 import 'package:droplets_ui/src/foundation/droplet_source.dart';
 import 'package:droplets_ui/src/foundation/droplet_surface.dart';
+
+import 'native_test_helpers.dart';
 
 const _size = Size(320, 224);
 
@@ -88,15 +89,11 @@ Future<double> _error(ui.Image a, ui.Image b) async {
   return sum / aa.lengthInBytes;
 }
 
-Future<void> _save(ui.Image image, String name) async {
-  const dir = String.fromEnvironment('LIQUID_RESULT_DIR');
-  if (dir.isEmpty) return;
-  await Directory(dir).create(recursive: true);
-  final data = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-  await File('$dir/$name.png').writeAsBytes(
-    data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-  );
-}
+Future<void> _save(ui.Image image, String name) => savePngIfConfigured(
+  image,
+  const String.fromEnvironment('LIQUID_RESULT_DIR'),
+  name,
+);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

@@ -76,10 +76,10 @@ class _NotificationHostState extends State<DropletNotificationHost>
     ..addStatusListener(_status);
   CurvedAnimation? _curve;
   Timer? _timer;
+  final _activeTime = WidgetsBinding.instance.samplingClock.stopwatch();
   bool _visible = false;
   bool _foreground = true;
   bool _tickerEnabled = true;
-  Duration _remaining = Duration.zero;
 
   @override
   void initState() {
@@ -122,8 +122,9 @@ class _NotificationHostState extends State<DropletNotificationHost>
   }
 
   void _begin(_Notice entry) {
+    _stopTimer();
+    _activeTime.reset();
     _visible = false;
-    _remaining = entry.bar.duration;
     _animation.duration =
         entry.style?.duration ?? const Duration(milliseconds: 250);
     _animation.reverseDuration =
@@ -160,27 +161,27 @@ class _NotificationHostState extends State<DropletNotificationHost>
     }
   }
 
+  void _stopTimer() {
+    _timer?.cancel();
+    _timer = null;
+    _activeTime.stop();
+  }
+
   void _syncTimer() {
+    final entry = _queue.isEmpty ? null : _queue.first;
     if (!_foreground ||
         !_tickerEnabled ||
         !_visible ||
-        _queue.isEmpty ||
-        _queue.first.reason != null ||
-        (_queue.first.bar.persist ?? _queue.first.bar.action != null)) {
-      _timer?.cancel();
-      _timer = null;
+        entry == null ||
+        entry.reason != null ||
+        (entry.bar.persist ?? entry.bar.action != null)) {
+      _stopTimer();
       return;
     }
     if (_timer != null) return;
-    final entry = _queue.first;
-    const quantum = Duration(milliseconds: 50);
-    var last = 0;
-    _timer = Timer.periodic(quantum, (timer) {
-      _remaining -= quantum * (timer.tick - last);
-      last = timer.tick;
-      if (_remaining <= Duration.zero) {
-        _close(entry, DropletSnackBarClosedReason.timeout);
-      }
+    _activeTime.start();
+    _timer = Timer(entry.bar.duration - _activeTime.elapsed, () {
+      _close(entry, DropletSnackBarClosedReason.timeout);
     });
   }
 
@@ -197,8 +198,7 @@ class _NotificationHostState extends State<DropletNotificationHost>
       entry.closed.complete(reason);
       return true;
     }
-    _timer?.cancel();
-    _timer = null;
+    _stopTimer();
     if (reason == DropletSnackBarClosedReason.swipe || _animation.isDismissed) {
       _finish(entry);
     } else {
@@ -217,7 +217,7 @@ class _NotificationHostState extends State<DropletNotificationHost>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _timer?.cancel();
+    _stopTimer();
     _curve?.dispose();
     _animation.dispose();
     for (final entry in _queue) {
@@ -412,7 +412,10 @@ class DropletSnackBar extends StatelessWidget {
     );
     if ((elevation ?? 0) > 0) {
       plate = PhysicalShape(
-        clipper: ShapeBorderClipper(shape: effectiveShape),
+        clipper: ShapeBorderClipper(
+          shape: effectiveShape,
+          textDirection: Directionality.of(context),
+        ),
         elevation: elevation!,
         color: const Color(0x00000000),
         child: plate,

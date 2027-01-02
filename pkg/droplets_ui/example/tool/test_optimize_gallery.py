@@ -7,7 +7,11 @@ import tempfile
 import unittest
 
 from check_font_coverage import FONTS, cmap
-from optimize_gallery import BOOT, LANDING_SHADERS, SUBSETS, prepare, repertoire, version_tree
+from optimize_gallery import (
+    BOOT, FONT_HEADER_TIMEOUT_MS, FONT_RETRY_DELAYS_MS, FONT_SAFETY_RESTORE_MS,
+    FONT_STALL_TIMEOUT_MS, LANDING_SHADERS, SUBSETS, font_retry_script, prepare,
+    repertoire, version_tree,
+)
 
 
 class GalleryReleaseTests(unittest.TestCase):
@@ -90,8 +94,37 @@ class GalleryReleaseTests(unittest.TestCase):
                 self.assertIn(hashlib.sha256(dest.read_bytes()).hexdigest()[:16], face)
             else:
                 self.assertEqual(dest.name, font.name)
+        retry_idx = page.index('window.fetch = wrapped;')
+        loader_idx = page.index('_flutter.loader.load(')
+        preload_idx = page.index("hint.rel = 'preload'")
+        self.assertLess(retry_idx, loader_idx)
+        self.assertLess(loader_idx, preload_idx)
+        expected_fonts = ['assets/' + e['fonts'][0]['asset']
+                          for e in json.loads(self.manifest.read_text())]
+        config = json.loads(page.split('const config = ', 1)[1].split(';', 1)[0])
+        self.assertEqual(config['fonts'], expected_fonts)
+        self.assertEqual(config['headers'], FONT_HEADER_TIMEOUT_MS)
+        self.assertEqual(config['stall'], FONT_STALL_TIMEOUT_MS)
+        self.assertEqual(config['delays'], list(FONT_RETRY_DELAYS_MS))
+        self.assertEqual(config['restore'], FONT_SAFETY_RESTORE_MS)
+        self.assertNotIn('assets/FontManifest.json', page.split('<script>', 2)[1])
+        self.assertNotIn('.frag', page.split('<script>', 2)[1])
         with self.assertRaisesRegex(ValueError, 'fresh Gallery'):
             prepare(self.web)
+
+    def test_font_retry_script_is_scoped_and_inline_safe(self):
+        script = font_retry_script('v/0123456789abcdef01234567/', ['assets/a.ttf', 'assets/b.otf'])
+        self.assertTrue(script.startswith('<script>\n'))
+        self.assertTrue(script.endswith('</script>'))
+        body = script[len('<script>\n'):-len('</script>')]
+        self.assertNotIn('</script', body.lower())
+        self.assertIn('window.fetch = orig;', body)
+        self.assertIn("cache: 'reload'", body)
+        self.assertIn("addEventListener('flutter-first-frame'", body)
+        self.assertIn('remaining.delete(href);', body)
+        self.assertGreaterEqual(FONT_STALL_TIMEOUT_MS, 3000)
+        self.assertGreaterEqual(FONT_HEADER_TIMEOUT_MS, FONT_STALL_TIMEOUT_MS)
+        self.assertLessEqual(len(FONT_RETRY_DELAYS_MS), 3)
 
 
 if __name__ == '__main__':

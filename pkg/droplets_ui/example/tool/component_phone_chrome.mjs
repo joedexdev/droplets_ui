@@ -24,6 +24,13 @@ export const DEMOS = [
 ];
 export const BUDGET_US = 1000 / 60;
 export const TOLERANCE_US = BUDGET_US + 0.5;
+export const TAB_SELECTOR = '[role="tab"], [role="radio"]';
+
+export function actionCounts(actions) {
+  const list = Array.isArray(actions) ? actions : [];
+  const missing = list.filter((action) => String(action).endsWith(':missing')).length;
+  return { performed: list.length - missing, missing };
+}
 
 export function percentile(sorted, fraction) {
   if (!sorted.length) return null;
@@ -303,7 +310,7 @@ async function touchDrag(cdp, sessionId, from, to, steps = 8) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, sessionId);
 }
 
-async function interactionPlan(cdp, sessionId, demo, heightMs) {
+export async function interactionPlan(cdp, sessionId, demo, heightMs) {
   const find = (opts) => evalValue(cdp, sessionId, `window.__phoneFind(${JSON.stringify(opts)})`);
   const actions = [];
   const tap = async (point, label) => {
@@ -326,19 +333,19 @@ async function interactionPlan(cdp, sessionId, demo, heightMs) {
     }
   } else if (demo === 'glass-tab-bar-basic') {
     for (const index of [1, 2, 3, 0]) {
-      await tap(await find({ sel: '[role="tab"]', within: '[aria-label="Music library"]', index }), `tab-${index}`);
+      await tap(await find({ sel: TAB_SELECTOR, within: '[aria-label="Music library"]', index }), `tab-${index}`);
       await sleep(180);
     }
   } else if (demo === 'glass-tab-bar-lens') {
     for (const within of ['[aria-label="Frosted lens"]', '[aria-label="Liquid lens"]']) {
       for (const index of [1, 2]) {
-        await tap(await find({ sel: '[role="tab"]', within, index }), `${within.includes('Frosted') ? 'frosted' : 'liquid'}-${index}`);
+        await tap(await find({ sel: TAB_SELECTOR, within, index }), `${within.includes('Frosted') ? 'frosted' : 'liquid'}-${index}`);
         await sleep(200);
       }
     }
   } else if (demo === 'glass-tabs-vertical') {
     for (const index of [1, 2, 3, 0]) {
-      await tap(await find({ sel: '[role="tab"]', within: '[aria-label="Tools"]', index }), `tool-${index}`);
+      await tap(await find({ sel: TAB_SELECTOR, within: '[aria-label="Tools"]', index }), `tool-${index}`);
       await sleep(220);
     }
   } else if (demo === 'glass-select-search') {
@@ -372,9 +379,9 @@ function deltaMetrics(before, after) {
   return out;
 }
 
-async function runDemo(cdp, browser, args, demo, round, shared) {
-  const target = await browser.send('Target.createTarget', { url: 'about:blank' });
-  const attached = await browser.send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
+async function runDemo(cdp, args, demo, round, shared) {
+  const target = await cdp.send('Target.createTarget', { url: 'about:blank' });
+  const attached = await cdp.send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
   const sessionId = attached.sessionId;
   try {
     await cdp.send('Page.enable', {}, sessionId);
@@ -394,7 +401,7 @@ async function runDemo(cdp, browser, args, demo, round, shared) {
     // Focus only our own tab; never touch other targets.
     adbMaybe(args.serial, ['shell', 'input keyevent KEYCODE_WAKEUP']);
     adbMaybe(args.serial, ['shell', 'wm', 'dismiss-keyguard']);
-    await browser.send('Target.activateTarget', { targetId: target.targetId });
+    await cdp.send('Target.activateTarget', { targetId: target.targetId });
     await cdp.send('Page.bringToFront', {}, sessionId);
     const url = `http://127.0.0.1:${args.port}/?demo=${encodeURIComponent(demo)}`;
     await cdp.send('Page.navigate', { url }, sessionId);
@@ -460,7 +467,7 @@ async function runDemo(cdp, browser, args, demo, round, shared) {
       interactionFrames: interactionRaw.frames,
     };
   } finally {
-    await browser.send('Target.closeTarget', { targetId: target.targetId }).catch(() => {});
+    await cdp.send('Target.closeTarget', { targetId: target.targetId }).catch(() => {});
   }
 }
 
@@ -490,7 +497,8 @@ export function summarizeChrome(samples) {
     interactionOverToleranceMedian: median(rows.map((row) => row.interaction.overTolerance)),
     interactionOverDoubleBudgetMedian: median(rows.map((row) => row.interaction.overDoubleBudget)),
     readyHostsMedian: median(rows.map((row) => row.readiness.snapshot.hostCount)),
-    interactionActionsMedian: median(rows.map((row) => row.actions?.length ?? 0)),
+    interactionActionsMedian: median(rows.map((row) => actionCounts(row.actions).performed)),
+    interactionMissingActionsMedian: median(rows.map((row) => actionCounts(row.actions).missing)),
     jsHeapUsedAfterMedianKiB: median(rows.map((row) => row.heap?.jsHeapUsedAfterInteractionBytes == null ? null : row.heap.jsHeapUsedAfterInteractionBytes / 1024)),
   }));
 }
@@ -552,7 +560,6 @@ async function main() {
   const server = await startServer(dist, args.port);
   let reverse = false;
   let cdp = null;
-  let browser = null;
   const samples = [];
   try {
     adb(serial, ['reverse', `tcp:${args.port}`, `tcp:${args.port}`]);
@@ -563,9 +570,6 @@ async function main() {
     const rate = /renderFrameRate\s+([\d.]+)/.exec(display) ?? /fps=([\d.]+)/.exec(display);
     cdp = new Cdp(version.webSocketDebuggerUrl);
     await cdp.connect();
-    browser = {
-      send: (method, params) => cdp.send(method, params),
-    };
     const shared = { memory: args.memory, ged: args.ged && rooted };
     const schedule = [];
     for (let round = 0; round < args.rounds; round++) {
@@ -574,9 +578,10 @@ async function main() {
       for (const demo of rotated) schedule.push({ demo, round });
     }
     for (const task of schedule) {
-      const sample = await runDemo(cdp, browser, { ...args, serial }, task.demo, task.round, shared);
+      const sample = await runDemo(cdp, { ...args, serial }, task.demo, task.round, shared);
       samples.push(sample);
-      console.log(`${sample.demo} r${sample.round} passive p95=${sample.passive.p95Ms?.toFixed(2)}ms overTol=${sample.passive.overTolerance} interaction p95=${sample.interaction.p95Ms?.toFixed(2)}ms overTol=${sample.interaction.overTolerance} actions=${sample.actions.length} hosts=${sample.readiness.snapshot.hostCount}`);
+      const counts = actionCounts(sample.actions);
+      console.log(`${sample.demo} r${sample.round} passive p95=${sample.passive.p95Ms?.toFixed(2)}ms overTol=${sample.passive.overTolerance} interaction p95=${sample.interaction.p95Ms?.toFixed(2)}ms overTol=${sample.interaction.overTolerance} actions=${counts.performed} missing=${counts.missing} hosts=${sample.readiness.snapshot.hostCount}`);
     }
     const artifactsAfter = hashTree(dist);
     if (artifactsAfter.treeSha256 !== artifactsBefore.treeSha256) {

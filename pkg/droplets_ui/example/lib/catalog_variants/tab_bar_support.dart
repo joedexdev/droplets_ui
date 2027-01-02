@@ -576,6 +576,570 @@ DropletMaterial _lensMaterial(TabBarLensKind lens, Brightness brightness) =>
     ? DropletMaterial.clear
     : DropletMaterial.frostedFor(brightness);
 
+/// Shared pointer, hold/drag, keyboard and lens geometry state for the
+/// horizontal and vertical pinned tab-track demos.
+abstract class TabDemoTrackState<W extends StatefulWidget> extends State<W> {
+  static const double _pad = 4;
+  static const double _gap = 4;
+
+  late int _selectedIndex;
+  late List<FocusNode> _focusNodes;
+  // Drives only DropletTabsOpticalLens during pointer hold/drag/apart/settle
+  // so the track surface, focus scopes and static labels never rebuild.
+  final _lensRevision = ValueNotifier<int>(0);
+
+  int? _pointer;
+  int? _pressIndex;
+  double _down = 0, _move = 0;
+  double? _lens;
+  bool _active = false, _apart = false, _dragging = false, _moved = false;
+  bool _reduced = false, _snapNext = false, _suppressTap = false;
+  bool _settleNext = false;
+  Timer? _holdTimer;
+  Timer? _graceTimer;
+
+  double get trackPad => _pad;
+  double get trackGap => _gap;
+  int get selectedIndex => _selectedIndex;
+  List<FocusNode> get focusNodes => _focusNodes;
+  bool get pressed => _active && _pointer != null;
+  bool get dragging => _dragging && _active;
+  bool get apart => _apart;
+  bool get settle => _settleNext;
+  bool get snapNext => _snapNext;
+
+  Axis get trackAxis;
+  double get trackWidth;
+  double get trackHeight;
+  bool get rtl => false;
+  int get tabCount;
+  int selectedIndexInWidget();
+  String valueAt(int index);
+  String focusDebugLabel(int index);
+  void notifyChanged(int index);
+  double startOf(int index);
+  double itemMainExtent(int index);
+  double itemCrossExtent(int index);
+  double get crossAxisCenter;
+  void onWidgetUpdated(W oldWidget) {}
+
+  @override
+  void initState() {
+    super.initState();
+    final selected = selectedIndexInWidget();
+    _selectedIndex = selected < 0 ? 0 : selected;
+    _focusNodes = [
+      for (var i = 0; i < tabCount; i++)
+        FocusNode(
+          debugLabel: focusDebugLabel(i),
+          skipTraversal: i != _selectedIndex,
+        ),
+    ];
+  }
+
+  @override
+  void didUpdateWidget(covariant W oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final next = selectedIndexInWidget();
+    if (next >= 0 && next != _selectedIndex) {
+      // An owner-driven change (not one of our taps or keys, which already
+      // updated the local index) takes upstream GlassLens' sync(true) path:
+      // the lens travels there instead of jumping.
+      _selectedIndex = next;
+      _cancelGrace();
+      _active = false;
+      _apart = false;
+      _dragging = false;
+      _moved = false;
+      _settleNext = false;
+      _lens = null;
+    }
+    onWidgetUpdated(oldWidget);
+    _syncTabStops();
+  }
+
+  void rebuildFocusNodes() {
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
+    _focusNodes = [
+      for (var i = 0; i < tabCount; i++)
+        FocusNode(
+          debugLabel: focusDebugLabel(i),
+          skipTraversal: i != _selectedIndex,
+        ),
+    ];
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final media = MediaQuery.maybeOf(context);
+    final reduced =
+        !DropletTheme.of(context).motion.enabled ||
+        (media?.disableAnimations ?? false) ||
+        (media?.accessibleNavigation ?? false);
+    if (reduced && !_reduced) {
+      _holdTimer?.cancel();
+      _holdTimer = null;
+      _cancelGrace();
+      _pointer = null;
+      _pressIndex = null;
+      _active = false;
+      _apart = false;
+      _dragging = false;
+      _moved = false;
+      _settleNext = false;
+      _lens = null;
+    }
+    _reduced = reduced;
+  }
+
+  @override
+  void dispose() {
+    _holdTimer?.cancel();
+    _graceTimer?.cancel();
+    _lensRevision.dispose();
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  void _notifyLens() {
+    if (mounted) _lensRevision.value++;
+  }
+
+  void _afterFrame(VoidCallback callback) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        callback();
+        _notifyLens();
+      }
+    });
+  }
+
+  void _syncTabStops() {
+    for (var i = 0; i < _focusNodes.length; i++) {
+      _focusNodes[i].skipTraversal = i != _selectedIndex;
+    }
+  }
+
+  double _minCenter() => centerOf(rtl ? tabCount - 1 : 0);
+  double _maxCenter() => centerOf(rtl ? 0 : tabCount - 1);
+  double centerOf(int index) => startOf(index) + itemMainExtent(index) / 2;
+
+  int _indexAtMain(double position) {
+    for (var i = 0; i < tabCount; i++) {
+      final start = startOf(i);
+      if (position >= start && position <= start + itemMainExtent(i)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  int _nearestIndex(double position) {
+    var best = 0;
+    var distance = double.infinity;
+    for (var i = 0; i < tabCount; i++) {
+      final d = (centerOf(i) - position).abs();
+      if (d < distance) {
+        distance = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  Rect _axisRect(int index) {
+    final mainStart = startOf(index);
+    final mainExtent = itemMainExtent(index);
+    final crossExtent = itemCrossExtent(index);
+    return trackAxis == Axis.vertical
+        ? Rect.fromLTWH(_pad, mainStart, crossExtent, mainExtent)
+        : Rect.fromLTWH(mainStart, _pad, mainExtent, crossExtent);
+  }
+
+  Rect get restRect {
+    final index = _selectedIndex.clamp(0, tabCount - 1);
+    return _axisRect(index);
+  }
+
+  Rect get lensRect {
+    if (_active && _lens != null && tabCount > 0) {
+      final main = _lens!.clamp(_minCenter(), _maxCenter()).toDouble();
+      final idx = _nearestIndex(main);
+      final mainExtent = itemMainExtent(idx);
+      final crossExtent = itemCrossExtent(idx);
+      return trackAxis == Axis.vertical
+          ? Rect.fromCenter(
+              center: Offset(crossAxisCenter, main),
+              width: crossExtent,
+              height: mainExtent,
+            )
+          : Rect.fromCenter(
+              center: Offset(main, crossAxisCenter),
+              width: mainExtent,
+              height: crossExtent,
+            );
+    }
+    return restRect;
+  }
+
+  bool lensSnaps(BuildContext context) =>
+      _reduced ||
+      !DropletTheme.of(context).motion.enabled ||
+      (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+      (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
+
+  void _cancelHold() {
+    _holdTimer?.cancel();
+    _holdTimer = null;
+  }
+
+  void _cancelGrace() {
+    _graceTimer?.cancel();
+    _graceTimer = null;
+  }
+
+  void _applyActionSelection(int index) {
+    if (index == _selectedIndex) {
+      // A click on the held option during the 80 ms grace confirms it; the
+      // apart glass settles into the controlled selection.
+      if (_apart) {
+        _cancelGrace();
+        _active = false;
+        _apart = false;
+        _dragging = false;
+        _moved = false;
+        _settleNext = false;
+        _lens = null;
+        _notifyLens();
+      }
+      return;
+    }
+    _cancelHold();
+    _cancelGrace();
+    setState(() {
+      _selectedIndex = index;
+      // A quick click sends the lens travelling as upstream GlassLens does:
+      // DropletAnimatedLens opens on travel (> 6% of the target) and closes on
+      // arrival, driven by the same slide spring (omega 14, zeta 0.75).
+      _active = false;
+      _apart = false;
+      _dragging = false;
+      _moved = false;
+      _settleNext = false;
+      _lens = null;
+      _pointer = null;
+      _pressIndex = null;
+    });
+    _syncTabStops();
+    notifyChanged(index);
+  }
+
+  void handleTap(int index) {
+    if (_suppressTap) return;
+    _applyActionSelection(index);
+  }
+
+  void _selectByKeyboard(int index) {
+    if (index == _selectedIndex) return;
+    _cancelHold();
+    _cancelGrace();
+    setState(() {
+      _selectedIndex = index;
+      _active = false;
+      _apart = false;
+      _dragging = false;
+      _moved = false;
+      _settleNext = false;
+      _lens = null;
+      _snapNext = true;
+    });
+    _syncTabStops();
+    notifyChanged(index);
+    _afterFrame(() => _snapNext = false);
+  }
+
+  double _mainPosition(Offset position) =>
+      trackAxis == Axis.vertical ? position.dy : position.dx;
+
+  void _onDown(PointerDownEvent event) {
+    if (event.buttons & kPrimaryButton == 0 || _reduced) return;
+    _cancelGrace();
+    _settleNext = false;
+    if (_pointer != null) return;
+    _suppressTap = false;
+    final position = _mainPosition(event.localPosition);
+    final index = _indexAtMain(position);
+    if (index < 0) return;
+    _pointer = event.pointer;
+    _pressIndex = index;
+    _down = position;
+    _move = position;
+    _moved = false;
+    _dragging = false;
+    _apart = false;
+    _lens = null;
+    _cancelHold();
+    if (index == _selectedIndex || _active) {
+      _active = true;
+      _notifyLens();
+    } else {
+      _holdTimer = Timer(const Duration(milliseconds: 100), () {
+        _holdTimer = null;
+        if (!mounted ||
+            _pointer == null ||
+            _pressIndex == null ||
+            _moved ||
+            _pressIndex == _selectedIndex) {
+          return;
+        }
+        _active = true;
+        _apart = true;
+        _dragging = false;
+        _lens = _down.clamp(_minCenter(), _maxCenter()).toDouble();
+        _notifyLens();
+      });
+    }
+  }
+
+  void _onMove(PointerMoveEvent event) {
+    if (event.pointer != _pointer) return;
+    final position = _mainPosition(event.localPosition);
+    _move = position;
+    if (!_moved && (position - _down).abs() < 4) return;
+    if (!_moved) {
+      _moved = true;
+      _holdTimer?.cancel();
+      _holdTimer = null;
+      if (!_active) {
+        _active = true;
+        _apart = _pressIndex != _selectedIndex;
+      }
+      _dragging = true;
+      _lens = position;
+      _notifyLens();
+    } else if (_active) {
+      _dragging = true;
+      _lens = position;
+      _notifyLens();
+    }
+  }
+
+  void _onUp(PointerEvent event) {
+    if (event.pointer != _pointer) return;
+    final cancelled = event is PointerCancelEvent;
+    final old = _selectedIndex;
+    final wasActive = _active;
+    final wasApart = _apart;
+    final wasMoved = _moved;
+    final wasDragging = _dragging;
+    final lens = _lens;
+    _pointer = null;
+    _pressIndex = null;
+    _cancelHold();
+
+    if (cancelled) {
+      // Pointer-cancel chooses nothing; the apart glass shrinks back into
+      // the press point on the press spring (GlassLens leave()).
+      _cancelGrace();
+      _active = false;
+      _apart = false;
+      _dragging = false;
+      _moved = false;
+      _settleNext = false;
+      _lens = null;
+      _notifyLens();
+      return;
+    }
+    if (!wasActive) {
+      // A quick click on another option: the native action selects it and the
+      // travelling lens opens on the way (upstream quick-click path).
+      _moved = false;
+      _dragging = false;
+      _apart = false;
+      _settleNext = false;
+      _lens = null;
+      return;
+    }
+
+    if (wasApart && !wasMoved) {
+      // Let go where it appeared: the click that follows chooses the option.
+      // pressed drops now (pointer released), while apart holds the glass up;
+      // if no click arrives inside GRACE (80 ms), it fades back out.
+      _cancelGrace();
+      _dragging = false;
+      _moved = false;
+      _settleNext = false;
+      _notifyLens();
+      _graceTimer = Timer(const Duration(milliseconds: 80), () {
+        _graceTimer = null;
+        if (!mounted || _pointer != null || !_apart) return;
+        _active = false;
+        _apart = false;
+        _dragging = false;
+        _moved = false;
+        _settleNext = false;
+        _lens = null;
+        _notifyLens();
+      });
+      return;
+    }
+    final int? chosen = (wasMoved && wasDragging)
+        ? _nearestIndex(lens ?? _move)
+        : null;
+    final settleBack = wasMoved && wasDragging && wasApart && chosen == old;
+    _cancelGrace();
+    _suppressTap = true;
+    scheduleMicrotask(() => _suppressTap = false);
+
+    if (chosen != null && chosen != old) {
+      setState(() {
+        _selectedIndex = chosen;
+        _active = false;
+        _apart = false;
+        _dragging = false;
+        _moved = false;
+        _settleNext = false;
+        _lens = null;
+      });
+      _syncTabStops();
+      notifyChanged(chosen);
+    } else {
+      _active = false;
+      _apart = false;
+      _dragging = false;
+      _moved = false;
+      _settleNext = settleBack;
+      _lens = null;
+      _notifyLens();
+    }
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    int? next;
+    if (key == LogicalKeyboardKey.home) {
+      next = 0;
+    } else if (key == LogicalKeyboardKey.end) {
+      next = tabCount - 1;
+    } else if (trackAxis == Axis.vertical) {
+      if (key == LogicalKeyboardKey.arrowUp) next = _selectedIndex - 1;
+      if (key == LogicalKeyboardKey.arrowDown) next = _selectedIndex + 1;
+    } else {
+      final forward = rtl ? -1 : 1;
+      if (key == LogicalKeyboardKey.arrowLeft) next = _selectedIndex - forward;
+      if (key == LogicalKeyboardKey.arrowRight) {
+        next = _selectedIndex + forward;
+      }
+    }
+    if (next == null) return KeyEventResult.ignored;
+    next = next.clamp(0, tabCount - 1);
+    if (next != _selectedIndex) {
+      _selectByKeyboard(next);
+      _focusNodes[next].requestFocus();
+    }
+    return KeyEventResult.handled;
+  }
+
+  Widget buildTrack({
+    required BuildContext context,
+    required String semanticLabel,
+    required ShapeBorder shape,
+    required List<BoxShadow> shadows,
+    required double trackRadius,
+    required Widget items,
+  }) {
+    final brightness = DropletTheme.brightnessOf(context);
+    final dark = brightness == Brightness.dark;
+    final reduced = lensSnaps(context);
+    final width = trackWidth;
+    final height = trackHeight;
+    final track = SizedBox(
+      width: width,
+      height: height,
+      child: AnimatedBuilder(
+        animation: _lensRevision,
+        builder: (context, items) => DropletTabsOpticalLens(
+          target: lensRect,
+          selectedTarget: restRect,
+          axis: trackAxis,
+          trackColor: dark ? const Color(0xFF25272B) : const Color(0xFFF3F3F5),
+          surfaceColor: tabBarStageColor(brightness),
+          material: DropletMaterial.clear,
+          restingColor: dark ? _pillDark : _pillLight,
+          pressed: pressed,
+          dragging: dragging,
+          apart: _apart,
+          settle: _settleNext,
+          snap: reduced || _snapNext,
+          paintTrack: false,
+          trackInset: EdgeInsets.zero,
+          trackRadius: trackRadius,
+          child: items!,
+        ),
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: Padding(padding: const EdgeInsets.all(_pad), child: items),
+        ),
+      ),
+    );
+    final surface = TabBarGlassSurface(
+      material: tabBarSurfaceMaterial(brightness),
+      shape: shape,
+      shadows: shadows,
+      rim: tabBarRim(brightness),
+      child: track,
+    );
+    final draggable = trackAxis == Axis.vertical
+        ? GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onVerticalDragStart: (_) {},
+            onVerticalDragUpdate: (_) {},
+            onVerticalDragEnd: (_) {},
+            child: surface,
+          )
+        : GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onHorizontalDragStart: (_) {},
+            onHorizontalDragUpdate: (_) {},
+            onHorizontalDragEnd: (_) {},
+            child: surface,
+          );
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: semanticLabel,
+        child: FocusTraversalGroup(
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: _onKey,
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: _onDown,
+              onPointerMove: _onMove,
+              onPointerUp: _onUp,
+              onPointerCancel: _onUp,
+              child: draggable,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A floating glass tab bar matching the pinned GlassTabBar: icon over a
 /// short label, a translucent resting pill that lifts into an optical lens,
 /// and a bar that follows a pull past either end before springing back.
@@ -622,9 +1186,11 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
   ui.Image? _accentLabelsImage;
   _AccentLabelKey? _accentLabelsKey;
   _AccentLabelKey? _requestedAccentKey;
+  _AccentLabelKey? _failedAccentKey;
   bool _capturingAccent = false;
   bool _captureAccentScheduled = false;
   int _accentCaptureCount = 0;
+  int _accentCaptureAttempts = 0;
   late final Ticker _ticker;
   Duration _lastTick = Duration.zero;
   bool _tickerRunning = false;
@@ -672,7 +1238,12 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
   @visibleForTesting
   int get debugAccentCaptureCount => _accentCaptureCount;
   @visibleForTesting
+  int get debugAccentCaptureAttempts => _accentCaptureAttempts;
+  @visibleForTesting
   bool get debugHasAccentSnapshot => _accentLabelsImage != null;
+  @visibleForTesting
+  Future<ui.Image> Function(RenderRepaintBoundary boundary, double ratio)?
+  debugCaptureAccentImage;
 
   double _barWidth = _maxBarWidth;
   double _column = (_maxBarWidth - 2 * _rowIn) / 4;
@@ -826,17 +1397,22 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     );
   }
 
-  void _ensureAccentLabels(_AccentLabelKey key) {
+  void _ensureAccentLabels(_AccentLabelKey key, {bool scheduleFrame = false}) {
     if (_reduced) {
       _requestedAccentKey = null;
       _accentLabelsKey = null;
+      _failedAccentKey = null;
       _accentLabelsImage?.dispose();
       _accentLabelsImage = null;
       return;
     }
     if (_accentLabelsKey == key ||
+        _failedAccentKey == key ||
         (_capturingAccent && _requestedAccentKey == key)) {
       return;
+    }
+    if (_requestedAccentKey != key) {
+      _failedAccentKey = null;
     }
     _requestedAccentKey = key;
     if (_captureAccentScheduled || _capturingAccent) return;
@@ -845,6 +1421,7 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       _captureAccentScheduled = false;
       if (mounted) unawaited(_captureAccentLabels());
     });
+    if (scheduleFrame) WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> _captureAccentLabels() async {
@@ -863,10 +1440,14 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
     }
     if (object.size.isEmpty || !object.size.isFinite) return;
     _capturingAccent = true;
+    _accentCaptureAttempts++;
     ui.Image? raw;
     ui.Image? tinted;
     try {
-      raw = await object.toImage(pixelRatio: key.ratio);
+      final capture = debugCaptureAccentImage;
+      raw = await (capture != null
+          ? capture(object, key.ratio)
+          : object.toImage(pixelRatio: key.ratio));
       if (!mounted || _reduced || _requestedAccentKey != key) return;
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
@@ -886,20 +1467,34 @@ class _DropletFloatingTabBarState extends State<DropletFloatingTabBar>
       _accentLabelsImage = tinted;
       tinted = null;
       _accentLabelsKey = key;
+      _failedAccentKey = null;
       _accentCaptureCount++;
       previous?.dispose();
       _lensFrame.value++;
     } catch (_) {
       // Unsupported runtime capture: keep live base tab row & COVERS ink cut.
+      if (mounted && _requestedAccentKey == key) {
+        _failedAccentKey = key;
+        if (_accentLabelsKey != key && _accentLabelsImage != null) {
+          final previous = _accentLabelsImage;
+          _accentLabelsImage = null;
+          _accentLabelsKey = null;
+          previous?.dispose();
+          _lensFrame.value++;
+        }
+      }
     } finally {
       raw?.dispose();
       tinted?.dispose();
       _capturingAccent = false;
+      final pendingKey = _requestedAccentKey;
       if (mounted &&
           !_reduced &&
-          _requestedAccentKey != null &&
-          _requestedAccentKey != _accentLabelsKey) {
-        _ensureAccentLabels(_requestedAccentKey!);
+          pendingKey != null &&
+          pendingKey != key &&
+          pendingKey != _accentLabelsKey &&
+          pendingKey != _failedAccentKey) {
+        _ensureAccentLabels(pendingKey, scheduleFrame: true);
       }
     }
   }
@@ -1590,7 +2185,11 @@ class _TabBarAccentFrontPainter extends CustomPainter {
     required this.zoom,
     required this.opacity,
     required this.logicalSize,
-  }) : super(repaint: repaint);
+  }) : _paintedImage = image(),
+       _paintedRect = lensRect(),
+       _paintedZoom = zoom(),
+       _paintedOpacity = opacity(),
+       super(repaint: repaint);
 
   final ui.Image? Function() image;
   final Rect Function() lensRect;
@@ -1598,15 +2197,22 @@ class _TabBarAccentFrontPainter extends CustomPainter {
   final double Function() opacity;
   final Size logicalSize;
 
+  ui.Image? _paintedImage;
+  Rect _paintedRect;
+  double _paintedZoom;
+  double _paintedOpacity;
+
   @override
   void paint(Canvas canvas, Size size) {
     final alpha = opacity();
-    if (alpha <= 0.002) return;
     final img = image();
-    if (img == null) return;
     final rect = lensRect();
-    if (rect.isEmpty || !rect.isFinite) return;
     final scale = zoom();
+    _paintedOpacity = alpha;
+    _paintedImage = img;
+    _paintedRect = rect;
+    _paintedZoom = scale;
+    if (alpha <= 0.002 || img == null || rect.isEmpty || !rect.isFinite) return;
     canvas.save();
     canvas.clipRRect(
       RRect.fromRectAndRadius(rect, Radius.circular(rect.shortestSide / 2)),
@@ -1627,7 +2233,11 @@ class _TabBarAccentFrontPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TabBarAccentFrontPainter oldDelegate) =>
-      logicalSize != oldDelegate.logicalSize;
+      logicalSize != oldDelegate.logicalSize ||
+      !identical(_paintedImage, oldDelegate._paintedImage) ||
+      _paintedRect != oldDelegate._paintedRect ||
+      _paintedZoom != oldDelegate._paintedZoom ||
+      _paintedOpacity != oldDelegate._paintedOpacity;
 }
 
 final Map<TabBarGlyphIcon, _GlyphShape> _glyphShapes = {

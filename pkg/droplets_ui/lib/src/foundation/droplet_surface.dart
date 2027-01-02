@@ -85,7 +85,7 @@ class _DropletSurfaceState extends State<DropletSurface> {
   double? _explicitBlurInputGamma;
   ui.Image? _explicitBlurOutput;
   bool _explicitBlurCached = false;
-  final _ExplicitBindCache _explicitBindCache = _ExplicitBindCache();
+  final _BindCache _bindCache = _BindCache();
   late final Paint _explicitPaint = Paint();
   double? _fallbackBlurSigma;
   ui.ImageFilter? _fallbackBlurFilter;
@@ -114,7 +114,7 @@ class _DropletSurfaceState extends State<DropletSurface> {
     _image?.dispose();
     _image = replacement;
     _releaseExplicitBlur();
-    _explicitBindCache.invalidate();
+    _bindCache.invalidate();
   }
 
   void _releaseExplicitBlur() {
@@ -201,7 +201,7 @@ class _DropletSurfaceState extends State<DropletSurface> {
     _explicitShader = _sceneShader = null;
     if (previousExplicit != null) {
       _explicitPaint.shader = null;
-      _explicitBindCache.invalidate();
+      _bindCache.invalidate();
     }
     // The old painter may still be installed during this build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -251,7 +251,7 @@ class _DropletSurfaceState extends State<DropletSurface> {
     _explicitShader?.dispose();
     _sceneShader?.dispose();
     _releaseExplicitBlur();
-    _explicitBindCache.invalidate();
+    _bindCache.invalidate();
     _image?.dispose();
     super.dispose();
   }
@@ -364,7 +364,7 @@ class _DropletSurfaceState extends State<DropletSurface> {
     // switching to clear glass, high contrast or the compositor.
     if ((!optical || !explicit || !usePrefilter) && _explicitBlurCached) {
       _releaseExplicitBlur();
-      _explicitBindCache.invalidate();
+      _bindCache.invalidate();
     }
     // A bound sampler can retain an entire previous scene, even after its
     // Dart image handle was disposed. Retire it when leaving that renderer.
@@ -415,7 +415,7 @@ class _DropletSurfaceState extends State<DropletSurface> {
           dpr,
           taps,
           usePrefilter ? _blurredForExplicit : null,
-          _explicitBindCache,
+          _bindCache,
         ),
         child: content,
       );
@@ -505,6 +505,7 @@ class _DropletSurfaceState extends State<DropletSurface> {
     }
     final face = material.optics.face;
     if (program != null &&
+        radii != null &&
         !highContrast &&
         _isEdgeFrost(material) &&
         face != null &&
@@ -753,22 +754,7 @@ class _RenderLiveBackdrop extends RenderProxyBox {
         transformSpan,
       );
     }
-    const eps = 1e-8;
-    var finite = true;
-    for (var i = 0; i < 16; i++) {
-      if (!m[i].isFinite) {
-        finite = false;
-        break;
-      }
-    }
-    if (!finite ||
-        m[0] <= 0 ||
-        m[5] <= 0 ||
-        m[1].abs() > eps ||
-        m[4].abs() > eps ||
-        m[3].abs() > eps ||
-        m[7].abs() > eps ||
-        (m[15] - 1).abs() > eps) {
+    if (!_isAxisAlignedPositiveScale(m)) {
       // The extent is known even when the transform cannot be represented.
       // Preserve it so an equal-size valid candidate cannot incorrectly win.
       if (DropletDiagnostics.enabled) {
@@ -1109,8 +1095,7 @@ class _RenderScenePaint extends RenderProxyBox {
   ui.Image? _blurred;
   double? _blurredSigma;
   double? _blurredGamma;
-  Object? _boundStatic;
-  Rect? _boundRegion;
+  final _BindCache _bindCache = _BindCache();
   final Paint _paint = Paint();
   final Paint _tintPaint = Paint();
   ui.FragmentShader _shader;
@@ -1183,8 +1168,7 @@ class _RenderScenePaint extends RenderProxyBox {
     _blurredSigma = null;
     _blurredGamma = null;
     _frame = frame;
-    _boundStatic = null;
-    _boundRegion = null;
+    _bindCache.invalidate();
     if (attached) frame?.geometryChanges?.addListener(markNeedsPaint);
     markNeedsPaint();
   }
@@ -1218,14 +1202,7 @@ class _RenderScenePaint extends RenderProxyBox {
     // sampler mapping without additional shader transforms.
     final transform = getTransformTo(boundary);
     final m = transform.storage;
-    const eps = 1e-8;
-    if (m[0] <= 0 ||
-        m[5] <= 0 ||
-        m[1].abs() > eps ||
-        m[4].abs() > eps ||
-        m[3].abs() > eps ||
-        m[7].abs() > eps ||
-        (m[15] - 1).abs() > eps) {
+    if (!_isAxisAlignedPositiveScale(m)) {
       _registry?.report(this, null);
       return null;
     }
@@ -1304,66 +1281,35 @@ class _RenderScenePaint extends RenderProxyBox {
           blurred = _blurred ?? sampledImage;
         }
         final binding = (
-          _shader,
-          sampledImage,
-          blurred,
-          size,
-          _radii,
-          _material,
-          _dpr,
-          _taps,
-          decodeGamma,
+          shader: _shader,
+          image: sampledImage,
+          blurred: blurred,
+          size: size,
+          radii: _radii,
+          material: _material,
+          dpr: _dpr,
+          taps: _taps,
+          decodeGamma: decodeGamma,
         );
-        final fullBind = _boundStatic != binding;
-        if (fullBind || _boundRegion != region) {
-          final bindSpan = DropletDiagnostics.enabled
-              ? DropletDiagnostics.start()
-              : null;
-          if (DropletDiagnostics.enabled) {
-            DropletDiagnostics.count(DropletDiagnosticCounter.sceneBindingMiss);
-          }
-          if (fullBind) {
-            _bind(
-              _shader,
-              _material,
-              _radii,
-              _dpr,
-              _taps,
-              image: sampledImage,
-              blurredImage: blurred,
-              region: region,
-              size: size,
-              faceGammaOverride: decodeGamma,
-            );
-            _boundStatic = binding;
-            _paint.shader = _shader;
-            if (DropletDiagnostics.enabled) {
-              DropletDiagnostics.count(DropletDiagnosticCounter.sceneFullBind);
-            }
+        final bindSpan = DropletDiagnostics.enabled
+            ? DropletDiagnostics.start()
+            : null;
+        final bindStatus = _bindSurface(_bindCache, binding, _paint, region);
+        if (DropletDiagnostics.enabled) {
+          if (bindStatus == _BindStatus.hit) {
+            DropletDiagnostics.count(DropletDiagnosticCounter.sceneBindingHit);
           } else {
-            // Same per-surface shader, retained image and static uniforms.
-            // Match the full binder's arithmetic and float ABI exactly.
-            final w = sampledImage.width.toDouble();
-            final h = sampledImage.height.toDouble();
-            _shader.setFloat(4, region.left / w);
-            _shader.setFloat(5, region.top / h);
-            _shader.setFloat(6, region.width / w);
-            _shader.setFloat(7, region.height / h);
-            if (DropletDiagnostics.enabled) {
-              DropletDiagnostics.count(
-                DropletDiagnosticCounter.sceneRegionBind,
-              );
-            }
-          }
-          _boundRegion = region;
-          if (DropletDiagnostics.enabled) {
+            DropletDiagnostics.count(DropletDiagnosticCounter.sceneBindingMiss);
+            DropletDiagnostics.count(
+              bindStatus == _BindStatus.full
+                  ? DropletDiagnosticCounter.sceneFullBind
+                  : DropletDiagnosticCounter.sceneRegionBind,
+            );
             DropletDiagnostics.finish(
               DropletDiagnosticTimer.sceneBindWall,
               bindSpan,
             );
           }
-        } else if (DropletDiagnostics.enabled) {
-          DropletDiagnostics.count(DropletDiagnosticCounter.sceneBindingHit);
         }
         canvas.save();
         canvas.translate(offset.dx, offset.dy);
@@ -1419,6 +1365,20 @@ bool _isEdgeFrost(DropletMaterial material) =>
     !material.isTinted &&
     material.blurSigma > .01 &&
     material.optics.bendMode == .edge;
+
+bool _isAxisAlignedPositiveScale(List<double> m) {
+  const eps = 1e-8;
+  for (var i = 0; i < 16; i++) {
+    if (!m[i].isFinite) return false;
+  }
+  return m[0] > 0 &&
+      m[5] > 0 &&
+      m[1].abs() <= eps &&
+      m[4].abs() <= eps &&
+      m[3].abs() <= eps &&
+      m[7].abs() <= eps &&
+      (m[15] - 1).abs() <= eps;
+}
 
 void _bindFace(
   ui.FragmentShader shader,
@@ -1561,7 +1521,21 @@ void _bind(
   }
 }
 
-final class _ExplicitBindCache {
+enum _BindStatus { hit, region, full }
+
+typedef _SurfaceBinding = ({
+  ui.FragmentShader shader,
+  ui.Image image,
+  ui.Image? blurred,
+  Size size,
+  BorderRadius radii,
+  DropletMaterial material,
+  double dpr,
+  double taps,
+  double decodeGamma,
+});
+
+final class _BindCache {
   Object? _boundStatic;
   Rect? _boundRegion;
 
@@ -1569,6 +1543,38 @@ final class _ExplicitBindCache {
     _boundStatic = null;
     _boundRegion = null;
   }
+}
+
+_BindStatus _bindSurface(_BindCache c, _SurfaceBinding b, Paint p, Rect r) {
+  final fullBind = c._boundStatic != b;
+  if (!fullBind && c._boundRegion == r) return _BindStatus.hit;
+  if (fullBind) {
+    _bind(
+      b.shader,
+      b.material,
+      b.radii,
+      b.dpr,
+      b.taps,
+      image: b.image,
+      blurredImage: b.blurred,
+      region: r,
+      size: b.size,
+      faceGammaOverride: b.decodeGamma,
+    );
+    c._boundStatic = b;
+    p.shader = b.shader;
+  } else {
+    // Same per-surface shader, retained image and static uniforms.
+    // Match the full binder's arithmetic and float ABI exactly.
+    final w = b.image.width.toDouble(), h = b.image.height.toDouble();
+    b.shader
+      ..setFloat(4, r.left / w)
+      ..setFloat(5, r.top / h)
+      ..setFloat(6, r.width / w)
+      ..setFloat(7, r.height / h);
+  }
+  c._boundRegion = r;
+  return fullBind ? _BindStatus.full : _BindStatus.region;
 }
 
 class _ExplicitPainter extends CustomPainter {
@@ -1594,7 +1600,7 @@ class _ExplicitPainter extends CustomPainter {
   final double taps;
   final ui.Image? Function(ui.Image, Rect, Size, double, double)?
   resolveBlurred;
-  final _ExplicitBindCache cache;
+  final _BindCache cache;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1613,46 +1619,17 @@ class _ExplicitPainter extends CustomPainter {
     final decodeGamma = (prefiltered && resolved == null) ? 1.0 : gamma;
     final blurred = prefiltered ? (resolved ?? image) : null;
     final binding = (
-      shader,
-      image,
-      blurred,
-      size,
-      radii,
-      material,
-      dpr,
-      taps,
-      decodeGamma,
+      shader: shader,
+      image: image,
+      blurred: blurred,
+      size: size,
+      radii: radii,
+      material: material,
+      dpr: dpr,
+      taps: taps,
+      decodeGamma: decodeGamma,
     );
-    final fullBind = cache._boundStatic != binding;
-    if (fullBind || cache._boundRegion != region) {
-      if (fullBind) {
-        _bind(
-          shader,
-          material,
-          radii,
-          dpr,
-          taps,
-          image: image,
-          blurredImage: blurred,
-          region: region,
-          size: size,
-          faceGammaOverride: decodeGamma,
-        );
-        cache._boundStatic = binding;
-        paintObject.shader = shader;
-      } else {
-        // Same per-surface shader, retained image and static uniforms.
-        // Match the full binder's arithmetic and float ABI exactly.
-        final w = image.width.toDouble();
-        final h = image.height.toDouble();
-        shader
-          ..setFloat(4, region.left / w)
-          ..setFloat(5, region.top / h)
-          ..setFloat(6, region.width / w)
-          ..setFloat(7, region.height / h);
-      }
-      cache._boundRegion = region;
-    }
+    _bindSurface(cache, binding, paintObject, region);
     if (DropletDiagnostics.enabled) {
       DropletDiagnostics.count(DropletDiagnosticCounter.explicitBind);
       DropletDiagnostics.finish(
@@ -1689,7 +1666,7 @@ class _FaceHairlinePainter extends CustomPainter {
   );
   final ShapeBorder shape;
   final TextDirection direction;
-  final BorderRadius? radii;
+  final BorderRadius radii;
   final DropletFaceProfile face;
   final Brightness brightness;
 
@@ -1701,41 +1678,17 @@ class _FaceHairlinePainter extends CustomPainter {
   // hairlineAlpha).
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty ||
-        face.hairline <= 0 ||
-        !face.share.isFinite ||
-        face.share <= 0) {
-      return;
-    }
+    if (size.isEmpty) return;
     final pageLuma = brightness == Brightness.dark ? 0.08 : 0.93;
     final capAlpha = face.hairlineAlpha(pageLuma: pageLuma, normalY: 1.0);
     final flankAlpha = face.hairlineAlpha(pageLuma: pageLuma, normalY: 0.0);
     if (capAlpha <= 0 && flankAlpha <= 0) return;
     final rect = (Offset.zero & size).inflate(0.425);
-    final resolved = radii;
-    if (resolved == null) {
-      final path = shape.getOuterPath(rect, textDirection: direction);
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.85
-        ..shader = ui.Gradient.linear(
-          Offset(0, rect.top),
-          Offset(0, rect.bottom),
-          [
-            Color.from(alpha: capAlpha, red: 0, green: 0, blue: 0),
-            Color.from(alpha: flankAlpha, red: 0, green: 0, blue: 0),
-            Color.from(alpha: capAlpha, red: 0, green: 0, blue: 0),
-          ],
-          const [0.0, 0.5, 1.0],
-        );
-      canvas.drawPath(path, paint);
-      return;
-    }
     final maxR = rect.shortestSide * 0.5;
-    final tl = math.min(resolved.topLeft.x + 0.425, maxR);
-    final tr = math.min(resolved.topRight.x + 0.425, maxR);
-    final br = math.min(resolved.bottomRight.x + 0.425, maxR);
-    final bl = math.min(resolved.bottomLeft.x + 0.425, maxR);
+    final tl = math.min(radii.topLeft.x + 0.425, maxR);
+    final tr = math.min(radii.topRight.x + 0.425, maxR);
+    final br = math.min(radii.bottomRight.x + 0.425, maxR);
+    final bl = math.min(radii.bottomLeft.x + 0.425, maxR);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.85

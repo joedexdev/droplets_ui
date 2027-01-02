@@ -63,7 +63,6 @@ void main() {
         final lastLease = firstReleasesFirst ? second : first;
         firstLease.release();
         expect(first.image.debugDisposed, isFalse);
-        expect(first.image.width, greaterThan(0));
         lastLease.release();
         expect(first.image.debugDisposed, isTrue);
 

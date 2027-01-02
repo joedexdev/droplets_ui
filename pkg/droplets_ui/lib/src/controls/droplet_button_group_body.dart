@@ -58,6 +58,7 @@ class _DropletButtonGroupBodyState extends State<DropletButtonGroupBody>
   Listenable? _geometryChanges;
   ui.Image? _explicitImage;
   bool _scheduled = false, _prepared = false, _supported = false;
+  bool _hasSceneNeighbors = false;
   bool _reduced = false;
   bool? _frost;
   int _generation = 0;
@@ -88,11 +89,16 @@ class _DropletButtonGroupBodyState extends State<DropletButtonGroupBody>
 
   void _listenToFrames(ValueListenable<DropletSceneFrame?>? frames) {
     if (identical(_frames, frames)) return;
-    _frames?.removeListener(_schedule);
-    _geometryChanges?.removeListener(_schedule);
+    _frames?.removeListener(_onSceneChanged);
+    _geometryChanges?.removeListener(_onSceneChanged);
     _geometryChanges = null;
     _frames = frames;
-    _frames?.addListener(_schedule);
+    _frames?.addListener(_onSceneChanged);
+  }
+
+  void _onSceneChanged() {
+    if (!mounted) return;
+    _schedule();
   }
 
   @override
@@ -158,13 +164,14 @@ class _DropletButtonGroupBodyState extends State<DropletButtonGroupBody>
     });
   }
 
-  void _configure() {
+  void _configure({bool schedule = true}) {
     final optics = widget.material.optics;
     _reduced =
         !widget.motion.enabled ||
         dropletSystemReducedMotion(context) ||
         !TickerMode.valuesOf(context).enabled;
     final hasSceneNeighbors = _frames?.value?.hasNeighbors ?? false;
+    _hasSceneNeighbors = hasSceneNeighbors;
     final useReflectiveLens =
         widget.source == null &&
         !widget.material.isSolid &&
@@ -205,7 +212,7 @@ class _DropletButtonGroupBodyState extends State<DropletButtonGroupBody>
       );
     }
     _syncMotion();
-    _schedule();
+    if (schedule) _schedule();
   }
 
   void _schedule() {
@@ -230,9 +237,14 @@ class _DropletButtonGroupBodyState extends State<DropletButtonGroupBody>
     final frame = _frames?.value;
     final geometryChanges = frame?.geometryChanges;
     if (!identical(geometryChanges, _geometryChanges)) {
-      _geometryChanges?.removeListener(_schedule);
+      _geometryChanges?.removeListener(_onSceneChanged);
       _geometryChanges = geometryChanges;
-      _geometryChanges?.addListener(_schedule);
+      _geometryChanges?.addListener(_onSceneChanged);
+    }
+    final hasSceneNeighbors = frame?.hasNeighbors ?? false;
+    if (hasSceneNeighbors != _hasSceneNeighbors) {
+      _configure(schedule: false);
+      _frame.value++;
     }
     final candidate = _resolve(object, size, frame);
     final previous = _mapping;
@@ -385,8 +397,8 @@ class _DropletButtonGroupBodyState extends State<DropletButtonGroupBody>
       _removeNeighborFn?.call(_neighborKey);
       _removeNeighborFn = null;
     }
-    _frames?.removeListener(_schedule);
-    _geometryChanges?.removeListener(_schedule);
+    _frames?.removeListener(_onSceneChanged);
+    _geometryChanges?.removeListener(_onSceneChanged);
     _ticker.dispose();
     _frame.dispose();
     _releaseMapping();
@@ -435,7 +447,7 @@ class _DropletButtonGroupBodyState extends State<DropletButtonGroupBody>
         // instead of springing towards last frame's size.
         final size = bounds.biggest;
         final geometry = _geometryFor(size);
-        final hasNeighbors = _frames?.value?.hasNeighbors ?? false;
+        final hasNeighbors = _hasSceneNeighbors;
         final autoReflect =
             widget.source == null &&
             !widget.material.isSolid &&

@@ -93,16 +93,10 @@ int dispatch(
     case 'init':
       _rejectMutatingFlags(parsed, cmd);
       _rejectUnexpectedIds(parsed, cmd);
-      if (parsed.type != null) {
-        throw const FormatException('droplet init takes no --type.');
-      }
       return initCommand(parsed.cwd, say);
     case 'doctor':
       _rejectMutatingFlags(parsed, cmd);
       _rejectUnexpectedIds(parsed, cmd);
-      if (parsed.type != null) {
-        throw const FormatException('droplet doctor takes no --type.');
-      }
       return doctorCommand(parsed.cwd, reg(), say);
     case 'add':
     case 'update':
@@ -315,7 +309,7 @@ int doctorCommand(String? cwd, Registry registry, void Function(String) say) {
         for (final id in installed) {
           final item = registry.items[id];
           if (item == null) continue;
-          _checkDeps(registry, app.yaml, item, problems);
+          _checkDeps(app.yaml, item, problems);
         }
         _checkFiles(app.root, receipt.files, 'owned file', problems);
         _checkFiles(app.root, receipt.examples, 'example', problems);
@@ -349,13 +343,11 @@ bool _compatible(String actual, String required) {
 }
 
 void _checkDeps(
-  Registry registry,
   Map<dynamic, dynamic> yaml,
   RegistryItem item,
   List<String> problems,
 ) {
-  final deps = yaml['dependencies'];
-  if (deps is! YamlMap) return;
+  final deps = yaml['dependencies'] as YamlMap;
   for (final entry in item.pub.entries) {
     final existing = deps[entry.key];
     if (existing is! String || !_compatible(existing, entry.value)) {

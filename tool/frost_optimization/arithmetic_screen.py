@@ -163,21 +163,26 @@ def kernel(source, p, sigma, mode, count, phase, variant):
 def check_source():
     # Fail closed if current source expressions or accepted rotation change.
     src = SOURCE.read_text(encoding="utf-8")
+    normalize = lambda text: " ".join(text.split())
     required = ("float count = taps >= 32.0 ? 32.0 : 24.0;",
                 "float r = sqrt(f / count) * 2.5;",
                 "float a = f * 2.39996323 + phase;",
                 "float w = exp(-0.5 * r * r);",
-                "vec2 at = p + sigma * r * vec2(cos(a), sin(a));",
+                "float ca = cos(a);",
+                "float sa = sin(a);",
+                "vec2 at = p + sigma * r * vec2(ca, sa);",
                 "float lod = max(log2(sigma * 0.8 / devicePx) - 0.5, 0.0);",
-                "float wide = (exp2(lod) - 1.0) * devicePx * 0.5;",
-                "vec2 offset = wide * vec2(-sin(a), cos(a));",
+                "float wide = (taps >= 24.0 && taps < 32.0 && lod > 0.01) "
+                "? (exp2(lod) - 1.0) * devicePx * 0.5 : 0.0;",
+                "vec2 offset = wide * vec2(-sa, ca);",
                 "color = (sampleAt(at + offset) + sampleAt(at - offset)) * 0.5;",
                 "result += color * w;", "total += w;",
-                "return result / max(total, 0.0001);",
-                "taps < 24.0 ? 0.37 : 0.0")
-    frost = src.split("#ifdef LIQUID_EDGE_FROST_ROTATION", 1)[1].split("vec4 lensSplit", 1)[0]
-    assert all(s in frost for s in required[:-1]), "Frost expressions changed"
-    assert required[-1] in src, "Accepted phase selection changed"
+                "return result / max(total, 0.0001);")
+    frost = normalize(
+        src.split("#ifdef LIQUID_EDGE_FROST_ROTATION", 1)[1].split("vec4 lensSplit", 1)[0]
+    )
+    assert all(normalize(s) in frost for s in required), "Frost expressions changed"
+    assert "taps < 24.0 ? 0.37 : 0.0" in src, "Accepted phase selection changed"
 
 
 def run_screen():

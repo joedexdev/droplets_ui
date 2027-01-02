@@ -696,8 +696,10 @@ class _BenchmarkHostState extends State<_BenchmarkHost>
           await _tap(trigger.center);
           await Future<void>.delayed(const Duration(milliseconds: 650));
           final row = _rectForKey(ValueKey('city-${cities[step % 2]}'));
-          if (row != null) await _tap(row.center);
-          _actions['rowTaps'] = (_actions['rowTaps'] ?? 0) + 1;
+          if (row != null) {
+            await _tap(row.center);
+            _actions['rowTaps'] = (_actions['rowTaps'] ?? 0) + 1;
+          }
           await Future<void>.delayed(const Duration(milliseconds: 520));
         }
       }

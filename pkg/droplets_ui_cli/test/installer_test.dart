@@ -696,6 +696,157 @@ void main() {
     expect(() => registryFromJson(missingPayload), returnsNormally);
   });
 
+  test(
+    'malformed existing dependency constraint is a conflict, not a crash',
+    () {
+      pubspec.writeAsStringSync(
+        pubspec.readAsStringSync().replaceFirst(
+          'flutter:\n    sdk: flutter\n',
+          "flutter:\n    sdk: flutter\n  intl: 'not-a-semver'\n",
+        ),
+      );
+      final before = pubspec.readAsStringSync();
+      expect(mutate(['add', 'date-reel']), 2);
+      expect(pubspec.readAsStringSync(), before);
+      expect(exists('.droplet/registry.lock.json'), isFalse);
+      expect(output.join('\n'), contains('inspect dependencies.intl'));
+    },
+  );
+
+  test('init and doctor reject --type before touching the project', () {
+    expect(
+      () => call(['init', '--type', 'component']),
+      throwsA(
+        isA<FormatException>().having(
+          (error) => error.message,
+          'message',
+          'droplet init takes no --type.',
+        ),
+      ),
+    );
+    expect(exists('.droplet/config.json'), isFalse);
+    expect(
+      () => call(['doctor', '--type', 'component']),
+      throwsA(
+        isA<FormatException>().having(
+          (error) => error.message,
+          'message',
+          'droplet doctor takes no --type.',
+        ),
+      ),
+    );
+  });
+
+  test(
+    'update deletes unmodified stale examples and preserves edited ones',
+    () {
+      expect(mutate(['add', 'settings-card', '--example']), 0);
+      const examplePath = 'lib/ui/droplet/examples/settings_card.dart';
+      final v2 = _fixtureJson();
+      (v2['items']['settings-card'] as Map).remove('example');
+
+      output.clear();
+      expect(
+        mutate([
+          'update',
+          'settings-card',
+          '--example',
+          '--dry-run',
+        ], registry: _registry(v2, 'rev-2')),
+        0,
+      );
+      expect(exists(examplePath), isTrue);
+      expect(output.join('\n'), contains('delete $examplePath'));
+
+      output.clear();
+      expect(
+        mutate([
+          'update',
+          'settings-card',
+          '--example',
+        ], registry: _registry(v2, 'rev-2')),
+        0,
+      );
+      expect(exists(examplePath), isFalse);
+      expect(receipt()['examples'], isEmpty);
+      expect(output.join('\n'), isNot(contains('leaving user edit')));
+
+      final other = Directory.systemTemp.createTempSync(
+        'droplet-stale-example-',
+      );
+      addTearDown(() => other.deleteSync(recursive: true));
+      File('${other.path}/pubspec.yaml').writeAsStringSync(
+        'name: test_app\nenvironment:\n  sdk: ^3.14.4\ndependencies:\n  flutter:\n    sdk: flutter\nflutter:\n  # retain this comment\n  shaders:\n    - shaders/existing.frag\n',
+      );
+      final otherOutput = <String>[];
+      expect(
+        dispatch(
+          [
+            'add',
+            'settings-card',
+            '--example',
+            '--cwd',
+            other.path,
+            '--no-pub',
+          ],
+          otherOutput.add,
+          registry: fixture,
+        ),
+        0,
+      );
+      final editedExample = File('${other.path}/$examplePath')
+        ..writeAsStringSync('// custom example\n');
+      otherOutput.clear();
+      expect(
+        dispatch(
+          [
+            'update',
+            'settings-card',
+            '--example',
+            '--cwd',
+            other.path,
+            '--no-pub',
+          ],
+          otherOutput.add,
+          registry: _registry(v2, 'rev-2'),
+        ),
+        0,
+      );
+      expect(editedExample.readAsStringSync(), '// custom example\n');
+      expect(
+        otherOutput.join('\n'),
+        contains('leaving user edit: $examplePath'),
+      );
+      final lock = jsonDecode(
+        File('${other.path}/.droplet/registry.lock.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      expect(lock['examples'], isEmpty);
+    },
+  );
+
+  test('readReceipt rejects non-string installed item ids', () {
+    final lock = File('${app.path}/.droplet/registry.lock.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode({
+          'schema': 2,
+          'reference': 'fixture-reference',
+          'origins': <String, String>{},
+          'items': [123, 'button'],
+          'files': <String, String>{},
+          'examples': <String, String>{},
+        }),
+      );
+    expect(() => readReceipt(app), throwsFormatException);
+    output.clear();
+    expect(call(['doctor']), 1);
+    expect(
+      output.join('\n'),
+      contains('Unrecognized .droplet/registry.lock.json shape'),
+    );
+    expect(lock.existsSync(), isTrue);
+  });
+
   test('rejects redirected paths without writing to the other directory', () {
     final other = Directory.systemTemp.createTempSync('droplet-unrelated-');
     addTearDown(() => other.deleteSync(recursive: true));

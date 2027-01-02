@@ -3,13 +3,14 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/foundation/droplet_page_optics.dart'
     show PageWaveSample, pageMaxSourcePixels;
+
+import 'native_test_helpers.dart';
 
 const _width = 320.0, _height = 240.0;
 const _band = Color(0xCC60B8FF);
@@ -37,42 +38,16 @@ Future<ui.Image> _pattern(double ratio, bool old) async {
   return result.future;
 }
 
-Future<Uint8List> _bytes(ui.Image image) async {
-  final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-  return Uint8List.fromList(
-    data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-  );
-}
-
-class _Pixels {
-  _Pixels(this.width, this.height, this.bytes);
-  final int width, height;
-  final Uint8List bytes;
-
-  static Future<_Pixels> from(ui.Image image) async =>
-      _Pixels(image.width, image.height, await _bytes(image));
-
-  // Independent bilinear clamp sampler. UV is normalized to the complete
-  // image, including the differently sized preblurred copies.
-  double tap(PagePoint uv, int channel) {
-    final x = (uv.x * width - .5).clamp(0.0, width - 1.0);
-    final y = (uv.y * height - .5).clamp(0.0, height - 1.0);
-    final x0 = x.floor(), y0 = y.floor(), fx = x - x0, fy = y - y0;
-    final x1 = math.min(x0 + 1, width - 1), y1 = math.min(y0 + 1, height - 1);
-    double at(int a, int b) => bytes[(b * width + a) * 4 + channel].toDouble();
-    return (at(x0, y0) * (1 - fx) + at(x1, y0) * fx) * (1 - fy) +
-        (at(x0, y1) * (1 - fx) + at(x1, y1) * fx) * fy;
-  }
-}
+typedef _Pixels = TestPixels;
 
 class _Copies {
   _Copies(this.sharp, this.near, this.far);
   final _Pixels sharp, near, far;
 
   static Future<_Copies> from(PageSweepImageSet set) async => _Copies(
-    await _Pixels.from(set.sharp),
-    await _Pixels.from(set.near),
-    await _Pixels.from(set.far),
+    await _Pixels.read(set.sharp),
+    await _Pixels.read(set.near),
+    await _Pixels.read(set.far),
   );
 
   double read(PagePoint uv, int channel, double nearMix, double farMix) {
@@ -116,45 +91,12 @@ bool _oldAt(PageWaveField field, PageWaveFront front, PagePoint p) {
   return !inside;
 }
 
-const _spectrum = [
-  [.571, 0.0, 0.0],
-  [.343, .206, 0.0],
-  [.086, .588, .086],
-  [0.0, .206, .343],
-  [0.0, 0.0, .571],
-];
-
 List<double> _lens(
   _Copies copies,
   PageWaveField field,
   PageWaveSample s,
   PageOpticalSource source,
-) {
-  double tap(double t, int c) => copies.read(
-    field.sampleUv(source, (
-      x: s.source.x + s.split.x * t,
-      y: s.source.y + s.split.y * t,
-    )),
-    c,
-    s.nearMix,
-    s.farMix,
-  );
-  final splitSq =
-      (s.split.x * s.split.x + s.split.y * s.split.y) /
-      (field.scale * field.scale);
-  final alpha = tap(0, 3);
-  return [
-    for (var c = 0; c < 3; c++)
-      if (splitSq < .0625)
-        tap(0, c)
-      else
-        (List.generate(
-          5,
-          (i) => tap(i / 2 - 1, c) * _spectrum[i][c],
-        ).fold(0.0, (a, b) => a + b)).clamp(0.0, alpha),
-    alpha,
-  ];
-}
+) => sampleSpectralLens(field, s, source, copies.read);
 
 void _verify({
   required Uint8List actual,
@@ -276,20 +218,8 @@ class _Background extends CustomPainter {
   bool shouldRepaint(_Background oldDelegate) => image != oldDelegate.image;
 }
 
-Future<Uint8List> _capture(
-  WidgetTester tester,
-  GlobalKey key,
-  double ratio,
-) async => (await tester.runAsync(() async {
-  final boundary =
-      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-  final image = await boundary.toImage(pixelRatio: ratio);
-  try {
-    return await _bytes(image);
-  } finally {
-    image.dispose();
-  }
-}))!;
+Future<Uint8List> _capture(WidgetTester tester, GlobalKey key, double ratio) =>
+    captureRgba(tester, key, pixelRatio: ratio);
 
 int? _handles(ui.Image image) => image.debugGetOpenHandleStackTraces()?.length;
 

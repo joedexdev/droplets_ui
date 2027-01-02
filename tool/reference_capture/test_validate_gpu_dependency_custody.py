@@ -86,9 +86,10 @@ class GpuCustodyTests(unittest.TestCase):
             self.capture()
 
     def test_checkout_normalization_is_not_binary_wildcard(self):
-        self.assertTrue(v.checkout_matches(b"text\r\n", v.git_blob(b"text\n")))
-        self.assertFalse(v.checkout_matches(b"\0\r\n", v.git_blob(b"\0\n")))
-        self.assertFalse(v.checkout_matches(b"changed\n", v.git_blob(b"original\n")))
+        self.assertTrue(v.checkout_matches("a.txt", b"text\r\n", v.git_blob(b"text\n")))
+        self.assertFalse(v.checkout_matches("a.txt", b"\0\r\n", v.git_blob(b"\0\n")))
+        self.assertFalse(v.checkout_matches("a.txt", b"changed\n", v.git_blob(b"original\n")))
+        self.assertFalse(v.checkout_matches("x.shaderbundle", b"text\r\n", v.git_blob(b"text\n")))
 
 
 if __name__ == "__main__":

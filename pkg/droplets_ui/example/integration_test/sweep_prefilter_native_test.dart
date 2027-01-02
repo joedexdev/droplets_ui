@@ -9,6 +9,7 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/foundation/droplet_sweep_prefilter.dart';
 
 import '../../test/sweep_prefilter_oracle.dart';
+import 'native_test_helpers.dart';
 
 SweepOracleImage _pattern(int w, int h, bool old) =>
     SweepOracleImage.make(w, h, (x, y) {
@@ -38,12 +39,7 @@ Future<ui.Image> _image(SweepOracleImage source) async {
   return result.future;
 }
 
-Future<Uint8List> _bytes(ui.Image image) async {
-  final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-  return Uint8List.fromList(
-    data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-  );
-}
+Future<Uint8List> _bytes(ui.Image image) => readRgba(image);
 
 int? _handles(ui.Image image) => image.debugGetOpenHandleStackTraces()?.length;
 

@@ -50,7 +50,9 @@ void main() {
       await tester.pumpWidget(tree(false));
       expect(find.byType(DropletSurface), findsOneWidget);
       expect(
-        tester.widget<DropletIconButton>(find.byType(DropletIconButton)).glassId,
+        tester
+            .widget<DropletIconButton>(find.byType(DropletIconButton))
+            .glassId,
         'search',
       );
       await tester.tap(find.byType(DropletActionTarget));

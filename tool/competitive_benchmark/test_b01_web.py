@@ -50,7 +50,9 @@ class WebPairContract(unittest.TestCase):
                 'measurementElapsedMs':30000,'warmupDeltas':zero,'measurementDeltas':zero,
                 'preflightWork':{**zero,'renderCalls':1,'webglDraws':1,'compositeDraws':2,
                                  'artifactCaptures':3},'rafCallbackRows':[]}}
-        self.original = {'status':'completed','configuration':{**config,'queries':False},
+        original_fixture = {'id': config['fixture'], 'dpr': 1, 'phase': 0, 'layers': []}
+        self.original = {'status':'completed',
+            'configuration':{**config, 'fixture': original_fixture, 'queries':False},
             'result':result,'upstream':{**upstream,'sourcePath':upstream['path']},
             'referenceDriverSha256':sha(ROOT/'tool/reference_capture/driver.js'),
             'fixtureFileSha256':sha(ROOT/'tool/reference_capture/fixtures.json'),
@@ -62,6 +64,13 @@ class WebPairContract(unittest.TestCase):
 
     def test_static_passes_without_fabricated_flutter_rss(self):
         self.assertEqual(self.verify(),('static','retained'))
+        string_fixture = copy.deepcopy(self.original)
+        string_fixture['configuration']['fixture'] = 'edge-isolated-1x'
+        self.assertEqual(self.verify(o=string_fixture),('static','retained'))
+        wrong_fixture = copy.deepcopy(self.original)
+        wrong_fixture['configuration']['fixture']['id'] = 'other'
+        with self.assertRaisesRegex(ValueError, 'Trial identity mismatch: fixture'):
+            self.verify(o=wrong_fixture)
 
     def test_rejects_identity_and_timing_mismatches(self):
         for field,value in [('browserGpuRenderer','other'),('launcherSourceDigest','other'),

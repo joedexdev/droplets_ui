@@ -134,11 +134,8 @@ const popup = (name,text)=>[click(name,'open',180),{kind:'wait',label:'settled',
 const recipes = {
   'glass-button-clear':[hold('Play','press')],
   'glass-button-props':[hold('Clear','press')],
-  'glass-button-pull':[hold('Add','press')],
   'glass-action-button-basic':sweep('Deploy to production','Deployed').map((s,i)=>i===0?layeredLabel(s):s),
-  'glass-action-button-reset':[click('Add to cart','pending',180),{kind:'wait',label:'success',wait:1000,expectText:'Added'},{kind:'wait',label:'reset',wait:2600,expectText:'Add to cart'},click('Send (fails)','failure-pending',160),{kind:'wait',label:'failure',wait:1100,expectText:'Not sent, retry'}],
   'glass-tabs-basic':[click('Day','day-selected',500,'Distance this day'),click('Month','month-selected',500,'Distance this month')],
-  'glass-tabs-icons':[click('List','list'),click('Rows','rows')],
   'glass-tabs-custom':[click('Monthly','monthly',500,'per month, cancel any time')],
   'glass-slide-to-confirm-mirror':[slideDrag(),slideSuccess('Stopped')],
   'glass-slide-to-confirm-compact':[slideDrag(),slideSuccess('Sent')],
@@ -151,7 +148,6 @@ const recipes = {
     expectState:{css:'[role="checkbox"],input[type="checkbox"]',name:'Remember this device',attribute:'aria-checked',value:'false'}}],
   'glass-select-basic':popup('Choose a speed','Express'),
   'glass-button-group-basic':popup('More','Mark as read'),
-  'glass-button-group-vertical':[click('Zoom in','zoom-in'),click('Zoom out','zoom-out')],
   'glass-dropdown-menu-basic':popup('Options','Rename').map((s,i)=>i===0?layeredLabel(s):s),
   'glass-dropdown-menu-stretch':popup('Actions','Rename'),
   'glass-dropdown-menu-group':popup('More','Mark as read'),
@@ -738,6 +734,16 @@ async function guideSections(prefix,rec) {
     rec.guideSections.push({heading,file:shot.file});
   }
 }
+const recordCoverage=()=>{
+  const planned=selected.reduce((n,p)=>n+wanted(p).length,0)*viewports.length*themes.length;
+  const captured=report.routes.flatMap(r=>r.variants).filter(v=>v.status==='captured');
+  report.coverage={plannedInstances:planned,capturedInstances:captured.length,
+    routesCaptured:report.routes.filter(r=>r.status==='captured').length,
+    interactionsPartial:captured.filter(v=>v.interaction?.status==='partial').length,
+    interactionsRecorded:captured.filter(v=>v.interaction?.status==='recorded').length,
+    interactionsNotAttempted:captured.filter(v=>v.interaction?.status==='not-attempted').length};
+  return {planned,captured};
+};
 try {
   if(site){
     report.build=buildDigest(site);
@@ -876,26 +882,14 @@ try {
       }finally{await cdp.send('Page.removeScriptToEvaluateOnNewDocument',{identifier:script.identifier});}
     }
   }
-  const planned=selected.reduce((n,p)=>n+wanted(p).length,0)*viewports.length*themes.length;
-  const captured=report.routes.flatMap(r=>r.variants).filter(v=>v.status==='captured');
-  report.coverage={plannedInstances:planned,capturedInstances:captured.length,
-    routesCaptured:report.routes.filter(r=>r.status==='captured').length,
-    interactionsPartial:captured.filter(v=>v.interaction?.status==='partial').length,
-    interactionsRecorded:captured.filter(v=>v.interaction?.status==='recorded').length,
-    interactionsNotAttempted:captured.filter(v=>v.interaction?.status==='not-attempted').length};
+  const {planned,captured}=recordCoverage();
   report.status=report.errors.length||captured.length!==planned||
     report.routes.some(r=>r.status!=='captured')||report.coverage.interactionsPartial?'partial':'capture-complete';
   if(report.status!=='capture-complete')process.exitCode=1;
 }catch(e){note('fatal',e);report.status='failed';process.exitCode=1;}
 finally{
   // Fatal/deadline runs must retain actual observed coverage too.
-  const planned=selected.reduce((n,p)=>n+wanted(p).length,0)*viewports.length*themes.length;
-  const captured=report.routes.flatMap(r=>r.variants).filter(v=>v.status==='captured');
-  report.coverage={plannedInstances:planned,capturedInstances:captured.length,
-    routesCaptured:report.routes.filter(r=>r.status==='captured').length,
-    interactionsPartial:captured.filter(v=>v.interaction?.status==='partial').length,
-    interactionsRecorded:captured.filter(v=>v.interaction?.status==='recorded').length,
-    interactionsNotAttempted:captured.filter(v=>v.interaction?.status==='not-attempted').length};
+  recordCoverage();
   report.finishedUtc=new Date().toISOString();checkpoint();
   if(cdp){try{await cdp.send('Browser.close',{},5000,true);}catch{}cdp.close();}
   if(proc&&proc.exitCode===null){

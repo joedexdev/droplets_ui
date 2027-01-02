@@ -1,3 +1,10 @@
+## 0.2.0-dev.5
+
+- Reduce repeated work in layered search, fixed-width dropdowns and closed menus. Replace changed search lists instead of mutating them during a request.
+- Schedule notification expiration at the next deadline and avoid idle search animation work.
+- Restore action outlines, glass reflections on disabled controls and dropdown panel alignment. Correct right-to-left slider input and ignore extra contacts.
+- Release captured images when a page transition fails. Improve keyboard handling and motion feedback.
+
 ## 0.2.0-dev.4
 
 - Match Slide-to-confirm hybrid resting optics and continuous face-to-lens transition.

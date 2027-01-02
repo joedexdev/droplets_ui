@@ -18,12 +18,6 @@ abstract final class CatalogType {
     fontWeight: FontWeight.w400,
     letterSpacing: -.4,
   );
-  static const headlineMedium = TextStyle(
-    fontFamily: 'Geist',
-    fontFamilyFallback: catalogFontFallback,
-    fontSize: 28,
-    height: 1.28,
-  );
   static const headlineSmall = TextStyle(
     fontFamily: 'Cal Sans',
     fontFamilyFallback: catalogFontFallback,

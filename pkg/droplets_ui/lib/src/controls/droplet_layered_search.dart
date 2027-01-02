@@ -67,6 +67,8 @@ typedef _LayeredSearchConfig = ({
 });
 typedef _SearchRow = ({DropletSearchLayer layer, DropletSearchItem item});
 typedef _SearchKey = (String, String);
+typedef _LocalMatch = ({DropletSearchItem item, int score});
+typedef _LocalLayerCache = ({List<_LocalMatch> rows, bool answered});
 _SearchKey _rowKey(_SearchRow row) => (row.layer.value, row.item.value);
 
 class _LayeredSearchPanel extends StatefulWidget {
@@ -104,9 +106,9 @@ class _LayeredSearchPanelState extends State<_LayeredSearchPanel>
     (_) => DropletSpringState(0),
   );
   Duration _lastTick = Duration.zero;
-  double _budClock = 0, _closing = 0;
+  double _budClock = 0, _closing = 1;
   bool _resetHeightClock = false;
-  double _room = 0, _roomFrom = 0, _roomClock = 0, _rowHeight = 48;
+  double _room = 0, _roomFrom = 0, _roomClock = 1, _rowHeight = 48;
   bool _hovered = false, _focused = false, _reduced = false;
   bool _apart = false,
       _open = false,
@@ -122,6 +124,7 @@ class _LayeredSearchPanelState extends State<_LayeredSearchPanel>
   DropletSearchCancellation? _cancellation;
   final _index = DropletSearchIndex();
   final _remote = <String, List<DropletSearchItem>>{};
+  final _local = <String, _LocalLayerCache>{};
   List<_SearchRow> _rows = [], _shown = [];
   List<DropletSearchLayer> _chips = [], _shownChips = [];
   bool _shownRoot = true;
@@ -240,7 +243,9 @@ class _LayeredSearchPanelState extends State<_LayeredSearchPanel>
       for (final d in _drops) {
         d.snap(0);
       }
-      _room = _roomFrom = _roomClock = _budClock = 0;
+      _room = _roomFrom = _budClock = 0;
+      _roomClock = 1;
+      _closing = 1;
       _cancelMelt();
     }
     _readMotion();
@@ -316,6 +321,7 @@ class _LayeredSearchPanelState extends State<_LayeredSearchPanel>
     final token = DropletSearchCancellation();
     _cancellation = token;
     _remote.clear();
+    _local.clear();
     _manualHighlight = false;
     _highlight = null;
     final asked = _enabled && _active
@@ -360,21 +366,40 @@ class _LayeredSearchPanelState extends State<_LayeredSearchPanel>
           }
           _waiting--;
           _publish();
+          if (_waiting == 0) _local.clear();
         });
       }
     }
   }
 
   void _publish() {
-    // Stable ties follow layer and item order. Keep at most limit rows
-    // per score, but continue collecting all chips and duplicate keys.
+    // Ties keep layer and item order. Once the best possible score fills
+    // the limit, later items can only contribute a chip for their layer.
     final buckets = List.generate(6, (_) => <_SearchRow>[]);
     final keys = <_SearchKey>{};
     final answered = <String>{};
     if (_active && owner.enabled) {
       final typed = foldDropletSearch(_query.trim());
+      final top = typed.isEmpty ? 1 : 5;
+      final limit = c.limit;
       for (final l in c.layers) {
         if (_layer != null && l.value != _layer) continue;
+        // Earlier layers can only fill more slots as providers answer.
+        // A local-only layer can replay its bounded contribution, even if
+        // its only remaining effect is a chip. Keys are scoped to a layer.
+        final cached = _local[l.value];
+        if (cached != null) {
+          if (cached.answered) answered.add(l.value);
+          for (final match in cached.rows) {
+            final bucket = buckets[match.score];
+            if (bucket.length < limit) bucket.add((layer: l, item: match.item));
+          }
+          continue;
+        }
+        final recorded = _waiting > 0 && l.search == null
+            ? <_LocalMatch>[]
+            : null;
+        var done = false;
         void append(DropletSearchItem item, bool remote) {
           final rank = _index.rank(
             item.label,
@@ -385,15 +410,29 @@ class _LayeredSearchPanelState extends State<_LayeredSearchPanel>
           final score = remote ? math.max(1, rank) : rank;
           if (score == 0 || !keys.add((l.value, item.value))) return;
           final bucket = buckets[score];
-          if (bucket.length < c.limit) bucket.add((layer: l, item: item));
+          if (bucket.length < limit) {
+            bucket.add((layer: l, item: item));
+            recorded?.add((item: item, score: score));
+          }
           answered.add(l.value);
+          if (buckets[top].length >= limit) done = true;
         }
 
         for (final item in l.items) {
           append(item, false);
+          if (done) break;
         }
+        if (recorded != null) {
+          _local[l.value] = (
+            rows: recorded,
+            answered: answered.contains(l.value),
+          );
+          continue;
+        }
+        if (done) continue;
         for (final item in _remote[l.value] ?? const <DropletSearchItem>[]) {
           append(item, true);
+          if (done) break;
         }
       }
     }
@@ -443,6 +482,7 @@ class _LayeredSearchPanelState extends State<_LayeredSearchPanel>
       _room = _apart ? 1 : 0;
       _roomFrom = _room;
       _roomClock = 1;
+      _closing = _apart ? 0.0 : 1.0;
       _tall.snap(_goal);
       if (!_open) {
         _shown = [];
@@ -508,10 +548,31 @@ class _LayeredSearchPanelState extends State<_LayeredSearchPanel>
   }
 
   void _wake() {
-    if (!_ticker.isActive && !_reduced) {
-      _lastTick = Duration.zero;
-      _ticker.start();
+    if (_ticker.isActive || _reduced) return;
+    // Closed/resting channels already sit at their settled values, so the
+    // room clock must not wake the ticker when nothing can animate.
+    final bodyGoal = _apart ? 1.0 : 0.0;
+    final roomDuration = _apart ? (c.quick ? .25 : .5) : (c.quick ? .2 : .248);
+    var active =
+        _body.x != bodyGoal ||
+        _body.velocity != 0 ||
+        _closing != (_apart ? 0.0 : 1.0) ||
+        _room != bodyGoal ||
+        (_roomClock < roomDuration && _roomFrom != bodyGoal) ||
+        _tall.x != _goal ||
+        _tall.velocity != 0 ||
+        _melting ||
+        _resetHeightClock;
+    for (var i = 0; !active && i < _drops.length; i++) {
+      final out = _apart && i < _count;
+      active =
+          _drops[i].x != (out ? 1.0 : 0.0) ||
+          _drops[i].velocity != 0 ||
+          (out && _budClock < DropletSearchGeometry.delay(i));
     }
+    if (!active) return;
+    _lastTick = Duration.zero;
+    _ticker.start();
   }
 
   void _tick(Duration elapsed) {

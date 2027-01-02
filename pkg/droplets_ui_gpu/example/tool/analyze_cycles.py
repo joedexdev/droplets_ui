@@ -48,23 +48,23 @@ def _round(value: float, digits: int = 3) -> float:
     return round(float(value), digits)
 
 
-def _percentile(sorted_values: list[int], fraction: float) -> int:
+def percentile(sorted_values: list[int], fraction: float) -> int:
     # Match the benchmark's nearest-rank percentile for consistency.
     return sorted_values[math.ceil(len(sorted_values) * fraction) - 1]
 
 
-def _stats(samples: list[int]) -> dict[str, int]:
+def stats(samples: list[int]) -> dict[str, int]:
     ordered = sorted(samples)
-    return {"p50Us": _percentile(ordered, 0.5), "p95Us": _percentile(ordered, 0.95)}
+    return {"p50Us": percentile(ordered, 0.5), "p95Us": percentile(ordered, 0.95)}
 
 
 def _stage_stats(cycles: list[dict[str, Any]]) -> tuple[dict[str, int], dict[str, int]]:
     p50: dict[str, int] = {}
     p95: dict[str, int] = {}
     for key in CYCLE_STAGES:
-        stats = _stats([cycle[key] for cycle in cycles])
-        p50[key] = stats["p50Us"]
-        p95[key] = stats["p95Us"]
+        result = stats([cycle[key] for cycle in cycles])
+        p50[key] = result["p50Us"]
+        p95[key] = result["p95Us"]
     return p50, p95
 
 
@@ -74,9 +74,9 @@ def _raster_stats(
     p50: dict[str, int] = {}
     p95: dict[str, int] = {}
     for key in RASTER_STAGES:
-        stats = _stats([frame[key] for frame in frames])
-        p50[key] = stats["p50Us"]
-        p95[key] = stats["p95Us"]
+        result = stats([frame[key] for frame in frames])
+        p50[key] = result["p50Us"]
+        p95[key] = result["p95Us"]
     return p50, p95
 
 

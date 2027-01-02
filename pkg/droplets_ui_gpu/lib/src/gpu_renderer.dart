@@ -43,6 +43,7 @@ typedef _BlurKey = (
   int bottom,
   double sigmaX,
   double sigmaY,
+  double gamma,
 );
 
 final class _Program {
@@ -328,12 +329,18 @@ final class DropletGpuRenderer {
     final magOutY = o.magnify < 0
         ? 0.5 * size.height * (1.0 / math.max(1.0 + o.magnify, 0.01) - 1.0)
         : 0.0;
-    final outX =
+    var outX =
         magOutX +
         (refract < 0 ? -refract : math.max(0.0, refract - size.width));
-    final outY =
+    var outY =
         magOutY +
         (refract < 0 ? -refract : math.max(0.0, refract - size.height));
+    final face = o.face;
+    if (isSurfaceEdgeFrost(material) && face != null) {
+      final faceOuter = faceBlurOutset(face, size);
+      outX = math.max(outX, faceOuter);
+      outY = math.max(outY, faceOuter);
+    }
     return (x: outX * pxX, y: outY * pxY);
   }
 
@@ -698,6 +705,19 @@ final class DropletGpuRenderer {
         DropletQuality.balanced => 24.0,
         _ => 32.0,
       };
+      final prefilter = DropletShaderPrograms.canPrefilter(
+        material,
+        explicit: true,
+      );
+      final edgeFrost = isSurfaceEdgeFrost(material);
+      var blurGamma = 1.0;
+      if (prefilter && edgeFrost) {
+        final rawGamma = material.optics.face?.gamma ?? 1.0;
+        if (!rawGamma.isFinite || rawGamma <= 0) {
+          throw ArgumentError('Invalid face gamma');
+        }
+        blurGamma = (rawGamma - 1.0).abs() > 0.001 ? rawGamma : 1.0;
+      }
       final params = packSurface(
         material,
         radii,
@@ -707,16 +727,13 @@ final class DropletGpuRenderer {
         region: lens.region,
         size: lens.size,
         viewportClamp: lens.viewportClamp,
+        faceGammaOverride: prefilter && edgeFrost ? blurGamma : null,
       );
       for (var j = 0; j < params.length; j++) {
         if (!params[j].isFinite) {
           throw ArgumentError('Nonfinite material');
         }
       }
-      final prefilter = DropletShaderPrograms.canPrefilter(
-        material,
-        explicit: true,
-      );
       final asset = DropletShaderPrograms.assetFor(
         material,
         explicit: true,
@@ -744,7 +761,15 @@ final class DropletGpuRenderer {
             material.blurSigma * (lens.region.width / lens.size.width);
         final sigmaY =
             material.blurSigma * (lens.region.height / lens.size.height);
-        blurKeys.add((vpLeft, vpTop, vpRight, vpBottom, sigmaX, sigmaY));
+        blurKeys.add((
+          vpLeft,
+          vpTop,
+          vpRight,
+          vpBottom,
+          sigmaX,
+          sigmaY,
+          blurGamma,
+        ));
         var canUseFull = false;
         if (vp != null && material.optics.bendMode != DropletBendMode.radial) {
           final reach = _outwardBlurReach(material, lens.size, lens.region);
@@ -832,14 +857,15 @@ final class DropletGpuRenderer {
           source.height,
           rawKey.$5,
           rawKey.$6,
+          rawKey.$7,
         );
         if (rawKey == fullKey) continue;
         if (!requiresViewportKey.contains(rawKey) ||
             (_blurCache.containsKey(fullKey) &&
                 !_blurCache.containsKey(rawKey))) {
           blurKeys[i] = fullKey;
-          final vpBase = lenses[i].material.optics.pressLight == null ? 44 : 56;
           final params = parameters[i];
+          final vpBase = params.length - 8;
           params[vpBase + 4] = 0;
           params[vpBase + 5] = 0;
           params[vpBase + 6] = 1;
@@ -861,7 +887,8 @@ final class DropletGpuRenderer {
           blurTextures[key] = cached;
           continue;
         }
-        final (vpLeft, vpTop, vpRight, vpBottom, sigmaX, sigmaY) = key;
+        final (vpLeft, vpTop, vpRight, vpBottom, sigmaX, sigmaY, blurGamma) =
+            key;
         final vpW = vpRight - vpLeft;
         final vpH = vpBottom - vpTop;
         final vpRect = Rect.fromLTWH(
@@ -899,6 +926,7 @@ final class DropletGpuRenderer {
           clampMinY: mapping.clampMinY,
           clampMaxX: mapping.clampMaxX,
           clampMaxY: mapping.clampMaxY,
+          gamma: blurGamma,
         );
         final pass2Params = packBlurPassParams(
           sigmaDest: sigmaDestY,

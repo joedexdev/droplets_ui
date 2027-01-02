@@ -242,14 +242,10 @@ class _SubmenuState extends State<DropletOpticalSubmenu>
       return null;
     }
     final m = object.getTransformTo(target).storage;
+    const epsilon = 1e-8;
     if (!m.every((v) => v.isFinite) ||
-        (m[0] - 1).abs() > 1e-8 ||
-        (m[5] - 1).abs() > 1e-8 ||
-        m[1].abs() > 1e-8 ||
-        m[4].abs() > 1e-8 ||
-        m[3].abs() > 1e-8 ||
-        m[7].abs() > 1e-8 ||
-        (m[15] - 1).abs() > 1e-8) {
+        [0, 5, 10, 15].any((i) => (m[i] - 1).abs() > epsilon) ||
+        [1, 2, 3, 4, 6, 7, 8, 9, 11, 14].any((i) => m[i].abs() > epsilon)) {
       return null;
     }
     return Offset(m[12], m[13]) & object.size;

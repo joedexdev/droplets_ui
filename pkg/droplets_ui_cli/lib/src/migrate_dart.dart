@@ -13,7 +13,9 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/analysis/session.dart';
+import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
@@ -87,6 +89,19 @@ Future<Map<String, String>> migrateDart(
       );
       final updated = migration.run();
       if (updated != null && updated != result.content) {
+        final parsed = parseString(
+          content: updated,
+          path: path,
+          featureSet: result.unit.featureSet,
+          throwIfDiagnostics: false,
+        );
+        if (parsed.errors.isNotEmpty) {
+          throw FormatException(
+            'Migration would produce invalid Dart in $path. No files changed.',
+            updated,
+            parsed.errors.first.offset,
+          );
+        }
         changes[_relativePosix(rootPath, path)] = updated;
       }
     }
@@ -214,6 +229,7 @@ class _FileMigration {
   final List<_SlotCall> _calls = [];
   final Map<Uri, bool> _legacyLibraryCache = {};
   final Set<int> _phasePromotedImports = {};
+  final Set<int> _phaseHiddenImports = {};
 
   String? run() {
     unit.accept(_Collector(this));
@@ -221,11 +237,15 @@ class _FileMigration {
 
     final callEdits = <_Edit>[];
     final consumed = <_Range>[];
-    for (final call in _calls) {
+    for (final call in _calls.reversed) {
       final rendered = <String, String>{};
       final usedIdentifiers = <String>{};
       for (final slot in call.args) {
-        final text = _renderRange(slot.expression.offset, slot.expression.end);
+        final text = _renderRange(
+          slot.expression.offset,
+          slot.expression.end,
+          callEdits,
+        );
         rendered[slot.node.name.lexeme] = text;
         usedIdentifiers.addAll(_identifiers(text));
       }
@@ -239,9 +259,18 @@ class _FileMigration {
           error != null ||
           errorBuilder != null;
 
+      final edits = <_Edit>[];
       var first = true;
       String? builder;
       if (hasBuilder) {
+        if (call.node.inConstantContext) {
+          throw FormatException(
+            'Cannot insert a content builder in a constant context in $path. '
+            'Remove the enclosing const first. No files changed.',
+            content,
+            call.node.offset,
+          );
+        }
         builder = _buildBuilder(
           call,
           pending: pending,
@@ -250,13 +279,23 @@ class _FileMigration {
           errorBuilder: errorBuilder,
           usedIdentifiers: usedIdentifiers,
         );
+        final keyword = call.node.keyword;
+        if (keyword != null && keyword.lexeme == 'const') {
+          var end = keyword.end;
+          while (end < content.length &&
+              (content.codeUnitAt(end) == 0x20 ||
+                  content.codeUnitAt(end) == 0x09)) {
+            end++;
+          }
+          edits.add(_Edit(keyword.offset, end, ''));
+        }
       }
       for (final slot in call.args) {
         final removalEnd = _removalEnd(slot.node);
         final range = _Range(slot.node.offset, removalEnd);
         consumed.add(range);
         if (first) {
-          callEdits.add(
+          edits.add(
             _Edit(
               range.start,
               range.end,
@@ -265,12 +304,13 @@ class _FileMigration {
           );
           first = false;
         } else {
-          callEdits.add(_Edit(range.start, range.end, ''));
+          edits.add(_Edit(range.start, range.end, ''));
         }
       }
       if (builder != null) {
-        _ensurePhaseVisible(call, callEdits);
+        _ensurePhaseVisible(call, edits);
       }
+      callEdits.addAll(edits);
     }
 
     final edits = <_Edit>[];
@@ -303,7 +343,8 @@ class _FileMigration {
     required String? errorBuilder,
     required Set<String> usedIdentifiers,
   }) {
-    final used = {...usedIdentifiers};
+    final prefix = call.node.constructorName.type.importPrefix?.name.lexeme;
+    final used = {...usedIdentifiers, ?prefix};
     String pick(String base) {
       var candidate = base;
       while (used.contains(candidate)) {
@@ -316,8 +357,9 @@ class _FileMigration {
     final contextName = pick('context');
     final stateName = pick('state');
     final childName = pick('child');
-    final phasePrefix = _phasePrefix(call);
-    final phase = '$phasePrefix${'DropletActionPhase'}';
+    final phase = prefix == null
+        ? 'DropletActionPhase'
+        : '$prefix.DropletActionPhase';
     final newline = content.contains('\r\n') ? '\r\n' : '\n';
 
     final branches = <String>[];
@@ -357,10 +399,10 @@ class _FileMigration {
           .map((match) => match.group(0)!)
           .toSet();
 
-  String _renderRange(int start, int end) {
+  String _renderRange(int start, int end, List<_Edit> callEdits) {
     final slice = content.substring(start, end);
     final edits = <_Edit>[];
-    for (final edit in _leafEdits.values) {
+    for (final edit in [..._leafEdits.values, ...callEdits]) {
       if (edit.offset < start || edit.end > end) continue;
       edits.add(_Edit(edit.offset - start, edit.end - start, edit.replacement));
     }
@@ -443,10 +485,7 @@ class _FileMigration {
     if (offset < 0 || end > content.length || end < offset) return;
     final key = '$offset:$end';
     final existing = _leafEdits[key];
-    if (existing != null) {
-      if (existing.replacement == replacement) return;
-      return;
-    }
+    if (existing != null) return;
     _leafEdits[key] = _Edit(offset, end, replacement);
   }
 
@@ -628,33 +667,6 @@ class _FileMigration {
     return keyword?.next?.lexeme ?? '';
   }
 
-  String _phasePrefix(_SlotCall call) {
-    final inline = call.node.constructorName.type.importPrefix?.name.lexeme;
-    if (inline != null && inline.isNotEmpty) return '$inline.';
-
-    ImportDirective? unprefixed;
-    final prefixed = <ImportDirective>[];
-    for (final directive in unit.directives) {
-      if (directive is! ImportDirective) continue;
-      final raw = directive.uri.stringValue;
-      if (raw == null || !isLegacyImportUri(raw)) continue;
-      final prefix = _importPrefix(directive);
-      if (prefix.isEmpty) {
-        unprefixed ??= directive;
-      } else {
-        prefixed.add(directive);
-      }
-    }
-    if (unprefixed != null && _likelyExposesAction(unprefixed)) return '';
-    for (final directive in prefixed) {
-      if (_likelyExposesAction(directive)) {
-        return '${_importPrefix(directive)}.';
-      }
-    }
-    if (prefixed.isNotEmpty) return '${_importPrefix(prefixed.first)}.';
-    return '';
-  }
-
   bool _likelyExposesAction(ImportDirective directive) {
     final raw = directive.uri.stringValue;
     if (raw == null) return false;
@@ -675,6 +687,8 @@ class _FileMigration {
     final inlinePrefix =
         call.node.constructorName.type.importPrefix?.name.lexeme ?? '';
     ImportDirective? candidate;
+    ImportDirective? fallback;
+
     for (final directive in unit.directives) {
       if (directive is! ImportDirective) continue;
       final raw = directive.uri.stringValue;
@@ -686,18 +700,103 @@ class _FileMigration {
         candidate = directive;
         break;
       }
+      if (!directive.combinators.any((c) => c is ShowCombinator) &&
+          !_directiveHides(directive, call.className) &&
+          !_directiveHides(
+            directive,
+            renames[call.className] ?? call.className,
+          )) {
+        if (_likelyExposesAction(directive)) {
+          fallback ??= directive;
+        }
+      }
     }
-    if (candidate == null) return;
+    candidate ??= fallback;
+    if (candidate == null) {
+      throw FormatException(
+        'Cannot verify DropletActionPhase visibility in $path. '
+        'Import the action directly before migrating. No files changed.',
+        content,
+        call.node.offset,
+      );
+    }
     final show = _showCombinatorFor(candidate, call.className);
-    if (show == null) return;
-    final names = show.shownNames;
-    if (names.any((name) => name.token.lexeme == 'DropletActionPhase')) {
+    if (show != null) {
+      final names = show.shownNames;
+      if (!names.any((name) => name.token.lexeme == 'DropletActionPhase') &&
+          _phasePromotedImports.add(candidate.offset)) {
+        final last = names.lastOrNull;
+        if (last != null) {
+          edits.add(_Edit(last.end, last.end, ', DropletActionPhase'));
+        }
+      }
+    }
+    _removeHiddenPhase(candidate, edits);
+  }
+
+  bool _directiveHides(ImportDirective directive, String name) {
+    for (final combinator in directive.combinators) {
+      if (combinator is! HideCombinator) continue;
+      for (final hidden in combinator.hiddenNames) {
+        if (hidden.token.lexeme == name) return true;
+      }
+    }
+    return false;
+  }
+
+  void _removeHiddenPhase(ImportDirective directive, List<_Edit> edits) {
+    final combinators = <HideCombinator>[
+      for (final combinator in directive.combinators)
+        if (combinator is HideCombinator &&
+            combinator.hiddenNames.any(
+              (name) => name.token.lexeme == 'DropletActionPhase',
+            ))
+          combinator,
+    ];
+    if (combinators.isEmpty || !_phaseHiddenImports.add(directive.offset)) {
       return;
     }
-    if (!_phasePromotedImports.add(candidate.offset)) return;
-    final last = names.lastOrNull;
-    if (last == null) return;
-    edits.add(_Edit(last.end, last.end, ', DropletActionPhase'));
+    for (final combinator in combinators) {
+      final hidden = combinator.hiddenNames;
+      // Delete tokens separately so commas and newlines in comments survive.
+      void remove(Token token, {int? start}) {
+        var end = token.end;
+        while (end < content.length &&
+            (content.codeUnitAt(end) == 32 || content.codeUnitAt(end) == 9)) {
+          end++;
+        }
+        edits.add(_Edit(start ?? token.offset, end, ''));
+      }
+
+      var retained = false;
+      for (var i = 0; i < hidden.length; i++) {
+        final token = hidden[i].token;
+        final drop = token.lexeme == 'DropletActionPhase';
+        if (i > 0 && (drop || !retained)) {
+          final comma = token.previous!;
+          if (comma.lexeme != ',') {
+            throw FormatException(
+              'Invalid hide clause in $path. No files changed.',
+            );
+          }
+          remove(comma);
+        }
+        if (drop) {
+          remove(token);
+        } else {
+          retained = true;
+        }
+      }
+      if (!retained) {
+        var start = combinator.offset;
+        while (start > 0 &&
+            (content.codeUnitAt(start - 1) == 32 ||
+                content.codeUnitAt(start - 1) == 9)) {
+          start--;
+        }
+        remove(combinator.keyword, start: start);
+      }
+    }
   }
 
   ShowCombinator? _showCombinatorFor(

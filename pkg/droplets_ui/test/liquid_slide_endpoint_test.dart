@@ -4,44 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _thumb = ValueKey('slide-confirm-thumb');
+import 'support/slide_test_host.dart';
 
-Widget _host(
-  Future<void> Function()? onConfirm, {
-  bool confirmOnReachEnd = true,
-  bool reduced = true,
-  double threshold = .9,
-  TextDirection direction = TextDirection.ltr,
-  Object? resetKey,
-  Duration? resetAfter,
-  void Function(Object, StackTrace)? onError,
-}) => MaterialApp(
-  home: Scaffold(
-    body: Center(
-      child: Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
-          child: Directionality(
-            textDirection: direction,
-            child: SizedBox(
-              width: 320,
-              child: DropletSlideToConfirm(
-                material: const DropletMaterial.solid(Colors.blueGrey),
-                confirmOnReachEnd: confirmOnReachEnd,
-                threshold: threshold,
-                resetKey: resetKey,
-                resetAfter: resetAfter,
-                onError: onError,
-                onConfirm: onConfirm,
-                child: const Text('Slide'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  ),
-);
+const _thumb = ValueKey('slide-confirm-thumb');
 
 double _travel(WidgetTester tester) =>
     tester.getSize(find.byType(DropletSlideToConfirm)).width -
@@ -56,11 +21,12 @@ void main() {
       final completion = Completer<void>();
       var calls = 0;
       await tester.pumpWidget(
-        _host(
+        slideHost(
           () {
             calls++;
             return completion.future;
           },
+          endpoint: true,
           direction: direction,
           reduced: false,
         ),
@@ -95,10 +61,14 @@ void main() {
     final completion = Completer<void>();
     var calls = 0;
     await tester.pumpWidget(
-      _host(() {
-        calls++;
-        return completion.future;
-      }, threshold: .8),
+      slideHost(
+        () {
+          calls++;
+          return completion.future;
+        },
+        endpoint: true,
+        threshold: .8,
+      ),
     );
     final thumb = find.byKey(_thumb);
     final start = tester.getCenter(thumb);
@@ -137,9 +107,9 @@ void main() {
   ) async {
     var calls = 0;
     await tester.pumpWidget(
-      _host(() async {
+      slideHost(() async {
         calls++;
-      }),
+      }, endpoint: true),
     );
     final thumb = find.byKey(_thumb);
     final start = tester.getCenter(thumb);
@@ -175,13 +145,13 @@ void main() {
       calls++;
     }
 
-    await tester.pumpWidget(_host(confirm, confirmOnReachEnd: false));
+    await tester.pumpWidget(slideHost(confirm, endpoint: false));
     final start = tester.getCenter(find.byKey(_thumb));
     final travel = _travel(tester);
     final gesture = await tester.startGesture(start);
     await gesture.moveBy(const Offset(25, 0));
     await gesture.moveTo(start + Offset(travel * .8, 0));
-    await tester.pumpWidget(_host(confirm));
+    await tester.pumpWidget(slideHost(confirm, endpoint: true));
     await gesture.moveTo(start + Offset(travel, 0));
     await gesture.up();
     await tester.pumpAndSettle();
@@ -202,8 +172,12 @@ void main() {
     var calls = 0;
     var errors = 0;
     Future<void> confirm() => ++calls == 1 ? first.future : second.future;
-    Widget control(int resetKey) =>
-        _host(confirm, resetKey: resetKey, onError: (_, _) => errors++);
+    Widget control(int resetKey) => slideHost(
+      confirm,
+      endpoint: true,
+      resetKey: resetKey,
+      onError: (_, _) => errors++,
+    );
     await tester.pumpWidget(control(1));
     final thumb = find.byKey(_thumb);
     final start = tester.getCenter(thumb);
@@ -245,10 +219,14 @@ void main() {
     final errors = <Object>[];
     final failure = StateError('Immediate failure');
     await tester.pumpWidget(
-      _host(() {
-        calls++;
-        throw failure;
-      }, onError: (error, _) => errors.add(error)),
+      slideHost(
+        () {
+          calls++;
+          throw failure;
+        },
+        endpoint: true,
+        onError: (error, _) => errors.add(error),
+      ),
     );
     final thumb = find.byKey(_thumb);
     final start = tester.getCenter(thumb);
@@ -273,9 +251,13 @@ void main() {
   ) async {
     var calls = 0;
     await tester.pumpWidget(
-      _host(() async {
-        calls++;
-      }, resetAfter: const Duration(milliseconds: 100)),
+      slideHost(
+        () async {
+          calls++;
+        },
+        endpoint: true,
+        resetAfter: const Duration(milliseconds: 100),
+      ),
     );
     final thumb = find.byKey(_thumb);
     final start = tester.getCenter(thumb);

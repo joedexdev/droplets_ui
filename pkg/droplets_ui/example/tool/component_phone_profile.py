@@ -101,6 +101,8 @@ def parse_thermal(text):
 
 
 def parse_meminfo(text):
+    # Read only after a measurement window. PSS includes memory shared
+    # proportionally with other processes. GPU resident bytes may be missing.
     match = re.search(r"TOTAL PSS:\s+(\d+)\s+TOTAL RSS:\s+(\d+)", text)
     if not match:
         return {}
@@ -196,6 +198,7 @@ class GedSampler(threading.Thread):
         self.errors = 0
         self.running = threading.Event()
         self.running.set()
+        self._stop_event = threading.Event()
         self.lock = threading.Lock()
 
     def run(self):
@@ -212,7 +215,7 @@ class GedSampler(threading.Thread):
                     self.samples.append((parsed, time.monotonic()))
             except Exception:
                 self.errors += 1
-            self.running.wait(0.45)
+            self._stop_event.wait(0.45)
 
     def window(self, start, end):
         with self.lock:
@@ -220,6 +223,7 @@ class GedSampler(threading.Thread):
 
     def stop(self):
         self.running.clear()
+        self._stop_event.set()
         self.join(timeout=5)
 
 
@@ -448,9 +452,9 @@ def main():
                 if state["done"]:
                     break
             else:
+                if timed_out.is_set():
+                    raise RuntimeError("Benchmark timed out")
                 raise RuntimeError("Log stream stopped before completion")
-            if timed_out.is_set():
-                raise RuntimeError("Benchmark timed out")
             app_meta = state["app_meta"]
             results = state["results"]
             if results is None:

@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
+import 'support/rebuild_counts.dart';
+
 Widget _host(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
   child: MediaQuery(
@@ -9,21 +11,6 @@ Widget _host(Widget child) => Directionality(
     child: Center(child: child),
   ),
 );
-
-Future<Map<String, int>> _countRebuilds(Future<void> Function() action) async {
-  final counts = <String, int>{};
-  final previous = debugOnRebuildDirtyWidget;
-  debugOnRebuildDirtyWidget = (element, _) {
-    final name = element.widget.runtimeType.toString();
-    counts[name] = (counts[name] ?? 0) + 1;
-  };
-  try {
-    await action();
-  } finally {
-    debugOnRebuildDirtyWidget = previous;
-  }
-  return counts;
-}
 
 void main() {
   testWidgets('resting disabled buttons ignore callback-only rebuilds', (
@@ -102,7 +89,7 @@ void main() {
         tester.getCenter(find.text('One')),
       );
       await tester.pump();
-      final counts = await _countRebuilds(() async {
+      final counts = await countRebuilds(() async {
         await gesture.moveBy(const Offset(96, 0));
         await tester.pump();
       });
@@ -211,7 +198,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(tester.binding.transientCallbackCount, greaterThan(0));
-    final counts = await _countRebuilds(() async {
+    final counts = await countRebuilds(() async {
       await tester.pump(const Duration(milliseconds: 32));
     });
     expect(counts['DropletButtonGroupBody'] ?? 0, 0);

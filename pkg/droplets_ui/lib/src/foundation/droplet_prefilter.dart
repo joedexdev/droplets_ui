@@ -181,22 +181,6 @@ ui.Image? _createGammaBlur(
   }
 }
 
-/// Resolves backing storage before the companion GPU renderer imports it.
-Future<ui.Image?> createGpuPrefilteredBlurImage(
-  ui.Image source,
-  double sigmaX,
-  double sigmaY, {
-  int? maxBytes,
-}) async {
-  final blur = _recordBlur(source, sigmaX, sigmaY, 1024, maxBytes: maxBytes);
-  if (blur == null) return null;
-  try {
-    return await blur.picture.toImage(blur.width, blur.height);
-  } finally {
-    blur.picture.dispose();
-  }
-}
-
 ({ui.Picture picture, int width, int height})? _recordBlur(
   ui.Image source,
   double sigmaX,

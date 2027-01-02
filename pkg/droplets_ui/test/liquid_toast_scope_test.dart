@@ -1,10 +1,21 @@
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:flutter/widgets.dart';
 
 const _solid = DropletMaterial.solid(Color(0xFFF8F8F8));
+
+double _closeBadgeOpacity(WidgetTester tester) {
+  final close = find.byWidgetPredicate(
+    (widget) => widget is DropletSymbol && widget.glyph == DropletGlyph.close,
+  );
+  final opacity = tester.widget<AnimatedOpacity>(
+    find.ancestor(of: close, matching: find.byType(AnimatedOpacity)).first,
+  );
+  return opacity.opacity;
+}
 
 DropletToast _notice(String title, {Duration? duration, bool? persist}) =>
     DropletToast(
@@ -212,5 +223,147 @@ void main() {
     expect(await handle.closed, DropletSnackBarClosedReason.remove);
     expect(find.text('Instant'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('expanded header gap collapses as soon as a toast leaves', (
+    tester,
+  ) async {
+    final controller = DropletToastController();
+    await tester.pumpWidget(_host(controller));
+    controller.show(_notice('Rear notice'));
+    final front = controller.show(_notice('Front notice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Front notice'));
+    await tester.pumpAndSettle();
+    expect(find.text('Show less'), findsOneWidget);
+    final scopeTop = tester.getTopLeft(find.byType(DropletToastScope)).dy;
+
+    front.close();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Show less'), findsNothing);
+    final rear = find
+        .ancestor(
+          of: find.text('Rear notice'),
+          matching: find.byType(AnimatedPositioned),
+        )
+        .first;
+    expect(tester.getTopLeft(rear).dy, closeTo(scopeTop + 16, .5));
+    await tester.pumpAndSettle();
+    expect(find.text('Rear notice'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('hidden close badge ignores pointer until hovered', (
+    tester,
+  ) async {
+    final controller = DropletToastController();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    var closed = false;
+    try {
+      await tester.pumpWidget(_host(controller, maxVisible: 1));
+      final handle = controller.show(_notice('Corner notice'));
+      handle.closed.then((_) => closed = true);
+      await tester.pumpAndSettle();
+      expect(_closeBadgeOpacity(tester), 0);
+      final tile = tester.getRect(find.byType(DropletSurface));
+      final corner = Offset(tile.left + 5, tile.top + 5);
+
+      await tester.tapAt(corner);
+      await tester.pumpAndSettle();
+      expect(closed, isFalse);
+      expect(find.text('Corner notice'), findsOneWidget);
+
+      await mouse.addPointer(
+        location: tester.getCenter(find.text('Corner notice')),
+      );
+      await tester.pump();
+      expect(_closeBadgeOpacity(tester), 1);
+      await tester.tapAt(corner);
+      await tester.pumpAndSettle();
+      expect(closed, isTrue);
+      expect(find.text('Corner notice'), findsNothing);
+    } finally {
+      await mouse.removePointer();
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('keyboard focus reveals the close badge on a single toast', (
+    tester,
+  ) async {
+    final controller = DropletToastController();
+    try {
+      await tester.pumpWidget(_host(controller, maxVisible: 1));
+      controller.show(_notice('Focus notice'));
+      await tester.pumpAndSettle();
+      expect(_closeBadgeOpacity(tester), 0);
+
+      final focus = tester.widget<Focus>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Focus && widget.focusNode?.debugLabel == 'Liquid toast',
+        ),
+      );
+      focus.focusNode!.requestFocus();
+      await tester.pump();
+      await tester.pump();
+      expect(focus.focusNode!.hasFocus, isTrue);
+      expect(_closeBadgeOpacity(tester), 1);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('expanded header pills expose buttons and activate by keyboard', (
+    tester,
+  ) async {
+    final controller = DropletToastController();
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(_host(controller, maxVisible: 2));
+      controller.show(_notice('Later notice'));
+      controller.show(_notice('Earlier notice'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Earlier notice'));
+      await tester.pumpAndSettle();
+      expect(find.text('Show less'), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.text('Show less'))
+            .getSemanticsData()
+            .flagsCollection
+            .isButton,
+        isTrue,
+      );
+      expect(
+        tester
+            .getSemantics(find.text('Clear'))
+            .getSemanticsData()
+            .flagsCollection
+            .isButton,
+        isTrue,
+      );
+
+      Focus.of(tester.element(find.text('Show less'))).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Show less'), findsNothing);
+      expect(find.text('Later notice'), findsOneWidget);
+      expect(find.text('Earlier notice'), findsOneWidget);
+
+      await tester.tap(find.text('Earlier notice'));
+      await tester.pumpAndSettle();
+      Focus.of(tester.element(find.text('Clear'))).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(find.text('Later notice'), findsNothing);
+      expect(find.text('Earlier notice'), findsNothing);
+      expect(find.text('Clear'), findsNothing);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      semantics.dispose();
+    }
   });
 }

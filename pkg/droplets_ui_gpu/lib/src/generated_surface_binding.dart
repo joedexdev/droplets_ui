@@ -4,6 +4,60 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
+bool isSurfaceEdgeFrost(DropletMaterial material) =>
+    !material.isSolid &&
+    !material.isTinted &&
+    material.blurSigma > .01 &&
+    material.optics.bendMode == .edge;
+
+void _packFace(
+  Float32List values,
+  int slot,
+  DropletFaceProfile? face, {
+  double? gammaOverride,
+}) {
+  if (face == null) {
+    values
+      ..[slot++] = 0
+      ..[slot++] = 0
+      ..[slot++] = 0
+      ..[slot++] = 1
+      ..[slot++] = 1
+      ..[slot++] = 0
+      ..[slot++] = 0
+      ..[slot++] = 0
+      ..[slot++] = 0
+      ..[slot++] = -1
+      ..[slot++] = 0
+      ..[slot++] = 0
+      ..[slot++] = 0
+      ..[slot++] = 0
+      ..[slot++] = 0
+      ..[slot++] = 0;
+    return;
+  }
+  final dye = face.dye;
+  // Release-safe clamp: non-finite values fall back to full face (legacy).
+  final share = face.share.isFinite ? face.share.clamp(0.0, 1.0) : 1.0;
+  values
+    ..[slot++] = face.lift
+    ..[slot++] = face.gain
+    ..[slot++] = face.curve
+    ..[slot++] = face.saturation
+    ..[slot++] = gammaOverride ?? face.gamma
+    ..[slot++] = face.shine
+    ..[slot++] = face.sheen
+    ..[slot++] = face.follow
+    ..[slot++] = 1
+    ..[slot++] = face.kitLight
+    ..[slot++] = face.spill
+    ..[slot++] = 1.0 - share
+    ..[slot++] = dye?.r ?? 0
+    ..[slot++] = dye?.g ?? 0
+    ..[slot++] = dye?.b ?? 0
+    ..[slot++] = dye?.a ?? 0;
+}
+
 Float32List packSurface(
   DropletMaterial material,
   BorderRadius radii,
@@ -13,6 +67,7 @@ Float32List packSurface(
   Rect? region,
   Size? size,
   Rect? viewportClamp,
+  double? faceGammaOverride,
 }) {
   final o = material.optics;
   final tint = material.tint;
@@ -20,7 +75,11 @@ Float32List packSurface(
   final w = image?.width.toDouble() ?? 1;
   final h = image?.height.toDouble() ?? 1;
   final press = o.pressLight;
-  final values = Float32List(press == null ? 52 : 64)
+  final edgeFrost = isSurfaceEdgeFrost(material);
+  final valueCount = press == null
+      ? (edgeFrost ? 68 : 52)
+      : (edgeFrost ? 80 : 64);
+  final values = Float32List(valueCount)
     ..[0] = w
     ..[1] = h
     ..[2] = size?.width ?? 0
@@ -63,6 +122,7 @@ Float32List packSurface(
     ..[39] = 0
     ..[40] = o.reflectionReach
     ..[41] = 0;
+  var nextSlot = 42;
   if (press != null) {
     final direction = press.normalizedDirection;
     values
@@ -77,8 +137,12 @@ Float32List packSurface(
       ..[50] = press.white.center.dy
       ..[51] = press.white.radius
       ..[52] = press.white.amount;
+    nextSlot = 53;
   }
-  final vpBase = press == null ? 44 : 56;
+  if (edgeFrost) {
+    _packFace(values, nextSlot, o.face, gammaOverride: faceGammaOverride);
+  }
+  final vpBase = values.length - 8;
   if (viewportClamp == null || image == null) {
     values
       ..[vpBase] = 0

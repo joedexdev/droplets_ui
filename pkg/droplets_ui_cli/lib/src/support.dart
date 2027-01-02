@@ -13,9 +13,22 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
+import 'package:pub_semver/pub_semver.dart';
 
 /// SHA-256 of [text], as an ASCII hex string. Used for receipt hashes.
 String digestOf(String text) => sha256.convert(utf8.encode(text)).toString();
+
+/// Whether [actual] and [required] version constraints overlap.
+///
+/// Returns false instead of throwing when either constraint is malformed.
+bool compatibleConstraint(String actual, String required) {
+  try {
+    return VersionConstraint.parse(actual)
+        .allowsAny(VersionConstraint.parse(required));
+  } on FormatException {
+    return false;
+  }
+}
 
 /// One planned file mutation. A [before] of null means "create"; an [after] of
 /// null means "delete".

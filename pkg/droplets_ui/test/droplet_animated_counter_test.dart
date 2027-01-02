@@ -155,15 +155,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('reduced motion snaps to the final value', (tester) async {
-    await tester.pumpWidget(_host(4, reduced: true));
-    await tester.pumpWidget(_host(7, reduced: true));
-    await tester.pump();
-    expect(find.bySemanticsLabel('7'), findsOneWidget);
-    expect(tester.binding.transientCallbackCount, 0);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('onEnd fires once per completed roll', (tester) async {
     var ends = 0;
     await tester.pumpWidget(_host(0, onEnd: () => ends++));

@@ -13,6 +13,8 @@ import 'package:droplets_ui_example/catalog_variants/card_basic_demo.dart';
 import 'package:droplets_ui_example/catalog_variants/card_widgets_demo.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _stageSize = Size(440, 300);
 const _body = Rect.fromLTWH(48, 44, 192, 176);
 const _pixelBudget = 1200000;
@@ -25,16 +27,8 @@ class _Pixels {
   final int width, height;
   final Uint8List rgba;
 
-  static Future<_Pixels> read(ui.Image image) async {
-    final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-    return _Pixels(
-      image.width,
-      image.height,
-      Uint8List.fromList(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-      ),
-    );
-  }
+  static Future<_Pixels> read(ui.Image image) async =>
+      _Pixels(image.width, image.height, await readRgba(image));
 
   int delta(_Pixels other, int x, int y) {
     final i = (y * width + x) * 4;
@@ -183,19 +177,7 @@ Future<void> _until(
   WidgetTester tester,
   bool Function() predicate,
   String reason,
-) async {
-  final watch = Stopwatch()..start();
-  for (var i = 0; i < 600; i++) {
-    expect(tester.takeException(), isNull);
-    if (predicate()) return;
-    if (watch.elapsed > const Duration(seconds: 25)) break;
-    await tester.pump(const Duration(milliseconds: 16));
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-  }
-  fail(reason);
-}
+) => pollUntil(tester, predicate, reason);
 
 Future<_Pixels> _capture(WidgetTester tester, GlobalKey key) async =>
     (await tester.runAsync<_Pixels>(() async {

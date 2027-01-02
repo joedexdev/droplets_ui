@@ -22,6 +22,123 @@ LANDING_SHADERS = (
     'button_shadow', 'surface_edge_clear_press', 'surface_edge_clear',
     'prefilter_gamma', 'surface_edge_frost_prefiltered',
 )
+FONT_HEADER_TIMEOUT_MS = 6000
+FONT_STALL_TIMEOUT_MS = 4000
+FONT_RETRY_DELAYS_MS = (150, 300)
+FONT_SAFETY_RESTORE_MS = 60000
+
+
+def font_retry_script(
+    assets,
+    font_urls,
+    *,
+    header_timeout_ms=FONT_HEADER_TIMEOUT_MS,
+    stall_timeout_ms=FONT_STALL_TIMEOUT_MS,
+    retry_delays_ms=FONT_RETRY_DELAYS_MS,
+    safety_restore_ms=FONT_SAFETY_RESTORE_MS,
+):
+    """Run before Flutter caches fetch. Guard just the first GET of each startup font."""
+    config = json.dumps({
+        'base': assets, 'fonts': list(font_urls), 'headers': header_timeout_ms,
+        'stall': stall_timeout_ms, 'delays': retry_delays_ms, 'restore': safety_restore_ms,
+    }).replace('<', r'\u003c')
+    return """<script>
+  (() => {
+    const config = """ + config + """;
+    const orig = window.fetch;
+    if (!orig || !window.AbortController || !window.ReadableStream) return;
+    const remaining = new Set(config.fonts.map(u => new URL(config.base + u, document.baseURI).href));
+
+    function restore() {
+      remaining.clear();
+      if (window.fetch === wrapped) window.fetch = orig;
+      removeEventListener('flutter-first-frame', restore);
+      clearTimeout(safetyTimer);
+    }
+
+    // A reused preload can outlive the AbortController of the consuming
+    // fetch. Bound the wait as well as asking the browser to cancel it.
+    function waitFor(promise, signal) {
+      return new Promise((resolve, reject) => {
+        const abort = () => reject(signal.reason || new DOMException('Aborted', 'AbortError'));
+        signal.addEventListener('abort', abort, { once: true });
+        promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+        if (signal.aborted) abort();
+      });
+    }
+
+    async function load(ctx, input, init, caller) {
+      for (let attempt = 0; ; attempt++) {
+        const controller = new AbortController();
+        const { signal } = controller;
+        const cancel = () => controller.abort(caller.reason);
+        const timeout = () => controller.abort(new DOMException('Font stalled', 'TimeoutError'));
+        let timer, reader;
+        try {
+          if (caller?.aborted) cancel();
+          caller?.addEventListener('abort', cancel, { once: true });
+          if (attempt) {
+            await waitFor(new Promise(r => setTimeout(r, config.delays[attempt - 1])), signal);
+          }
+          // Leave normal preload and cache reuse intact on the first try.
+          const options = { ...init, signal, ...(attempt ? { cache: 'reload' } : {}) };
+          // A link that is slow on every request needs a longer idle window on retry.
+          const scale = 2 ** attempt;
+          timer = setTimeout(timeout, config.headers * scale);
+          const res = await waitFor(orig.call(ctx, input, options), signal);
+          if (!res.ok || !res.body) return res;
+          reader = res.body.getReader();
+          const chunks = [];
+          const progress = () => {
+            clearTimeout(timer);
+            timer = setTimeout(timeout, config.stall * scale);
+          };
+          progress();
+          for (;;) {
+            const { done, value } = await waitFor(reader.read(), signal);
+            if (done) break;
+            if (value.byteLength) {
+              chunks.push(value);
+              progress();
+            }
+          }
+          // Flutter consumes the entire font. Only hand it a complete body.
+          const headers = new Headers(res.headers);
+          headers.delete('content-encoding');
+          headers.delete('content-length');
+          return new Response(new Blob(chunks), { status: res.status, statusText: res.statusText, headers });
+        } catch (error) {
+          reader?.cancel().catch(() => {});
+          if (caller?.aborted || attempt >= config.delays.length) throw error;
+        } finally {
+          clearTimeout(timer);
+          caller?.removeEventListener('abort', cancel);
+        }
+      }
+    }
+
+    function wrapped(input, init) {
+      const request = input instanceof Request ? input : null;
+      const method = init?.method ?? request?.method ?? 'GET';
+      if (remaining.size && typeof method === 'string' && method.toUpperCase() === 'GET' &&
+          (request || typeof input === 'string' || input instanceof URL)) {
+        let href;
+        try { href = new URL(request?.url ?? input, document.baseURI).href; }
+        catch { return orig.call(this, input, init); }
+        if (remaining.has(href)) {
+          remaining.delete(href);
+          if (!remaining.size) restore();
+          return load(this, input, init, init?.signal ?? request?.signal);
+        }
+      }
+      return orig.call(this, input, init);
+    }
+
+    const safetyTimer = setTimeout(restore, config.restore);
+    addEventListener('flutter-first-frame', restore, { once: true });
+    window.fetch = wrapped;
+  })();
+</script>"""
 
 
 def repertoire(roots):
@@ -93,6 +210,7 @@ def prepare(web, roots=SOURCE_ROOTS):
     points = repertoire(roots)
     required = set(SUBSETS)
     hints = ['assets/FontManifest.json']
+    font_urls = []
     check(roots=roots)
     pending = {}
     for family in fonts:
@@ -110,7 +228,10 @@ def prepare(web, roots=SOURCE_ROOTS):
                 dest = path.with_name(f'{path.stem}-{digest}.ttf')
                 pending[dest] = data
                 face['asset'] = dest.relative_to(web / 'assets').as_posix()
-            hints.append('assets/' + face['asset'])
+            font_url = 'assets/' + face['asset']
+            hints.append(font_url)
+            if font_url not in font_urls:
+                font_urls.append(font_url)
     if required:
         raise ValueError(f'Missing catalog faces {sorted(required)}')
     # Keep the original files available to direct asset consumers. Flutter
@@ -144,7 +265,7 @@ def prepare(web, roots=SOURCE_ROOTS):
     engine = version_tree(web, 'canvaskit')
     config = {'assetBase': assets, 'canvasKitBaseUrl': engine + 'canvaskit/'}
     loader = loader.replace(marker, marker + 'config: ' + json.dumps(config) + ',')
-    startup = '<script>' + loader + '</script>\n' + """<script>
+    startup = font_retry_script(assets, font_urls) + '\n<script>' + loader + '</script>\n' + """<script>
   // Queue these after the loader starts the main downloads. Anonymous
   // fetches match Flutter's request mode so the response is reused.
   setTimeout(() => {

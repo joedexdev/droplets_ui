@@ -1,12 +1,13 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui_example/cohesion_painter_probe.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'native_test_helpers.dart';
 
 const _size = Size(380, 340);
 const _origin = Offset(24, 30);
@@ -66,19 +67,7 @@ Future<void> _until(
   WidgetTester tester,
   bool Function() predicate,
   String reason,
-) async {
-  final watch = Stopwatch()..start();
-  for (var i = 0; i < 700; i++) {
-    expect(tester.takeException(), isNull);
-    if (predicate()) return;
-    if (watch.elapsed > const Duration(seconds: 25)) break;
-    await tester.pump(const Duration(milliseconds: 16));
-    await tester.runAsync<void>(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-  }
-  fail(reason);
-}
+) => pollUntil(tester, predicate, reason, maxIterations: 700);
 
 class _GridPainter extends CustomPainter {
   const _GridPainter();
@@ -106,22 +95,8 @@ class _GridPainter extends CustomPainter {
   bool shouldRepaint(_GridPainter old) => false;
 }
 
-Future<Uint8List> _pixels(WidgetTester tester, GlobalKey stage) async =>
-    (await tester.runAsync<Uint8List>(() async {
-      final boundary =
-          stage.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 1);
-      try {
-        final bytes = (await image.toByteData(
-          format: ui.ImageByteFormat.rawRgba,
-        ))!;
-        return Uint8List.fromList(
-          bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-        );
-      } finally {
-        image.dispose();
-      }
-    }))!;
+Future<Uint8List> _pixels(WidgetTester tester, GlobalKey stage) =>
+    captureRgba(tester, stage);
 
 void _mapped(DropletCohesionSurface lens) {
   final source = lens.source;

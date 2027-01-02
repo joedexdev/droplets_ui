@@ -1,9 +1,8 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../physics/droplet_accessible_motion.dart';
+import 'droplet_glyph_swap.dart';
 
 /// Swaps the visual content of a control with the reference's glass-button
 /// transition (GlassSwap of glass-layer.tsx in the pinned source).
@@ -246,14 +245,7 @@ class _SwapIn extends SingleChildRenderObjectWidget {
   }
 }
 
-class _Glyph {
-  const _Glyph(this.index, this.painter, this.offset);
-  final int index;
-  final TextPainter painter;
-  final Offset offset;
-}
-
-class _RenderSwapIn extends RenderProxyBox {
+class _RenderSwapIn extends RenderProxyBox with DropletGlyphSwap {
   _RenderSwapIn(
     this.animation,
     this._baseMs,
@@ -264,14 +256,12 @@ class _RenderSwapIn extends RenderProxyBox {
     this._curve,
   );
 
+  @override
   final Animation<double> animation;
   double _baseMs, _staggerMs, _totalMs;
   int _letters;
   bool _isText;
   Curve _curve;
-
-  List<_Glyph>? _glyphs;
-  InlineSpan? _glyphText;
 
   void configure({
     required double baseMs,
@@ -295,46 +285,24 @@ class _RenderSwapIn extends RenderProxyBox {
     _letters = letters;
     _isText = isText;
     _curve = curve;
-    _clear();
+    clearGlyphs();
     markNeedsPaint();
   }
 
   @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    animation.addListener(markNeedsPaint);
-  }
+  int get glyphCount => _letters;
 
   @override
-  void detach() {
-    animation.removeListener(markNeedsPaint);
-    _clear();
-    super.detach();
-  }
-
-  void _clear() {
-    for (final glyph in _glyphs ?? const <_Glyph>[]) {
-      glyph.painter.dispose();
-    }
-    _glyphs = null;
-    _glyphText = null;
-  }
+  double get swapBoundsInflation => 36;
 
   @override
-  void performLayout() {
-    super.performLayout();
-    _clear();
-  }
+  double get blurThreshold => .01;
 
   @override
-  void dispose() {
-    _clear();
-    super.dispose();
-  }
+  double get darkenThreshold => .999;
 
   @override
-  Rect get paintBounds =>
-      (Offset.zero & size).inflate(animation.value < 1 ? 36 : 0);
+  bool isValidGlyphText(String text) => text.characters.length == text.length;
 
   double _ease(double t) {
     final clamped = t <= 0 ? 0.0 : (t >= 1 ? 1.0 : t);
@@ -344,92 +312,6 @@ class _RenderSwapIn extends RenderProxyBox {
   double _phase(int index, double elapsedMs) {
     if (_baseMs <= 0) return 1;
     return _ease((elapsedMs - index * _staggerMs) / _baseMs);
-  }
-
-  Paint _filter(double phase, double sigma, {required bool darken}) => Paint()
-    ..color = Color.fromARGB((phase * 255).round(), 255, 255, 255)
-    ..imageFilter = sigma > .01
-        ? ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)
-        : null
-    ..colorFilter = darken && phase < .999
-        ? ui.ColorFilter.matrix([
-            phase,
-            0,
-            0,
-            0,
-            0,
-            0,
-            phase,
-            0,
-            0,
-            0,
-            0,
-            0,
-            phase,
-            0,
-            0,
-            0,
-            0,
-            0,
-            1,
-            0,
-          ])
-        : null;
-
-  List<_Glyph>? _plan(RenderParagraph paragraph) {
-    final span = paragraph.text;
-    if (_glyphText == span) return _glyphs;
-    _clear();
-    if (span is! TextSpan ||
-        span.children?.isNotEmpty == true ||
-        span.text == null ||
-        span.text!.length != _letters ||
-        span.text!.characters.length != span.text!.length) {
-      return null;
-    }
-    final text = span.text!;
-    final baseline = paragraph.getDistanceToBaseline(TextBaseline.alphabetic);
-    if (baseline == null) return null;
-    final glyphs = <_Glyph>[];
-    double? lineTop;
-    for (var i = 0; i < text.length; i++) {
-      if (text[i] == ' ') continue;
-      final boxes = paragraph.getBoxesForSelection(
-        TextSelection(baseOffset: i, extentOffset: i + 1),
-      );
-      if (boxes.length != 1) {
-        _disposeGlyphs(glyphs);
-        return null;
-      }
-      final box = boxes.first;
-      if (box.left < -.5 ||
-          box.right > paragraph.size.width + .5 ||
-          (lineTop != null && (lineTop - box.top).abs() > 1)) {
-        _disposeGlyphs(glyphs);
-        return null;
-      }
-      lineTop ??= box.top;
-      final painter = TextPainter(
-        text: TextSpan(text: text[i], style: span.style),
-        textDirection: paragraph.textDirection,
-        textScaler: paragraph.textScaler,
-        locale: paragraph.locale,
-      )..layout();
-      final glyphBaseline = painter.computeDistanceToActualBaseline(
-        TextBaseline.alphabetic,
-      );
-      glyphs.add(
-        _Glyph(i, painter, Offset(box.left, baseline - glyphBaseline)),
-      );
-    }
-    _glyphText = span;
-    return _glyphs = glyphs;
-  }
-
-  void _disposeGlyphs(List<_Glyph> glyphs) {
-    for (final glyph in glyphs) {
-      glyph.painter.dispose();
-    }
   }
 
   void _paintGlyph(
@@ -450,7 +332,7 @@ class _RenderSwapIn extends RenderProxyBox {
       painter.width,
       painter.height,
     ).inflate(sigma * 3 + 3);
-    context.canvas.saveLayer(bounds, _filter(phase, sigma, darken: true));
+    context.canvas.saveLayer(bounds, swapFilter(phase, sigma, darken: true));
     painter.paint(context.canvas, position);
     context.canvas.restore();
   }
@@ -467,7 +349,7 @@ class _RenderSwapIn extends RenderProxyBox {
     if (phase <= 0) return;
     final sigma = blur * (1 - phase);
     final bounds = (offset & size).inflate(sigma * 3 + shift + 8);
-    context.canvas.saveLayer(bounds, _filter(phase, sigma, darken: darken));
+    context.canvas.saveLayer(bounds, swapFilter(phase, sigma, darken: darken));
     context.paintChild(target, offset + Offset(0, shift * (1 - phase)));
     context.canvas.restore();
   }
@@ -475,7 +357,7 @@ class _RenderSwapIn extends RenderProxyBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     if (animation.value >= 1 || child == null) {
-      _clear();
+      clearGlyphs();
       super.paint(context, offset);
       return;
     }
@@ -487,7 +369,7 @@ class _RenderSwapIn extends RenderProxyBox {
     final elapsedMs = animation.value * _totalMs;
     if (_isText) {
       if (target is RenderParagraph) {
-        final glyphs = _plan(target);
+        final glyphs = planGlyphs(target);
         if (glyphs != null) {
           for (final glyph in glyphs) {
             _paintGlyph(

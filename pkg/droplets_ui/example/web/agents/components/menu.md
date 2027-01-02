@@ -20,9 +20,9 @@ The local entry is `lib/ui/droplet/menu.dart`. Use the package import printed fo
 
 Gallery examples below use the package import. The command beside each example lists **all** editable ingredients for that particular composition. Demo state, icons, labels and backgrounds belong to the Gallery, not the installer.
 
-- [menu_options_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/menu_options_demo.dart) — `droplet add menu button`.
 - [menu_sides_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/menu_sides_demo.dart) — `droplet add menu button`.
 - [menu_basic_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/menu_basic_demo.dart) — `droplet add menu button dropdown-menu`.
+- [menu_options_demo](https://raw.githubusercontent.com/joedexdev/droplets_ui/feature/droplet-0.2/pkg/droplets_ui/example/lib/catalog_remaining_variants/menu_options_demo.dart) — `droplet add menu button dropdown-menu`.
 
 ### Supporting Dart files
 

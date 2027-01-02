@@ -12,6 +12,7 @@ from run_windows_adapters import (
     read_json, trial_plan, validate_reference, validate_report, static_oracle,
     compare_static, preflight_class, regions, rgb_metric,
     SDK_PIN, check_sdk, check_machine_version, static_observation, workload_name,
+    required_shader_assets,
 )
 
 
@@ -244,6 +245,25 @@ class OrchestrationTest(unittest.TestCase):
         report['cycles']=[]
         with self.assertRaises(ValueError):
             check(report)
+
+    def test_required_shader_assets_skips_comments_and_parses_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prepared = Path(tmp)/'prepared'
+            dependency = prepared/'dependency'
+            dependency.mkdir(parents=True)
+            (dependency/'pubspec.yaml').write_text(
+                "name: g1455\nflutter:\n  shaders:\n"
+                "    # comment one\n    # comment two\n"
+                "    - packages/g1455/shaders/glass_surface.frag\n"
+                "    - packages/g1455/shaders/glass_group.frag\n", encoding='utf-8')
+            self.assertEqual(required_shader_assets('g1455', prepared), [
+                'data/flutter_assets/packages/g1455/shaders/glass_surface.frag',
+                'data/flutter_assets/packages/g1455/shaders/glass_group.frag'])
+            (dependency/'pubspec.yaml').write_text(
+                "name: liquid_glass_widgets\nflutter:\n  shaders:\n"
+                "    - shaders/one.frag\n", encoding='utf-8')
+            self.assertEqual(required_shader_assets('widgets', prepared), [
+                'data/flutter_assets/packages/liquid_glass_widgets/shaders/one.frag'])
 
     def test_static_phase_zero_oracle(self):
         base=read_json(PINNED)

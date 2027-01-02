@@ -223,15 +223,16 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
         !(media?.accessibleNavigation ?? false);
   }
 
+  String get _reducedNotice => widget.sweep
+      ? 'Motion reduced · page changed directly'
+      : 'Motion reduced · effect skipped';
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final reduced = !_currentMotionEnabled;
     if (reduced && !_reduced && _busy) {
-      _end(
-        commit: widget.sweep,
-        notice: 'Motion reduced · page changed directly',
-      );
+      _end(commit: widget.sweep, notice: _reducedNotice);
     }
     _reduced = reduced;
   }
@@ -357,9 +358,7 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
     if (_reduced && widget.work <= Duration.zero) {
       setState(() {
         if (widget.sweep) _page = _target;
-        _notice = widget.sweep
-            ? 'Motion reduced · page changed directly'
-            : 'Motion reduced · effect skipped';
+        _notice = _reducedNotice;
       });
       return;
     }
@@ -387,12 +386,7 @@ class _OpticalPagePanelState extends State<_OpticalPagePanel>
         // Keep the simulated work/input contract without acquiring images.
         await work;
         if (_valid(epoch)) {
-          setState(
-            () => _end(
-              commit: sweep,
-              notice: 'Motion reduced · page changed directly',
-            ),
-          );
+          setState(() => _end(commit: sweep, notice: _reducedNotice));
         }
         return;
       }

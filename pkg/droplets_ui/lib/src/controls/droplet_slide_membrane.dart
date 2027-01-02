@@ -457,7 +457,6 @@ class SlideMembraneVisual extends StatefulWidget {
     required this.success,
     this.paintTravelFill = true,
     this.mirror = false,
-    this.shimmerProgress,
     this.shimmerListenable,
     this.shimmerLetters,
   });
@@ -468,7 +467,6 @@ class SlideMembraneVisual extends StatefulWidget {
   final Object captureToken;
   final bool captureLabel, success;
   final bool paintTravelFill, mirror;
-  final double? shimmerProgress;
 
   /// Optional continuous `[0, 1]` shimmer driver (upstream `SHIMMER.seconds =
   /// 2`). Updates only the isolated instruction [ShaderMask] layer at rest, and
@@ -1007,7 +1005,7 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
                   valueListenable: listenable,
                   builder: (_, t, _) => buildDisc(t),
                 )
-              : buildDisc(pc > 0.05 ? widget.shimmerProgress : null),
+              : buildDisc(null),
         ),
       ],
     );
@@ -1068,7 +1066,6 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
         widget.motion.labelFade >= 0.01;
     Widget instruction = RepaintBoundary(key: _labelKey, child: widget.child);
     final listenable = widget.shimmerListenable;
-    final shimmerT = widget.shimmerProgress;
     if (canShimmer && listenable != null) {
       // Repaint-only layer: isolates shimmer repaints to the instruction box
       // without rebuilding DropletSlideToConfirm, SlideMembraneVisual or the
@@ -1080,8 +1077,6 @@ class _SlideMembraneVisualState extends State<SlideMembraneVisual> {
           builder: (context, t, child) => _maskShimmer(child!, t, brightness),
         ),
       );
-    } else if (canShimmer && shimmerT != null && shimmerT > 0 && shimmerT < 1) {
-      instruction = _maskShimmer(instruction, shimmerT, brightness);
     }
     return Stack(
       alignment: Alignment.center,

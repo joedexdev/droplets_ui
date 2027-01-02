@@ -48,6 +48,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('shadow painter repaints when liquid mode toggles', (
+    tester,
+  ) async {
+    Finder shadows() => find.byWidgetPredicate(
+      (widget) =>
+          widget is CustomPaint &&
+          widget.painter.runtimeType.toString() == '_CardShadow',
+    );
+    await tester.pumpWidget(host(const DropletCard(child: Text('Face'))));
+    final face = tester.widget<CustomPaint>(shadows()).painter!;
+    await tester.pumpWidget(
+      host(
+        DropletCard(
+          material: DropletCard.liquidMaterial(Brightness.light),
+          child: const Text('Liquid'),
+        ),
+      ),
+    );
+    final liquid = tester.widget<CustomPaint>(shadows()).painter!;
+    expect(liquid.shouldRepaint(face), isTrue);
+    expect(face.shouldRepaint(liquid), isTrue);
+    expect(face.shouldRepaint(face), isFalse);
+  });
+
   testWidgets('inherited and local material precedence remains explicit', (
     tester,
   ) async {

@@ -2365,11 +2365,11 @@ class _DriverState extends State<_Driver>
       case 'B03':
         return _movingContent();
       case 'B04':
-        return const Center(
+        return Center(
           child: SizedBox(
             width: 240,
             height: 144,
-            child: _StaticLens('Scrolling source'),
+            child: _surface('Scrolling source'),
           ),
         );
       case 'B10':
@@ -2381,11 +2381,11 @@ class _DriverState extends State<_Driver>
       case 'B07':
         return _nestedContent();
       case 'B08':
-        return const Center(
+        return Center(
           child: SizedBox(
             width: 230,
             height: 140,
-            child: _StaticLens('Moving Flutter source'),
+            child: _surface('Moving Flutter source'),
           ),
         );
       case 'B09':
@@ -2397,11 +2397,11 @@ class _DriverState extends State<_Driver>
           ),
         );
       case 'B11':
-        return const Center(
+        return Center(
           child: SizedBox(
             width: 240,
             height: 120,
-            child: _StaticLens('Lifecycle surface'),
+            child: _surface('Lifecycle surface'),
           ),
         );
       default:
@@ -2445,13 +2445,6 @@ class _DriverState extends State<_Driver>
     _nested?.dispose();
     super.dispose();
   }
-}
-
-class _StaticLens extends StatelessWidget {
-  const _StaticLens(this.label);
-  final String label;
-  @override
-  Widget build(BuildContext context) => _surface(label);
 }
 
 class _MixedPage extends StatefulWidget {

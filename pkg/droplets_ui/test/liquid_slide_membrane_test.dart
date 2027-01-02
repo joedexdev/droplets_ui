@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -5,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/controls/droplet_slide_membrane.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/rebuild_counts.dart';
 
 const _thumb = ValueKey('slide-confirm-thumb');
 const _size = Size(320, 56);
@@ -485,19 +488,11 @@ void main() {
       final p1000 = readPhase();
       expect(p1000, closeTo(0.50, 0.05));
 
-      final counts = <String, int>{};
-      final previous = debugOnRebuildDirtyWidget;
-      debugOnRebuildDirtyWidget = (element, _) {
-        final name = element.widget.runtimeType.toString();
-        counts[name] = (counts[name] ?? 0) + 1;
-      };
-      try {
+      final counts = await countRebuilds(() async {
         for (var i = 0; i < 15; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
-      } finally {
-        debugOnRebuildDirtyWidget = previous;
-      }
+      });
       final p2500 = readPhase();
       expect(p2500, closeTo(0.25, 0.05));
       expect(counts['DropletSlideToConfirm'] ?? 0, 0);
@@ -546,6 +541,68 @@ void main() {
       await tester.pumpAndSettle();
       expect(controller.value.phase, DropletActionPhase.failed);
       expect(tester.binding.transientCallbackCount, 0);
+    },
+  );
+
+  testWidgets(
+    'hint timer stops when hidden or disabled and resumes when re-enabled',
+    (tester) async {
+      final controller = DropletActionController();
+      addTearDown(controller.dispose);
+      var ticks = 0;
+      Widget app({bool hint = true, bool enabled = true}) => MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: false),
+          child: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 320,
+                child: DropletSlideToConfirm(
+                  controller: controller,
+                  shimmer: false,
+                  hint: hint,
+                  onConfirm: enabled ? () async {} : null,
+                  material: const DropletMaterial.solid(Colors.white),
+                  child: const Text('Send'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      try {
+        await runZoned(
+          () async {
+            await tester.pumpWidget(app());
+            await tester.pump();
+            await tester.pumpWidget(app(hint: false));
+            ticks = 0;
+            await tester.pump(const Duration(seconds: 5));
+            expect(ticks, 0);
+
+            await tester.pumpWidget(app());
+            await tester.pump(const Duration(seconds: 4));
+            expect(ticks, 0);
+            await tester.pump(const Duration(milliseconds: 200));
+            expect(ticks, 1);
+
+            await tester.pumpWidget(app(enabled: false));
+            ticks = 0;
+            await tester.pump(const Duration(seconds: 5));
+            expect(ticks, 0);
+            await tester.pumpWidget(const SizedBox.shrink());
+          },
+          zoneSpecification: ZoneSpecification(
+            createPeriodicTimer: (_, parent, zone, duration, callback) =>
+                parent.createPeriodicTimer(zone, duration, (timer) {
+                  if (duration == const Duration(milliseconds: 4200)) ticks++;
+                  callback(timer);
+                }),
+          ),
+        );
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     },
   );
 
@@ -719,18 +776,10 @@ void main() {
         );
         expect(offBytes, isNotNull);
 
-        final counts = <String, int>{};
-        final previous = debugOnRebuildDirtyWidget;
-        debugOnRebuildDirtyWidget = (element, _) {
-          final name = element.widget.runtimeType.toString();
-          counts[name] = (counts[name] ?? 0) + 1;
-        };
-        try {
+        final counts = await countRebuilds(() async {
           shimmer.value = 0.5;
           await tester.pump();
-        } finally {
-          debugOnRebuildDirtyWidget = previous;
-        }
+        });
         expect(counts['SlideMembraneVisual'] ?? 0, 0);
         expect(counts['Text'] ?? 0, 0);
 

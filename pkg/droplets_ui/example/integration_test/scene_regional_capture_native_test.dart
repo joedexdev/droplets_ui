@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -12,6 +11,8 @@ import 'package:droplets_ui/droplets_ui.dart';
 import 'package:droplets_ui/src/foundation/droplet_scene.dart';
 // ignore: implementation_imports
 import 'package:droplets_ui/src/foundation/droplet_shader_programs.dart';
+
+import 'native_test_helpers.dart';
 
 const _stage = Size(400, 320);
 const _lensSize = Size(84, 56);
@@ -133,35 +134,7 @@ class _FrameProbeState extends State<_FrameProbe> {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
-class _Diff {
-  final hist = List<int>.filled(256, 0);
-  int count = 0, changed = 0, sum = 0, max = 0;
-
-  void add(int a, int b) {
-    final d = (a - b).abs();
-    hist[d]++;
-    count++;
-    if (d != 0) changed++;
-    sum += d;
-    max = math.max(max, d);
-  }
-
-  double get mae => sum / count;
-  int get p95 {
-    var running = 0;
-    final target = (count * 0.95).ceil();
-    for (var i = 0; i < hist.length; i++) {
-      running += hist[i];
-      if (running >= target) return i;
-    }
-    return 0;
-  }
-
-  @override
-  String toString() => 'n=$count changed=$changed mae=$mae p95=$p95 max=$max';
-}
-
-({_Diff inside, _Diff outside}) _compare(
+({PixelDifference inside, PixelDifference outside}) _compare(
   Uint8List a,
   Uint8List b,
   int width,
@@ -169,23 +142,17 @@ class _Diff {
   Rect lens,
   double ratio,
 ) {
-  final inside = _Diff(), outside = _Diff();
-  final bounds = Rect.fromLTRB(
-    lens.left * ratio,
-    lens.top * ratio,
-    lens.right * ratio,
-    lens.bottom * ratio,
-  ).inflate(2);
-  for (var y = 0; y < height; y++) {
-    for (var x = 0; x < width; x++) {
-      final hit = bounds.contains(Offset(x + .5, y + .5));
-      final i = (y * width + x) * 4;
-      for (var c = 0; c < 4; c++) {
-        (hit ? inside : outside).add(a[i + c], b[i + c]);
-      }
-    }
-  }
-  return (inside: inside, outside: outside);
+  final d = compareRegionPixels(
+    a,
+    b,
+    width,
+    height,
+    lens,
+    ratio,
+    checkLengths: false,
+    countLabel: 'n',
+  );
+  return (inside: d.inside, outside: d.outside);
 }
 
 Future<Uint8List> _snapshot(

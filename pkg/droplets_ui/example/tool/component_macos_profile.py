@@ -14,12 +14,15 @@ import hashlib
 import json
 import os
 import plistlib
+import queue
 import re
 import statistics
 import subprocess
 import sys
 import threading
 import time
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -35,6 +38,7 @@ PRIVATE_ID_PATTERNS = (
     "uuid",
     "udid",
 )
+_PROBE_WARNINGS = ContextVar("component_macos_probe_warnings", default=None)
 
 STATES = {
     "carousel-basic": ["idle", "rebuild", "autoplay", "selection", "pointer"],
@@ -101,6 +105,7 @@ def get_coregraphics_display_mode():
     try:
         cg_path = ctypes.util.find_library("CoreGraphics")
         if not cg_path:
+            _record_probe_warning("display probe failed: CoreGraphics framework unavailable")
             return {}
         cg = ctypes.CDLL(cg_path)
         cg.CGMainDisplayID.restype = ctypes.c_uint32
@@ -121,6 +126,7 @@ def get_coregraphics_display_mode():
         display_id = cg.CGMainDisplayID()
         mode = cg.CGDisplayCopyDisplayMode(display_id)
         if not mode:
+            _record_probe_warning("display probe failed: main display mode unavailable")
             return {}
         try:
             logical_w = int(cg.CGDisplayModeGetWidth(mode))
@@ -139,7 +145,8 @@ def get_coregraphics_display_mode():
             }
         finally:
             cg.CGDisplayModeRelease(mode)
-    except Exception:
+    except Exception as error:
+        _record_probe_warning(f"display probe failed: {error}")
         return {}
 
 
@@ -148,8 +155,9 @@ def _run_cmd(args, timeout=15):
         res = subprocess.run(args, text=True, capture_output=True, timeout=timeout)
         if res.returncode == 0:
             return res.stdout.strip()
-    except Exception:
-        pass
+        _record_probe_warning(f"command failed with exit {res.returncode}: {args[0]}")
+    except Exception as error:
+        _record_probe_warning(f"command failed: {args[0]}: {error}")
     return ""
 
 
@@ -172,7 +180,8 @@ def sample_loadavg():
     try:
         one, five, fifteen = os.getloadavg()
         return {"1m": round(one, 2), "5m": round(five, 2), "15m": round(fifteen, 2)}
-    except Exception:
+    except Exception as error:
+        _record_probe_warning(f"loadavg probe failed: {error}")
         return {}
 
 
@@ -233,6 +242,21 @@ def sanitize_text_line(line):
     return re.sub(r"/Users/[^\s\"']+", "<user-path>", line)
 
 
+def _record_probe_warning(message):
+    warnings = _PROBE_WARNINGS.get()
+    if warnings is not None:
+        warnings.append(sanitize_text_line(message))
+
+
+@contextmanager
+def _capture_probe_warnings(warnings):
+    token = _PROBE_WARNINGS.set(warnings)
+    try:
+        yield
+    finally:
+        _PROBE_WARNINGS.reset(token)
+
+
 def collect_run(
     app_path,
     *,
@@ -241,9 +265,11 @@ def collect_run(
     timeout_s=600,
 ):
     bundle = resolve_app_bundle(app_path, expected_bundle_id=expected_bundle_id)
-    display = get_coregraphics_display_mode()
-    host = collect_host_info()
-    load_start = sample_loadavg()
+    probe_warnings = []
+    with _capture_probe_warnings(probe_warnings):
+        display = get_coregraphics_display_mode()
+        host = collect_host_info()
+        load_start = sample_loadavg()
     logical_cpus = host.get("logicalCpus") or 1
 
     run = {
@@ -275,12 +301,12 @@ def collect_run(
         "results": None,
         "summary": [],
         "errors": [],
+        "warnings": probe_warnings,
     }
 
     parts = {}
     stderr_tail = []
     lifecycle_notes = []
-    active_window_start = None
     proc = subprocess.Popen(
         [str(bundle["executablePath"])],
         stdout=subprocess.PIPE,
@@ -300,20 +326,43 @@ def collect_run(
     stderr_thread = threading.Thread(target=drain_stderr, daemon=True)
     stderr_thread.start()
 
+    stdout_lines = queue.Queue()
+
+    def read_stdout():
+        assert proc.stdout is not None
+        try:
+            for line in proc.stdout:
+                stdout_lines.put(line)
+        finally:
+            stdout_lines.put(None)
+
+    stdout_thread = threading.Thread(target=read_stdout, daemon=True)
+    stdout_thread.start()
+
     timed_out = False
     deadline = time.monotonic() + timeout_s
     try:
-        assert proc.stdout is not None
         while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                timed_out = True
+                break
+            try:
+                line = stdout_lines.get(timeout=remaining)
+            except queue.Empty:
+                timed_out = True
+                break
+            if line is None:
+                while proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        timed_out = True
+                        break
+                    time.sleep(min(0.01, remaining))
+                break
             if time.monotonic() > deadline:
                 timed_out = True
                 break
-            line = proc.stdout.readline()
-            if not line:
-                if proc.poll() is not None:
-                    break
-                time.sleep(0.01)
-                continue
             raw = line.rstrip("\r\n")
             if raw.startswith("flutter: "):
                 raw = raw[len("flutter: "):]
@@ -329,12 +378,9 @@ def collect_run(
                 run["app"] = payload
             elif tag == "COMPONENT_PHONE_STAGE":
                 run["stages"].append(payload)
-            elif tag == "COMPONENT_PHONE_WINDOW_START":
-                active_window_start = time.monotonic()
             elif tag == "COMPONENT_PHONE_WINDOW_END":
-                if active_window_start is not None:
-                    pass
-                ps_rss = sample_process_rss_kib(proc.pid)
+                with _capture_probe_warnings(probe_warnings):
+                    ps_rss = sample_process_rss_kib(proc.pid)
                 if ps_rss is not None:
                     lifecycle_notes.append(ps_rss)
             elif tag == "COMPONENT_PHONE_TRIAL":
@@ -357,18 +403,24 @@ def collect_run(
         if proc.poll() is None:
             proc.terminate()
             try:
-                proc.wait(timeout=5)
+                proc.wait(timeout=1)
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait(timeout=5)
+        stdout_thread.join(timeout=1)
         stderr_thread.join(timeout=3)
+        if not stdout_thread.is_alive() and proc.stdout is not None:
+            proc.stdout.close()
+        if not stderr_thread.is_alive() and proc.stderr is not None:
+            proc.stderr.close()
         run["collector"]["appClosedAfterRun"] = proc.poll() is not None
         run["collector"]["exitCode"] = proc.returncode
         run["collector"]["timedOut"] = timed_out
         if stderr_tail:
             run["collector"]["stderrSample"] = stderr_tail[:5]
 
-    load_end = sample_loadavg()
+    with _capture_probe_warnings(probe_warnings):
+        load_end = sample_loadavg()
     run["context"]["loadavgEnd"] = load_end
     start_1m = load_start.get("1m") or 0
     end_1m = load_end.get("1m") or 0
@@ -389,6 +441,7 @@ def collect_run(
             else None
         ),
     }
+    privacy_issues = find_forbidden_keys_or_values(run)
     run["validity"] = {
         "ok": (
             not timed_out
@@ -405,9 +458,9 @@ def collect_run(
         "incompleteProtocolChunks": len(parts),
         "contentionSuspected": run["context"]["contentionSuspected"],
         "privacyChecks": {
-            "processIdExcluded": True,
-            "identifyingHardwareExcluded": True,
-            "userPathsExcluded": True,
+            "processIdExcluded": not any(issue.startswith("forbidden key ") for issue in privacy_issues),
+            "identifyingHardwareExcluded": not any(issue.startswith("forbidden id key ") for issue in privacy_issues),
+            "userPathsExcluded": not any(issue.startswith("private path ") for issue in privacy_issues),
         },
     }
     return run

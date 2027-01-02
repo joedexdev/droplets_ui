@@ -397,5 +397,5 @@ void main() {
   fragColor = shadeLensProfile(FlutterFragCoord().xy,uFrame.xy,halfSize,vec4(0.0),
       bevel,44.0*unit*uOptics.x,uOptics.y,uOptics.z,uGroup.z,uLook.x,uTint,
       uLook.y,unit,1.0/max(uLook.z,0.001),uTuning.x,uTuning.y,uLook.w,uGroup.w,
-      vec4(0.0,0.0,1.0,0.0),vec4(uTuning.zw,uDetail.x,(uMemberTint[0].a >= 0.0 ? 1.0-uTint.a : 0.0)),vec4(0.0));
+      vec4(0.0,0.0,1.0,0.0),vec4(uTuning.zw,uDetail.x,(uMemberTint[0].a >= 0.0 ? 1.0 : 0.0)),vec4(0.0));
 }

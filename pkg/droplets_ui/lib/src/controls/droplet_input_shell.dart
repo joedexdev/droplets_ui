@@ -11,11 +11,11 @@ import '../foundation/droplet_material.dart';
 import '../foundation/droplet_scene.dart';
 import '../foundation/droplet_source.dart';
 import '../foundation/droplet_surface.dart';
+import '../physics/droplet_accessible_motion.dart';
 import '../physics/droplet_motion.dart';
 import '../theme/droplet_theme.dart';
 import 'droplet_control_action.dart';
 import 'droplet_field_optics.dart';
-import 'droplet_input_feedback.dart';
 import 'droplet_input_geometry.dart';
 import 'droplet_validation_motion.dart';
 
@@ -89,7 +89,7 @@ class _DropletInputShellState extends State<DropletInputShell>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduced = dropletInputReduced(context);
+    _reduced = dropletReducedMotion(context);
     final frames = DropletSceneFrame.maybeOf(context);
     if (!identical(frames, _frames)) {
       _frames?.removeListener(_schedule);

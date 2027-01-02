@@ -425,13 +425,11 @@ class _State extends State<_App> {
 
   Future<void> _run() async {
     try {
-      if (!kProfileMode || _seconds < 1 || _warmup < 0) {
+      if (!kProfileMode) {
         throw StateError('Run in profile mode with positive BENCH_SECONDS');
       }
       _mode = _Mode.values.byName(_modeName);
-      _case =
-          _cases[_caseName] ??
-          (throw ArgumentError('Unknown BENCH_CASE: $_caseName'));
+      _case = _cases[_caseName]!;
       final view = View.of(context);
       // Android can deliver the warm-up frame before its window metrics.
       final metricsWait = Stopwatch()..start();

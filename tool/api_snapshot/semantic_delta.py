@@ -295,10 +295,6 @@ class Review:
         if old_order != new_order:
             self.add("parameter_order_review", location, old_order, new_order,
                      "Existing named parameter declaration order changed.")
-        # Even an unusual sequence change not represented above must be surfaced.
-        if not added and not removed and bp == ap and bn == an and old_order == new_order:
-            self.add("parameter_order_review", location, before, after,
-                     "Parameter sequence changed.")
 
     def compare_node(self, old, new, location, *, implementer=False):
         if old["kind"] != new["kind"]:

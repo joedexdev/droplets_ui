@@ -258,7 +258,6 @@ export function collectReactReadinessHostsInPage() {
 
   function standaloneCanvasDescriptor(canvas) {
     const rect = canvas.getBoundingClientRect();
-    const style = getComputedStyle(canvas);
     const parent = canvas.parentElement;
     const hostRect = parent?.getBoundingClientRect() ?? null;
     const hostStyle = parent ? getComputedStyle(parent) : null;
@@ -566,16 +565,21 @@ export function summarizeControlCanvases(canvases = []) {
   };
 }
 
+function splitStandaloneCanvases(canvases = []) {
+  const visible = canvases.filter(canvas => canvas?.visible !== false);
+  const carouselCandidates = visible.filter(canvas =>
+    carouselGlassStructureValid(canvas?.carousel));
+  const otherStandalone = visible.filter(canvas =>
+    !carouselGlassStructureValid(canvas?.carousel));
+  return { visible, carouselCandidates, otherStandalone };
+}
+
 export function makeReactReadinessRecord(capabilities, pageState, summary = summarizeReactHosts(pageState?.hosts ?? [])) {
   const hostCount = summary.hostCount;
   const readyCount = summary.readyCount;
   const unreadyCount = hostCount - readyCount;
-  const standaloneVisible = (pageState?.standaloneCanvases ?? [])
-    .filter(canvas => canvas?.visible !== false);
-  const carouselCandidates = standaloneVisible.filter(canvas =>
-    carouselGlassStructureValid(canvas?.carousel));
-  const otherStandalone = standaloneVisible.filter(canvas =>
-    !carouselGlassStructureValid(canvas?.carousel));
+  const { visible: standaloneVisible, carouselCandidates, otherStandalone } =
+    splitStandaloneCanvases(pageState?.standaloneCanvases ?? []);
   const control = summarizeControlCanvases(otherStandalone);
   const carousel = summarizeCarouselCanvases(carouselCandidates);
   const standaloneCount = standaloneVisible.length;
@@ -614,15 +618,7 @@ export function makeReactReadinessRecord(capabilities, pageState, summary = summ
     }
   }
   if (status !== 'ready') readyMarker = null;
-  let shaderReadiness = status;
-  if (status === 'ready') {
-    if (readyMarker === 'data-glass-ready') shaderReadiness = 'data-glass-ready';
-    else if (readyMarker === 'data-glass-moving+rendered-canvas') {
-      shaderReadiness = 'data-glass-moving+rendered-canvas';
-    } else if (readyMarker === 'mixed-data-glass-ready+data-glass-moving+rendered-canvas') {
-      shaderReadiness = 'mixed-data-glass-ready+data-glass-moving+rendered-canvas';
-    } else shaderReadiness = readyMarker;
-  }
+  const shaderReadiness = status === 'ready' ? readyMarker : status;
   let controlCanvasStatus = 'none';
   if (control.total > 0) {
     if (control.allAttested) controlCanvasStatus = webgl2 ? 'attested' : 'webgl2-unavailable';
@@ -731,16 +727,22 @@ export async function waitForReactReadiness(page, timeoutMs, options = {}) {
     await page.evaluate(probeReactWebglInPage);
   let pageState = await page.evaluate(collectReactReadinessHostsInPage);
   let summary = summarizeReactHosts(pageState.hosts);
-  let control = summarizeControlCanvases(pageState.standaloneCanvases ?? []);
+  let partitions = splitStandaloneCanvases(pageState.standaloneCanvases ?? []);
+  let control = summarizeControlCanvases(partitions.otherStandalone);
+  let carousel = summarizeCarouselCanvases(partitions.carouselCandidates);
   const deadline = now() + timeoutMs;
   const pending = () =>
     (summary.hostCount > 0 && summary.unreadyCount > 0) ||
-    (capabilities?.webgl2 === true && control.knownFamilyCount > 0 && control.unattestedCount > 0);
+    (capabilities?.webgl2 === true &&
+      ((control.knownFamilyCount > 0 && control.unattestedCount > 0) ||
+       carousel.unattestedCount > 0));
   while (pending() && now() < deadline) {
     await sleep(100);
     pageState = await page.evaluate(collectReactReadinessHostsInPage);
     summary = summarizeReactHosts(pageState.hosts);
-    control = summarizeControlCanvases(pageState.standaloneCanvases ?? []);
+    partitions = splitStandaloneCanvases(pageState.standaloneCanvases ?? []);
+    control = summarizeControlCanvases(partitions.otherStandalone);
+    carousel = summarizeCarouselCanvases(partitions.carouselCandidates);
   }
   return makeReactReadinessRecord(capabilities, pageState, summary);
 }

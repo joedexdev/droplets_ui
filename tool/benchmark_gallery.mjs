@@ -167,8 +167,6 @@ export function parseArgs(argv) {
       default: argError(`Unknown option --${key}. Use --help for usage.`);
     }
   }
-  if (cfg.sampleMs < MIN_SAMPLE_MS) argError(`--sample-ms must be at least ${MIN_SAMPLE_MS} ms`);
-  if (cfg.repetitions < MIN_REPETITIONS) argError(`--repetitions must be at least ${MIN_REPETITIONS}`);
   if (cfg.webglCalls && (cfg.processCpu || cfg.flutterBackend !== 'canvaskit' ||
       cfg.platforms.length !== 1 || cfg.platforms[0] !== 'flutter')) {
     argError('--webgl-calls on requires --process-cpu off --platforms flutter --flutter-backend canvaskit');
@@ -766,6 +764,7 @@ function initProbe(platform) {
   };
   requestAnimationFrame(tick);
   window.__bench = {
+    findFlutterCanvas,
     get readyAt() { return state.readyAt; },
     snapshot() {
       const found = findFlutterCanvas();
@@ -990,30 +989,13 @@ async function renderProbe(page, platform, observedBackend = null) {
         reason: visible ? (hosts.length && readyHosts !== hosts.length ? `glass hosts not ready (${readyHosts}/${hosts.length})` : undefined) : 'root child has zero box or is hidden',
       };
     }
-    const pane = document.querySelector('flt-glass-pane');
-    const sr = pane && pane.shadowRoot;
-    const flutterView = document.querySelector('flutter-view');
-    const viewSr = flutterView && flutterView.shadowRoot;
-    const attempts = [
-      ['flt-glass-pane.shadowRoot > flt-scene-host flt-scene flt-canvas-container canvas', () => sr && sr.querySelector('flt-scene-host flt-scene flt-canvas-container canvas')],
-      ['flt-glass-pane.shadowRoot > flt-scene-host canvas', () => sr && sr.querySelector('flt-scene-host canvas')],
-      ['flt-glass-pane.shadowRoot > canvas', () => sr && sr.querySelector('canvas')],
-      ['flutter-view.shadowRoot > canvas', () => viewSr && viewSr.querySelector('canvas')],
-      ['flt-glass-pane canvas', () => pane && pane.querySelector('canvas')],
-      ['flutter-view canvas', () => flutterView && flutterView.querySelector('canvas')],
-      ['flt-scene-host canvas', () => document.querySelector('flt-scene-host canvas')],
-    ];
-    let canvas = null, canvasSelector = null;
-    for (const [selector, fn] of attempts) {
-      let el = null;
-      try { el = fn(); } catch { el = null; }
-      if (el) { canvas = el; canvasSelector = selector; break; }
-    }
+    const found = window.__bench.findFlutterCanvas();
+    const canvas = found.canvas, canvasSelector = found.selector;
     if (!canvas || !(canvas.width > 0 && canvas.height > 0)) {
       return { ok: false, reason: 'missing Flutter rendering canvas or zero backing store', canvasSelector };
     }
     const rect = canvas.getBoundingClientRect();
-    const hasSceneHost = !!((sr && sr.querySelector('flt-scene-host')) || (viewSr && viewSr.querySelector('flt-scene-host')) || document.querySelector('flt-scene-host'));
+    const hasSceneHost = found.hasSceneHost;
     let pixelProbe = { available: false };
     try {
       const size = 24;
@@ -1036,7 +1018,7 @@ async function renderProbe(page, platform, observedBackend = null) {
       canvas: { width: canvas.width, height: canvas.height, cssWidth: Math.round(rect.width), cssHeight: Math.round(rect.height) },
       canvasSelector,
       sceneHost: hasSceneHost,
-      flutterView: Boolean(flutterView),
+      flutterView: found.hasFlutterView,
       pixelProbe,
       shaderReadiness: 'unobserved-public-api',
       shaderProofClaimed: false,
@@ -1108,39 +1090,50 @@ export async function runBenchmark(cfg, { onProgress = () => {} } = {}) {
   const flutterArtifact = hashArtifact(flutterDir);
   const flutterRenderer = inspectFlutterArtifact(flutterDir);
   const { chromium } = loadPlaywright();
-  const reactServer = await createStaticServer(reactDir, { compression: cfg.compression });
-  const flutterServer = await createStaticServer(flutterDir, { compression: cfg.compression });
-  const schedule = makeSchedule({
-    demos, themes: cfg.themes, platforms: cfg.platforms, modes: cfg.modes,
-    repetitions: cfg.repetitions, seed: cfg.seed,
-  });
-  const launchArgs = ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'];
-  const browser = await chromium.launch({ executablePath: cfg.chromePath, headless: true, args: launchArgs });
+  let reactServer = null;
+  let flutterServer = null;
+  let browser = null;
   let browserCdp = null;
   let processCpuCapability = { available: false, reason: 'disabled via --process-cpu off' };
-  if (cfg.processCpu) {
-    try {
-      browserCdp = await browser.newBrowserCDPSession();
-      const probe = await browserCdp.send('SystemInfo.getProcessInfo');
-      if (Array.isArray(probe?.processInfo) && probe.processInfo.length > 0) {
-        processCpuCapability = { available: true, initialProcessCount: probe.processInfo.length };
-      } else {
-        processCpuCapability = { available: false, reason: 'SystemInfo.getProcessInfo returned no processes' };
+  let schedule, browserInfo, samples, hostLoads, startedAt, checkpoint;
+  try {
+    reactServer = await createStaticServer(reactDir, { compression: cfg.compression });
+    flutterServer = await createStaticServer(flutterDir, { compression: cfg.compression });
+    schedule = makeSchedule({
+      demos, themes: cfg.themes, platforms: cfg.platforms, modes: cfg.modes,
+      repetitions: cfg.repetitions, seed: cfg.seed,
+    });
+    const launchArgs = ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'];
+    browser = await chromium.launch({ executablePath: cfg.chromePath, headless: true, args: launchArgs });
+    if (cfg.processCpu) {
+      try {
+        browserCdp = await browser.newBrowserCDPSession();
+        const probe = await browserCdp.send('SystemInfo.getProcessInfo');
+        if (Array.isArray(probe?.processInfo) && probe.processInfo.length > 0) {
+          processCpuCapability = { available: true, initialProcessCount: probe.processInfo.length };
+        } else {
+          processCpuCapability = { available: false, reason: 'SystemInfo.getProcessInfo returned no processes' };
+          browserCdp = null;
+        }
+      } catch (error) {
+        processCpuCapability = { available: false, reason: String(error) };
         browserCdp = null;
       }
-    } catch (error) {
-      processCpuCapability = { available: false, reason: String(error) };
-      browserCdp = null;
     }
+    const gpu = await gpuInfo(browser);
+    browserInfo = { executablePath: cfg.chromePath, version: browser.version?.() ?? 'unknown', launchArgs, gpu, processCpuCapability };
+    samples = [];
+    hostLoads = [hostStart.loadavg[0]];
+    startedAt = new Date().toISOString();
+    checkpoint = () => {
+      fs.writeFileSync(join(outDir, 'raw.partial.json'), JSON.stringify({ config: cfg, samples }, null, 2));
+    };
+  } catch (error) {
+    await browser?.close().catch(() => {});
+    if (reactServer) await reactServer.close();
+    if (flutterServer) await flutterServer.close();
+    throw error;
   }
-  const gpu = await gpuInfo(browser);
-  const browserInfo = { executablePath: cfg.chromePath, version: browser.version?.() ?? 'unknown', launchArgs, gpu, processCpuCapability };
-  const samples = [];
-  const hostLoads = [hostStart.loadavg[0]];
-  const startedAt = new Date().toISOString();
-  const checkpoint = () => {
-    fs.writeFileSync(join(outDir, 'raw.partial.json'), JSON.stringify({ config: cfg, samples }, null, 2));
-  };
   try {
     for (const task of schedule) {
       const loadBefore = os.loadavg();

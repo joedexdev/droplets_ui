@@ -1,6 +1,16 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' show Rect;
+import 'dart:ui' show Rect, Size;
+
+import 'package:droplets_ui/droplets_ui.dart' show DropletFaceProfile;
+
+/// Furthest outward sample in shadeFace (surface_edge_frost_prefiltered.frag).
+double faceBlurOutset(DropletFaceProfile face, Size size) {
+  if (face.share <= 0) return 0;
+  final outer = face.lift > 0 ? math.max(16.0, size.shortestSide * 0.25) : 0.0;
+  // Rim spill samples 60 logical pixels past the edge even with lift disabled.
+  return face.kitLight < 0 && face.spill > 0 ? math.max(60.0, outer) : outer;
+}
 
 /// Maximum number of taps stored in the std140 `BlurParams` kernel.
 const gpuBlurMaxTaps = 50;
@@ -135,7 +145,8 @@ _BlurKernel1D _getBlurKernel(double sigmaDest, int blurRadius) {
 }
 
 /// Packs std140 `BlurParams` (848 bytes): 50 vec4 kernel samples, the UV
-/// transform, UV clamp bounds and metadata with the tap count in `meta.x`.
+/// transform, UV clamp bounds and metadata with the tap count in `meta.x` and
+/// optional pass-1 power-encoding gamma in `meta.y` (`0.0` means linear).
 Float32List packBlurPassParams({
   required double sigmaDest,
   required double uvStepX,
@@ -148,6 +159,7 @@ Float32List packBlurPassParams({
   required double clampMinY,
   required double clampMaxX,
   required double clampMaxY,
+  double gamma = 1.0,
 }) {
   final params = Float32List(212);
   final blurRadius = sigmaDest.isFinite
@@ -171,6 +183,10 @@ Float32List packBlurPassParams({
       params[base + 3] = 0.0;
     }
   }
+  final encodeGamma =
+      gamma.isFinite && gamma > 0.0 && (gamma - 1.0).abs() > 0.001
+      ? gamma
+      : 0.0;
   params[200] = uvOriginX;
   params[201] = uvOriginY;
   params[202] = uvScaleX;
@@ -180,7 +196,7 @@ Float32List packBlurPassParams({
   params[206] = clampMaxX;
   params[207] = clampMaxY;
   params[208] = tapCount.toDouble();
-  params[209] = 0.0;
+  params[209] = encodeGamma;
   params[210] = 0.0;
   params[211] = 0.0;
   return params;

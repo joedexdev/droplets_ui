@@ -8,6 +8,13 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../catalog_demos/reference_button_stage.dart';
 
+/// Rounds one hour after [now] up to the nearest five-minute reel step.
+DateTime dateReelInAnHourPreset(DateTime now) {
+  final later = now.add(const Duration(hours: 1));
+  final minute = (later.minute + 4) ~/ 5 * 5;
+  return DateTime(later.year, later.month, later.day, later.hour, minute);
+}
+
 /// Pinned glass-date-reel-basic: controlled date and time presets.
 /// Cylindrical reels glide to the caller-controlled value, one after another.
 class DateReelBasicDemo extends StatefulWidget {
@@ -113,17 +120,8 @@ class _DateReelBasicDemoState extends State<DateReelBasicDemo> {
                     DropletButton(
                       material: const DropletMaterial.tinted(Color(0xFFFF6900)),
                       style: tinted,
-                      onPressed: () {
-                        final now = DateTime.now();
-                        _select(
-                          DateTime(
-                            now.year,
-                            now.month,
-                            now.day,
-                            (now.hour + 1).clamp(0, 23).toInt(),
-                          ),
-                        );
-                      },
+                      onPressed: () =>
+                          _select(dateReelInAnHourPreset(DateTime.now())),
                       child: const Text('In an hour'),
                     ),
                     DropletButton(

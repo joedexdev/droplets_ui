@@ -899,9 +899,6 @@ class _DropletSceneState extends State<DropletScene> {
     _scheduleNeighborRepaint();
     if (wasEmpty && mounted) {
       if (_frames.value?.isRegional ?? false) _invalidate(declared: false);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() {});
-      });
     }
   }
 

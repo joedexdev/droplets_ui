@@ -151,21 +151,15 @@ def measure(
     if not all(mask.any() for mask in masks):
         raise ValueError('empty stage in at least one renderer')
 
+    stats = _threshold_stats(ref_diff, flt_diff, delta, threshold, bbox_pad, h, w)
     union = masks[0] | masks[1]
-    intersection = masks[0] & masks[1]
-    ref_pixels = int(masks[0].sum())
-    flutter_pixels = int(masks[1].sum())
-    union_pixels = int(union.sum())
-    intersection_pixels = int(intersection.sum())
-    overlap_raw = float(intersection_pixels / union_pixels)
+    overlap_raw = float(stats['intersectionPixels'] / stats['unionPixels'])
     overlap = round(overlap_raw, 4)
 
-    bbox = _padded_bbox(union, bbox_pad, h, w)
+    bbox = stats['bbox']
     x0, y0, x1, y1 = bbox
-    bbox_delta = delta[y0:y1, x0:x1]
     bbox_sq = sq_err[y0:y1, x0:x1]
     bbox_over = over_high[y0:y1, x0:x1]
-    bbox_pixels = (x1 - x0) * (y1 - y0)
 
     # Unregistered foreground mask centroid offset (flutter - reference).
     # This is NOT image registration and no images are shifted before scoring.
@@ -185,25 +179,26 @@ def measure(
 
     by_threshold = {}
     for t in sorted(set(int(v) for v in thresholds)):
-        by_threshold[str(t)] = _threshold_stats(
-            ref_diff, flt_diff, delta, t, bbox_pad, h, w
+        by_threshold[str(t)] = (
+            stats if t == threshold else
+            _threshold_stats(ref_diff, flt_diff, delta, t, bbox_pad, h, w)
         )
 
     return dict(
         stageMAE=round(float(delta.mean()), 3),
-        subjectMAE=round(float(delta[union].mean()), 3),
+        subjectMAE=stats['subjectMAE'],
         overlap=overlap,
         peakMAE=round(float(tiles.max()), 3),
         peakOrigin=[int(x * tile), int(y * tile)],
-        refPixels=ref_pixels,
-        flutterPixels=flutter_pixels,
-        unionPixels=union_pixels,
-        intersectionPixels=intersection_pixels,
-        overlapMAE=round(float(delta[intersection].mean()), 3) if intersection_pixels else None,
+        refPixels=stats['refPixels'],
+        flutterPixels=stats['flutterPixels'],
+        unionPixels=stats['unionPixels'],
+        intersectionPixels=stats['intersectionPixels'],
+        overlapMAE=stats['overlapMAE'],
         bbox=bbox,
         bboxPad=int(bbox_pad),
-        bboxPixels=int(bbox_pixels),
-        bboxMAE=round(float(bbox_delta.mean()), 3),
+        bboxPixels=stats['bboxPixels'],
+        bboxMAE=stats['bboxMAE'],
         bboxRMSE=round(float(np.sqrt(bbox_sq.mean())), 3),
         stageRMSE=round(float(np.sqrt(sq_err.mean())), 3),
         subjectRMSE=round(float(np.sqrt(sq_err[union].mean())), 3),

@@ -41,6 +41,13 @@ def report(**overrides):
 
 
 class AnalyzeCyclesTest(unittest.TestCase):
+    def test_public_nearest_rank_helpers(self):
+        self.assertEqual(analyzer.percentile([10, 20, 30, 40], 0.5), 20)
+        self.assertEqual(
+            analyzer.stats([400, 100, 300, 200]),
+            {"p50Us": 200, "p95Us": 400},
+        )
+
     def test_direct_case_allows_zero_scroll_stage_and_reports_budgets(self):
         result = analyzer.analyze_report(report(), source="direct.json")
         self.assertEqual(result["case"], "direct")

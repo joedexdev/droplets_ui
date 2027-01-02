@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:droplets_ui/droplets_ui.dart';
 
+import 'native_test_helpers.dart';
+
 const _output = String.fromEnvironment('LIQUID_RESULT_DIR');
 const _material = DropletMaterial(
   tint: Color(0xB3FFFFFF),
@@ -57,14 +59,8 @@ Future<ui.Image> _capture(
 Future<ByteData> _pixels(ui.Image image) async =>
     (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
 
-Future<void> _save(ui.Image image, String name) async {
-  if (_output.isEmpty) return;
-  await Directory(_output).create(recursive: true);
-  final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-  await File(
-    '$_output/$name.png',
-  ).writeAsBytes(png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes));
-}
+Future<void> _save(ui.Image image, String name) =>
+    savePngIfConfigured(image, _output, name);
 
 Map<String, Object> _compare(
   ui.Image live,
@@ -128,7 +124,6 @@ void main() {
       tester.view.devicePixelRatio = dpr;
       tester.view.physicalSize = Size(640 * dpr, 480 * dpr);
       final stageKey = GlobalKey(), backgroundKey = GlobalKey();
-      final retainedKey = GlobalKey();
       // The actual output is the outer stage capture. A full-stage inner
       // RepaintBoundary has the exact same candidate texture extent.
       const lens = DropletSurface(
@@ -148,12 +143,12 @@ void main() {
           case 'translated-equal-extent':
             foreground = Transform.translate(
               offset: const Offset(12, 8),
-              child: RepaintBoundary(key: retainedKey, child: foreground),
+              child: RepaintBoundary(child: foreground),
             );
           case 'rotated-equal-extent':
             foreground = Transform.rotate(
               angle: .2,
-              child: RepaintBoundary(key: retainedKey, child: foreground),
+              child: RepaintBoundary(child: foreground),
             );
           case 'rotated-no-inner':
             foreground = Transform.rotate(angle: .2, child: foreground);

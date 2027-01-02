@@ -134,7 +134,7 @@ final class SweepPalette {
   final SweepLab ahead, behind;
 
   SweepLab at(double u) {
-    final x = _fract(u) * 7, i = (_fract(u) * 7).floor();
+    final x = _fract(u) * 7, i = x.floor() % 7;
     final m = _fract(x);
     return _labMix(stops[i], stops[(i + 1) % 7], m * m * (3 - 2 * m));
   }
@@ -171,18 +171,7 @@ final class SweepDecorationFrame {
     final src = field.source;
     final start = math.min(src.width, src.height) / 2;
     final squash = field.ring ? 1.0 : 1.4;
-    final cs = math.cos(front.tilt), sn = math.sin(front.tilt);
-    var reach = 0.0;
-    for (var i = 0; i < 4; i++) {
-      final dx = ((i & 1) == 0 ? 0.0 : width) - front.origin.x;
-      final dy = ((i & 2) == 0 ? 0.0 : height) - front.origin.y;
-      reach = math.max(
-        reach,
-        math.sqrt(
-          _square((cs * dx + sn * dy) * squash) + _square(-sn * dx + cs * dy),
-        ),
-      );
-    }
+    final reach = pageWaveReach(field, front.origin, front.tilt);
     final from = start - softness,
         to = reach + (softness + field.swell) * squash;
     clearRadius = _mix(
