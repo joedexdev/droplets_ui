@@ -1,3 +1,14 @@
+# Development release 0.2.0-dev.5 · 2027-01-02
+
+Pub.dev accepted [droplets_ui](https://pub.dev/packages/droplets_ui/versions/0.2.0-dev.5) and [droplets_ui_cli](https://pub.dev/packages/droplets_ui_cli/versions/0.2.0-dev.5). Both dry runs had zero warnings. The downloaded archives matched their published SHA-256 values. All 177 runtime files and 19 CLI files matched the public checkout byte for byte.
+
+- Runtime SHA-256 `6576d2a5b9396e09d44a9900251be089c3a207b147d43125ac4acf843357d868`
+- CLI SHA-256 `167e99beba125c961fee0f8881f6f469b4309fd48901e7b7cc0650e950de624a`
+
+The standalone hosted example resolved dev.5 and passed analysis and its rendering test. The hosted CLI installed Settings Card, Input, Select and Dropdown Menu examples in a separate Flutter app. That app passed analysis without a runtime dependency. A second clean consumer installed all 38 entries together with the hosted CLI and passed Flutter analysis.
+
+The [Gallery](https://droplets.makerr.site/) serves release `6a67fe0d6c4ee253` from [public source f6bf5cf](https://github.com/joedexdev/droplets_ui/commit/f6bf5cf020572d6c4c49cb64d15c063cb5e41af9). The previous release was `02176fbc7946ff54`. The release manifest covers 778 paths, including compressed and versioned responses. The public HTTPS checks passed for the app, install guides, assets and expected missing paths.
+
 # Publication follow-up · 2026-12-30 · 0.2.0-dev.3
 
 Live Gallery release 74b58e197ff47f8b (source 3ebdc58) is active. Served code, fonts, branded assets, compression/cache/security headers and missing/private artifact responses pass verification.

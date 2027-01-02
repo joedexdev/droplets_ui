@@ -45,10 +45,10 @@ packages:
     dependency: "direct main"
     description:
       name: droplets_ui
-      sha256: "07edff8e2275f249bf5507396c5c478c8254768692b19f5a7aef322c1607795e"
+      sha256: "6576d2a5b9396e09d44a9900251be089c3a207b147d43125ac4acf843357d868"
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.0-dev.3"
+    version: "0.2.0-dev.5"
   fake_async:
     dependency: transitive
     description:

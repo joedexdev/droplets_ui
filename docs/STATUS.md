@@ -1,5 +1,17 @@
 # Development preview status
 
+## Gallery and published dev.5 · 2027-01-02
+
+The [live Gallery](https://droplets.makerr.site/) and both published packages now target **0.2.0-dev.5**. This development release includes search and dropdown optimizations, notification scheduling, action outlines, disabled reflections, dropdown alignment, and right-to-left slider fixes. [Release verification and hashes](PUBLICATION.md) cover [droplets_ui](https://pub.dev/packages/droplets_ui/versions/0.2.0-dev.5) and [droplets_ui_cli](https://pub.dev/packages/droplets_ui_cli/versions/0.2.0-dev.5).
+
+The Gallery covers 33 component pages, 59 additional variant placements and six guides. All 53 displayed Dart snippets compiled, and 487 documented property names resolved. The installer has 38 entries and 71 distinct demo recipes.
+
+Four full Chromium walkthroughs used the same WebAssembly build with Metal, in light and dark themes on desktop and emulated mobile. Each passed all 92 preview checks, 59 exact variant source copies and returns, and six guides. The light desktop rerun allowed the live region to announce a simulated send failure before retrying. The final reports recorded no browser errors or blocked external requests.
+
+On the physical Xiaomi M2007J22G running Android 15, three profile launches measured a median 0.162 ms to set an early matching prefix in 100,000 rows. A miss still took 104.673 ms. The closed 100,000-entry menu measured 1.176 ms of framework draw time. For 2,000 refreshed items, fixed-width layout measured 0.585 ms and loose constraints measured 187.909 ms. These timings exclude presentation. Delayed HTTP with one truncated response per batch completed in a median 303.968 ms over 12 warm batches. All 27 component trials ran, with an 828.578 ms worst raster frame while opening searchable Select. First-open latency remains a concern.
+
+The final physical follow-up ran 60 native optical tests. It passed 51 and exposed nine failures in the search, slider, menu, page, sweep and dialog fixtures before disconnection. After fixture corrections, all nine cases passed across targeted Pixel 9 API 36 emulator runs. The nested menu also passed on macOS. The physical phone has not rerun those nine cases. The search comparison permits one 8-bit step per channel on fewer than 1% of the sampled pixels outside the lens. Layout tests isolate keyboard insets, and light-theme fixtures set their appearance explicitly.
+
 ## Startup and tab selection · 2026-12-31
 
 The [live Gallery](https://droplets.makerr.site/) serves **02176fbc7946ff54** from public commit `5a6462a`. The runtime and CLI on pub.dev remain **0.2.0-dev.4**. [Startup and frame measurements](measurements/startup-2026-12-31.md) show a median 3.36 s first visit and 387 ms reload over public HTTPS, 1.79× and 5.44× faster respectively. The controlled cold runs improved 1.54–1.85×. All four focused Gallery checks and both repository verification suites passed.
